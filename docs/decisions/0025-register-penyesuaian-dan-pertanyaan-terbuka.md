@@ -27,7 +27,7 @@
 ```text
 Tahap 0  Persetujuan ADR 0022–0025 oleh pemilik repo          ✔ 04/12/2026
    │
-Tahap 1  Tanpa menunggu discovery:   A-06 · A-03 · A-09 · A-11 · A-02 · A-04   (A-08 ✔ 04/12/2026)
+Tahap 1  Tanpa menunggu discovery:   A-06 · A-03 · A-09 · A-11 · A-02 · A-04   ✔ 05/12/2026   (A-08 ✔ 04/12/2026)
    │
 Tahap 2  Discovery ekosistem:        P-01 · P-03 · sisa P-08   (pemilik repo)
    │
@@ -38,21 +38,21 @@ Riset (R0, epoch 1) berjalan sejajar dan tidak bergantung pada tahap mana pun di
 
 ## Register penyesuaian
 
-Status semua butir: **belum dikerjakan**, kecuali A-08 (diputuskan 04/12/2026). Kolom "Butuh" berisi pertanyaan terbuka yang harus dijawab lebih dulu.
+Status: A-08 diputuskan 04/12/2026. A-02, A-03, A-04, A-06, A-09, dan A-11 **selesai 05/12/2026** (branch `docs/platform-direction-stage-1`). Butir lain **belum dikerjakan**. Kolom "Butuh" berisi pertanyaan terbuka yang harus dijawab lebih dulu.
 
 | ID | Domain | Dokumen atau area | Penyesuaian | Dasar | Butuh | Tahap |
 | --- | --- | --- | --- | --- | --- | --- |
 | A-01 | Produk | `product.md` 1, 2 | Visi menyatakan identitas platform data intelligence dan hubungannya dengan Terusan. Persona ekosistem ditambahkan **setelah** diverifikasi | ADR 0022 K1 | P-01 | 3 |
-| A-02 | Produk | `product.md` 3 | Aturan scope dua tingkat; daftar di luar scope dipisah per tingkat; lapisan produk (3.2) ditinjau untuk kapabilitas penilaian di luar dampak | ADR 0024 K2, K3 | — | 1 |
-| A-03 | Produk | `domain/glossary.md` | Tambah istilah *data intelligence* (definisi kerja ADR 0022 K4), *Terusan*, *data lake*, *modul*, *kualitas struktural*, *sinyal kualitas*; sesuaikan entri *data quality intelligence* | ADR 0022 K4, ADR 0023 K1 | — | 1 |
-| A-04 | Platform | `architecture.md` 2, 9 | Terusan masuk konteks dan tabel integrasi sebagai sumber read-only yang juga menyediakan sinyal kualitas struktural; batas tanggung jawab dan wilayah abu-abu dirujuk ke ADR 0023 | ADR 0023 K1–K3 | — | 1 |
+| A-02 | Produk | `product.md` 3 | Aturan scope dua tingkat; daftar di luar scope dipisah per tingkat; lapisan produk (3.2) ditinjau untuk kapabilitas penilaian di luar dampak | ADR 0024 K2, K3 | — | 1 ✔ 05/12/2026 |
+| A-03 | Produk | `domain/glossary.md` | Tambah istilah *data intelligence* (definisi kerja ADR 0022 K4), *Terusan*, *data lake*, *modul*, *kualitas struktural*, *sinyal kualitas*; sesuaikan entri *data quality intelligence* | ADR 0022 K4, ADR 0023 K1 | — | 1 ✔ 05/12/2026 |
+| A-04 | Platform | `architecture.md` 2, 9 | Terusan masuk konteks dan tabel integrasi sebagai sumber read-only yang juga menyediakan sinyal kualitas struktural; batas tanggung jawab dan wilayah abu-abu dirujuk ke ADR 0023 | ADR 0023 K1–K3 | — | 1 ✔ 05/12/2026 |
 | A-05 | Produk dan platform | `product.md` 4 (feature index) | Calon fitur, **belum diberi ID**: adapter Terusan yang membaca data dan sinyal Data Governance; anomali nilai deret waktu (lonjakan, pergeseran level, pencilan antarwilayah); kesegaran terhadap frekuensi seri; trust signal per dataset atau seri. Celah periode, revisi, dan kualitas struktural **tidak** termasuk karena sudah dikerjakan Terusan (ADR 0023 K1, koreksi 04/12/2026). Diberi ID `F-L..` hanya bila lolos discovery dan aturan scope platform | ADR 0023 K1, K2, K4, ADR 0024 K3 | P-01, P-02 | 3 |
-| A-06 | Aturan agent | `AGENTS.md` 1, 3; `business-rules.md` | Definisi proyek di bagian 1 diselaraskan; aturan bagian 3 dikelompokkan per tingkat; kolom atau penanda tingkat (platform, modul, riset) ditambahkan per BR; teks BR-07 dibatasi ke modul dampak | ADR 0024 K1 | — | 1 |
+| A-06 | Aturan agent | `AGENTS.md` 1, 3; `business-rules.md` | Definisi proyek di bagian 1 diselaraskan; aturan bagian 3 dikelompokkan per tingkat; kolom atau penanda tingkat (platform, modul, riset) ditambahkan per BR; teks BR-07 dibatasi ke modul dampak | ADR 0024 K1 | — | 1 ✔ 05/12/2026 |
 | A-07 | Roadmap | `product.md` 5; `execution-plan.md` | Jalur ekosistem dimasukkan ke roadmap. Posisi F-L10 (konektor, sekarang R3) ditinjau untuk Terusan. Rencana eksekusi setelah G7 ditulis | ADR 0023 Konsekuensi | P-01, P-03 | 3 |
 | A-08 | Roadmap | `execution-plan.md` Phase 10–11 | **Diputuskan 04/12/2026 [K]:** Phase 10–11 dijalankan untuk persona P1 seperti rencana. Alasan: modul yang ada butuh data tabular berlabel, dan data itu tidak ditemukan di Silver Terusan (P-08), jadi persona ekosistem belum bisa dilayani modul sekarang. `execution-plan.md` tidak perlu diubah. Phase 9 (dokumen) dan G6 tidak terdampak | ADR 0022, matriks baris "Persona web UI" | — | 1 ✔ |
-| A-09 | Produk | `backlog/r1.md`; ADR 0016 K7 | **[F]** Draf Long-MVP ada di dokumen perencanaan awal (tab "Draft-1-Long-MVP"), padahal ADR 0016 K7 mencatatnya tidak tersedia. Bandingkan dengan backlog rekonstruksi dan catat perbedaannya sebagai revisi bertanggal, sesuai aturan K7 sendiri | ADR 0016 K7 | P-11 | 1 |
+| A-09 | Produk | `backlog/r1.md`; ADR 0016 K7 | **[F]** Draf Long-MVP ada di dokumen perencanaan awal (tab "Draft-1-Long-MVP"), padahal ADR 0016 K7 mencatatnya tidak tersedia. Bandingkan dengan backlog rekonstruksi dan catat perbedaannya sebagai revisi bertanggal, sesuai aturan K7 sendiri | ADR 0016 K7 | P-11 | 1 ✔ 05/12/2026 |
 | A-10 | Riset dan produk | `claims-register.md` | Tambahkan catatan bahwa klaim dikelompokkan per modul. Klaim mode *learned* tidak berlaku untuk modul lain atau data Terusan | ADR 0023 K4, ADR 0024 K4 | — | 3 |
-| A-11 | Aturan agent | `AGENTS.md` 3 | Tambahkan aturan: Ceteris tidak menghitung ulang kualitas struktural yang sudah dinilai Terusan, dan insight Ceteris bertumpu pada penilaiannya sendiri. Ditambahkan 04/12/2026 | ADR 0023 K1, K5 | — | 1 |
+| A-11 | Aturan agent | `AGENTS.md` 3 | Tambahkan aturan: Ceteris tidak menghitung ulang kualitas struktural yang sudah dinilai Terusan, dan insight Ceteris bertumpu pada penilaiannya sendiri. Ditambahkan 04/12/2026 | ADR 0023 K1, K5 | — | 1 ✔ 05/12/2026 |
 
 ## Pertanyaan terbuka
 

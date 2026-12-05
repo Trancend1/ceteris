@@ -5,6 +5,15 @@ Dokumen ini adalah satu-satunya sumber untuk aturan yang menentukan **angka dan 
 - Istilah: [domain/glossary.md](domain/glossary.md) · Fitur yang memakai aturan: [product.md](product.md#4-feature-index) · Komponen yang menjalankannya: [architecture.md](architecture.md)
 - Penanda status: **[F]** fakta terverifikasi · **[K]** keputusan desain (bisa berubah lewat proses perubahan) · **[T]** terbuka, belum diputuskan. Aturan tanpa penanda berstatus **[K]**.
 - Setiap aturan punya kolom **Verifikasi**: uji otomatis atau pemeriksaan yang membuktikan aturan itu dipatuhi.
+- **Tingkat berlaku** ([ADR 0024](decisions/0024-batasan-riset-sebagai-batasan-modul.md) K1, ditambahkan 05/12/2026). Penomoran dan isi aturan tidak berubah karena penandaan ini.
+
+  | Tingkat | Berlaku untuk | Aturan |
+  | --- | --- | --- |
+  | **Platform** | Semua modul Ceteris | BR-64, BR-65 (bagian 7); BR-70–BR-73 (bagian 8) |
+  | **Modul dampak** | Mesin estimasi ΔAUC mode *learned* dan turunannya (status, potensi pemulihan, gate) | BR-01–BR-07; BR-10–BR-17; BR-20–BR-24; BR-30–BR-35; BR-40–BR-45; BR-50–BR-54; BR-60–BR-63 |
+  | **Riset** | Eksperimen, epoch, dan skripsi | BR-80–BR-86 (bagian 9) |
+
+  Modul penilaian baru, misalnya anomali nilai deret waktu, membawa aturannya sendiri dan tidak terikat aturan modul dampak.
 
 ## 1. Ukuran dasar
 
@@ -16,7 +25,7 @@ Dokumen ini adalah satu-satunya sumber untuk aturan yang menentukan **angka dan 
 | BR-04 | **Noise floor terukur** (riset) berasal dari selisih AUC dua model versi bersih dengan seed berbeda. **Noise floor estimasi** (scan) berasal dari variasi AUC probe antar-seed pada data kotor, karena pengguna tidak punya versi bersih. | Tabel perbandingan keduanya (eksperimen E3, hipotesis H5) |
 | BR-05 | **Ambang kerugian material** `T = max(0,01; noise floor)`. Saat scan, noise floor yang dipakai adalah noise floor estimasi. | Uji unit dengan contoh 2 |
 | BR-06 | Setiap angka ΔAUC yang ditampilkan disertai **kalimat kondisi**: "dibanding model yang dilatih pada versi bersih dan dievaluasi pada data bersih". | Contract test: field `condition` wajib ada di `ScanReport` |
-| BR-07 | Satu metrik untuk riset dan produk: ΔAUC. ΔF1 tidak dipakai. | Pencarian kode: tidak ada field `delta_f1` |
+| BR-07 | Satu metrik untuk riset dan modul dampak: ΔAUC. ΔF1 tidak dipakai. Aturan ini tidak mengikat modul penilaian lain ([ADR 0024](decisions/0024-batasan-riset-sebagai-batasan-modul.md), revisi 05/12/2026). | Pencarian kode: tidak ada field `delta_f1` |
 
 **[K]** Noise floor adalah rata-rata |selisih AUC| antar-pasangan seed. Noise floor terukur memakai 10 seed model versi bersih; noise floor estimasi memakai 5 seed probe tetap. Statistik ini stabil terhadap jumlah seed, sehingga kedua nilai sebanding. Keputusan pemilik repo 12/11/2026 berdasarkan pilot E0 ([ADR 0011](decisions/0011-phase-3-dan-gate-g2.md) G2-1). **[K]** Bila H5 gagal menurut kriteria rencana analisis G2, `T` tetap 0,01 dan noise floor estimasi hanya informatif; BR-05 diubah lewat revisi dokumen ini pada saat itu ([ADR 0006](decisions/0006-kerangka-pengujian-rq2b-dan-h5.md)).
 

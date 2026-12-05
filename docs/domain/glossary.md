@@ -8,7 +8,14 @@ Istilah teknis berbahasa Inggris dipertahankan bila itu bentuk yang dipakai di k
 
 | Istilah | Definisi | Aturan |
 | --- | --- | --- |
-| **Data quality intelligence** | Kategori produk Ceteris. "Intelligence" berarti tahu temuan mana yang penting, bukan menemukan lebih banyak hal yang kotor. | — |
+| **Data intelligence** | Identitas platform Ceteris: lapisan yang membaca data dari sumbernya, termasuk data lake seperti Terusan, tanpa mengubahnya, lalu menghasilkan penilaian yang bisa ditindaklanjuti: apa kondisi data ini, apa yang janggal, seberapa penting, dan seberapa yakin penilaian itu ([ADR 0022](../decisions/0022-identitas-platform-dan-empat-domain.md) K4). | — |
+| **Data quality intelligence** | Nama kategori lama di dokumen awal. Sekarang dibaca sebagai bagian dari data intelligence yang berpusat pada dampak: tahu temuan mana yang penting, bukan menemukan lebih banyak hal yang kotor. | — |
+| **Modul** | Satu kapabilitas penilaian Ceteris dengan aturan, kontrak, dan buktinya sendiri. Modul pertama adalah mesin dampak mode learned. Batasan riset hanya mengikat modul yang ia validasi ([ADR 0024](../decisions/0024-batasan-riset-sebagai-batasan-modul.md)). | — |
+| **Tingkat batasan** (platform, modul dampak, riset) | Cakupan berlakunya sebuah aturan: semua modul, mesin estimasi ΔAUC dan turunannya, atau eksperimen dan skripsi. Pemetaannya ada di kepala [business-rules.md](../business-rules.md). | BR-07, BR-64 |
+| **Terusan** | Data lake ekosistem data CSIS (terusan.csis.or.id) berisi data publik Indonesia dengan provenance. Ceteris membacanya lewat API `/v1` dengan akun layanan read-only dan tidak pernah menulis ke sana ([ADR 0023](../decisions/0023-batas-terusan-dan-ceteris.md)). | BR-70 |
+| **Data lake** | Gudang data yang menyimpan berkas asli dan hasil normalisasinya, lalu menyajikannya ke alat lain. Di ekosistem CSIS perannya dipegang Terusan; Ceteris bukan data lake dan tidak memegang salinannya. | — |
+| **Kualitas struktural** | Kualitas bentuk data: kelengkapan nilai, pemetaan wilayah, kosakata dan satuan, deduplikasi antar-sumber, lineage, versi parser, revisi angka, dan celah periode. Untuk data Terusan, dinilai oleh Terusan sendiri. | — |
+| **Sinyal kualitas** | Hasil penilaian kualitas struktural yang dibuat sistem lain, terutama Terusan, dan dibaca Ceteris sebagai masukan tanpa dihitung ulang ([ADR 0023](../decisions/0023-batas-terusan-dan-ceteris.md) K1). | — |
 | **Estimasi dampak** | Taksiran kerugian yang disebabkan kekotoran data pada hasil yang dipakai orang (model, metrik, biaya), selalu disertai ukuran keyakinan. Inti produk. | — |
 | **Ceteris paribus** | "Hal lain dianggap sama". Estimasi dampak membandingkan data kotor dengan versi bersihnya, dengan learner, split, dan evaluasi yang sama. | BR-01 |
 | **Source-faithful advisory** | Prinsip: menandai, mengukur, mengarantina; tidak mengimputasi atau memperbaiki data secara diam-diam. | BR-70 |
@@ -82,7 +89,7 @@ Istilah teknis berbahasa Inggris dipertahankan bila itu bentuk yang dipakai di k
 | **Quarantine** | Menahan tabel atau baris bermasalah tanpa mengubah isinya. | BR-53 |
 | **Simulator what-if** | Estimasi atas profil yang diubah secara hipotetis; berlabel "simulasi". | BR-44 |
 | **`ScanReport`** | Kontrak JSON berversi untuk hasil scan; sama di CLI dan API. | BR-60 |
-| **Trust signal** | Status dan estimasi dampak terkini per tabel, untuk konsumen data. | — |
+| **Trust signal** | Ringkasan penilaian terkini per tabel, dataset, atau seri untuk konsumen data: status dan estimasi dampak bila modul dampak berlaku, dan untuk data Terusan gabungan sinyal kualitas dengan penilaian Ceteris ([ADR 0023](../decisions/0023-batas-terusan-dan-ceteris.md) K1). | — |
 | **Health score** | Roll-up estimasi dampak per tabel; bukan jumlah rule gagal. | — |
 | **Register klaim** | Daftar klaim produk beserta bukti yang dibutuhkan dan gerbang setelah klaim itu boleh tampil. | BR-64 |
 
