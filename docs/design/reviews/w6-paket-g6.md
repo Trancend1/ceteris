@@ -52,7 +52,7 @@
 
 **Risiko yang diketahui:**
 
-1. Persetujuan A-08 (persona ekosistem, ADR 0022–0025) harus diambil sebelum Phase 10. Risiko ini tercatat di `phase-9-plan.md` bagian 8.
+1. Persona ekosistem (ADR 0022–0025) tidak menahan Phase 10: A-08 sudah diputuskan 04/12/2026, sehingga Phase 10–11 tetap untuk P1 (ADR 0025).
 2. Kontras `Badge` dan `Alert` destructive, serta garis putus-putus `outline`, baru dapat diukur pada kode. Keduanya dicatat sebagai kriteria terima Phase 10 (`ui-design.md` bagian 7).
 3. Kode `unreadable` di worker untuk CSV yang tidak terbaca masih *carry-forward* (W5-K4). Sampai kode itu ada, UI memetakan galat `internal` dari pembacaan CSV ke teks "berkas tidak dapat dibaca".
 4. Peninjau W5 masing-masing membuka 8–17 *frame*, tidak seluruhnya. *Frame* `01-unggah--dataset-ada` dan revisi 04 dibuat setelah W5 dan baru diperiksa oleh agent penyusun.
