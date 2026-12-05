@@ -1,6 +1,6 @@
 # ADR 0028: Penambahan non-merusak `/v1` dan sesi web untuk UI R1
 
-- **Status:** Diterima **[K]** (keputusan pemilik repo D-1 sampai D-4, 05/12/2026). Implementasi di Phase 10–11.
+- **Status:** Diterima **[K]** (keputusan pemilik repo D-1 sampai D-4, 05/12/2026). Implementasi di Phase 10–11. Daftar dan detail dataset diimplementasikan 05/12/2026 (`server/ceteris_server/api.py`, `tests/test_server_phase10.py`, snapshot `openapi_v1.json`) **[F]**.
 - **Tanggal:** 05/12/2026
 - **Rilis terdampak:** R1, Sprint D (Phase 10–11)
 - **Rujukan:** [ADR 0026](0026-keputusan-desain-phase-9.md) K1, K2; [docs/design/ui-design.md](../design/ui-design.md) bagian 1 (K-12 sampai K-15), 3.2, 4.2, 4.4, 4.5, 4.6; [reviews/w4-kesesuaian.md](../design/reviews/w4-kesesuaian.md) W4-07; [reviews/w5-tinjauan.md](../design/reviews/w5-tinjauan.md) W5-K1, W5-K2, W5-K3, W5-K7; AC-10; BR-60, BR-65
@@ -30,8 +30,8 @@
 
    | Endpoint | Bentuk | Aturan |
    | --- | --- | --- |
-   | `GET /v1/datasets` | Daftar `DatasetOut` ditambah `last_scan_at` | Hanya dataset yang punya minimal satu scan; urut `last_scan_at` menurun; terlihat oleh semua akun di instans self-host; pagination sama dengan pola `/v1` yang ada |
-   | `GET /v1/datasets/{id}` | `DatasetOut` ditambah `last_scan_at` | 404 `not_found` bila tidak ada |
+   | `GET /v1/datasets` | Daftar `DatasetOut` ditambah `last_scan_at` | Hanya dataset yang punya minimal satu scan; urut `last_scan_at` menurun; terlihat oleh semua akun di instans self-host; tanpa pagination, seperti daftar `/v1` lain (`GET /v1/tokens`) |
+   | `GET /v1/datasets/{id}` | `DatasetOut` ditambah `last_scan_at` | 404 `not_found` bila tidak ada atau dihapus; `last_scan_at` kosong bila dataset belum punya scan |
    | `POST /v1/scans/{id}/feedback` | Badan `{"changed_decision": true\|false}` | Idempoten per (pengguna, scan): jawaban kedua mengganti yang pertama. 409 `not_ready` bila scan belum `done` |
    | `GET /v1/scans/{id}/feedback` | `{"changed_decision": bool, "answered_at": datetime}` milik pengguna saat ini | 404 `not_found` bila belum dijawab. UI memakainya untuk menyembunyikan tombol |
 

@@ -5,7 +5,8 @@ menyajikan hasil. API tidak menghitung profil atau estimasi (tabel kontainer arc
 Semua galat berbentuk `{"error": {"code", "message", "details"}}`. Alias endpoint draf awal tidak
 ada (ADR 0016 K6). Semua endpoint kecuali `GET /v1/health` dan `POST /v1/auth/login` butuh token
 bearer (US8.1, ADR 0020). Histori dan perbandingan antar-scan: `GET /v1/datasets/{id}/scans`
-(US2.1, BR-61, BR-62).
+(US2.1, BR-61, BR-62). Daftar dan detail dataset untuk web UI R1 adalah penambahan non-merusak
+(ADR 0028 K4): cakupan instans, hanya dataset yang punya scan, urut scan terakhir.
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import func, select
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from ceteris.scan import SCHEMA_VERSION, ScanReport
@@ -58,6 +60,14 @@ class DatasetOut(BaseModel):
     name: str
     target: str
     created_at: datetime
+
+
+class DatasetSummary(DatasetOut):
+    """Dataset beserta waktu scan terakhirnya (ADR 0028 K4)."""
+
+    last_scan_at: datetime | None = Field(
+        description="`created_at` scan terbaru yang belum dihapus; kosong bila belum ada scan"
+    )
 
 
 class ScanOut(BaseModel):
@@ -259,6 +269,20 @@ def create_app(context: ServerContext | None = None) -> FastAPI:
             token.revoked_at = now()
         return Response(status_code=204)
 
+    @v1.get("/datasets", response_model=list[DatasetSummary])
+    def list_datasets() -> list[DatasetSummary]:
+        """ADR 0028 K4: semua dataset di instans yang punya minimal satu scan, scan terbaru dulu."""
+        with ctx.db.session() as session:
+            return _dataset_summaries(session)
+
+    @v1.get("/datasets/{dataset_id}", response_model=DatasetSummary)
+    def get_dataset(dataset_id: str) -> DatasetSummary:
+        with ctx.db.session() as session:
+            found = _dataset_summaries(session, dataset_id)
+            if not found:
+                raise ApiError(404, "not_found", f"dataset {dataset_id} tidak ada")
+            return found[0]
+
     @v1.get("/datasets/{dataset_id}/scans", response_model=DatasetHistory)
     def history(dataset_id: str) -> DatasetHistory:
         with ctx.db.session() as session:
@@ -363,6 +387,35 @@ async def _read_limited(file: UploadFile, limit: int) -> bytes:
 def _dataset(session: Any, dataset_id: str) -> Dataset | None:
     row = session.get(Dataset, dataset_id)
     return None if row is None or row.deleted_at is not None else row
+
+
+def _dataset_summaries(session: Any, dataset_id: str | None = None) -> list[DatasetSummary]:
+    """Tanpa `dataset_id`: dataset bersama scan. Dengan `dataset_id`: satu dataset, boleh kosong."""
+    last_scan = (
+        select(Scan.dataset_id, func.max(Scan.created_at).label("last_scan_at"))
+        .where(Scan.deleted_at.is_(None))
+        .group_by(Scan.dataset_id)
+        .subquery()
+    )
+    query = select(Dataset, last_scan.c.last_scan_at).where(Dataset.deleted_at.is_(None))
+    if dataset_id is None:
+        query = query.join(last_scan, last_scan.c.dataset_id == Dataset.id).order_by(
+            last_scan.c.last_scan_at.desc(), Dataset.id.desc()
+        )
+    else:
+        query = query.outerjoin(last_scan, last_scan.c.dataset_id == Dataset.id).where(
+            Dataset.id == dataset_id
+        )
+    return [
+        DatasetSummary(
+            id=row.id,
+            name=row.name,
+            target=row.target,
+            created_at=row.created_at,
+            last_scan_at=last_scan_at,
+        )
+        for row, last_scan_at in session.execute(query)
+    ]
 
 
 def _live_scan(session: Any, scan_id: str) -> Scan:

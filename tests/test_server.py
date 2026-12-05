@@ -296,6 +296,7 @@ def test_report_contract_matches_the_frozen_schema(small_pilot: SmallPilot, tmp_
         "/v1/tokens",
         "/v1/tokens/{token_id}",
         "/v1/datasets",
+        "/v1/datasets/{dataset_id}",  # ADR 0028 K4, penambahan non-merusak
         "/v1/datasets/{dataset_id}/scans",
         "/v1/scans",
         "/v1/scans/{scan_id}",
