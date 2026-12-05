@@ -43,8 +43,10 @@ jobs:
           uv export --frozen --all-extras --no-dev --no-emit-project --format requirements-txt > requirements.txt
           uvx pip-audit --strict --disable-pip -r requirements.txt
       - name: Lisensi dependensi (tolak GPL/AGPL, ADR 0016 K3)
+        # Dikunci ke 5.5.5: sejak 6.0.0 `--from=mixed` ikut memuat teks lisensi penuh, sehingga
+        # `--partial-match` tersandung pemberitahuan pustaka yang dibundel wheel scipy (BSD-3-Clause).
         run: >
-          uv run --with pip-licenses pip-licenses --partial-match
+          uv run --with pip-licenses==5.5.5 pip-licenses --partial-match
           --fail-on "GNU General Public License;GNU Affero General Public License;AGPL"
 
   image:
