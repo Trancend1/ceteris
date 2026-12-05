@@ -101,6 +101,7 @@ Ukuran pendukung H1a, dilaporkan tanpa uji: RMSE, bias, Spearman prediksi vs akt
 | 14/11/2026 | Bagian 10 ditambahkan: protokol analisis eksploratif X1 (conformal ternormalisasi) setelah H3 gagal di E1 ([ADR 0012](decisions/0012-phase-4-dan-gate-g3.md)). Ditulis sebelum X1 dijalankan; bagian 1–8 dan verdict H1–H5 tidak berubah |
 | 14/11/2026 | Jadwal X1 dipindah dari Phase 5 ke epoch 1 dan validasinya memakai dataset holdout ([ADR 0013](decisions/0013-epoch-eksperimen-dan-pelestarian.md)). X1 belum dijalankan; metodenya tidak berubah. Rencana ini menjadi rencana analisis epoch 0 |
 | 14/11/2026 | Bagian 11 ditambahkan: operasionalisasi RQ4 (E4) dan uji konsistensi jalur akhir (BR-16) yang di bagian 4 hanya disebut ukurannya ([ADR 0014](decisions/0014-phase-5-e4-dan-holdout.md)). Ditulis sebelum data CleanML diunduh; ukuran dan kriteria bagian 4 tidak berubah |
+| 17/11/2026 | Rencana analisis epoch 1 (v2) ditulis di berkas terpisah, [analysis-plan-epoch-1.md](analysis-plan-epoch-1.md), agar rencana epoch 0 ini tetap utuh. Isi bagian 1–11 tidak berubah |
 
 ## 10. Analisis eksploratif setelah pembekuan
 
