@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="1771.5000000000002" viewBox="0 0 390 1771.5000000000002" role="img" aria-labelledby="t-05-ekspor-html--390">
+<title id="t-05-ekspor-html--390">Wireframe 05 Ekspor HTML: berkas ekspor</title>
+<rect width="390" height="1771.5000000000002" fill="#fff"/>
+<rect x="0" y="0" width="390" height="40" fill="#fff"/><text x="16" y="25" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="12" fill="#3b5bdb">05-ekspor-html--390 · 390 px · wireframe low-fi · angka ilustrasi</text><line x1="0" y1="40" x2="390" y2="40" stroke="#3b5bdb" stroke-width="1"/>
+<g transform="translate(0 40)">
+<text x="16.0" y="20.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">ceteris-scn_7f3a9c21.html · lang=id · CSS ditanam · tanpa JS/font/jaringan · terang · @media print</text>
+<text x="16.0" y="72.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="26" font-weight="600" fill="#18181b" text-anchor="start">pelanggan_2026</text>
+<text x="16.0" y="98.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">Scan scn_7f3a9c21 · 05/12/2026 14.05 · model</text>
+<text x="16.0" y="116.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">1.1.0</text>
+<rect x="16.0" y="124.0" width="358.0" height="95.7" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<circle cx="40.0" cy="150.0" r="6.8" fill="none" stroke="#18181b" stroke-width="1.5"/>
+<path d="M40.0 149.5 V153.5 M40.0 147.0 V147.2" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="58.0" y="155.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="600" fill="#18181b" text-anchor="start">Eksperimental</text>
+<text x="58.0" y="176.6" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">interval dan status belum dibuka sebagai</text>
+<text x="58.0" y="195.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">klaim (KL-02, KL-04).</text>
+<text x="366.0" y="119.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="end">Alert / pita eksperimental · model.experimental (BR-35)</text>
+<text x="16.0" y="255.7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#18181b" text-anchor="start">ΔAUC</text>
+<text x="16.0" y="275.7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#18181b" text-anchor="start">+0,023 interval 90% [+0,012; +0,041]. ΔAUC</text>
+<text x="16.0" y="294.6" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#18181b" text-anchor="start">dibanding model yang dilatih pada versi bersih</text>
+<text x="16.0" y="313.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#18181b" text-anchor="start">dan dievaluasi pada data bersih.</text>
+<text x="16.0" y="358.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#18181b" text-anchor="start">Status</text>
+<text x="16.0" y="378.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#18181b" text-anchor="start">Material: seluruh interval 90% berada di atas</text>
+<text x="16.0" y="397.1" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#18181b" text-anchor="start">ambang T.</text>
+<text x="16.0" y="441.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#18181b" text-anchor="start">Ambang T</text>
+<text x="16.0" y="461.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#18181b" text-anchor="start">0,010 (noise floor estimasi 0,006)</text>
+<text x="16.0" y="506.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#18181b" text-anchor="start">Flag OOD</text>
+<text x="16.0" y="526.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#18181b" text-anchor="start">Tanpa flag OOD (skor di bawah ambang p95 korpus);</text>
+<text x="16.0" y="545.6" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#18181b" text-anchor="start">interval tetap eksperimental.</text>
+<text x="374.0" y="570.5" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="end">empat nilai kartu 03 sebagai teks · kalimat kondisi di baris ΔAUC · break-inside: avoid</text>
+<rect x="16.0" y="584.5" width="358.0" height="200.0" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="24.0" y="600.5" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">CeterisChart / G1 · custom series + markLine · aria (deskripsi Indonesia) · lineStyle dashed</text>
+<line x1="56.0" y1="744.5" x2="334.0" y2="744.5" stroke="#71717a" stroke-width="1"/>
+<line x1="56.0" y1="744.5" x2="56.0" y2="749.5" stroke="#71717a" stroke-width="1"/>
+<text x="56.0" y="764.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#71717a" text-anchor="middle">−0,010</text>
+<line x1="101.6" y1="744.5" x2="101.6" y2="749.5" stroke="#71717a" stroke-width="1"/>
+<text x="101.6" y="764.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#71717a" text-anchor="middle">0</text>
+<line x1="147.1" y1="744.5" x2="147.1" y2="749.5" stroke="#71717a" stroke-width="1"/>
+<text x="147.1" y="764.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#71717a" text-anchor="middle">+0,010</text>
+<line x1="192.7" y1="744.5" x2="192.7" y2="749.5" stroke="#71717a" stroke-width="1"/>
+<text x="192.7" y="764.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#71717a" text-anchor="middle">+0,020</text>
+<line x1="238.3" y1="744.5" x2="238.3" y2="749.5" stroke="#71717a" stroke-width="1"/>
+<text x="238.3" y="764.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#71717a" text-anchor="middle">+0,030</text>
+<line x1="283.9" y1="744.5" x2="283.9" y2="749.5" stroke="#71717a" stroke-width="1"/>
+<text x="283.9" y="764.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#71717a" text-anchor="middle">+0,040</text>
+<line x1="329.4" y1="744.5" x2="329.4" y2="749.5" stroke="#71717a" stroke-width="1"/>
+<text x="329.4" y="764.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#71717a" text-anchor="middle">+0,050</text>
+<text x="334.0" y="778.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="600" fill="#71717a" text-anchor="end">ΔAUC</text>
+<line x1="101.6" y1="614.5" x2="101.6" y2="744.5" stroke="#d4d4d8" stroke-width="1"/>
+<line x1="147.1" y1="612.5" x2="147.1" y2="744.5" stroke="#18181b" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="153.1" y="624.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#18181b" text-anchor="start">T = 0,010</text>
+<line x1="156.3" y1="676.5" x2="288.4" y2="676.5" stroke="#18181b" stroke-width="3"/>
+<line x1="156.3" y1="667.5" x2="156.3" y2="685.5" stroke="#18181b" stroke-width="2"/>
+<line x1="288.4" y1="667.5" x2="288.4" y2="685.5" stroke="#18181b" stroke-width="2"/>
+<circle cx="206.4" cy="676.5" r="6" fill="#18181b" stroke="#18181b" stroke-width="1.5"/>
+<text x="216.4" y="664.5" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">estimate.delta</text>
+<text x="156.3" y="704.5" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">estimate.interval_90</text>
+<text x="374.0" y="798.5" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="end">G1: ECharts SSR → SVG inline, role=img + title/desc (K-9)</text>
+<text x="16.0" y="830.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="600" fill="#18181b" text-anchor="start">Temuan</text>
+<text x="16.0" y="860.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">Urutan menurut potensi pemulihan ideal</text>
+<text x="16.0" y="879.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">(eksploratif, KL-06).</text>
+<rect x="16.0" y="898.5" width="358.0" height="112.0" rx="12" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="32.0" y="926.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="600" fill="#18181b" text-anchor="start">Missing</text>
+<rect x="291.6" y="910.5" width="66.4" height="22.0" rx="11" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="299.6" y="925.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#18181b" text-anchor="start">Diamati</text>
+<text x="32.0" y="958.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">Baris terdampak</text>
+<text x="358.0" y="958.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="500" fill="#18181b" text-anchor="end">12,4%</text>
+<text x="32.0" y="986.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">Potensi pemulihan ideal</text>
+<text x="358.0" y="986.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="500" fill="#18181b" text-anchor="end">hingga 0,012</text>
+<rect x="16.0" y="1022.5" width="358.0" height="112.0" rx="12" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="32.0" y="1050.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="600" fill="#18181b" text-anchor="start">Label noise</text>
+<rect x="270.0" y="1034.5" width="88.0" height="22.0" rx="11" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="278.0" y="1049.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#18181b" text-anchor="start">Diestimasi</text>
+<text x="32.0" y="1082.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">Baris terdampak</text>
+<text x="358.0" y="1082.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="500" fill="#18181b" text-anchor="end">8,1%</text>
+<text x="32.0" y="1110.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">Potensi pemulihan ideal</text>
+<text x="358.0" y="1110.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="500" fill="#18181b" text-anchor="end">hingga 0,006</text>
+<rect x="16.0" y="1146.5" width="358.0" height="112.0" rx="12" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="32.0" y="1174.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="600" fill="#18181b" text-anchor="start">Duplikat eksak</text>
+<rect x="291.6" y="1158.5" width="66.4" height="22.0" rx="11" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="299.6" y="1173.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#18181b" text-anchor="start">Diamati</text>
+<text x="32.0" y="1206.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">Baris terdampak</text>
+<text x="358.0" y="1206.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="500" fill="#18181b" text-anchor="end">3,0%</text>
+<text x="32.0" y="1234.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">Potensi pemulihan ideal</text>
+<text x="358.0" y="1234.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="end">—¹</text>
+<text x="16.0" y="892.5" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">ul &gt; kartu (dl/dt/dd) &lt; 768 px · urutan API, tanpa total</text>
+<text x="16.0" y="1292.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">¹ Potensi pemulihan ideal tidak ditampilkan (BR-45).</text>
+<text x="16.0" y="1340.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="600" fill="#18181b" text-anchor="start">Peringatan input</text>
+<text x="16.0" y="1364.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#18181b" text-anchor="start">• Kolom dikeluarkan karena terdeteksi sebagai</text>
+<text x="16.0" y="1383.3" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#18181b" text-anchor="start">kolom ID: id_pelanggan</text>
+<text x="16.0" y="1416.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#18181b" text-anchor="start">• Baris tanpa nilai target dikeluarkan dari scan:</text>
+<text x="16.0" y="1435.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#18181b" text-anchor="start">214</text>
+<text x="16.0" y="1467.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#18181b" text-anchor="start">• Kolom tanggal diubah menjadi jumlah hari:</text>
+<text x="16.0" y="1486.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#18181b" text-anchor="start">tgl_daftar</text>
+<text x="16.0" y="1539.6" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="600" fill="#18181b" text-anchor="start">Keterangan model</text>
+<text x="16.0" y="1563.6" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">Versi model 1.1.0 · skema profil 1.0 · skema</text>
+<text x="16.0" y="1582.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">laporan 1.0 · eksperimental</text>
+<line x1="16.0" y1="1617.3" x2="374.0" y2="1617.3" stroke="#d4d4d8" stroke-width="1"/>
+<text x="16.0" y="1639.3" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">Semua ΔAUC di berkas ini: dibanding model yang</text>
+<text x="16.0" y="1656.7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">dilatih pada versi bersih dan dievaluasi pada data</text>
+<text x="16.0" y="1674.1" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">bersih. Diekspor 05/12/2026 14.20 (UTC+7).</text>
+<text x="16.0" y="1701.5" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">catatan kaki: kalimat kondisi (BR-06) + waktu ekspor · tanpa pertanyaan satu klik</text>
+</g>
+</svg>

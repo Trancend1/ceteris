@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="940" viewBox="0 0 1440 940" role="img" aria-labelledby="t-02-status-scan--jaringan-putus">
+<title id="t-02-status-scan--jaringan-putus">Wireframe 02 Status scan: jaringan-putus</title>
+<rect width="1440" height="940" fill="#fff"/>
+<rect x="0" y="0" width="1440" height="40" fill="#fff"/><text x="16" y="25" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="12" fill="#3b5bdb">02-status-scan--jaringan-putus · 1440 px · wireframe low-fi · angka ilustrasi</text><line x1="0" y1="40" x2="1440" y2="40" stroke="#3b5bdb" stroke-width="1"/>
+<g transform="translate(0 40)">
+<rect x="0.0" y="0.0" width="1440.0" height="900.0" rx="0" fill="#f4f4f5" stroke="#f4f4f5" stroke-width="1"/>
+<path d="M26.0 783.0 H31.0 Q32.0 783.0 32.0 784.5 V794.0 Q32.0 792.5 30.5 792.5 H26.0 Z M38.0 783.0 H33.0 Q32.0 783.0 32.0 784.5 M38.0 783.0 V792.5 H33.5 Q32.0 792.5 32.0 794.0" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="48.0" y="793.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#71717a" text-anchor="start">Dokumentasi</text>
+<text x="16.0" y="770.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">NavSecondary</text>
+<line x1="16.0" y1="816.0" x2="240.0" y2="816.0" stroke="#d4d4d8" stroke-width="1"/>
+<circle cx="36.0" cy="850.0" r="16" fill="#e4e4e7" stroke="#d4d4d8" stroke-width="1"/>
+<text x="36.0" y="855.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="600" fill="#18181b" text-anchor="middle">A</text>
+<text x="60.0" y="855.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="500" fill="#18181b" text-anchor="start">analis@contoh.id</text>
+<circle cx="220.0" cy="850.0" r="0.9" fill="#18181b" stroke="#18181b" stroke-width="1"/>
+<circle cx="224.0" cy="850.0" r="0.9" fill="#18181b" stroke="#18181b" stroke-width="1"/>
+<circle cx="228.0" cy="850.0" r="0.9" fill="#18181b" stroke="#18181b" stroke-width="1"/>
+<text x="16.0" y="810.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">NavUser: GET /v1/me · menu Tema, Keluar</text>
+<rect x="256.0" y="8.0" width="1176.0" height="884.0" rx="12" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="16.0" y="14.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">Sidebar variant=inset (dashboard-01)</text>
+<rect x="16.0" y="24.0" width="28.0" height="28.0" rx="7" fill="#18181b" stroke="#18181b" stroke-width="1"/>
+<ellipse cx="30.0" cy="33.5" rx="6.0" ry="2.0" fill="none" stroke="#fff" stroke-width="1.5"/>
+<path d="M24.0 33.5 V42.5 Q30.0 46.0 36.0 42.5 V33.5 M24.0 38.0 Q30.0 41.5 36.0 38.0" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="54.0" y="43.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="600" fill="#18181b" text-anchor="start">Ceteris</text>
+<rect x="16.0" y="72.0" width="224.0" height="36.0" rx="6" fill="#18181b" stroke="#18181b" stroke-width="1"/>
+<path d="M89.72 85.0 V95.0 M84.72 90.0 H94.72" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="139.0" y="94.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="500" fill="#fff" text-anchor="middle">Scan baru</text>
+<path d="M29.0 132.0 H38.0 M29.0 136.0 H38.0 M29.0 140.0 H38.0 M26.0 132.0 V132.1 M26.0 136.0 V136.1 M26.0 140.0 V140.1" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="48.0" y="141.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#18181b" text-anchor="start">Daftar scan</text>
+<text x="16.0" y="186.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">NavMain: Scan baru · Daftar scan</text>
+<rect x="277.5" y="30.0" width="13.0" height="12.0" rx="2" fill="none" stroke="#18181b" stroke-width="1.5"/>
+<path d="M282.0 30.0 V42.0" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="304.0" y1="24.0" x2="304.0" y2="48.0" stroke="#d4d4d8" stroke-width="1"/>
+<text x="318.0" y="42.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="600" fill="#18181b" text-anchor="start">Scan scn_7f3a9c21</text>
+<line x1="256.0" y1="64.0" x2="1432.0" y2="64.0" stroke="#d4d4d8" stroke-width="1"/>
+<text x="318.0" y="60.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">SiteHeader: SidebarTrigger · Separator · judul · aksi</text>
+<rect x="280.0" y="88.0" width="1128.0" height="52.0" rx="8" fill="#fff" stroke="#18181b" stroke-width="1.5"/>
+<path d="M298.0 108.0 L310.0 120.0 M301.0 115.5 Q304.0 113.0 307.0 115.5 M298.0 112.5 Q304.0 107.5 310.0 112.5 M304.0 118.8 V119.0" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="322.0" y="119.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="600" fill="#18181b" text-anchor="start">Tidak dapat menghubungi server Ceteris.</text>
+<text x="1400.0" y="83.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="end">Alert · setelah 3 gagal berturut-turut; polling lanjut tiap 10 detik</text>
+<rect x="280.0" y="148.0" width="102.6" height="36.0" rx="6" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="331.3" y="170.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="500" fill="#18181b" text-anchor="middle">Coba lagi</text>
+<rect x="280.0" y="200.0" width="1128.0" height="132.0" rx="12" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="282.0" y="194.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">Card · ringkasan scan · aria-live=polite hanya pada label status</text>
+<text x="304.0" y="236.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="600" fill="#18181b" text-anchor="start">Status scan</text>
+<rect x="421.6" y="220.0" width="89.6" height="22.0" rx="11" fill="#f4f4f5" stroke="#f4f4f5" stroke-width="1"/>
+<circle cx="435.6" cy="231.0" r="5.25" fill="none" stroke="#e4e4e7" stroke-width="2"/>
+<path d="M435.6 225.75 A5.25 5.25 0 0 1 440.85 231.0" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="445.6" y="235.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#18181b" text-anchor="start">Berjalan</text>
+<text x="519.2" y="235.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">Badge · ScanOut.status</text>
+<text x="304.0" y="264.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#71717a" text-anchor="start">ID scan</text>
+<text x="304.0" y="282.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="13" font-weight="400" fill="#18181b" text-anchor="start">scn_7f3a9c21</text>
+<text x="500.0" y="264.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#71717a" text-anchor="start">Dibuat</text>
+<text x="500.0" y="282.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#18181b" text-anchor="start">05/12/2026 14.05</text>
+<text x="304.0" y="300.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">ScanOut.id · ScanOut.created_at</text>
+<circle cx="312.0" cy="314.0" r="6.0" fill="none" stroke="#e4e4e7" stroke-width="2"/>
+<path d="M312.0 308.0 A6.0 6.0 0 0 1 318.0 314.0" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="328.0" y="318.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="500" fill="#18181b" text-anchor="start">Sedang dipindai · 1 menit 42 detik</text>
+<text x="1384.0" y="318.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="end">Spinner · sejak ScanOut.started_at (tanpa Progress palsu)</text>
+<rect x="280.0" y="368.0" width="270.0" height="120.0" rx="12" fill="#e4e4e7" stroke="#e4e4e7" stroke-width="1"/>
+<rect x="566.0" y="368.0" width="270.0" height="120.0" rx="12" fill="#e4e4e7" stroke="#e4e4e7" stroke-width="1"/>
+<rect x="852.0" y="368.0" width="270.0" height="120.0" rx="12" fill="#e4e4e7" stroke="#e4e4e7" stroke-width="1"/>
+<rect x="1138.0" y="368.0" width="270.0" height="120.0" rx="12" fill="#e4e4e7" stroke="#e4e4e7" stroke-width="1"/>
+<rect x="280.0" y="504.0" width="1128.0" height="180.0" rx="12" fill="#e4e4e7" stroke="#e4e4e7" stroke-width="1"/>
+<rect x="280.0" y="700.0" width="451.2" height="32.0" rx="6" fill="#e4e4e7" stroke="#e4e4e7" stroke-width="1"/>
+<rect x="280.0" y="744.0" width="1128.0" height="160.0" rx="12" fill="#e4e4e7" stroke="#e4e4e7" stroke-width="1"/>
+<text x="280.0" y="362.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">Skeleton · bayangan tata letak laporan</text>
+<text x="1408.0" y="358.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="end">polling GET /v1/scans/{id}: 2 s ×1,5 maks 10 s (4.3)</text>
+</g>
+</svg>

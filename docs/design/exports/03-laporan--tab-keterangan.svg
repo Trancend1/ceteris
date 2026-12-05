@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1206.85" viewBox="0 0 1440 1206.85" role="img" aria-labelledby="t-03-laporan--tab-keterangan">
+<title id="t-03-laporan--tab-keterangan">Wireframe 03 Laporan: tab-keterangan</title>
+<rect width="1440" height="1206.85" fill="#fff"/>
+<rect x="0" y="0" width="1440" height="40" fill="#fff"/><text x="16" y="25" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="12" fill="#3b5bdb">03-laporan--tab-keterangan · 1440 px · wireframe low-fi · angka ilustrasi</text><line x1="0" y1="40" x2="1440" y2="40" stroke="#3b5bdb" stroke-width="1"/>
+<g transform="translate(0 40)">
+<rect x="0.0" y="0.0" width="1440.0" height="1166.8" rx="0" fill="#f4f4f5" stroke="#f4f4f5" stroke-width="1"/>
+<path d="M26.0 1049.85 H31.0 Q32.0 1049.85 32.0 1051.35 V1060.85 Q32.0 1059.35 30.5 1059.35 H26.0 Z M38.0 1049.85 H33.0 Q32.0 1049.85 32.0 1051.35 M38.0 1049.85 V1059.35 H33.5 Q32.0 1059.35 32.0 1060.85" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="48.0" y="1059.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#71717a" text-anchor="start">Dokumentasi</text>
+<text x="16.0" y="1036.8" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">NavSecondary</text>
+<line x1="16.0" y1="1082.8" x2="240.0" y2="1082.8" stroke="#d4d4d8" stroke-width="1"/>
+<circle cx="36.0" cy="1116.8" r="16" fill="#e4e4e7" stroke="#d4d4d8" stroke-width="1"/>
+<text x="36.0" y="1121.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="600" fill="#18181b" text-anchor="middle">A</text>
+<text x="60.0" y="1121.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="500" fill="#18181b" text-anchor="start">analis@contoh.id</text>
+<circle cx="220.0" cy="1116.8" r="0.9" fill="#18181b" stroke="#18181b" stroke-width="1"/>
+<circle cx="224.0" cy="1116.8" r="0.9" fill="#18181b" stroke="#18181b" stroke-width="1"/>
+<circle cx="228.0" cy="1116.8" r="0.9" fill="#18181b" stroke="#18181b" stroke-width="1"/>
+<text x="16.0" y="1076.8" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">NavUser: GET /v1/me · menu Tema, Keluar</text>
+<rect x="256.0" y="8.0" width="1176.0" height="1150.8" rx="12" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="16.0" y="14.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">Sidebar variant=inset (dashboard-01)</text>
+<rect x="16.0" y="24.0" width="28.0" height="28.0" rx="7" fill="#18181b" stroke="#18181b" stroke-width="1"/>
+<ellipse cx="30.0" cy="33.5" rx="6.0" ry="2.0" fill="none" stroke="#fff" stroke-width="1.5"/>
+<path d="M24.0 33.5 V42.5 Q30.0 46.0 36.0 42.5 V33.5 M24.0 38.0 Q30.0 41.5 36.0 38.0" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="54.0" y="43.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="600" fill="#18181b" text-anchor="start">Ceteris</text>
+<rect x="16.0" y="72.0" width="224.0" height="36.0" rx="6" fill="#18181b" stroke="#18181b" stroke-width="1"/>
+<path d="M89.72 85.0 V95.0 M84.72 90.0 H94.72" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="139.0" y="94.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="500" fill="#fff" text-anchor="middle">Scan baru</text>
+<path d="M29.0 132.0 H38.0 M29.0 136.0 H38.0 M29.0 140.0 H38.0 M26.0 132.0 V132.1 M26.0 136.0 V136.1 M26.0 140.0 V140.1" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="48.0" y="141.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#18181b" text-anchor="start">Daftar scan</text>
+<text x="16.0" y="186.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">NavMain: Scan baru · Daftar scan</text>
+<rect x="277.5" y="30.0" width="13.0" height="12.0" rx="2" fill="none" stroke="#18181b" stroke-width="1.5"/>
+<path d="M282.0 30.0 V42.0" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="304.0" y1="24.0" x2="304.0" y2="48.0" stroke="#d4d4d8" stroke-width="1"/>
+<text x="318.0" y="42.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="600" fill="#18181b" text-anchor="start">pelanggan_2026</text>
+<rect x="1161.4" y="18.0" width="250.6" height="32.0" rx="6" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<path d="M1185.44 29.0 V39.0 M1180.44 34.0 H1190.44" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1297.7" y="38.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="500" fill="#18181b" text-anchor="middle">Scan baru untuk dataset ini</text>
+<rect x="1019.4" y="18.0" width="134.1" height="32.0" rx="6" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<path d="M1043.3600000000001 28.0 V36.5 M1039.8600000000001 33.0 L1043.3600000000001 36.5 L1046.8600000000001 33.0 M1037.3600000000001 37.0 V40.0 H1049.3600000000001 V37.0" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1097.4" y="38.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="500" fill="#18181b" text-anchor="middle">Ekspor HTML</text>
+<rect x="877.3" y="18.0" width="134.1" height="32.0" rx="6" fill="#fff" stroke="#fff" stroke-width="1"/>
+<path d="M898.28 30.0 H907.28 M898.28 34.0 H907.28 M898.28 38.0 H907.28 M895.28 30.0 V30.1 M895.28 34.0 V34.1 M895.28 38.0 V38.1" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="955.3" y="38.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="500" fill="#18181b" text-anchor="middle">Daftar scan</text>
+<line x1="256.0" y1="64.0" x2="1432.0" y2="64.0" stroke="#d4d4d8" stroke-width="1"/>
+<text x="318.0" y="60.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">SiteHeader: SidebarTrigger · Separator · judul · aksi</text>
+<text x="318.0" y="82.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">judul: GET /v1/datasets/{id} (ADR 0028) · cadangan dataset_id · scan baru → /?dataset={id} (D-2)</text>
+<rect x="280.0" y="98.0" width="1128.0" height="76.8" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<circle cx="304.0" cy="124.0" r="6.8" fill="none" stroke="#18181b" stroke-width="1.5"/>
+<path d="M304.0 123.5 V127.5 M304.0 121.0 V121.2" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="322.0" y="129.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="600" fill="#18181b" text-anchor="start">Eksperimental</text>
+<text x="322.0" y="150.6" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">interval dan status belum dibuka sebagai klaim (KL-02, KL-04).</text>
+<text x="1400.0" y="93.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="end">Alert / pita eksperimental · model.experimental (BR-35)</text>
+<rect x="280.0" y="198.8" width="270.0" height="196.0" rx="12" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="282.0" y="192.8" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">Card · estimate.delta · interval_90 · condition</text>
+<text x="300.0" y="228.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">ΔAUC</text>
+<text x="300.0" y="264.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="28" font-weight="600" fill="#18181b" text-anchor="start">+0,023</text>
+<rect x="444.4" y="214.8" width="89.6" height="22.0" rx="11" fill="#18181b" stroke="#18181b" stroke-width="1"/>
+<path d="M458.4 220.1625 L464.525 231.1 L452.275 231.1 Z M458.4 224.1 V227.1625 M458.4 229.17499999999998 V229.35" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="468.4" y="229.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#fff" text-anchor="start">Material</text>
+<text x="300.0" y="294.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#18181b" text-anchor="start">Interval 90% [+0,012; +0,041]</text>
+<text x="300.0" y="314.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">ΔAUC dibanding model yang dilatih</text>
+<text x="300.0" y="331.6" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">pada versi bersih dan dievaluasi</text>
+<text x="300.0" y="349.1" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">pada data bersih.</text>
+<rect x="566.0" y="198.8" width="270.0" height="196.0" rx="12" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="568.0" y="192.8" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">Card · status.value · status.reasons</text>
+<text x="586.0" y="228.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">Status</text>
+<text x="586.0" y="264.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="28" font-weight="600" fill="#18181b" text-anchor="start">Material</text>
+<text x="586.0" y="294.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">Seluruh interval 90% berada di</text>
+<text x="586.0" y="312.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">atas ambang T.</text>
+<rect x="852.0" y="198.8" width="270.0" height="196.0" rx="12" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="854.0" y="192.8" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">Card · status.threshold · noise_floor_estimated</text>
+<text x="872.0" y="228.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">Ambang T</text>
+<text x="872.0" y="264.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="28" font-weight="600" fill="#18181b" text-anchor="start">0,010</text>
+<text x="872.0" y="294.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">Noise floor estimasi 0,006.</text>
+<rect x="1138.0" y="198.8" width="270.0" height="196.0" rx="12" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="1140.0" y="192.8" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">Card · status.reasons ∌ ood_high</text>
+<text x="1158.0" y="228.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">Flag OOD</text>
+<text x="1158.0" y="264.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="22" font-weight="600" fill="#18181b" text-anchor="start">Tanpa flag OOD</text>
+<rect x="1252.0" y="214.8" width="140.0" height="22.0" rx="11" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<circle cx="1266.0" cy="225.8" r="5.95" fill="none" stroke="#18181b" stroke-width="1.5"/>
+<path d="M1266.0 225.4125 V228.9125 M1266.0 223.225 V223.4" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1276.0" y="229.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#18181b" text-anchor="start">Di bawah ambang</text>
+<text x="1158.0" y="294.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">Skor OOD di bawah ambang p95</text>
+<text x="1158.0" y="312.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">korpus. Interval 90% tetap</text>
+<text x="1158.0" y="329.7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">eksperimental (KL-02).</text>
+<rect x="280.0" y="422.9" width="1128.0" height="300.0" rx="12" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="282.0" y="416.9" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">Card · grafik (menggantikan ChartAreaInteractive)</text>
+<text x="300.0" y="452.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="600" fill="#18181b" text-anchor="start">Interval ΔAUC terhadap ambang</text>
+<text x="300.0" y="472.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">Padanan teks: interval 90% [+0,012; +0,041], ambang T 0,010, estimasi +0,023.</text>
+<rect x="296.0" y="486.9" width="1096.0" height="224.0" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="304.0" y="502.9" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">CeterisChart / G1 · custom series + markLine · aria (deskripsi Indonesia) · lineStyle dashed</text>
+<line x1="336.0" y1="670.9" x2="1352.0" y2="670.9" stroke="#71717a" stroke-width="1"/>
+<line x1="336.0" y1="670.9" x2="336.0" y2="675.9" stroke="#71717a" stroke-width="1"/>
+<text x="336.0" y="690.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#71717a" text-anchor="middle">−0,010</text>
+<line x1="502.6" y1="670.9" x2="502.6" y2="675.9" stroke="#71717a" stroke-width="1"/>
+<text x="502.6" y="690.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#71717a" text-anchor="middle">0</text>
+<line x1="669.1" y1="670.9" x2="669.1" y2="675.9" stroke="#71717a" stroke-width="1"/>
+<text x="669.1" y="690.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#71717a" text-anchor="middle">+0,010</text>
+<line x1="835.7" y1="670.9" x2="835.7" y2="675.9" stroke="#71717a" stroke-width="1"/>
+<text x="835.7" y="690.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#71717a" text-anchor="middle">+0,020</text>
+<line x1="1002.2" y1="670.9" x2="1002.2" y2="675.9" stroke="#71717a" stroke-width="1"/>
+<text x="1002.2" y="690.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#71717a" text-anchor="middle">+0,030</text>
+<line x1="1168.8" y1="670.9" x2="1168.8" y2="675.9" stroke="#71717a" stroke-width="1"/>
+<text x="1168.8" y="690.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#71717a" text-anchor="middle">+0,040</text>
+<line x1="1335.3" y1="670.9" x2="1335.3" y2="675.9" stroke="#71717a" stroke-width="1"/>
+<text x="1335.3" y="690.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#71717a" text-anchor="middle">+0,050</text>
+<text x="1352.0" y="704.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="600" fill="#71717a" text-anchor="end">ΔAUC</text>
+<line x1="502.6" y1="516.9" x2="502.6" y2="670.9" stroke="#d4d4d8" stroke-width="1"/>
+<line x1="669.1" y1="514.9" x2="669.1" y2="670.9" stroke="#18181b" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="675.1" y="526.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#18181b" text-anchor="start">T = 0,010</text>
+<line x1="702.4" y1="590.9" x2="1185.4" y2="590.9" stroke="#18181b" stroke-width="3"/>
+<line x1="702.4" y1="581.9" x2="702.4" y2="599.9" stroke="#18181b" stroke-width="2"/>
+<line x1="1185.4" y1="581.9" x2="1185.4" y2="599.9" stroke="#18181b" stroke-width="2"/>
+<circle cx="885.6" cy="590.9" r="6" fill="#18181b" stroke="#18181b" stroke-width="1.5"/>
+<text x="895.6" y="578.9" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">estimate.delta</text>
+<text x="702.4" y="618.9" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">estimate.interval_90</text>
+<rect x="280.0" y="746.9" width="384.6" height="36.0" rx="8" fill="#f4f4f5" stroke="#f4f4f5" stroke-width="1"/>
+<text x="296.0" y="769.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="500" fill="#71717a" text-anchor="start">Temuan</text>
+<text x="363.7" y="769.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="500" fill="#71717a" text-anchor="start">Peringatan input</text>
+<rect x="486.2" y="756.9" width="20.0" height="16.0" rx="8" fill="#a1a1aa" stroke="none" stroke-width="1"/>
+<text x="496.2" y="768.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10" font-weight="600" fill="#fff" text-anchor="middle">3</text>
+<rect x="520.2" y="750.9" width="140.5" height="28.0" rx="6" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="532.2" y="769.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="500" fill="#18181b" text-anchor="start">Keterangan model</text>
+<text x="280.0" y="740.9" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">Tabs · lencana jumlah = len(input_warnings)</text>
+<rect x="280.0" y="798.9" width="1128.0" height="200.0" rx="12" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="282.0" y="792.9" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">Card · model.* · schema_version · scan_id</text>
+<text x="300.0" y="834.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">Versi model</text>
+<text x="540.0" y="834.9" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="13" font-weight="500" fill="#18181b" text-anchor="start">1.1.0</text>
+<text x="300.0" y="868.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">Versi skema profil</text>
+<text x="540.0" y="868.9" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="13" font-weight="500" fill="#18181b" text-anchor="start">1.0</text>
+<text x="300.0" y="902.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">Versi skema laporan</text>
+<text x="540.0" y="902.9" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="13" font-weight="500" fill="#18181b" text-anchor="start">1.0</text>
+<text x="300.0" y="936.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">ID scan</text>
+<text x="540.0" y="936.9" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="13" font-weight="500" fill="#18181b" text-anchor="start">scn_7f3a9c21</text>
+<text x="300.0" y="970.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">Eksperimental</text>
+<text x="540.0" y="970.9" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="13" font-weight="500" fill="#18181b" text-anchor="start">Ya</text>
+<rect x="280.0" y="1022.9" width="1128.0" height="112.0" rx="12" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="282.0" y="1016.9" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">Card · pertanyaan satu klik (K-5) · endpoint umpan balik Phase 11</text>
+<text x="300.0" y="1058.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="600" fill="#18181b" text-anchor="start">Apakah laporan ini mengubah keputusan Anda?</text>
+<text x="300.0" y="1080.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">Jawaban membantu menilai manfaat laporan.</text>
+<rect x="300.0" y="1090.8" width="88.0" height="36.0" rx="6" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="344.0" y="1113.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="500" fill="#18181b" text-anchor="middle">Ya</text>
+<rect x="396.0" y="1090.8" width="88.0" height="36.0" rx="6" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="440.0" y="1113.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="500" fill="#18181b" text-anchor="middle">Tidak</text>
+<text x="500.0" y="1112.8" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">Button outline, langsung terkirim saat diklik</text>
+</g>
+</svg>

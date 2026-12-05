@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="940" viewBox="0 0 1440 940" role="img" aria-labelledby="t-04-daftar-scan--belum-ada-dataset">
+<title id="t-04-daftar-scan--belum-ada-dataset">Wireframe 04 Daftar scan: belum-ada-dataset</title>
+<rect width="1440" height="940" fill="#fff"/>
+<rect x="0" y="0" width="1440" height="40" fill="#fff"/><text x="16" y="25" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="12" fill="#3b5bdb">04-daftar-scan--belum-ada-dataset · 1440 px · wireframe low-fi · angka ilustrasi</text><line x1="0" y1="40" x2="1440" y2="40" stroke="#3b5bdb" stroke-width="1"/>
+<g transform="translate(0 40)">
+<rect x="0.0" y="0.0" width="1440.0" height="900.0" rx="0" fill="#f4f4f5" stroke="#f4f4f5" stroke-width="1"/>
+<path d="M26.0 783.0 H31.0 Q32.0 783.0 32.0 784.5 V794.0 Q32.0 792.5 30.5 792.5 H26.0 Z M38.0 783.0 H33.0 Q32.0 783.0 32.0 784.5 M38.0 783.0 V792.5 H33.5 Q32.0 792.5 32.0 794.0" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="48.0" y="793.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#71717a" text-anchor="start">Dokumentasi</text>
+<text x="16.0" y="770.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">NavSecondary</text>
+<line x1="16.0" y1="816.0" x2="240.0" y2="816.0" stroke="#d4d4d8" stroke-width="1"/>
+<circle cx="36.0" cy="850.0" r="16" fill="#e4e4e7" stroke="#d4d4d8" stroke-width="1"/>
+<text x="36.0" y="855.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="600" fill="#18181b" text-anchor="middle">A</text>
+<text x="60.0" y="855.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="500" fill="#18181b" text-anchor="start">analis@contoh.id</text>
+<circle cx="220.0" cy="850.0" r="0.9" fill="#18181b" stroke="#18181b" stroke-width="1"/>
+<circle cx="224.0" cy="850.0" r="0.9" fill="#18181b" stroke="#18181b" stroke-width="1"/>
+<circle cx="228.0" cy="850.0" r="0.9" fill="#18181b" stroke="#18181b" stroke-width="1"/>
+<text x="16.0" y="810.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">NavUser: GET /v1/me · menu Tema, Keluar</text>
+<rect x="256.0" y="8.0" width="1176.0" height="884.0" rx="12" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="16.0" y="14.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">Sidebar variant=inset (dashboard-01)</text>
+<rect x="16.0" y="24.0" width="28.0" height="28.0" rx="7" fill="#18181b" stroke="#18181b" stroke-width="1"/>
+<ellipse cx="30.0" cy="33.5" rx="6.0" ry="2.0" fill="none" stroke="#fff" stroke-width="1.5"/>
+<path d="M24.0 33.5 V42.5 Q30.0 46.0 36.0 42.5 V33.5 M24.0 38.0 Q30.0 41.5 36.0 38.0" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="54.0" y="43.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="600" fill="#18181b" text-anchor="start">Ceteris</text>
+<rect x="16.0" y="72.0" width="224.0" height="36.0" rx="6" fill="#18181b" stroke="#18181b" stroke-width="1"/>
+<path d="M89.72 85.0 V95.0 M84.72 90.0 H94.72" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="139.0" y="94.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="500" fill="#fff" text-anchor="middle">Scan baru</text>
+<rect x="12.0" y="120.0" width="232.0" height="32.0" rx="6" fill="#e4e4e7" stroke="#e4e4e7" stroke-width="1"/>
+<path d="M29.0 132.0 H38.0 M29.0 136.0 H38.0 M29.0 140.0 H38.0 M26.0 132.0 V132.1 M26.0 136.0 V136.1 M26.0 140.0 V140.1" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="48.0" y="141.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="500" fill="#18181b" text-anchor="start">Daftar scan</text>
+<text x="16.0" y="186.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">NavMain: Scan baru · Daftar scan</text>
+<rect x="277.5" y="30.0" width="13.0" height="12.0" rx="2" fill="none" stroke="#18181b" stroke-width="1.5"/>
+<path d="M282.0 30.0 V42.0" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="304.0" y1="24.0" x2="304.0" y2="48.0" stroke="#d4d4d8" stroke-width="1"/>
+<text x="318.0" y="42.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="600" fill="#18181b" text-anchor="start">Daftar scan</text>
+<rect x="1292.5" y="18.0" width="119.5" height="32.0" rx="6" fill="#18181b" stroke="#18181b" stroke-width="1"/>
+<path d="M1316.48 29.0 V39.0 M1311.48 34.0 H1321.48" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1363.2" y="38.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="500" fill="#fff" text-anchor="middle">Scan baru</text>
+<line x1="256.0" y1="64.0" x2="1432.0" y2="64.0" stroke="#d4d4d8" stroke-width="1"/>
+<text x="318.0" y="60.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">SiteHeader: SidebarTrigger · Separator · judul · aksi</text>
+<rect x="280.0" y="98.0" width="1128.0" height="76.8" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<circle cx="304.0" cy="124.0" r="6.8" fill="none" stroke="#18181b" stroke-width="1.5"/>
+<path d="M304.0 123.5 V127.5 M304.0 121.0 V121.2" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="322.0" y="129.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="600" fill="#18181b" text-anchor="start">Eksperimental</text>
+<text x="322.0" y="150.6" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">interval dan status belum dibuka sebagai klaim (KL-02, KL-04).</text>
+<text x="1400.0" y="93.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="end">Alert / pita eksperimental · model.experimental (BR-35)</text>
+<rect x="280.0" y="190.8" width="1128.0" height="260.0" rx="12" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="282.0" y="184.8" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">Empty · GET /v1/datasets = [] (dataset tanpa scan disembunyikan, ADR 0028)</text>
+<rect x="820.0" y="230.8" width="48.0" height="48.0" rx="10" fill="#f4f4f5" stroke="#f4f4f5" stroke-width="1"/>
+<ellipse cx="844.0" cy="248.1" rx="9.0" ry="3.0" fill="none" stroke="#18181b" stroke-width="1.5"/>
+<path d="M835.0 248.1 V261.6 Q844.0 266.85 853.0 261.6 V248.1 M835.0 254.85 Q844.0 260.1 853.0 254.85" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="844.0" y="306.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="600" fill="#18181b" text-anchor="middle">Belum ada dataset</text>
+<text x="844.0" y="330.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="middle">Unggah berkas pertama untuk memulai scan.</text>
+<rect x="781.7" y="350.9" width="124.6" height="36.0" rx="6" fill="#18181b" stroke="#18181b" stroke-width="1"/>
+<path d="M805.72 363.85 V373.85 M800.72 368.85 H810.72" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="855.0" y="373.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="500" fill="#fff" text-anchor="middle">Scan baru</text>
+</g>
+</svg>

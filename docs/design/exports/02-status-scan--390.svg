@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="1140" viewBox="0 0 390 1140" role="img" aria-labelledby="t-02-status-scan--390">
+<title id="t-02-status-scan--390">Wireframe 02 Status scan: failed-input-contract</title>
+<rect width="390" height="1140" fill="#fff"/>
+<rect x="0" y="0" width="390" height="40" fill="#fff"/><text x="16" y="25" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="12" fill="#3b5bdb">02-status-scan--390 · 390 px · wireframe low-fi · angka ilustrasi</text><line x1="0" y1="40" x2="390" y2="40" stroke="#3b5bdb" stroke-width="1"/>
+<g transform="translate(0 40)">
+<rect x="8.0" y="8.0" width="44.0" height="44.0" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<rect x="23.5" y="24.0" width="13.0" height="12.0" rx="2" fill="none" stroke="#18181b" stroke-width="1.5"/>
+<path d="M28.0 24.0 V36.0" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="64.0" y="36.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="600" fill="#18181b" text-anchor="start">Status scan</text>
+<line x1="0.0" y1="60.0" x2="390.0" y2="60.0" stroke="#d4d4d8" stroke-width="1"/>
+<text x="8.0" y="76.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">Sheet &lt; 768 px · tombol ikon 44 px dengan aria-label</text>
+<rect x="16.0" y="92.0" width="358.0" height="168.0" rx="12" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="18.0" y="86.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">Card · ringkasan scan · aria-live=polite hanya pada label status</text>
+<text x="40.0" y="128.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="600" fill="#18181b" text-anchor="start">Status scan</text>
+<rect x="157.6" y="112.0" width="68.0" height="22.0" rx="11" fill="#18181b" stroke="#18181b" stroke-width="1"/>
+<circle cx="171.6" cy="123.0" r="5.95" fill="none" stroke="#fff" stroke-width="1.5"/>
+<path d="M169.4125 120.8125 L173.7875 125.1875 M173.7875 120.8125 L169.4125 125.1875" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="181.6" y="127.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#fff" text-anchor="start">Gagal</text>
+<text x="233.6" y="127.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">Badge · ScanOut.status</text>
+<text x="40.0" y="156.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#71717a" text-anchor="start">ID scan</text>
+<text x="40.0" y="174.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="13" font-weight="400" fill="#18181b" text-anchor="start">scn_7f3a9c21</text>
+<text x="176.0" y="156.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#71717a" text-anchor="start">Dibuat</text>
+<text x="176.0" y="174.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#18181b" text-anchor="start">05/12/2026 14.05</text>
+<text x="40.0" y="192.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">ScanOut.id · ScanOut.created_at</text>
+<circle cx="48.0" cy="228.0" r="6.8" fill="none" stroke="#18181b" stroke-width="1.5"/>
+<path d="M45.5 225.5 L50.5 230.5 M50.5 225.5 L45.5 230.5" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="64.0" y="232.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="500" fill="#18181b" text-anchor="start">Scan gagal · selesai 05/12/2026 14.07</text>
+<rect x="16.0" y="284.0" width="358.0" height="263.6" rx="8" fill="#fff" stroke="#18181b" stroke-width="1.5"/>
+<path d="M40.0 303.5 L47.0 316.0 L33.0 316.0 Z M40.0 308.0 V311.5 M40.0 313.8 V314.0" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="58.0" y="315.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="600" fill="#18181b" text-anchor="start">Data ditolak kontrak input</text>
+<text x="58.0" y="336.6" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">Berkas tidak memenuhi kontrak input,</text>
+<text x="58.0" y="355.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">sehingga tidak ada estimasi. Alasan:</text>
+<text x="58.0" y="374.3" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">• Jumlah baris melebihi batas scan.</text>
+<text x="58.0" y="393.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">(BR-10)</text>
+<text x="58.0" y="412.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">• Jumlah kolom fitur melebihi batas scan.</text>
+<text x="58.0" y="430.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">(BR-10)</text>
+<text x="58.0" y="449.7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">Pemeriksaan bisa berhenti pada</text>
+<text x="58.0" y="468.6" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">pelanggaran pertama; setelah diperbaiki,</text>
+<text x="58.0" y="487.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">alasan lain dapat muncul.</text>
+<text x="58.0" y="508.3" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="12" font-weight="400" fill="#18181b" text-anchor="start">too_many_rows: 1250000 &gt; 1000000 (BR-10)</text>
+<text x="58.0" y="526.3" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="12" font-weight="400" fill="#18181b" text-anchor="start">too_many_columns: 612 &gt; 500 (BR-10)</text>
+<text x="366.0" y="279.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="end">Alert · error.code=input_contract · satu baris per error.details (6.1)</text>
+<rect x="16.0" y="563.6" width="148.1" height="44.0" rx="6" fill="#18181b" stroke="#18181b" stroke-width="1"/>
+<path d="M40.0 588.65 V579.65 M36.5 583.15 L40.0 579.65 L43.5 583.15 M34.0 588.65 V591.65 H46.0 V588.65" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="101.0" y="590.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="500" fill="#fff" text-anchor="middle">Unggah ulang</text>
+<text x="16.0" y="615.6" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">ke 01 dengan nama dataset &amp; kolom target terisi; berkas dipilih ulang</text>
+</g>
+</svg>

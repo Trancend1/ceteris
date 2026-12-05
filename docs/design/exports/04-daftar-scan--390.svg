@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="1140" viewBox="0 0 390 1140" role="img" aria-labelledby="t-04-daftar-scan--390">
+<title id="t-04-daftar-scan--390">Wireframe 04 Daftar scan: terisi</title>
+<rect width="390" height="1140" fill="#fff"/>
+<rect x="0" y="0" width="390" height="40" fill="#fff"/><text x="16" y="25" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="12" fill="#3b5bdb">04-daftar-scan--390 · 390 px · wireframe low-fi · angka ilustrasi</text><line x1="0" y1="40" x2="390" y2="40" stroke="#3b5bdb" stroke-width="1"/>
+<g transform="translate(0 40)">
+<rect x="8.0" y="8.0" width="44.0" height="44.0" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<rect x="23.5" y="24.0" width="13.0" height="12.0" rx="2" fill="none" stroke="#18181b" stroke-width="1.5"/>
+<path d="M28.0 24.0 V36.0" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="64.0" y="36.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="600" fill="#18181b" text-anchor="start">Daftar scan</text>
+<rect x="338.0" y="8.0" width="44.0" height="44.0" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<path d="M360.0 25.0 V35.0 M355.0 30.0 H365.0" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="0.0" y1="60.0" x2="390.0" y2="60.0" stroke="#d4d4d8" stroke-width="1"/>
+<text x="8.0" y="76.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">Sheet &lt; 768 px · tombol ikon 44 px dengan aria-label</text>
+<rect x="16.0" y="92.0" width="358.0" height="44.0" rx="6" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="28.0" y="119.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="500" fill="#18181b" text-anchor="start">pelanggan_2026</text>
+<path d="M350.0 112.0 L354.0 116.0 L358.0 112.0" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="16.0" y="88.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">Select dataset · tombol + = scan baru untuk dataset ini (D-2)</text>
+<rect x="16.0" y="152.0" width="358.0" height="95.7" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<circle cx="40.0" cy="178.0" r="6.8" fill="none" stroke="#18181b" stroke-width="1.5"/>
+<path d="M40.0 177.5 V181.5 M40.0 175.0 V175.2" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="58.0" y="183.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="600" fill="#18181b" text-anchor="start">Eksperimental</text>
+<text x="58.0" y="204.6" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">interval dan status belum dibuka sebagai</text>
+<text x="58.0" y="223.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">klaim (KL-02, KL-04).</text>
+<text x="366.0" y="147.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="end">Alert / pita eksperimental · model.experimental (BR-35)</text>
+<text x="16.0" y="275.7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">Angka ΔAUC dan interval ada di laporan tiap scan,</text>
+<text x="16.0" y="294.6" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">bersama flag OOD.</text>
+<text x="16.0" y="329.7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#71717a" text-anchor="start">Model 1.1.0</text>
+<rect x="16.0" y="341.7" width="358.0" height="140.0" rx="12" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="32.0" y="369.7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="600" fill="#18181b" text-anchor="start">05/12/2026 14.05</text>
+<rect x="288.0" y="353.7" width="82.4" height="22.0" rx="11" fill="#f4f4f5" stroke="#f4f4f5" stroke-width="1"/>
+<circle cx="302.0" cy="364.7" r="5.95" fill="none" stroke="#18181b" stroke-width="1.5"/>
+<path d="M299.375 364.875 L301.3 366.8 L304.625 362.95" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="312.0" y="368.7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#18181b" text-anchor="start">Selesai</text>
+<text x="32.0" y="403.7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">Status scan</text>
+<rect x="268.4" y="389.7" width="89.6" height="22.0" rx="11" fill="#18181b" stroke="#18181b" stroke-width="1"/>
+<path d="M282.4 395.0125 L288.525 405.95 L276.275 405.95 Z M282.4 398.95 V402.0125 M282.4 404.025 V404.2" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="292.4" y="404.7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#fff" text-anchor="start">Material</text>
+<rect x="32.0" y="425.7" width="326.0" height="44.0" rx="6" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="195.0" y="452.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="500" fill="#18181b" text-anchor="middle">Buka laporan</text>
+<rect x="16.0" y="493.7" width="358.0" height="140.0" rx="12" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="32.0" y="521.7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="600" fill="#18181b" text-anchor="start">28/11/2026 09.40</text>
+<rect x="288.0" y="505.7" width="82.4" height="22.0" rx="11" fill="#f4f4f5" stroke="#f4f4f5" stroke-width="1"/>
+<circle cx="302.0" cy="516.7" r="5.95" fill="none" stroke="#18181b" stroke-width="1.5"/>
+<path d="M299.375 516.875 L301.3 518.8 L304.625 514.95" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="312.0" y="520.7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#18181b" text-anchor="start">Selesai</text>
+<text x="32.0" y="555.7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">Status scan</text>
+<rect x="246.8" y="541.7" width="111.2" height="22.0" rx="11" fill="#fff" stroke="#18181b" stroke-width="1" stroke-dasharray="3 2"/>
+<circle cx="260.8" cy="552.7" r="5.95" fill="none" stroke="#18181b" stroke-width="1.5" stroke-dasharray="2 1.5"/>
+<path d="M259.05 551.2125000000001 Q260.8 548.85 262.55 551.2125000000001 Q262.55 552.7 260.8 553.4000000000001 V554.2750000000001 M260.8 556.0250000000001 V556.2" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="270.8" y="556.7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#18181b" text-anchor="start">Tidak yakin</text>
+<rect x="32.0" y="577.7" width="326.0" height="44.0" rx="6" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="195.0" y="604.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="500" fill="#18181b" text-anchor="middle">Buka laporan</text>
+<text x="16.0" y="661.7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#71717a" text-anchor="start">Model 1.0.0</text>
+<rect x="16.0" y="673.7" width="358.0" height="140.0" rx="12" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="32.0" y="701.7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="600" fill="#18181b" text-anchor="start">14/11/2026 10.03</text>
+<rect x="288.0" y="685.7" width="82.4" height="22.0" rx="11" fill="#f4f4f5" stroke="#f4f4f5" stroke-width="1"/>
+<circle cx="302.0" cy="696.7" r="5.95" fill="none" stroke="#18181b" stroke-width="1.5"/>
+<path d="M299.375 696.875 L301.3 698.8000000000001 L304.625 694.95" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="312.0" y="700.7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#18181b" text-anchor="start">Selesai</text>
+<text x="32.0" y="735.7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">Status scan</text>
+<rect x="225.2" y="721.7" width="132.8" height="22.0" rx="11" fill="#f4f4f5" stroke="#f4f4f5" stroke-width="1"/>
+<circle cx="239.2" cy="732.7" r="5.95" fill="none" stroke="#18181b" stroke-width="1.5"/>
+<path d="M236.575 732.875 L238.5 734.8000000000001 L241.825 730.95" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="249.2" y="736.7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#18181b" text-anchor="start">Tidak material</text>
+<rect x="32.0" y="757.7" width="326.0" height="44.0" rx="6" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="195.0" y="784.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="500" fill="#18181b" text-anchor="middle">Buka laporan</text>
+<text x="16.0" y="841.7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#71717a" text-anchor="start">Tanpa hasil</text>
+<rect x="16.0" y="853.7" width="358.0" height="140.0" rx="12" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="32.0" y="881.7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="600" fill="#18181b" text-anchor="start">13/11/2026 16.12</text>
+<rect x="288.0" y="865.7" width="68.0" height="22.0" rx="11" fill="#18181b" stroke="#18181b" stroke-width="1"/>
+<circle cx="302.0" cy="876.7" r="5.95" fill="none" stroke="#fff" stroke-width="1.5"/>
+<path d="M299.8125 874.5125 L304.1875 878.8875 M304.1875 874.5125 L299.8125 878.8875" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="312.0" y="880.7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#fff" text-anchor="start">Gagal</text>
+<text x="32.0" y="915.7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">Status scan</text>
+<text x="358.0" y="915.7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="end">—</text>
+<rect x="32.0" y="937.7" width="326.0" height="44.0" rx="6" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="195.0" y="964.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="500" fill="#18181b" text-anchor="middle">Lihat scan</text>
+<text x="16.0" y="307.7" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">ul &gt; kartu &lt; 768 px · heading per versi model · tautan per kartu</text>
+</g>
+</svg>

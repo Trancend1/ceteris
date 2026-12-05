@@ -1,6 +1,6 @@
 # Rencana kerja Phase 9: Desain UI
 
-- **Status:** Rencana kerja, disusun 04/12/2026. W1 dan W2 selesai 04/12/2026; berikutnya W0 (persiapan Figma) dan W3 (wireframe).
+- **Status:** Rencana kerja, disusun 04/12/2026. W1 dan W2 selesai 04/12/2026. Pada 05/12/2026 pemilik repo menyerahkan W0–W6 kepada agent ([ADR 0027](../decisions/0027-wireframe-oleh-agent.md)); W0, W3, W4, dan W5 selesai pada tanggal itu; keputusan D-1 sampai D-4 diambil (ADR 0028); paket W6 siap dan menunggu persetujuan tertulis pemilik repo.
 - **Rujukan:**
   - [execution-plan.md](../execution-plan.md) prinsip 3 dan Phase 9 (scope, deliverable, kriteria selesai);
   - [product.md](../product.md) 5.3 (definisi G6);
@@ -20,7 +20,7 @@ Penanda: **[F]** fakta terverifikasi · **[K]** keputusan · **[T]** terbuka.
 | Tujuan | `ui-design.md` lengkap, konsisten dengan API `/v1` yang dibekukan di G5, punya wireframe untuk setiap keadaan, lalu disetujui tertulis oleh pemilik repo (G6) |
 | Di dalam scope | Dokumen desain; wireframe low-fidelity di Figma; ekspor PNG dan SVG; keputusan desain; ADR untuk keputusan baru; tinjauan Critic dan aksesibilitas atas desain |
 | **Di luar scope** | Kode UI, instalasi Next.js atau shadcn, visual hi-fi (prinsip 3); perubahan OpenAPI, `ScanReport`, atau kode server (dicatat sebagai keputusan, dikerjakan di Phase 10–11); fitur R2+ (gate, label Lolos/Ditahan, tren) |
-| Peran | **Pemilik repo:** menggambar di Figma, memutuskan hal **[T]**, menyetujui G6. **Agent:** memelihara `ui-design.md`, menyusun rekomendasi, memeriksa wireframe terhadap dokumen (hanya baca), menulis ADR dan catatan serah-terima (ADR 0021 butir 5) |
+| Peran | **Pemilik repo:** memutuskan hal **[T]** dan menyetujui G6. **Agent** (ADR 0027): memelihara `ui-design.md`, memilih kit, menggambar wireframe SVG, memeriksa kesesuaian (W4), menjalankan tinjauan W5 lewat subagent berperan lain, menulis ADR dan catatan serah-terima |
 
 ## 2. Posisi saat ini **[F]**
 
@@ -29,7 +29,7 @@ Penanda: **[F]** fakta terverifikasi · **[K]** keputusan · **[T]** terbuka.
 | Keputusan K-1 sampai K-3 (label status, format angka, histori) | Ditutup 15/11/2026 | `ui-design.md` bagian 1 |
 | Alur, arsitektur informasi, pemetaan block shadcn | Ada | `ui-design.md` bagian 2–3 |
 | Lima layar beserta komponen dan keadaan | Ada, dengan celah C-1 sampai C-5 | `ui-design.md` bagian 4 |
-| Spesifikasi grafik G1 dan G2 | Ada | `ui-design.md` bagian 5 |
+| Spesifikasi grafik G1 dan G2 (G2 kemudian dikeluarkan, K-12) | Ada | `ui-design.md` bagian 5 |
 | Aturan angka, aksesibilitas, rencana uji | Ada | `ui-design.md` bagian 6–8 |
 | Hal terbuka T-1 sampai T-5 | Belum diputuskan saat rencana disusun; **ditutup 04/12/2026** (bagian 4) | `ui-design.md` bagian 9 |
 | Berkas Figma, kit komponen, wireframe | **Belum ada.** `exports/` dan `figma/` hanya berisi `.gitkeep` | `README.md`; ADR 0021 hal terbuka 1, 2, 4 |
@@ -72,7 +72,9 @@ Semua hal terbuka diputuskan pemilik repo pada 04/12/2026. Alasan dan alternatif
 
 ## 5. Paket kerja
 
-### W0 — Persiapan menggambar (pemilik repo)
+### W0 — Persiapan menggambar
+
+**Selesai 05/12/2026 (agent, ADR 0027).** Kit: Obra shadcn/ui Community, CC BY 4.0, dicatat di README. Berkas Figma tidak dibuat (opsional menurut ADR 0027 K5).
 
 | Tugas | Keluaran | Selesai bila |
 | --- | --- | --- |
@@ -101,7 +103,9 @@ Selesai bila setiap kode di katalog teks dapat ditelusuri ke kode server, setiap
 
 **Selesai 04/12/2026.** T-1 sampai T-11 dan C-8 diputuskan; keputusan tercatat di ADR 0026 dan `ui-design.md` bagian 1 (K-4 sampai K-11).
 
-### W3 — Wireframe di Figma (pemilik repo)
+### W3 — Wireframe
+
+**Selesai 05/12/2026 (agent, ADR 0027):** 40 *frame* (38 sebelum W5) SVG dan PNG di `exports/`, bersumber dari `wireframes/build_wireframes.py`. Tabel di bawah adalah rencana awal.
 
 Urutan dari risiko tertinggi. Layar 03 memuat hampir semua aturan BR, sehingga kesalahan paling mahal ada di sana.
 
@@ -117,6 +121,8 @@ Urutan dari risiko tertinggi. Layar 03 memuat hampir semua aturan BR, sehingga k
 Total sekitar 35 *frame*. Setelah tiap layar selesai, ekspor *frame* utama ke `exports/` (PNG dan SVG, nama `<nomor>-<nama>`).
 
 ### W4 — Pemeriksaan kesesuaian (agent, per layar)
+
+**Selesai 05/12/2026:** [reviews/w4-kesesuaian.md](reviews/w4-kesesuaian.md). Tujuh temuan ditutup; W4-07 (flag OOD di layar 04) ditutup oleh keputusan D-1.
 
 Untuk setiap layar yang diekspor, agent menjalankan daftar periksa di README dan memeriksa:
 
@@ -137,10 +143,12 @@ Hasilnya berupa daftar temuan per layar. Temuan diperbaiki di Figma atau di doku
 
 ### W6 — Paket G6
 
+**Disiapkan 05/12/2026:** [reviews/w6-paket-g6.md](reviews/w6-paket-g6.md), berisi isi paket, catatan serah-terima, dan baris persetujuan. Menunggu persetujuan tertulis pemilik repo.
+
 | Tugas | Keluaran |
 | --- | --- |
 | Status `ui-design.md` diubah menjadi "Siap ditinjau G6" | Baris status |
-| Catatan serah-terima Phase 9 (format WORKFLOW.md bagian 8) | Di ADR baru atau di `execution-plan.md` |
+| Catatan serah-terima Phase 9 (format WORKFLOW.md bagian 8) | [reviews/w6-paket-g6.md](reviews/w6-paket-g6.md) bagian 2 |
 | Pemilik repo menyetujui secara tertulis | Baris "G6 disetujui DD/MM/YYYY" di `execution-plan.md` Phase 9 dan `ui-design.md` |
 | Tabel hal terbuka di `execution-plan.md` bagian 4 diperbarui | Baris "Ditutup [K]" |
 
@@ -163,12 +171,12 @@ W1 lengkapi ui-design.md ──┐    │                                       
 
 - [x] Celah C-1 sampai C-7 tertutup di `ui-design.md` (04/12/2026).
 - [x] T-1 sampai T-11 dan C-8 berstatus **[K]** dan tercatat di ADR 0026 (04/12/2026).
-- [ ] Setiap layar punya daftar komponen shadcn/ui beserta alasan dan tabel keadaan; setiap keadaan dapat terjadi menurut API.
-- [ ] Setiap grafik punya data masukan yang dipetakan ke field kontrak.
+- [x] Setiap layar punya daftar komponen shadcn/ui beserta alasan dan tabel keadaan; setiap keadaan dapat terjadi menurut API, termasuk penambahan ADR 0028 (05/12/2026).
+- [x] Setiap grafik punya data masukan yang dipetakan ke field kontrak (G1; G2 dikeluarkan, K-12).
 - [x] Katalog teks mencakup semua kode dari server per 04/12/2026 (`ui-design.md` 6.1).
-- [ ] Wireframe untuk setiap *frame* di bagian 10 ada di Figma dan diekspor ke `exports/`; daftar periksa README lulus untuk kelima layar.
-- [ ] Tinjauan Critic, aksesibilitas, dan kepatuhan klaim selesai, dan temuannya ditindaklanjuti.
-- [ ] Tidak ada kode UI, instalasi, atau visual hi-fi di repository.
+- [x] Wireframe untuk setiap *frame* di bagian 10 ada di `exports/` (05/12/2026, ADR 0027). Daftar periksa README lulus untuk keenam layar setelah D-1.
+- [x] Tinjauan Critic, aksesibilitas, dan kepatuhan klaim selesai, dan temuannya ditindaklanjuti ([reviews/w5-tinjauan.md](reviews/w5-tinjauan.md), 05/12/2026).
+- [x] Tidak ada kode UI, instalasi, atau visual hi-fi di repository. Skrip wireframe adalah perkakas dokumentasi (ADR 0027).
 - [ ] Persetujuan tertulis pemilik repo tercatat.
 
 ## 8. Risiko
@@ -188,3 +196,5 @@ W1 lengkapi ui-design.md ──┐    │                                       
 | 04/12/2026 | Rencana pertama, disusun dari pemeriksaan `ui-design.md` terhadap kode server dan kontrak |
 | 04/12/2026 | T-1 sampai T-11 dan C-8 diputuskan (ADR 0026); bagian 4 diganti tabel keputusan; W2 selesai |
 | 04/12/2026 | W1 selesai: C-1 sampai C-7 ditutup di `ui-design.md` |
+| 05/12/2026 | ADR 0027: W0–W6 dikerjakan agent. W0 (kit Obra Community), W3 (wireframe), dan W4 (laporan kesesuaian) selesai |
+| 05/12/2026 | W5 selesai (Critic, aksesibilitas, kepatuhan klaim); D-1 sampai D-4 diputuskan (ADR 0028); wireframe menjadi 40 *frame*; paket W6 disiapkan |

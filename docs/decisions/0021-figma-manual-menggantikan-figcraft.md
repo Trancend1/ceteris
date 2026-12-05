@@ -2,7 +2,7 @@
 
 > Semula bernomor 0020. Dinomori ulang 04/12/2026 karena nomor 0020 sudah dipakai ADR Phase 8 ([ADR 0026](0026-keputusan-desain-phase-9.md) K12).
 
-- **Status:** Diterima **[K]** (arahan pemilik repo, 15/11/2026). Menggantikan [ADR 0017](0017-rencana-mcp-figcraft-untuk-wireframe.md).
+- **Status:** Diterima **[K]** (arahan pemilik repo, 15/11/2026). Menggantikan [ADR 0017](0017-rencana-mcp-figcraft-untuk-wireframe.md). **Butir 2 dan 5 diubah oleh [ADR 0027](0027-wireframe-oleh-agent.md) (05/12/2026):** wireframe kini dikerjakan agent.
 - **Tanggal:** 15/11/2026
 - **Rilis terdampak:** R1, Sprint D (Phase 9)
 - **Rujukan:** `execution-plan.md` prinsip 3 dan Phase 9; [ADR 0003](0003-web-ui-shadcn.md); AGENTS.md butir 12; [docs/design/README.md](../design/README.md); [docs/design/ui-design.md](../design/ui-design.md)
