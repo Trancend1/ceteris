@@ -187,7 +187,7 @@ W1 lengkapi ui-design.md ──┐    │                                       
 | Keputusan K-4/K-5 membuka perubahan API lebih besar | Pembekuan G5 terkikis | Hanya penambahan non-merusak; satu ADR; implementasi di Phase 10–11 dengan uji kontrak |
 | Kit Figma tidak cocok dengan nama komponen shadcn | Pemetaan desain → kode kabur | T-9 diputuskan sebelum menggambar; nama *layer* diperiksa di W4 |
 | Epoch 1 mengubah bentuk keluaran (misalnya skor OOD M2) | Desain laporan harus disesuaikan | Desain hanya membaca `status.reasons` dan field kontrak 1.0; perubahan kontrak menaikkan `schema_version` (BR-60) dan memicu revisi desain |
-| Persona ekosistem (ADR 0022–0025) mengubah sasaran UI | Phase 10–11 ditahan | Phase 9 tetap untuk persona P1; keputusan A-08 diambil sebelum Phase 10 |
+| Persona ekosistem (ADR 0022–0025) mengubah sasaran UI | Phase 10–11 ditahan | **Ditutup:** A-08 diputuskan 04/12/2026, Phase 10–11 tetap untuk P1 (ADR 0025) |
 
 ## 9. Riwayat revisi
 
