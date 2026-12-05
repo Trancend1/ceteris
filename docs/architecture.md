@@ -305,7 +305,7 @@ Untuk R0 berlaku tambahan **reprodusibilitas**: seed turunan ([BR-84](business-r
 | Notebook | Jupyter + papermill, nbstripout |
 | Lingkungan | uv (lock file), Docker |
 | Uji | pytest, hypothesis; mulai R1: schemathesis, Playwright, Locust, Semgrep, pip-audit, Trivy |
-| Server (R1+) | FastAPI, Redis Queue, Postgres, object store S3-compatible (SeaweedFS di self-host, ADR 0019), Next.js + shadcn/ui (kerangka) + ECharts (grafik; [ADR 0003](decisions/0003-web-ui-shadcn.md)) |
+| Server (R1+) | FastAPI, Redis Queue, Postgres, object store S3-compatible (SeaweedFS di self-host, ADR 0019), Next.js + shadcn/ui (kerangka) + ECharts (grafik; [ADR 0003](decisions/0003-web-ui-shadcn.md)); di `web/`: pnpm, klien API `openapi-typescript` + `openapi-fetch` dari snapshot OpenAPI `/v1`, sesi cookie `httpOnly` lewat BFF Next.js ([ADR 0028](decisions/0028-penambahan-v1-dan-sesi-web-r1.md)) **[K]** 06/12/2026 |
 
 **[F]** cleanlab berlisensi Apache-2.0 sejak versi 2.8.0 (08/01/2026); versi sampai 2.7.1 berlisensi AGPL-3.0 (dicek 12/11/2026 di PyPI dan GitHub). Bila dipakai di produk, hanya versi ≥ 2.8.0 yang bebas kewajiban AGPL. **[K]** F-S05 memakai cleanlab `>=2.8.0,<3` ([ADR 0009](decisions/0009-paket-keputusan-g1.md)).
 

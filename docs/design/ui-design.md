@@ -114,7 +114,7 @@ Berlaku di semua layar setelah masuk. Teksnya ada di katalog teks (bagian 6.1).
 
 ### 3.3 Tema **[K]**
 
-- Tema bawaan shadcn/ui gaya `new-york-v4` dengan warna dasar `neutral`; mode terang dan gelap (K-10). Tidak ada warna merek di R1.
+- Tema bawaan shadcn/ui gaya `new-york-v4` dengan warna dasar `neutral`; mode terang dan gelap (K-10). Tidak ada warna merek di R1. Di CLI shadcn sekarang gaya ini bernama `radix-vega` (`web/components.json`) **[F]** 06/12/2026.
 - Mode awal mengikuti preferensi sistem. Pengguna bisa memilih "Terang", "Gelap", atau "Sistem" lewat menu "Tema" di `NavUser` (`DropdownMenu` dengan `DropdownMenuRadioGroup`).
 - Status memakai varian `Badge` di bagian 1 (K-1), bukan warna khusus. Kontras teks minimal 4,5:1 di kedua mode (bagian 7).
 - Grafik mengambil warna dari CSS variable tema (`--chart-1` dan seterusnya, `--foreground`, `--muted-foreground`) lewat `<CeterisChart>`, sehingga ikut berganti saat mode berubah.

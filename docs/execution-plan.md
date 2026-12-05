@@ -223,6 +223,7 @@ Rincian: [ADR 0014](decisions/0014-phase-5-e4-dan-holdout.md), [penutupan epoch 
 | Scope | Kerangka aplikasi Next.js sesuai desain yang disetujui |
 | Deliverable | Aplikasi Next.js; `components.json` dan shadcn/ui; tema dari token desain (mode terang dan gelap); pembungkus `<CeterisChart>` (tema dari CSS variable, resize, loading dan kosong, `aria` dan `decal`, impor modular); klien API dari OpenAPI; kerangka Playwright dan jalur CI |
 | Kriteria selesai | Uji pembungkus grafik (tema berganti, resize saat sidebar dilipat, keadaan kosong); lint, tipe, dan build bersih; setiap komponen yang dipakai tercatat beserta alasannya (AGENTS.md butir 12); UI tidak menghitung status sendiri |
+| Status | **Dikerjakan 06/12/2026, menunggu tinjauan.** Daftar dan detail dataset (ADR 0028 K4) di `server/`; fondasi di `web/` ([web/README.md](../web/README.md)): shadcn/ui, tema terang dan gelap, `<CeterisChart>`, klien API dari OpenAPI, sesi cookie dan BFF (ADR 0028 K3), Playwright, job CI `web`. Pemilih tema di `NavUser` dan layar 00–05 dibangun di Phase 11 |
 
 ### Phase 11 — Implementasi F-L02 dan gerbang terakhir
 

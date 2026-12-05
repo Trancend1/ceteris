@@ -62,3 +62,37 @@ jobs:
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
+
+  web:
+    # Web UI R1 (Phase 10, ADR 0003, ADR 0028): tipe kontrak, lint, tipe, build, audit, lisensi,
+    # dan uji Playwright (BFF, sesi, <CeterisChart>).
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Tipe API sesuai snapshot OpenAPI /v1
+        run: pnpm api:types && git diff --exit-code -- src/lib/api/schema.d.ts
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm build
+      - name: Audit dependensi
+        run: pnpm audit --prod --audit-level=high
+      - name: Lisensi dependensi (tolak GPL/AGPL, ADR 0016 K3)
+        run: >
+          pnpm licenses list --prod --json | node -e
+          "const d=JSON.parse(require('fs').readFileSync(0,'utf8'));
+          const bad=Object.keys(d).filter(k=>/(^|[^L])GPL|AGPL/.test(k));
+          if(bad.length){console.error('lisensi ditolak:',bad,bad.map(k=>d[k].map(p=>p.name)));process.exit(1)}"
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
