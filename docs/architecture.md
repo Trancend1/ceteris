@@ -26,6 +26,7 @@ Empat prinsip menurunkan semua keputusan di bawah:
 | Identity provider | Login pengguna (OIDC). R1 memakai akun lokal dan token API ([ADR 0016](decisions/0016-paket-keputusan-pra-r1.md) K4) | R2 |
 | Data engineer (P2) | Mendaftarkan koneksi, mengatur promotion gate | R3 |
 | Warehouse/lake (BigQuery, Snowflake, Postgres, S3/Parquet) | Sumber data yang dipindai, **read-only** | R3 |
+| Terusan (data lake ekosistem CSIS) | Sumber data dan **sinyal kualitas struktural** (menu Data Governance), dibaca **read-only** lewat API `/v1` dengan akun layanan; Ceteris tidak menulis ke Terusan dan hasil penilaian tetap di Ceteris. Batas tanggung jawab di [ADR 0023](decisions/0023-batas-terusan-dan-ceteris.md) | Belum ditetapkan ([ADR 0025](decisions/0025-register-penyesuaian-dan-pertanyaan-terbuka.md) A-07) |
 | Tools kualitas data (Soda, Great Expectations) | Sumber temuan yang diimpor | R3 |
 | Head of data (P3), konsumen data (P4) | Health score, trust signal API | R4 |
 
@@ -281,6 +282,7 @@ Untuk R0 berlaku tambahan **reprodusibilitas**: seed turunan ([BR-84](business-r
 | Slack / email | Keluar | Webhook, SMTP | Hanya keputusan dan tautan; tanpa data mentah | R2 |
 | Identity provider | Masuk | OIDC | — | R2 |
 | Warehouse/lake | Keluar | Driver resmi per vendor; S3 API | Read-only (AC-7); kredensial terenkripsi | R3 |
+| Terusan | Keluar | API `/v1` (JSON), `Authorization: Bearer` dengan token akun layanan read-only; kontrak OpenAPI diterbitkan Terusan | Read-only (AC-7); satu penilaian membaca satu dataset seri demi seri, tanpa salinan permanen (AC-6); token sebagai secret server, 90 hari, dirotasi manual, tidak pernah masuk log atau `ScanReport` (NFR-5); 401 menggagalkan penilaian dengan pesan jelas. OData dan baca langsung Parquet tidak dipakai ([ADR 0023](decisions/0023-batas-terusan-dan-ceteris.md) K2, K3) | Belum ditetapkan (ADR 0025 A-07) |
 | Soda / Great Expectations | Masuk | Unggah JSON hasil check | Dipetakan ke `finding` dengan `source` = `soda` atau `gx` | R3 |
 
 ## 10. Deployment, stack, dan struktur repository

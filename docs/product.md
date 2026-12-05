@@ -45,7 +45,12 @@ Pada R0 ada dua peran tambahan yang bukan persona pasar: **peneliti** (menjalank
 
 ### 3.1 Aturan scope
 
-**Sebuah fitur masuk hanya bila menghasilkan atau mengonsumsi estimasi dampak.** Fitur yang tidak tersambung ke dampak boleh ada sebagai fondasi, tetapi tidak diposisikan sebagai pembeda. Untuk rilis R0 berlaku aturan yang lebih ketat: fitur masuk hanya bila diperlukan untuk menjawab minimal satu pertanyaan penelitian (RQ) atau menjalankan eksperimen.
+Aturan scope berlaku dua tingkat ([ADR 0024](decisions/0024-batasan-riset-sebagai-batasan-modul.md) K2, revisi 05/12/2026):
+
+- **Platform:** sebuah fitur masuk bila ia menghasilkan atau memakai **penilaian data yang bisa ditindaklanjuti** (definisi *data intelligence* di [glosarium](domain/glossary.md)) dan mematuhi batasan tingkat platform. Untuk data Terusan, fitur tidak menghitung ulang kualitas struktural yang sudah dinilai Terusan ([ADR 0023](decisions/0023-batas-terusan-dan-ceteris.md) K1).
+- **Modul dampak:** **sebuah fitur masuk hanya bila menghasilkan atau mengonsumsi estimasi dampak.** Fitur yang tidak tersambung ke dampak boleh ada sebagai fondasi, tetapi tidak diposisikan sebagai pembeda. Untuk rilis R0 berlaku aturan yang lebih ketat: fitur masuk hanya bila diperlukan untuk menjawab minimal satu pertanyaan penelitian (RQ) atau menjalankan eksperimen.
+
+Fitur platform di luar modul dampak baru diberi ID setelah lolos discovery ([ADR 0025](decisions/0025-register-penyesuaian-dan-pertanyaan-terbuka.md) A-05).
 
 ### 3.2 Lapisan produk
 
@@ -57,20 +62,26 @@ Pada R0 ada dua peran tambahan yang bukan persona pasar: **peneliti** (menjalank
 | **Trust** | Konsumen + umpan balik | Data contract, trust signal, health score, akurasi lapangan |
 | **Translate** | Konsumen | Dampak dalam rupiah untuk percakapan dengan bisnis |
 
+**[K]** Lapisan di atas adalah lapisan modul dampak. Kapabilitas penilaian di luar dampak, misalnya anomali nilai dan kesegaran deret waktu untuk data Terusan, belum punya lapisan sendiri. Lapisannya ditetapkan bersama ID fiturnya setelah discovery (ADR 0025 A-05). Trust signal di lapisan **Trust** boleh menggabungkan hasil modul lain dan sinyal kualitas Terusan.
+
 ### 3.3 Yang dibuktikan dan yang belum
 
 Skripsi membuktikan **hanya mode *learned***: ΔAUC pada data tabular klasifikasi bisa ditaksir dari quality profile untuk dataset yang belum pernah dilihat, dengan interval terkalibrasi. Mode *exact* dan *cost* tidak bergantung pada skripsi dan divalidasi lewat jalur sendiri. Produk hanya menampilkan klaim yang buktinya sudah ada ([BR-64](business-rules.md#7-versi-histori-dan-klaim)).
 
 ### 3.4 Di luar scope
 
-| Hal | Alasan |
-| --- | --- |
-| Menggantikan profiling, validasi rule, atau deteksi anomali (Soda, Great Expectations, Evidently, Cleanlab) | Bukan inti; Ceteris membaca hasil tools itu |
-| ΔF1, regresi, learner acuan selain LightGBM | Butuh riset tersendiri setara skripsi |
-| Data time series dan teks | Di luar korpus yang divalidasi |
-| Auto-apply fix sebagai default | Bertentangan dengan source-faithful advisory |
-| Penjelasan temuan berbasis LLM | Butuh evaluasi tersendiri |
-| Klaim "pertama" dalam pesan produk | Kebaruan dibatasi: data latih, dataset baru, sebelum model ada, interval per dataset |
+Dipisah per tingkat ([ADR 0024](decisions/0024-batasan-riset-sebagai-batasan-modul.md) K3, revisi 05/12/2026).
+
+| Hal | Platform | Modul dampak | Alasan |
+| --- | --- | --- | --- |
+| Menggantikan profiling, validasi rule, atau deteksi anomali (Soda, Great Expectations, Evidently, Cleanlab) | Profiling dan deteksi anomali nilai **masuk calon scope**. Rule engine pipeline dan validasi saat ingest tetap **di luar scope** (di Terusan, [ADR 0023](decisions/0023-batas-terusan-dan-ceteris.md) W-1). Kualitas struktural Terusan tidak dihitung ulang | Di luar scope | Modul dampak membaca hasil tools itu; platform menambah penilaian yang belum ada di sumbernya |
+| ΔF1, regresi, learner acuan selain LightGBM | Tidak relevan | Di luar scope | Butuh riset tersendiri setara skripsi |
+| Data time series dan teks | **Masuk calon scope** dengan jalur validasi sendiri | Di luar scope | Di luar korpus yang divalidasi modul dampak |
+| Auto-apply fix sebagai default | Di luar scope | Di luar scope | Bertentangan dengan source-faithful advisory (BR-70) |
+| Penjelasan temuan berbasis LLM | Di luar scope sampai dievaluasi | Di luar scope | Butuh evaluasi tersendiri |
+| Klaim "pertama" dalam pesan produk | Dilarang | Dilarang | Kebaruan dibatasi: data latih, dataset baru, sebelum model ada, interval per dataset |
+
+"Calon scope" berarti boleh dirancang setelah discovery; belum ada ID fitur, dan klaimnya mengikuti bukti modul itu sendiri (BR-64, ADR 0024 K4).
 
 ## 4. Feature index
 

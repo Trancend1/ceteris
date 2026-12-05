@@ -1,6 +1,6 @@
 # AGENTS.md — Panduan untuk AI agent di repository Ceteris
 
-Ceteris adalah platform *data quality intelligence*: ia menaksir **seberapa besar kekotoran data merugikan hasil** (mulai dari ΔAUC model), dengan interval dan status yang jujur, lalu memakai taksiran itu untuk prioritas, gate, dan sinyal kepercayaan.
+Ceteris adalah platform *data intelligence* di ekosistem data CSIS: ia membaca data dari sumbernya, termasuk data lake Terusan, tanpa mengubahnya, lalu menghasilkan penilaian yang bisa ditindaklanjuti tentang kondisi data, kejanggalannya, seberapa penting, dan seberapa yakin penilaian itu ([ADR 0022](docs/decisions/0022-identitas-platform-dan-empat-domain.md) K1, K4). Modul pertamanya, mesin dampak mode *learned*, menaksir **seberapa besar kekotoran data merugikan hasil** sebagai ΔAUC model, dengan interval dan status yang jujur. Skripsi menyempurnakan modul itu saja; batasan riset berlaku untuk modul itu, bukan untuk platform ([ADR 0024](docs/decisions/0024-batasan-riset-sebagai-batasan-modul.md)).
 
 ## 1. Status proyek
 
@@ -34,18 +34,21 @@ Urutan otoritas bila ada pertentangan: `business-rules.md` (angka dan keputusan)
 
 ## 3. Aturan yang tidak boleh dilanggar
 
-1. **Profil hanya dari data kotor.** `ceteris.dqprofile` tidak boleh menerima versi bersih atau level korupsi (BR-20, AC-2).
-2. **Satu implementasi profil** untuk riset dan scan (AC-1). Jangan membuat salinan logika profil di tempat lain.
-3. **Jalur scan tidak mengimpor kode eksperimen** (`corpus`, `corrupt`, `evaluate`) dan tidak melatih meta-model (AC-3, AC-4).
-4. **Definisi ΔAUC dan ambang `T = max(0,01; noise floor)` tidak diubah** tanpa mengubah `business-rules.md` lebih dulu (BR-01, BR-05).
-5. **Status tidak pernah dibulatkan.** Interval yang memotong ambang, atau skor OOD tinggi, selalu `tidak_yakin` (BR-33, BR-34).
-6. **Korupsi hanya pada partisi latih; test set tidak pernah diubah** (BR-80). Dataset uji LODO tidak dipakai untuk melatih, men-tuning, atau mengkalibrasi (BR-81).
-7. **Tidak ada penulisan ke data sumber.** Tidak ada imputasi atau perbaikan diam-diam (BR-70, AC-7).
-8. **`ScanReport` adalah kontrak.** Perubahan field menaikkan `schema_version`; perubahan yang merusak hanya di versi mayor (BR-60, AC-10).
-9. **Klaim mengikuti bukti.** Sebelum G3, semua angka mode learned berlabel eksperimental. Jangan menulis "akurat" atau "terbukti" di kode, laporan, atau dokumen (BR-35, BR-64).
-10. **Kalimat kondisi wajib** menyertai setiap ΔAUC yang ditampilkan (BR-06).
-11. **No AI trailer pada push/PR.** Pesan commit dan deskripsi PR tidak boleh memuat trailer atau atribusi AI (`Co-Authored-By: Claude`, "Generated with Claude Code", dan sejenisnya). Identitas author dan committer adalah pemilik repo (manusia). Bila pengungkapan bantuan AI diperlukan, tulis dalam prosa biasa di deskripsi PR, bukan di metadata git.
-12. **Web UI memakai shadcn/ui secara penuh** (ADR 0003). Setiap kali menulis atau mengubah kode UI, agent wajib menyebut komponen shadcn/ui yang akan dipakai beserta alasannya, sebelum atau bersama kodenya. Cari dan pasang komponen lewat MCP shadcn atau CLI (`npx shadcn@latest add <komponen>`); jangan membuat komponen sendiri bila ada padanannya. Semua grafik memakai ECharts lewat satu pembungkus `<CeterisChart>`; komponen `chart` bawaan shadcn/ui tidak dipakai. UI hanya menampilkan hasil dan tidak menghitung status sendiri.
+Setiap butir diberi label tingkat berlakunya ([ADR 0024](docs/decisions/0024-batasan-riset-sebagai-batasan-modul.md) K1): **(platform)** untuk semua modul, **(modul dampak)** untuk mesin estimasi ΔAUC dan turunannya, **(riset)** untuk eksperimen, epoch, dan skripsi. Nomor butir tidak berubah karena dirujuk dokumen lain.
+
+1. *(modul dampak)* **Profil hanya dari data kotor.** `ceteris.dqprofile` tidak boleh menerima versi bersih atau level korupsi (BR-20, AC-2).
+2. *(modul dampak)* **Satu implementasi profil** untuk riset dan scan (AC-1). Jangan membuat salinan logika profil di tempat lain.
+3. *(modul dampak)* **Jalur scan tidak mengimpor kode eksperimen** (`corpus`, `corrupt`, `evaluate`) dan tidak melatih meta-model (AC-3, AC-4).
+4. *(modul dampak)* **Definisi ΔAUC dan ambang `T = max(0,01; noise floor)` tidak diubah** tanpa mengubah `business-rules.md` lebih dulu (BR-01, BR-05).
+5. *(modul dampak)* **Status tidak pernah dibulatkan.** Interval yang memotong ambang, atau skor OOD tinggi, selalu `tidak_yakin` (BR-33, BR-34).
+6. *(riset)* **Korupsi hanya pada partisi latih; test set tidak pernah diubah** (BR-80). Dataset uji LODO tidak dipakai untuk melatih, men-tuning, atau mengkalibrasi (BR-81).
+7. *(platform)* **Tidak ada penulisan ke data sumber.** Tidak ada imputasi atau perbaikan diam-diam (BR-70, AC-7).
+8. *(modul dampak; prinsip kontrak berversi berlaku untuk platform, AC-10)* **`ScanReport` adalah kontrak.** Perubahan field menaikkan `schema_version`; perubahan yang merusak hanya di versi mayor (BR-60, AC-10).
+9. *(platform)* **Klaim mengikuti bukti.** Sebelum G3, semua angka mode learned berlabel eksperimental. Jangan menulis "akurat" atau "terbukti" di kode, laporan, atau dokumen (BR-35, BR-64).
+10. *(modul dampak)* **Kalimat kondisi wajib** menyertai setiap ΔAUC yang ditampilkan (BR-06).
+11. *(platform)* **No AI trailer pada push/PR.** Pesan commit dan deskripsi PR tidak boleh memuat trailer atau atribusi AI (`Co-Authored-By: Claude`, "Generated with Claude Code", dan sejenisnya). Identitas author dan committer adalah pemilik repo (manusia). Bila pengungkapan bantuan AI diperlukan, tulis dalam prosa biasa di deskripsi PR, bukan di metadata git.
+12. *(platform)* **Web UI memakai shadcn/ui secara penuh** (ADR 0003). Setiap kali menulis atau mengubah kode UI, agent wajib menyebut komponen shadcn/ui yang akan dipakai beserta alasannya, sebelum atau bersama kodenya. Cari dan pasang komponen lewat MCP shadcn atau CLI (`npx shadcn@latest add <komponen>`); jangan membuat komponen sendiri bila ada padanannya. Semua grafik memakai ECharts lewat satu pembungkus `<CeterisChart>`; komponen `chart` bawaan shadcn/ui tidak dipakai. UI hanya menampilkan hasil dan tidak menghitung status sendiri.
+13. *(platform)* **Ceteris di atas sinyal Terusan.** Kualitas struktural yang sudah dinilai Terusan (kelengkapan, pemetaan wilayah, kosakata dan satuan, deduplikasi, lineage, versi, revisi, celah periode) dibaca sebagai sinyal, tidak dihitung ulang. Ceteris hanya membaca dari Terusan dan tidak pernah menulis ke sana; hasil penilaian disimpan dan ditampilkan di Ceteris saja. Insight Ceteris selalu bertumpu pada penilaian Ceteris sendiri; analisis tematik murni tetap di Portal Terusan ([ADR 0023](docs/decisions/0023-batas-terusan-dan-ceteris.md) K1, K2, K5).
 
 ## 4. Bahasa dan penulisan
 
@@ -92,7 +95,7 @@ Contoh perhitungan di `docs/business-rules.md` bagian 10 dipakai sebagai *fixtur
 ## 7. Saat mengubah dokumen
 
 - Ubah di satu tempat yang bertanggung jawab, lalu perbaiki rujukan. Jangan menggandakan tabel atau definisi.
-- Menambah fitur: tambahkan baris di feature index `product.md` dengan komponen dan aturan terkait. Fitur harus memenuhi aturan scope (menghasilkan atau mengonsumsi estimasi dampak).
+- Menambah fitur: tambahkan baris di feature index `product.md` dengan komponen dan aturan terkait. Fitur harus memenuhi aturan scope `product.md` 3.1 sesuai tingkatnya: fitur platform menghasilkan atau memakai penilaian data yang bisa ditindaklanjuti; fitur modul dampak menghasilkan atau mengonsumsi estimasi dampak.
 - Menambah aturan: beri ID `BR-xx` berikutnya di kelompoknya, isi kolom Verifikasi, dan tambahkan contoh bila aturan menghasilkan angka.
 - Memutuskan hal **[T]**: pindahkan dari daftar hal terbuka ke aturan atau batasan terkait, dan ubah penandanya menjadi **[K]**.
 - Mengubah isi diagram: ubah `docs/diagrams/src/<nama>.html`, lalu ekspor ulang PNG dan SVG dengan nama yang sama.
