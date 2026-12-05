@@ -1,6 +1,6 @@
 # Rencana kerja Phase 9: Desain UI
 
-- **Status:** Rencana kerja, disusun 04/12/2026. W1 dan W2 selesai 04/12/2026. Pada 05/12/2026 pemilik repo menyerahkan W0–W6 kepada agent ([ADR 0027](../decisions/0027-wireframe-oleh-agent.md)); W0, W3, W4, dan W5 selesai pada tanggal itu; keputusan D-1 sampai D-4 diambil (ADR 0028); paket W6 siap dan menunggu persetujuan tertulis pemilik repo.
+- **Status:** Rencana kerja, disusun 04/12/2026. W1 dan W2 selesai 04/12/2026. Pada 05/12/2026 pemilik repo menyerahkan W0–W6 kepada agent ([ADR 0027](../decisions/0027-wireframe-oleh-agent.md)); W0, W3, W4, dan W5 selesai pada tanggal itu; keputusan D-1 sampai D-4 diambil (ADR 0028); paket W6 disiapkan dan **G6 disetujui pemilik repo 05/12/2026**.
 - **Rujukan:**
   - [execution-plan.md](../execution-plan.md) prinsip 3 dan Phase 9 (scope, deliverable, kriteria selesai);
   - [product.md](../product.md) 5.3 (definisi G6);
@@ -143,7 +143,7 @@ Hasilnya berupa daftar temuan per layar. Temuan diperbaiki di Figma atau di doku
 
 ### W6 — Paket G6
 
-**Disiapkan 05/12/2026:** [reviews/w6-paket-g6.md](reviews/w6-paket-g6.md), berisi isi paket, catatan serah-terima, dan baris persetujuan. Menunggu persetujuan tertulis pemilik repo.
+**Disiapkan 05/12/2026:** [reviews/w6-paket-g6.md](reviews/w6-paket-g6.md), berisi isi paket, catatan serah-terima, dan baris persetujuan. G6 disetujui 05/12/2026.
 
 | Tugas | Keluaran |
 | --- | --- |
@@ -177,7 +177,7 @@ W1 lengkapi ui-design.md ──┐    │                                       
 - [x] Wireframe untuk setiap *frame* di bagian 10 ada di `exports/` (05/12/2026, ADR 0027). Daftar periksa README lulus untuk keenam layar setelah D-1.
 - [x] Tinjauan Critic, aksesibilitas, dan kepatuhan klaim selesai, dan temuannya ditindaklanjuti ([reviews/w5-tinjauan.md](reviews/w5-tinjauan.md), 05/12/2026).
 - [x] Tidak ada kode UI, instalasi, atau visual hi-fi di repository. Skrip wireframe adalah perkakas dokumentasi (ADR 0027).
-- [ ] Persetujuan tertulis pemilik repo tercatat.
+- [x] Persetujuan tertulis pemilik repo tercatat: G6 disetujui 05/12/2026 ([reviews/w6-paket-g6.md](reviews/w6-paket-g6.md) bagian 3).
 
 ## 8. Risiko
 
@@ -198,3 +198,4 @@ W1 lengkapi ui-design.md ──┐    │                                       
 | 04/12/2026 | W1 selesai: C-1 sampai C-7 ditutup di `ui-design.md` |
 | 05/12/2026 | ADR 0027: W0–W6 dikerjakan agent. W0 (kit Obra Community), W3 (wireframe), dan W4 (laporan kesesuaian) selesai |
 | 05/12/2026 | W5 selesai (Critic, aksesibilitas, kepatuhan klaim); D-1 sampai D-4 diputuskan (ADR 0028); wireframe menjadi 40 *frame*; paket W6 disiapkan |
+| 05/12/2026 | G6 disetujui pemilik repo; Phase 9 selesai |

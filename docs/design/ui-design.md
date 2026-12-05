@@ -1,6 +1,6 @@
 # Desain Web UI R1 (F-L02)
 
-- **Status:** **Siap ditinjau G6** (05/12/2026); **belum disetujui**. Paket dan baris persetujuan: [reviews/w6-paket-g6.md](reviews/w6-paket-g6.md). Tidak ada kode UI, instalasi, atau visual hi-fi sebelum G6 (`execution-plan.md` prinsip 3).
+- **Status:** **G6 disetujui 05/12/2026.** Paket dan baris persetujuan: [reviews/w6-paket-g6.md](reviews/w6-paket-g6.md). Phase 10–11 boleh dimulai; perubahan desain setelah G6 dicatat sebagai revisi dokumen ini (`execution-plan.md` prinsip 3).
 - **Tanggal:** 15/11/2026; direvisi 04/12/2026 (paket W1 [phase-9-plan.md](phase-9-plan.md): C-1 sampai C-7, K-4 sampai K-11) dan 05/12/2026 (wireframe W3 dan temuan W4, [ADR 0027](../decisions/0027-wireframe-oleh-agent.md))
 - **Scope:** F-L02 (unggah lewat web dan laporan HTML; US1.2, US1.3), ditambah layar masuk (F-L05, US8.1) dan daftar scan sederhana (bagian dari F-L03, keputusan K-3 di bawah).
 - **Rujukan:** [execution-plan.md](../execution-plan.md) Phase 9; [backlog/r1.md](../backlog/r1.md); [ADR 0003](../decisions/0003-web-ui-shadcn.md); [ADR 0021](../decisions/0021-figma-manual-menggantikan-figcraft.md); kontrak `tests/contracts/scan_report_1.0.schema.json` dan `tests/contracts/openapi_v1.json`.
