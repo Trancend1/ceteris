@@ -1,21 +1,29 @@
 # Desain Web UI R1 (F-L02)
 
 - **Status:** Draf Phase 9, **belum disetujui (G6)**. Tidak ada kode UI, instalasi, atau visual hi-fi sebelum G6 (`execution-plan.md` prinsip 3).
-- **Tanggal:** 15/11/2026
+- **Tanggal:** 15/11/2026; direvisi 04/12/2026 (paket W1 [phase-9-plan.md](phase-9-plan.md): C-1 sampai C-7, K-4 sampai K-11)
 - **Scope:** F-L02 (unggah lewat web dan laporan HTML; US1.2, US1.3), ditambah layar masuk (F-L05, US8.1) dan daftar scan sederhana (bagian dari F-L03, keputusan K-3 di bawah).
-- **Rujukan:** [execution-plan.md](../execution-plan.md) Phase 9; [backlog/r1.md](../backlog/r1.md); [ADR 0003](../decisions/0003-web-ui-shadcn.md); [ADR 0020](../decisions/0020-figma-manual-menggantikan-figcraft.md); kontrak `tests/contracts/scan_report_1.0.schema.json` dan `tests/contracts/openapi_v1.json`.
+- **Rujukan:** [execution-plan.md](../execution-plan.md) Phase 9; [backlog/r1.md](../backlog/r1.md); [ADR 0003](../decisions/0003-web-ui-shadcn.md); [ADR 0021](../decisions/0021-figma-manual-menggantikan-figcraft.md); kontrak `tests/contracts/scan_report_1.0.schema.json` dan `tests/contracts/openapi_v1.json`.
 
 Dokumen ini adalah sumber kebenaran desain UI. Wireframe di `exports/` hanya lampiran. Aturan angka dan status tetap di `business-rules.md`; dokumen ini hanya mengatur cara menampilkannya.
 
 ## 1. Keputusan yang ditutup di Phase 9
 
-Diputuskan pemilik repo pada 15/11/2026.
+K-1 sampai K-3 diputuskan pemilik repo pada 15/11/2026. K-4 sampai K-11 diputuskan pada 04/12/2026; alasan dan alternatifnya ada di [ADR 0026](../decisions/0026-keputusan-desain-phase-9.md).
 
 | # | Keputusan **[K]** | Menutup |
 | --- | --- | --- |
 | K-1 | UI R1 hanya menampilkan **status scan** dari `ScanReport.status.value`. Label gate (Lolos, Ditahan) tidak ada di R1 dan diputuskan bersama F-L06 di R2, sehingga tidak ada pemetaan ke `allow`/`warn`/`block` (BR-50, BR-51) di UI R1. | ADR 0003 pedoman 7 |
 | K-2 | ΔAUC tampil **tiga desimal dengan tanda eksplisit dan koma desimal**; tanggal DD/MM/YYYY; antarmuka R1 hanya berbahasa Indonesia. Rincian di bagian 6. | ADR 0003 pedoman 8 |
 | K-3 | Histori masuk UI R1 sebagai **daftar scan sederhana** per dataset. Grafik tren dan perbandingan antar-scan (BR-62) tidak masuk UI R1. | Hal terbuka "tampilan histori" |
+| K-4 | Daftar dataset tersedia lewat `GET /v1/datasets` dan `GET /v1/datasets/{id}` (penambahan non-merusak, dibangun di Phase 10). Layar 04 dapat dibuka dari sidebar, dan nama dataset tampil di laporan. | T-1 |
+| K-5 | Laporan memuat pertanyaan satu klik "apakah laporan ini mengubah keputusan Anda?" yang disimpan lewat endpoint umpan balik baru (dibangun di Phase 11). | T-2 |
+| K-6 | Ukuran sampel probe dan jumlah baris tidak tampil di UI R1; `ScanReport` tetap 1.0. | T-3 |
+| K-7 | Pita eksperimental selalu tampil di layar 04 selama KL-02 dan KL-04 belum dibuka. | T-4 |
+| K-8 | Token API dikelola lewat API di R1; tidak ada layar kelola token. | T-5 |
+| K-9 | Ekspor HTML dibuat oleh web UI: satu route menghasilkan berkas HTML tunggal dari `ScanReport` yang sama, dengan G1 dirender ECharts di sisi server sebagai SVG inline. `?format=html` di API tetap 501. | T-6 |
+| K-10 | Ikon `lucide-react`; tema bawaan shadcn/ui (basis `neutral`, terang dan gelap) tanpa warna merek di R1. | T-7, T-8 |
+| K-11 | Desain Figma sebelum G6 tetap wireframe low-fidelity, memakai kit komunitas shadcn/ui berlisensi jelas; `.fig` tidak disimpan di repository. | T-9, T-10, T-11 (ADR 0021 hal terbuka 1, 2, 4) |
 
 Label status di UI (K-1):
 
@@ -31,17 +39,17 @@ Status tidak pernah dibedakan hanya dengan warna: ikon dan teks selalu tampil be
 
 ```text
 00 Masuk ──► 01 Unggah ──► 02 Status scan ──► 03 Laporan ──► 04 Daftar scan
-                 ▲              │ failed            │              │
-                 └──────────────┘                   └──────────────┘
-                 (penolakan kontrak input           (buka laporan lain
-                  atau galat: ulangi unggah)         dari dataset yang sama)
+              ▲   │ 413/415      │ failed          │    │            │
+              │   └─ tetap di 01 │ (input_contract │    └─► 05 Ekspor HTML
+              └──────────────────┘  dan galat lain)└──────────────────┘
+              (unggah ulang)                          (buka laporan lain)
 ```
 
 1. Pengguna masuk dengan akun lokal (`POST /v1/auth/login`).
-2. Di layar unggah, pengguna memilih berkas CSV atau Parquet, mengisi nama dataset dan kolom target, lalu memulai scan (`POST /v1/datasets`, lalu `POST /v1/scans`).
-3. Layar status melakukan polling `GET /v1/scans/{id}` sampai `done` atau `failed`.
+2. Di layar unggah, pengguna memilih berkas CSV atau Parquet, mengisi nama dataset dan kolom target, lalu memulai scan (`POST /v1/datasets`, lalu `POST /v1/scans`). Di tahap ini API hanya menolak format (415) dan ukuran (413) **[F]** (`server/ceteris_server/api.py`, `create_scan`).
+3. Layar status melakukan polling `GET /v1/scans/{id}` (bagian 4.3) sampai `done` atau `failed`. **Penolakan kontrak input BR-10 dan BR-11 terjadi di worker**, sehingga muncul di sini sebagai `failed` dengan `error.code = input_contract` **[F]** (`server/ceteris_server/worker.py`).
 4. Saat `done`, laporan terbuka (`GET /v1/scans/{id}/report`). Saat `failed`, alasan ditampilkan dan pengguna bisa kembali ke unggah.
-5. Dari laporan, pengguna bisa membuka daftar scan dataset yang sama (`GET /v1/datasets/{id}/scans`) atau mengekspor HTML (`?format=html`).
+5. Dari laporan, pengguna bisa membuka daftar scan dataset yang sama (`GET /v1/datasets/{id}/scans`) atau mengunduh ekspor HTML (bagian 4.6). Daftar scan juga bisa dibuka dari sidebar (K-4).
 
 ## 3. Arsitektur informasi
 
@@ -50,7 +58,9 @@ Status tidak pernah dibedakan hanya dengan warna: ikon dan teks selalu tampil be
 | `/masuk` | 00 Masuk | `POST /v1/auth/login` |
 | `/` | 01 Unggah (halaman awal setelah masuk) | `POST /v1/datasets`, `POST /v1/scans` |
 | `/scan/{scan_id}` | 02 Status scan, lalu 03 Laporan saat `done` | `GET /v1/scans/{id}`, `GET /v1/scans/{id}/report` |
-| `/dataset/{dataset_id}` | 04 Daftar scan | `GET /v1/datasets/{id}/scans` |
+| `/dataset` | 04 Daftar scan untuk dataset terbaru, dengan pemilih dataset | `GET /v1/datasets` (K-4), lalu `GET /v1/datasets/{id}/scans` |
+| `/dataset/{dataset_id}` | 04 Daftar scan | `GET /v1/datasets/{id}` (K-4), `GET /v1/datasets/{id}/scans` |
+| `/scan/{scan_id}/ekspor` | 05 Ekspor HTML (unduhan berkas, bukan layar) | `GET /v1/scans/{id}/report`, `GET /v1/datasets/{id}` |
 
 Lebar minimum 390 px; di bawah 768 px sidebar menjadi `Sheet` (perilaku bawaan komponen `sidebar`) dan tabel berubah menjadi kartu bertumpuk.
 
@@ -65,7 +75,7 @@ Arahan pemilik repo 15/11/2026: desain mengikuti template (block) resmi shadcn/u
 
 Kerangka aplikasi (dari `dashboard-01`):
 
-- **Sidebar** (`inset`, bisa dilipat): `SidebarHeader` berisi merek; `NavMain` dengan tombol utama "Scan baru" (menggantikan "Quick Create") dan butir "Laporan scan" serta "Daftar scan"; `NavSecondary` berisi "Dokumentasi"; `SidebarFooter` berisi `NavUser` (email dari `GET /v1/me`, menu "Keluar").
+- **Sidebar** (`inset`, bisa dilipat): `SidebarHeader` berisi merek; `NavMain` dengan tombol utama "Scan baru" (menggantikan "Quick Create") dan butir "Daftar scan" (ke `/dataset`, K-4). Butir "Laporan scan" dibuang karena laporan selalu dibuka dari daftar scan atau dari layar status; `NavSecondary` berisi "Dokumentasi"; `SidebarFooter` berisi `NavUser` (email dari `GET /v1/me`, menu "Tema" dan "Keluar").
 - **SiteHeader**: `SidebarTrigger`, `Separator`, judul halaman, dan aksi halaman di kanan.
 - **Isi**: kolom `gap-6` dengan urutan pita, `SectionCards`, kartu grafik, lalu `Tabs` dan `DataTable`.
 
@@ -80,10 +90,30 @@ Penyesuaian terhadap block (yang dibuang atau diganti):
 | Lencana tren dan teks "Trending up" di `SectionCards` | Diganti `Badge` status dan flag OOD; kaki kartu memuat interval dan kalimat kondisi | Tidak ada klaim tren di R1 (K-3); BR-06, BR-65 |
 | `NavDocuments`, tombol kotak masuk, tautan GitHub | Dibuang | Tidak ada padanan fitur di R1 |
 | Tombol masuk Apple/Google, `FieldSeparator`, tautan daftar, "Forgot password" di `login-03` | Dibuang | R1 hanya akun lokal buatan operator; OIDC di R2 (ADR 0016 K4) |
-| Ikon `@tabler/icons-react` | **[T]** usulan: diganti `lucide-react` (pustaka ikon bawaan shadcn) | Menghindari dependensi ikon kedua |
+| Ikon `@tabler/icons-react` | **[K]** diganti `lucide-react` (pustaka ikon bawaan shadcn; K-10) | Menghindari dependensi ikon kedua |
 | `Tabs` di atas tabel | Dipakai: "Temuan", "Peringatan input" (dengan lencana jumlah), "Keterangan model" | Pola block yang sama; lencana jumlah menjaga peringatan tetap terlihat |
 
 Block untuk grafik (`chart-*`) tidak dipakai sama sekali (ADR 0003). Tidak ada block resmi untuk unggah berkas atau status proses; layar 01 dan 02 memakai kerangka `dashboard-01` dengan `Card` dan `FieldGroup` seperti pola formulir di `login-03`.
+
+### 3.2 Keadaan lintas layar
+
+Berlaku di semua layar setelah masuk. Teksnya ada di katalog teks (bagian 6.1).
+
+| Keadaan | Pemicu | Tampilan dan perilaku |
+| --- | --- | --- |
+| Sesi habis | Respons 401 `unauthorized` dari endpoint mana pun. Token sesi kedaluwarsa 12 jam **[F]** (`server/ceteris_server/auth.py`, `SESSION_TTL`) | Arahkan ke `/masuk?lanjut=<rute saat ini>` dengan `Alert` "Sesi Anda berakhir. Masuk lagi untuk melanjutkan." Setelah masuk, kembali ke rute semula. Scan yang sedang berjalan tidak terpengaruh karena berjalan di worker |
+| Keluar | Menu "Keluar" di `NavUser` | `POST /v1/auth/logout`, hapus token dari klien, lalu ke `/masuk`. Bila permintaan gagal, token tetap dihapus dari klien |
+| Jaringan putus | Permintaan gagal tanpa respons HTTP | `Alert` di atas isi halaman "Tidak dapat menghubungi server Ceteris." dengan tombol "Coba lagi". Data yang sudah tampil tidak dihapus |
+| Galat tak terduga | Respons 5xx | `Alert` dengan `error.message` dan kode galat; tombol "Coba lagi" |
+| Validasi permintaan | Respons 422 `validation` | Pesan per bidang dari `error.details[].loc` dan `msg` di bawah `Field` yang bersangkutan |
+
+### 3.3 Tema **[K]**
+
+- Tema bawaan shadcn/ui gaya `new-york-v4` dengan warna dasar `neutral`; mode terang dan gelap (K-10). Tidak ada warna merek di R1.
+- Mode awal mengikuti preferensi sistem. Pengguna bisa memilih "Terang", "Gelap", atau "Sistem" lewat menu "Tema" di `NavUser` (`DropdownMenu` dengan `DropdownMenuRadioGroup`).
+- Status memakai varian `Badge` di bagian 1 (K-1), bukan warna khusus. Kontras teks minimal 4,5:1 di kedua mode (bagian 7).
+- Grafik mengambil warna dari CSS variable tema (`--chart-1` dan seterusnya, `--foreground`, `--muted-foreground`) lewat `<CeterisChart>`, sehingga ikut berganti saat mode berubah.
+- Ikon: `lucide-react` (K-10). Tipografi, radius, dan jarak memakai nilai bawaan template; tidak ditetapkan terpisah di R1.
 
 ## 4. Layar
 
@@ -112,7 +142,7 @@ Setiap layar memuat daftar komponen shadcn/ui (dengan alasan) dan keadaannya. Wi
 | `Card` | Wadah formulir unggah | Konsisten dengan layar masuk |
 | `Input` (`type="file"`) di dalam area tarik-lepas | Memilih berkas | shadcn/ui tidak punya dropzone; area tarik-lepas hanya pembungkus bergaris putus-putus di sekitar `Input`, bukan komponen baru |
 | `Field`, `Input`, `Label` | Nama dataset dan kolom target | Kolom target diketik karena API tidak membaca header berkas sebelum scan |
-| `Alert` | Batas berkas, penolakan kontrak input, galat | Alasan penolakan wajib tampil, bukan galat generik (BR-10, BR-11) |
+| `Alert` | Format atau ukuran ditolak, galat | Alasan penolakan wajib tampil, bukan galat generik (BR-10) |
 | `Progress` | Kemajuan unggah | Berkas bisa sampai 500 MB |
 | `Button` | Mulai scan | Aksi utama |
 
@@ -120,12 +150,14 @@ Setiap layar memuat daftar komponen shadcn/ui (dengan alasan) dan keadaannya. Wi
 | --- | --- |
 | Kosong | Area tarik-lepas dengan teks "CSV atau Parquet, sampai 500 MB"; tombol nonaktif |
 | Berkas dipilih | Nama dan ukuran berkas; bidang nama dataset terisi dari nama berkas |
-| Berkas > 500 MB | `Alert`: berkas ditolak, dengan saran memakai SDK atau CLI (ADR 0016 K5). Pemeriksaan ukuran di klien hanya kemudahan; server tetap penentu (413) |
+| Berkas > 500 MB | `Alert`: berkas ditolak, dengan saran memakai SDK atau CLI (ADR 0016 K5). Pemeriksaan ukuran di klien hanya kemudahan; server tetap penentu (413 `upload_too_large`) |
+| Format tidak didukung | `Alert` dari 415 `input_contract` dengan rincian `format_unsupported` dan ekstensi berkas. Pemeriksaan ekstensi di klien hanya kemudahan |
 | Mengunggah | `Progress` dan tombol batal |
-| Ditolak kontrak input | `Alert` berjudul "Data ditolak kontrak input" dengan daftar alasan dari `error.details`, satu baris per alasan (misalnya `too_many_rows`, `class_too_small`), beserta kode BR. Tidak ada estimasi parsial |
-| Galat lain | `Alert` dengan `error.message` dan tombol coba lagi |
+| Galat lain | `Alert` dengan `error.message` dan tombol coba lagi; lihat juga bagian 3.2 |
 
-Teks alasan penolakan adalah terjemahan kode dari API; UI tidak menilai sendiri apakah data memenuhi kontrak.
+- **Penolakan kontrak input (BR-10, BR-11) tidak tampil di layar ini.** Pemeriksaan jumlah baris, kolom, kelas, dan kolom target terjadi di worker, sehingga hasilnya tampil di layar 02 (bagian 4.3).
+- **Coba lagi tanpa dataset ganda (C-7).** `POST /v1/datasets` dipanggil sebelum berkas diunggah. Bila `POST /v1/scans` gagal (413, 415, jaringan, atau dibatalkan), `dataset_id` disimpan di keadaan halaman dan dipakai lagi selama nama dataset dan kolom target tidak berubah. Bila salah satunya berubah, dataset baru dibuat.
+- Setelah `POST /v1/scans` berhasil (202), pengguna diarahkan ke `/scan/{scan_id}`.
 
 ### 4.3 `02-status-scan`
 
@@ -135,23 +167,35 @@ Teks alasan penolakan adalah terjemahan kode dari API; UI tidak menilai sendiri 
 | `Badge` | Status `queued`, `running`, `done`, `failed` | Status singkat berupa ikon dan teks |
 | `Spinner` | Menandai proses berjalan | API tidak memberi persentase; tidak ada `Progress` palsu |
 | `Skeleton` | Bayangan tata letak laporan | Mengurangi lompatan saat laporan terbuka |
-| `Alert` | Galat `failed` | Menampilkan `ScanOut.error` |
+| `Alert` | Galat `failed` dan penolakan kontrak input | Menampilkan `ScanOut.error`; untuk `input_contract`, satu baris per butir `error.details` |
+| `Button` | "Unggah ulang" dan "Scan baru" | Kembali ke layar 01 |
 
 | Keadaan | Tampilan |
 | --- | --- |
 | `queued` | "Menunggu giliran" |
 | `running` | "Sedang dipindai" dengan waktu berjalan sejak `started_at` |
 | `done` | Beralih otomatis ke laporan di rute yang sama |
-| `failed` | `Alert` dengan kode dan pesan galat; tautan "Scan baru". Versi profil tidak cocok (BR-23) tampil sebagai galat eksplisit |
+| `failed`, `error.code = input_contract` | `Alert` berjudul "Data ditolak kontrak input" dengan daftar alasan dari `error.details`, satu baris per alasan, diterjemahkan lewat katalog teks (bagian 6.1) beserta kode BR. Tidak ada estimasi parsial. Tombol "Unggah ulang" membuka layar 01 dengan nama dataset dan kolom target terisi; berkas dipilih ulang |
+| `failed`, kode lain (`artifact`, `snapshot`, `internal`) | `Alert` dengan judul dari katalog teks dan `error.message`; tombol "Scan baru". Versi profil tidak cocok (BR-23) datang sebagai `artifact` dan tampil sebagai galat eksplisit |
 | Scan tidak ditemukan (404) | `Empty` dengan tautan ke unggah |
 
 Perubahan status diumumkan lewat `aria-live="polite"`.
+
+Teks alasan penolakan adalah terjemahan kode dari API; UI tidak menilai sendiri apakah data memenuhi kontrak.
+
+**Polling (C-5)**, usulan agent yang disetujui bersama dokumen ini di G6:
+
+- `GET /v1/scans/{id}` dipanggil 2 detik setelah layar terbuka, lalu jedanya dikali 1,5 sampai paling lama 10 detik. Scan median ≤ 5 menit (NFR-1), sehingga satu scan memicu sekitar 30–40 permintaan.
+- Polling berhenti saat status `done` atau `failed`, saat pengguna meninggalkan layar, dan saat tab tersembunyi (`visibilitychange`). Saat tab terlihat lagi, satu permintaan langsung dikirim lalu jeda kembali ke 2 detik.
+- Galat jaringan atau 5xx tidak menghentikan polling. Setelah 3 kegagalan berturut-turut, `Alert` jaringan (bagian 3.2) tampil dan polling tetap berjalan dengan jeda 10 detik.
+- 401 menghentikan polling dan mengikuti keadaan "Sesi habis" (bagian 3.2).
+- Saat `done`, `GET /v1/scans/{id}/report` dipanggil sekali. Respons 409 `not_ready` memicu satu polling tambahan.
 
 ### 4.4 `03-laporan`
 
 Urutan blok mengikuti `dashboard-01`:
 
-1. **Aksi di `SiteHeader`**: "Daftar scan" (`Button` ghost) dan "Ekspor HTML" (`Button` outline).
+1. **`SiteHeader`**: judul berupa nama dataset dari `GET /v1/datasets/{id}` (K-4), dengan `dataset_id` sebagai cadangan bila permintaan itu gagal; aksi "Daftar scan" (`Button` ghost) dan "Ekspor HTML" (`Button` outline, mengunduh dari `/scan/{scan_id}/ekspor`, bagian 4.6).
 2. **Pita eksperimental** (`Alert`), tampil selama `model.experimental = true` (BR-35): "Eksperimental: interval dan status belum dibuka sebagai klaim" (KL-02, KL-04).
 3. **`SectionCards`**, empat kartu:
 
@@ -164,7 +208,8 @@ Urutan blok mengikuti `dashboard-01`:
 
    ΔAUC relatif (`estimate.delta_relative`) tampil di kaki kartu ΔAUC bila tidak `null` dan status bukan `tidak_yakin`.
 4. **Kartu grafik G1** (menggantikan `ChartAreaInteractive`; bagian 5).
-5. **`Tabs` dan `DataTable`**: tab "Temuan" (tabel temuan), "Peringatan input" (satu `Alert` per butir `input_warnings`, dengan lencana jumlah di tab), dan "Keterangan model" (`model.version`, `model.profile_schema_version`, `schema_version`, `scan_id`).
+5. **`Tabs` dan `DataTable`**: tab "Temuan" (tabel temuan), "Peringatan input" (satu `Alert` per butir `input_warnings`, diterjemahkan lewat katalog teks, dengan lencana jumlah di tab), dan "Keterangan model" (`model.version`, `model.profile_schema_version`, `schema_version`, `scan_id`).
+6. **Pertanyaan satu klik (K-5, US1.3 butir 5)**: `Card` di bawah tabs berisi pertanyaan "Apakah laporan ini mengubah keputusan Anda?" dan dua `Button` outline "Ya" dan "Tidak". Setelah dijawab, isi kartu berganti "Terima kasih, jawaban Anda tersimpan." dan tombol tidak tampil lagi untuk scan itu. Bila penyimpanan gagal, `Alert` kecil dengan tombol coba lagi tampil; laporan tetap bisa dibaca. Endpoint dan bentuk datanya ditetapkan di Phase 11 (ADR 0026 K2). Pertanyaan ini tidak ikut di ekspor HTML.
 
 Bila `status.reasons` memuat `target_leakage`, `Alert` kebocoran target tampil di bawah pita eksperimental, di luar tab, agar tidak terlewat.
 
@@ -177,6 +222,7 @@ Bila `status.reasons` memuat `target_leakage`, `Alert` kebocoran target tampil d
 | `Tabs` | Temuan, peringatan input, keterangan model | Pola block di atas `DataTable` |
 | `Table` (+ TanStack Table) | Tabel temuan | ADR 0003: tabel adalah tampilan utama |
 | `Tooltip` | Penjelasan istilah (ΔAUC, OOD, potensi pemulihan ideal) | Definisi dari glosarium tanpa memenuhi layar |
+| `Button` (outline) | Jawaban "Ya" dan "Tidak" pertanyaan satu klik | Jawaban langsung terkirim saat diklik, sehingga `ToggleGroup` (pilih lalu simpan) tidak cocok |
 | `Button` | Ekspor HTML, daftar scan | Aksi sekunder di `SiteHeader` |
 | `Empty` | Tidak ada temuan | Keadaan kosong yang jelas |
 | `Skeleton` | Memuat laporan | Tata letak stabil |
@@ -210,17 +256,39 @@ Flag OOD dibaca dari `status.reasons`; UI tidak membandingkan `ood_score` dengan
 
 | Komponen shadcn/ui | Dipakai untuk | Alasan |
 | --- | --- | --- |
+| `Select` | Memilih dataset di `SiteHeader` (K-4) | Daftar dari `GET /v1/datasets`; memilih dataset membuka `/dataset/{dataset_id}` |
 | `Table` (+ TanStack Table) | Daftar scan | Pola yang sama dengan tabel temuan |
 | `Badge` | Status eksekusi dan status scan | Konsisten dengan laporan |
 | `Button` | Scan baru | Aksi utama |
 | `Button` (ikon, outline) | Pagination `DataTable` seperti di `dashboard-01` | Daftar scan bisa panjang |
-| `Empty` | Belum ada scan | Mengarahkan ke unggah |
+| `Empty` | Belum ada dataset atau belum ada scan | Mengarahkan ke unggah |
 | `Skeleton` | Memuat | Tata letak stabil |
+
+Di rute `/dataset` tanpa ID, layar memakai dataset pertama dari `GET /v1/datasets`, yang diurutkan dari yang terbaru (syarat bagi endpoint K-4 di Phase 10). Bila belum ada dataset, `Empty` tampil dengan tombol "Scan baru".
 
 Kolom, satu baris per `ScanSummary`: tanggal (`created_at`), status eksekusi (`status`), status scan (`status_value`), ΔAUC dan interval (`delta`, `interval_90`) dengan grafik G2 di baris, dan versi model (`model_version`). Baris yang `done` menaut ke laporannya.
 
 - Versi model tampil di setiap baris, dan baris dengan versi berbeda tidak dibandingkan secara visual (BR-61, BR-62). Field `comparison` dari API tidak ditampilkan di R1 (K-3).
-- Kalimat kondisi tampil sekali di atas tabel dan berlaku untuk semua angka ΔAUC di layar ini (BR-06). Pita eksperimental tampil bila ada baris dari model eksperimental; lihat hal terbuka T-4.
+- Kalimat kondisi tampil sekali di atas tabel dan berlaku untuk semua angka ΔAUC di layar ini (BR-06). Pita eksperimental selalu tampil di layar ini selama KL-02 dan KL-04 belum dibuka (K-7).
+
+### 4.6 `05-ekspor-html` **[K]**
+
+Ekspor laporan dibuat oleh web UI, bukan oleh API (K-9, ADR 0026 K6). Hasilnya berkas yang diunduh, bukan layar di aplikasi.
+
+| Aspek | Spesifikasi |
+| --- | --- |
+| Pemicu | Tombol "Ekspor HTML" di layar 03, mengarah ke route server Next.js `/scan/{scan_id}/ekspor` |
+| Sumber data | `ScanReport` yang sama dengan layar 03 (`GET /v1/scans/{id}/report`), diambil di server Next.js dengan token pengguna; nama dataset dari `GET /v1/datasets/{id}` |
+| Keluaran | Satu berkas HTML (`Content-Disposition: attachment`) bernama `ceteris-<scan_id>.html`. CSS ditanam di dalam berkas; tanpa JavaScript, font eksternal, atau sumber jaringan lain, sehingga bisa dibuka luring dan dibagikan |
+| Isi, berurutan | Judul (nama dataset, `scan_id`, tanggal scan, versi model); pita eksperimental bila `model.experimental = true`; `Alert` kebocoran target bila ada; empat nilai kartu layar 03 dalam bentuk teks; grafik G1; tabel temuan; peringatan input; keterangan model; catatan kaki berisi kalimat kondisi dan waktu ekspor |
+| Grafik G1 | Dirender ECharts di server (SSR, `renderer: 'svg'`) menjadi SVG inline sesuai spesifikasi bagian 5, ditambah deskripsi teks yang sama dengan `aria` di layar 03. Tetap memenuhi aturan "semua grafik memakai ECharts" (ADR 0003) |
+| Aturan tampil | Sama persis dengan layar 03 dan bagian 6: kalimat kondisi (BR-06), flag OOD bersama interval (BR-65), label eksperimental (BR-35), tabel temuan tanpa total dan tanpa urut ulang (BR-41–BR-45), `tidak_yakin` tanpa titik |
+| Tidak disertakan | Navigasi aplikasi, pertanyaan satu klik, tombol, data mentah pengguna |
+| Tampilan | Mode terang saja; tata letak satu kolom yang tetap terbaca saat dicetak (`@media print`) dan mulai lebar 390 px |
+| Galat | Scan belum `done` (409) atau tidak ada (404): route mengembalikan halaman galat singkat, bukan berkas kosong. 401 mengikuti "Sesi habis" (bagian 3.2) |
+| API | `GET /v1/scans/{id}/report?format=html` tetap mengembalikan 501. Kontrak `/v1` tidak berubah |
+
+Akibat bagi Phase 10: route ekspor butuh server Next.js (bukan ekspor statis), dan `<CeterisChart>` perlu jalur render sisi server untuk G1.
 
 ## 5. Spesifikasi grafik (ECharts lewat `<CeterisChart>`)
 
@@ -260,6 +328,80 @@ Bentuk yang sama dengan G1 tanpa sumbu dan label, dari `ScanSummary.delta` dan `
 - **Label eksperimental** mengikuti `model.experimental` (BR-35). Kata "akurat" dan "terbukti" tidak dipakai di teks UI (AGENTS.md butir 9).
 - **UI tidak menghitung status, ambang, urutan temuan, atau flag OOD.** Semuanya dibaca dari `ScanReport`.
 
+### 6.1 Katalog teks
+
+Semua teks yang berasal dari kode API ada di sini. Daftar kode diambil dari kode server per 04/12/2026 **[F]**; teks Indonesianya usulan agent yang disetujui bersama dokumen ini di G6.
+
+- String berbentuk `"kode: rincian"` dipecah pada titik dua pertama. Kode dipetakan ke teks di bawah; rinciannya ditampilkan apa adanya dalam huruf monospace.
+- **Kode yang tidak ada di katalog ditampilkan sebagai string aslinya**, tanpa ditebak artinya.
+- Uji katalog (bagian 8) memastikan setiap kode di kode server punya baris di sini.
+
+**`status.reasons`** (`ceteris/scan.py`, `_status`)
+
+| Kode | Teks | Aturan |
+| --- | --- | --- |
+| `interval_above_threshold` | Seluruh interval 90% berada di atas ambang T. | BR-31 |
+| `interval_below_threshold` | Seluruh interval 90% berada di bawah ambang T. | BR-32 |
+| `interval_crosses_threshold` | Interval 90% menyentuh atau memotong ambang T, sehingga status tidak dapat ditentukan. | BR-33 |
+| `ood_high` | Profil data ini jauh dari korpus pelatihan; klaim cakupan interval 90% tidak berlaku. | BR-24, BR-33, BR-65 |
+| `target_leakage` | Ada fitur yang diduga membocorkan target; status tidak dapat ditentukan. | BR-15, BR-33 |
+
+**`input_warnings`** (`ceteris/dqprofile.py`, `ceteris/scan.py`)
+
+| Kode | Teks (diikuti rincian: nama kolom atau jumlah baris) | Aturan |
+| --- | --- | --- |
+| `target_leakage_suspected` | Kolom ini diduga membocorkan target: | BR-15 |
+| `target_missing_rows_excluded` | Baris tanpa nilai target dikeluarkan dari scan: | — |
+| `id_column_dropped` | Kolom dikeluarkan karena terdeteksi sebagai kolom ID: | BR-13 |
+| `text_column_dropped` | Kolom dikeluarkan karena berisi teks bebas: | BR-14 |
+| `datetime_converted` | Kolom tanggal diubah menjadi jumlah hari: | BR-14 |
+| `csv_integer_low_cardinality` | Kolom bilangan bulat dengan sedikit nilai unik dibaca sebagai angka; periksa apakah seharusnya kategori: | ADR 0014 |
+
+**Penolakan kontrak input** (`error.details` saat `error.code = input_contract`)
+
+| Kode | Teks | Aturan |
+| --- | --- | --- |
+| `format_unsupported` | Format berkas tidak didukung. Gunakan CSV atau Parquet. | BR-10 |
+| `target_missing` | Kolom target tidak ditemukan di berkas. Periksa ejaan nama kolom. | BR-11 |
+| `too_many_rows` | Jumlah baris melebihi batas scan. | BR-10 |
+| `too_many_columns` | Jumlah kolom fitur melebihi batas scan. | BR-10 |
+| `class_count` | Jumlah kelas target di luar rentang yang didukung. | BR-11 |
+| `class_too_small` | Ada kelas target dengan terlalu sedikit baris. | BR-11 |
+| `no_features` | Semua kolom fitur dikeluarkan kontrak input, sehingga tidak ada yang bisa dipindai. | BR-13, BR-14 |
+
+**`ScanOut.error.code`** saat `failed` (`server/ceteris_server/worker.py`)
+
+| Kode | Judul `Alert` |
+| --- | --- |
+| `input_contract` | Data ditolak kontrak input |
+| `artifact` | Model atau profil tidak cocok dengan versi yang terpasang |
+| `snapshot` | Berkas unggahan tidak dapat dibaca dari penyimpanan |
+| `internal` | Scan gagal karena galat internal |
+
+**Galat API** (`server/ceteris_server/api.py`)
+
+| Kode HTTP dan `error.code` | Teks |
+| --- | --- |
+| 401 `unauthorized` di `/masuk` | Email atau kata sandi salah. |
+| 401 `unauthorized` di layar lain | Sesi Anda berakhir. Masuk lagi untuk melanjutkan. |
+| 404 `not_found` | Data yang diminta tidak ditemukan. |
+| 409 `not_ready` | Scan belum selesai. |
+| 413 `upload_too_large` | Berkas lebih dari 500 MB. Gunakan SDK atau CLI untuk data besar. |
+| 415 `input_contract` | Teks dari tabel penolakan kontrak input |
+| 422 `validation` | Pesan per bidang dari `error.details` |
+| 501 `not_implemented` | Tidak dipakai UI (ekspor HTML dibuat web UI, bagian 4.6) |
+| Tanpa respons | Tidak dapat menghubungi server Ceteris. |
+
+**`findings[].issue_type`** (istilah mengikuti glosarium; istilah teknis tetap bahasa Inggris)
+
+| Kode | Label |
+| --- | --- |
+| `missing` | Missing |
+| `label_noise` | Label noise |
+| `duplicate_conflict` | Duplikat konflik label |
+| `outlier` | Outlier |
+| `duplicate_exact` | Duplikat eksak |
+
 ## 7. Aksesibilitas
 
 - Semua alur dapat dijalankan dengan papan ketik; urutan fokus mengikuti urutan baca; fokus terlihat.
@@ -283,30 +425,28 @@ Bentuk yang sama dengan G1 tanpa sumbu dan label, dari `ScanSummary.delta` dan `
 | Uji statik: tidak ada perbandingan terhadap `threshold` atau `ood_score` di kode UI | UI tidak menghitung status |
 | Uji `<CeterisChart>`: tema, resize, kosong | `execution-plan.md` Phase 10 |
 | Pemeriksaan aksesibilitas otomatis (axe) per layar | Bagian 7 |
+| Playwright: scan `failed` dengan `input_contract` tampil di layar 02 beserta alasannya | Bagian 4.3 (C-1) |
+| Uji katalog: setiap kode di `ceteris/scan.py`, `ceteris/dqprofile.py`, `server/ceteris_server/worker.py`, dan `api.py` punya baris di bagian 6.1; kode tak dikenal tampil sebagai string asli | Bagian 6.1 |
+| Uji polling dengan jam palsu: jeda, berhenti saat tab tersembunyi, perilaku 401 dan 409 | Bagian 4.3 |
+| Uji ekspor: berkas tanpa `<script>` dan tanpa sumber jaringan; angka, kalimat kondisi, pita eksperimental, dan tabel temuan sama dengan layar 03 | Bagian 4.6; BR-06, BR-35, BR-41–BR-45 |
+| Uji coba lagi unggah: tidak ada dataset ganda bila nama dan target tidak berubah | Bagian 4.2 (C-7) |
 
-## 9. Hal terbuka **[T]** untuk G6
+## 9. Hal terbuka untuk G6
 
-Kontrak OpenAPI `/v1` dibekukan di G5. Hal berikut adalah kebutuhan UI yang belum didukung kontrak; masing-masing perlu keputusan pemilik repo.
-
-| # | Hal terbuka | Pilihan |
-| --- | --- | --- |
-| T-1 | Tidak ada endpoint daftar dataset. Layar 04 hanya bisa dicapai dari laporan atau tautan langsung, dan nama dataset tidak bisa ditampilkan di laporan (`ScanOut` hanya memuat `dataset_id`). | (a) Menambah `GET /v1/datasets` dan `GET /v1/datasets/{id}` sebagai penambahan non-merusak; (b) menerima batasan ini di R1 |
-| T-2 | Pertanyaan satu klik "apakah laporan ini mengubah keputusan Anda?" (US1.3 butir 5) belum punya endpoint penyimpan jawaban. | (a) Menambah endpoint umpan balik; (b) menunda pertanyaan sampai uji pengguna R1 |
-| T-3 | Ukuran sampel probe (BR-12, "dicatat di laporan") dan jumlah baris tidak ada di `ScanReport` 1.0, sehingga tidak bisa ditampilkan. | (a) Menambah field (menaikkan `schema_version`, BR-60); (b) tidak ditampilkan di R1 |
-| T-4 | `ScanSummary` tidak memuat `model.experimental`, sehingga layar 04 tidak tahu baris mana yang eksperimental. | (a) Pita eksperimental selalu tampil di layar 04 selama KL-02 dan KL-04 belum dibuka; (b) menambah field |
-| T-5 | Layar kelola token API (US8.1 butir 2) tidak termasuk F-L02 dan belum didesain. | (a) Tetap lewat API di R1; (b) menambah layar di Phase 9 |
+**Semua hal terbuka T-1 sampai T-5 ditutup 04/12/2026** menjadi K-4 sampai K-8 di bagian 1 ([ADR 0026](../decisions/0026-keputusan-desain-phase-9.md)). Penyesuaian isi layar akibat keputusan itu dan celah C-1 sampai C-7 dikerjakan 04/12/2026 di paket W1 [phase-9-plan.md](phase-9-plan.md) (bagian 2, 3.2, 3.3, 4.2–4.6, 6.1, 8, dan 10). Tidak ada keputusan desain yang masih terbuka; yang tersisa adalah wireframe di bagian 10.
 
 ## 10. Wireframe
 
-Wireframe digambar pemilik repo secara manual di Figma ([ADR 0020](../decisions/0020-figma-manual-menggantikan-figcraft.md)); alur kerja, penamaan, dan daftar periksa ada di [README.md](README.md). Ekspor PNG dan SVG disimpan di `exports/` dan ditautkan di tabel ini setelah tersedia.
+Wireframe digambar pemilik repo secara manual di Figma ([ADR 0021](../decisions/0021-figma-manual-menggantikan-figcraft.md)); alur kerja, penamaan, dan daftar periksa ada di [README.md](README.md). Ekspor PNG dan SVG disimpan di `exports/` dan ditautkan di tabel ini setelah tersedia.
 
 | Layar | Ekspor Figma | *Frame* yang perlu digambar | Sketsa acuan |
 | --- | --- | --- | --- |
-| 00 Masuk | belum ada **[T]** | Awal, memuat, galat kredensial, layanan tidak tersedia, 390 px | [referensi/00-masuk.png](referensi/00-masuk.png) |
-| 01 Unggah | belum ada **[T]** | Kosong, berkas dipilih, mengunggah, berkas terlalu besar, ditolak kontrak input, galat lain, 390 px | [referensi/01-unggah.png](referensi/01-unggah.png) |
-| 02 Status scan | belum ada **[T]** | `queued`, `running`, `failed`, tidak ditemukan, 390 px | [referensi/02-status-scan.png](referensi/02-status-scan.png) |
-| 03 Laporan | belum ada **[T]** | `material`, `tidak_material`, `tidak_yakin` dengan OOD tinggi, kebocoran target, tab peringatan input, tab keterangan model, tanpa temuan, memuat, galat, 390 px | [referensi/03-laporan.png](referensi/03-laporan.png) |
-| 04 Daftar scan | belum ada **[T]** | Terisi, kosong, memuat, 390 px | [referensi/04-daftar-scan.png](referensi/04-daftar-scan.png) |
+| 00 Masuk | belum ada **[T]** | Awal, memuat, galat kredensial, layanan tidak tersedia, sesi habis, 390 px | [referensi/00-masuk.png](referensi/00-masuk.png) |
+| 01 Unggah | belum ada **[T]** | Kosong, berkas dipilih, mengunggah, berkas terlalu besar, format tidak didukung, galat lain, 390 px | [referensi/01-unggah.png](referensi/01-unggah.png) |
+| 02 Status scan | belum ada **[T]** | `queued`, `running`, `failed` ditolak kontrak input, `failed` lain, tidak ditemukan, jaringan putus, 390 px | [referensi/02-status-scan.png](referensi/02-status-scan.png) |
+| 03 Laporan | belum ada **[T]** | `material`, `tidak_material`, `tidak_yakin` dengan OOD tinggi, kebocoran target, tab peringatan input, tab keterangan model, tanpa temuan, memuat, galat, pertanyaan satu klik sebelum dan sesudah dijawab, 390 px | [referensi/03-laporan.png](referensi/03-laporan.png) |
+| 04 Daftar scan | belum ada **[T]** | Terisi (dengan versi model berbeda), pemilih dataset terbuka, belum ada dataset, memuat, 390 px | [referensi/04-daftar-scan.png](referensi/04-daftar-scan.png) |
+| 05 Ekspor HTML | belum ada **[T]** | Satu halaman berkas ekspor (desktop dan 390 px) | — |
 
 - Sketsa acuan berasal dari uji coba perkakas sebelumnya. Sketsa itu hanya membantu tata letak, **bukan deliverable**, dan boleh dihapus setelah desain Figma ada.
 - Semua angka, nama dataset, dan kode galat di wireframe adalah **ilustrasi**, bukan hasil eksperimen.

@@ -1,4 +1,6 @@
-# ADR 0020: Figma manual menggantikan FigCraft untuk desain Phase 9
+# ADR 0021: Figma manual menggantikan FigCraft untuk desain Phase 9
+
+> Semula bernomor 0020. Dinomori ulang 04/12/2026 karena nomor 0020 sudah dipakai ADR Phase 8 ([ADR 0026](0026-keputusan-desain-phase-9.md) K12).
 
 - **Status:** Diterima **[K]** (arahan pemilik repo, 15/11/2026). Menggantikan [ADR 0017](0017-rencana-mcp-figcraft-untuk-wireframe.md).
 - **Tanggal:** 15/11/2026
@@ -32,10 +34,10 @@
 
 | # | Hal | Diputuskan oleh |
 | --- | --- | --- |
-| 1 | Kit komponen shadcn/ui untuk Figma yang dipakai (kit komunitas atau komponen buatan sendiri) dan lisensinya | Pemilik repo, sebelum mulai menggambar |
-| 2 | Apakah salinan lokal `.fig` disimpan di `docs/design/figma/` sebagai arsip | Pemilik repo |
+| 1 | Kit komponen shadcn/ui untuk Figma yang dipakai (kit komunitas atau komponen buatan sendiri) dan lisensinya | **Ditutup [K] 04/12/2026:** kit komunitas berlisensi jelas ([ADR 0026](0026-keputusan-desain-phase-9.md) K9); nama kit dicatat di README desain |
+| 2 | Apakah salinan lokal `.fig` disimpan di `docs/design/figma/` sebagai arsip | **Ditutup [K] 04/12/2026:** tidak disimpan (ADR 0026 K10) |
 | 3 | Apakah Code Connect Figma dipakai setelah G6 | G6 |
-| 4 | Apakah desain Figma boleh lebih dari wireframe sebelum G6 (mengubah `execution-plan.md` prinsip 3) | Pemilik repo |
+| 4 | Apakah desain Figma boleh lebih dari wireframe sebelum G6 (mengubah `execution-plan.md` prinsip 3) | **Ditutup [K] 04/12/2026:** wireframe saja (ADR 0026 K11) |
 
 ## Alternatif yang ditimbang
 

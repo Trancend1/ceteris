@@ -1,6 +1,6 @@
 # Desain UI (Phase 9)
 
-Folder ini menampung desain Web UI R1 (F-L02). Phase 9 dimulai 15/11/2026 ([execution-plan.md](../execution-plan.md)); desain masih draf sampai G6. Perkakas dan aturan pakainya ada di [ADR 0020](../decisions/0020-figma-manual-menggantikan-figcraft.md), yang menggantikan ADR 0017 (FigCraft, dibatalkan).
+Folder ini menampung desain Web UI R1 (F-L02). Phase 9 dimulai 15/11/2026 ([execution-plan.md](../execution-plan.md)); desain masih draf sampai G6. Perkakas dan aturan pakainya ada di [ADR 0021](../decisions/0021-figma-manual-menggantikan-figcraft.md), yang menggantikan ADR 0017 (FigCraft, dibatalkan).
 
 ## Struktur
 
@@ -8,6 +8,7 @@ Folder ini menampung desain Web UI R1 (F-L02). Phase 9 dimulai 15/11/2026 ([exec
 docs/design/
   README.md        berkas ini
   ui-design.md     dokumen desain UI, deliverable utama Phase 9 dan sumber kebenaran
+  phase-9-plan.md  rencana kerja menuju G6: celah, keputusan, paket kerja, urutan
   figma/           catatan berkas Figma (tautan; salinan .fig bila diputuskan disimpan)
   exports/         ekspor PNG dan SVG tiap layar dari Figma (salinan yang dirujuk dokumen)
   referensi/       sketsa acuan tata letak dari uji coba awal; bukan deliverable
@@ -16,7 +17,8 @@ docs/design/
 ## Berkas Figma
 
 - **Tautan berkas:** belum ada **[T]**. Diisi pemilik repo setelah berkas dibuat.
-- **Kit shadcn/ui untuk Figma:** belum dipilih **[T]** (ADR 0020, hal terbuka 1).
+- **Kit shadcn/ui untuk Figma:** kriteria **[K]** kit komunitas yang lisensinya mengizinkan penggunaan komersial dan memakai nama komponen shadcn yang sama ([ADR 0026](../decisions/0026-keputusan-desain-phase-9.md) K9). Nama kit, versi, dan lisensi: belum diisi; diisi pemilik repo sebelum mulai menggambar.
+- **Arsip `.fig`:** tidak disimpan di repository (ADR 0026 K10).
 
 ## Cara kerja
 
