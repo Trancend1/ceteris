@@ -82,3 +82,50 @@ test("the BFF adds the bearer token and logout revokes and clears it", async ({ 
   expect(cookie).toBeUndefined();
   expect((await page.request.get("/api/v1/me")).status()).toBe(401);
 });
+
+test("login rejects cross-site requests and non-JSON bodies (login CSRF)", async ({ page }) => {
+  const crossSite = await page.request.post("/api/auth/login", {
+    headers: { origin: "https://evil.example", "sec-fetch-site": "cross-site" },
+    data: { email: "uji@example.com", password: "kata-sandi-uji-12" },
+  });
+  expect(crossSite.status()).toBe(403);
+
+  const wrongOrigin = await page.request.post("/api/auth/login", {
+    headers: { origin: "https://evil.example" },
+    data: { email: "uji@example.com", password: "kata-sandi-uji-12" },
+  });
+  expect(wrongOrigin.status()).toBe(403);
+
+  const plainForm = await page.request.post("/api/auth/login", {
+    headers: { "content-type": "text/plain" },
+    data: JSON.stringify({ email: "uji@example.com", password: "kata-sandi-uji-12" }),
+  });
+  expect(plainForm.status()).toBe(415);
+
+  const cookie = (await page.context().cookies()).find((c) => c.name === SESSION_COOKIE);
+  expect(cookie).toBeUndefined();
+});
+
+test("same-origin browser login from the page still works", async ({ page }) => {
+  await page.goto("/");
+  const status = await page.evaluate(async () => {
+    const res = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: "uji@example.com", password: "kata-sandi-uji-12" }),
+    });
+    return res.status;
+  });
+  expect(status).toBe(200);
+  expect(await page.evaluate(async () => (await fetch("/api/v1/me")).status)).toBe(200);
+
+  const crossLogout = await page.request.post("/api/auth/logout", {
+    headers: { origin: "https://evil.example" },
+  });
+  expect(crossLogout.status()).toBe(403);
+  const crossProxy = await page.request.post("/api/v1/datasets", {
+    headers: { origin: "https://evil.example" },
+    data: { name: "x", target: "y" },
+  });
+  expect(crossProxy.status()).toBe(403);
+});

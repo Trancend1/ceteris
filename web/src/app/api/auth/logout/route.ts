@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { crossSiteRejection } from "@/lib/same-origin";
 import { apiBaseUrl, SESSION_COOKIE, sessionCookieOptions } from "@/lib/session";
 
 /**
@@ -7,6 +8,9 @@ import { apiBaseUrl, SESSION_COOKIE, sessionCookieOptions } from "@/lib/session"
  * The cookie is cleared even when the API call fails.
  */
 export async function POST(request: NextRequest) {
+  const rejected = crossSiteRejection(request);
+  if (rejected) return rejected;
+
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   if (token) {
     try {

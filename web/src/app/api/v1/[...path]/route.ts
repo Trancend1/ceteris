@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { crossSiteRejection } from "@/lib/same-origin";
 import { apiBaseUrl, SESSION_COOKIE } from "@/lib/session";
 
 /**
@@ -11,6 +12,10 @@ const FORWARDED_REQUEST_HEADERS = ["accept", "content-type", "x-request-id"];
 const FORWARDED_RESPONSE_HEADERS = ["content-type", "x-request-id", "allow"];
 
 async function proxy(request: NextRequest, context: RouteContext<"/api/v1/[...path]">) {
+  if (!["GET", "HEAD"].includes(request.method)) {
+    const rejected = crossSiteRejection(request);
+    if (rejected) return rejected;
+  }
   const { path } = await context.params;
   const target = new URL(`${apiBaseUrl()}/v1/${path.map(encodeURIComponent).join("/")}`);
   target.search = request.nextUrl.search;

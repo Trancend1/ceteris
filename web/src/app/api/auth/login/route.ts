@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { crossSiteRejection, requireJson } from "@/lib/same-origin";
 import { apiBaseUrl, secondsUntil, SESSION_COOKIE, sessionCookieOptions } from "@/lib/session";
 
 /**
@@ -8,6 +9,9 @@ import { apiBaseUrl, secondsUntil, SESSION_COOKIE, sessionCookieOptions } from "
  * non-secret fields to the browser.
  */
 export async function POST(request: NextRequest) {
+  const rejected = crossSiteRejection(request) ?? requireJson(request);
+  if (rejected) return rejected;
+
   let body: unknown;
   try {
     body = await request.json();

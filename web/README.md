@@ -28,6 +28,7 @@ Tambahkan baris setiap kali komponen baru dipasang lewat `pnpm dlx shadcn@latest
 - `POST /api/auth/login` meneruskan kredensial ke `POST /v1/auth/login`. Token disimpan di cookie `ceteris_session` (`httpOnly`, `Secure`, `SameSite=Strict`, umur ≤ 12 jam) dan tidak pernah dikirim ke peramban.
 - `/api/v1/...` adalah proksi BFF ke `<CETERIS_API_URL>/v1/...`, yang menambahkan header `Authorization`.
 - `POST /api/auth/logout` mencabut token, lalu menghapus cookie. Cookie tetap dihapus walaupun API gagal.
+- Perlindungan CSRF (`src/lib/same-origin.ts`): login hanya menerima `application/json`. Login, logout, dan metode yang mengubah data di proksi menolak permintaan yang `Sec-Fetch-Site` atau `Origin`-nya menunjukkan situs lain (403).
 - Parameter `lanjut` disaring oleh `safeNext` (`src/lib/session.ts`), sehingga hanya menerima *path* relatif yang diawali `/` dan bukan `//`.
 
 ## Variabel lingkungan
