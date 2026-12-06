@@ -1,54 +1,270 @@
-// Minimal stand-in for the Ceteris `/v1` API used by the BFF tests (no real data, no secrets).
+// Stand-in for the Ceteris `/v1` API used by the Playwright tests (no real data, no secrets).
+// Numbers in the report fixtures are the worked examples of docs/business-rules.md section 10
+// (Contoh 2 and Contoh 5), used here as illustration only.
 import { createServer } from "node:http";
 
 const PORT = Number(process.env.MOCK_API_PORT ?? 3199);
 const TOKEN = "ctr_mock-session-token";
 const PASSWORD = "kata-sandi-uji-12";
-const revoked = new Set();
+const CONDITION = "dibanding model yang dilatih pada versi bersih dan dievaluasi pada data bersih";
+
+let state;
+function reset() {
+  state = {
+    revoked: new Set(),
+    datasets: new Map(),
+    scans: new Map(),
+    feedback: new Map(),
+    seq: 0,
+    // Test hooks: fail the next N `POST /v1/scans` or `GET /v1/scans/{id}` with 500.
+    failScanUploads: 0,
+    failScanReads: 0,
+    reportNotReady: 0,
+    expireSession: false,
+  };
+}
+reset();
+
+const id = (prefix) => `${prefix}_${String(++state.seq).padStart(4, "0")}`;
+const iso = (offsetMs = 0) => new Date(Date.now() + offsetMs).toISOString();
 
 function send(res, status, body, headers = {}) {
   res.writeHead(status, { "content-type": "application/json", ...headers });
   res.end(body === undefined ? "" : JSON.stringify(body));
 }
+const err = (code, message, details = []) => ({ error: { code, message, details } });
+const unauthorized = err("unauthorized", "butuh token bearer");
 
-const unauthorized = { error: { code: "unauthorized", message: "butuh token bearer", details: [] } };
+/** `ScanReport` 1.0 for scenario names; see docs/business-rules.md Contoh 2 and Contoh 5. */
+function report(scanId, scenario) {
+  const base = {
+    schema_version: "1.0",
+    scan_id: scanId,
+    condition: CONDITION,
+    model: { version: "learned-2026.11", experimental: true, profile_schema_version: "1.0" },
+    estimate: { metric: "auc", delta: 0.031, delta_relative: 0.04, interval_90: [0.012, 0.05], ood_score: 0.4 },
+    status: {
+      value: "material",
+      threshold: 0.01,
+      noise_floor_estimated: 0.004,
+      reasons: ["interval_above_threshold"],
+    },
+    findings: [
+      { issue_type: "label_noise", column: null, rows_affected_pct: 7, observed_or_estimated: "estimated", recovery_potential: 0.022 },
+      { issue_type: "missing", column: null, rows_affected_pct: 18, observed_or_estimated: "observed", recovery_potential: 0.006 },
+      { issue_type: "duplicate_exact", column: null, rows_affected_pct: 1.25, observed_or_estimated: "observed", recovery_potential: null },
+    ],
+    input_warnings: ["id_column_dropped: customer_id"],
+  };
+  if (scenario === "ragu") {
+    // Contoh 2 kasus B: interval crosses T.
+    base.estimate.interval_90 = [0.006, 0.056];
+    base.status = { ...base.status, value: "tidak_yakin", reasons: ["interval_crosses_threshold"] };
+  }
+  if (scenario === "ood") {
+    // Contoh 2 kasus E: OOD forces tidak_yakin.
+    base.estimate.ood_score = 0.97;
+    base.status = { ...base.status, value: "tidak_yakin", reasons: ["ood_high"] };
+  }
+  if (scenario === "bocor") {
+    base.status = { ...base.status, value: "tidak_yakin", reasons: ["target_leakage"] };
+    base.input_warnings = ["target_leakage_suspected: churn_flag", "kode_baru_tak_dikenal: x"];
+  }
+  if (scenario === "bersih") {
+    // Contoh 2 kasus D.
+    base.estimate = { ...base.estimate, delta: 0.004, interval_90: [0.0, 0.008] };
+    base.status = { ...base.status, value: "tidak_material", reasons: ["interval_below_threshold"] };
+    base.findings = [];
+    base.input_warnings = [];
+    base.model.experimental = false;
+  }
+  return base;
+}
+
+function finalScan(scan) {
+  const name = state.datasets.get(scan.dataset_id)?.name ?? "";
+  if (name.includes("tolak")) {
+    return {
+      status: "failed",
+      error: err("input_contract", "kontrak input dilanggar", [
+        "target_missing: kolom 'class' tidak ada",
+        "kode_tak_dikenal: 3",
+      ]).error,
+    };
+  }
+  if (name.includes("rusak")) return { status: "failed", error: err("internal", "ParserError").error };
+  if (name.includes("lambat")) return { status: "running", error: null };
+  return { status: "done", error: null };
+}
+
+function scanOut(scan) {
+  return {
+    id: scan.id,
+    dataset_id: scan.dataset_id,
+    status: scan.status,
+    model_version: scan.status === "done" ? "learned-2026.11" : null,
+    report_schema_version: "1.0",
+    error: scan.error,
+    created_at: scan.created_at,
+    started_at: scan.started_at,
+    finished_at: scan.status === "done" || scan.status === "failed" ? iso() : null,
+  };
+}
+
+function lastScanAt(datasetId) {
+  const times = [...state.scans.values()].filter((s) => s.dataset_id === datasetId).map((s) => s.created_at);
+  return times.length ? times.sort().at(-1) : null;
+}
+const summary = (d) => ({ ...d, last_scan_at: lastScanAt(d.id) });
+
+function handle(req, res, raw) {
+  const text = raw.toString("latin1");
+  const auth = req.headers.authorization ?? "";
+  const authed = auth === `Bearer ${TOKEN}` && !state.revoked.has(TOKEN) && !state.expireSession;
+  const url = new URL(req.url ?? "/", `http://127.0.0.1:${PORT}`);
+  const path = url.pathname;
+  const json = () => (text ? JSON.parse(text) : {});
+
+  // Test controls (not part of /v1).
+  if (path === "/__reset") return reset(), send(res, 204);
+  if (path === "/__control" && req.method === "POST") return Object.assign(state, json()), send(res, 204);
+  if (path === "/__state") return send(res, 200, { datasets: state.datasets.size, scans: state.scans.size });
+
+  if (path === "/v1/health") return send(res, 200, { status: "ok", report_schema_version: "1.0" });
+  if (req.method === "POST" && path === "/v1/auth/login") {
+    if (json().password !== PASSWORD) return send(res, 401, err("unauthorized", "kredensial salah"));
+    state.revoked.delete(TOKEN);
+    state.expireSession = false;
+    return send(res, 201, {
+      id: "tok_1",
+      token: TOKEN,
+      prefix: "ctr_mock",
+      kind: "session",
+      expires_at: iso(12 * 3600 * 1000),
+    });
+  }
+  if (!authed) return send(res, 401, unauthorized);
+
+  if (req.method === "POST" && path === "/v1/auth/logout") {
+    state.revoked.add(TOKEN);
+    res.writeHead(204);
+    return res.end();
+  }
+  if (req.method === "GET" && path === "/v1/me") {
+    return send(res, 200, { id: "usr_1", email: "uji@example.com" }, { "x-request-id": "mock" });
+  }
+  if (req.method === "GET" && path === "/v1/datasets") {
+    const rows = [...state.datasets.values()]
+      .map(summary)
+      .filter((d) => d.last_scan_at)
+      .sort((a, b) => b.last_scan_at.localeCompare(a.last_scan_at));
+    return send(res, 200, rows);
+  }
+  if (req.method === "POST" && path === "/v1/datasets") {
+    const body = json();
+    if (!body.name || !body.target) {
+      return send(res, 422, err("validation", "permintaan tidak sah", [
+        { loc: ["body", body.name ? "target" : "name"], msg: "String should have at least 1 character" },
+      ]));
+    }
+    const dataset = { id: id("ds"), name: body.name, target: body.target, created_at: iso() };
+    state.datasets.set(dataset.id, dataset);
+    return send(res, 201, dataset);
+  }
+  let m = /^\/v1\/datasets\/([^/]+)$/.exec(path);
+  if (req.method === "GET" && m) {
+    const dataset = state.datasets.get(decodeURIComponent(m[1]));
+    return dataset ? send(res, 200, summary(dataset)) : send(res, 404, err("not_found", "dataset tidak ada"));
+  }
+  m = /^\/v1\/datasets\/([^/]+)\/scans$/.exec(path);
+  if (req.method === "GET" && m) {
+    const datasetId = decodeURIComponent(m[1]);
+    if (!state.datasets.has(datasetId)) return send(res, 404, err("not_found", "dataset tidak ada"));
+    const scans = [...state.scans.values()]
+      .filter((s) => s.dataset_id === datasetId)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .map((s) => ({
+        id: s.id,
+        created_at: s.created_at,
+        finished_at: null,
+        status: s.status,
+        model_version: s.status === "done" ? s.model_version ?? "learned-2026.11" : null,
+        status_value: s.status === "done" ? report(s.id, s.scenario).status.value : null,
+        delta: null,
+        interval_90: null,
+      }));
+    return send(res, 200, { dataset_id: datasetId, scans, comparison: null });
+  }
+  if (req.method === "POST" && path === "/v1/scans") {
+    if (state.failScanUploads > 0) {
+      state.failScanUploads -= 1;
+      return send(res, 500, err("internal", "galat tiruan"));
+    }
+    const datasetId = /name="dataset_id"\r\n\r\n([^\r\n]+)/.exec(text)?.[1];
+    const filename = /filename="([^"]*)"/.exec(text)?.[1] ?? "";
+    const dataset = datasetId && state.datasets.get(datasetId);
+    if (!dataset) return send(res, 404, err("not_found", `dataset ${datasetId} tidak ada`));
+    const suffix = (/\.[^.]+$/.exec(filename)?.[0] ?? "").toLowerCase();
+    if (![".csv", ".parquet", ".pq"].includes(suffix)) {
+      return send(res, 415, err("input_contract", "BR-10 format_unsupported", [suffix || "?"]));
+    }
+    const scenario = ["ragu", "ood", "bocor", "bersih"].find((s) => dataset.name.includes(s)) ?? "material";
+    const scan = {
+      id: id("scn"),
+      dataset_id: dataset.id,
+      status: "queued",
+      error: null,
+      created_at: iso(),
+      started_at: null,
+      reads: 0,
+      scenario,
+    };
+    state.scans.set(scan.id, scan);
+    return send(res, 202, scanOut(scan));
+  }
+  m = /^\/v1\/scans\/([^/]+)(\/report|\/feedback)?$/.exec(path);
+  if (m) {
+    const scan = state.scans.get(decodeURIComponent(m[1]));
+    if (!scan) return send(res, 404, err("not_found", "scan tidak ada"));
+    if (!m[2] && req.method === "GET") {
+      if (state.failScanReads > 0) {
+        state.failScanReads -= 1;
+        return send(res, 500, err("internal", "galat tiruan"));
+      }
+      // queued → running → final on successive reads.
+      scan.reads += 1;
+      if (scan.reads === 2) Object.assign(scan, { status: "running", started_at: iso() });
+      if (scan.reads >= 3 && (scan.status === "queued" || scan.status === "running")) {
+        Object.assign(scan, finalScan(scan));
+      }
+      return send(res, 200, scanOut(scan));
+    }
+    if (m[2] === "/report" && req.method === "GET") {
+      if (scan.status !== "done") return send(res, 409, err("not_ready", `scan berstatus ${scan.status}`));
+      if (state.reportNotReady > 0) {
+        state.reportNotReady -= 1;
+        return send(res, 409, err("not_ready", "scan berstatus running"));
+      }
+      return send(res, 200, report(scan.id, scan.scenario));
+    }
+    if (m[2] === "/feedback") {
+      if (req.method === "GET") {
+        const answer = state.feedback.get(scan.id);
+        return answer ? send(res, 200, answer) : send(res, 404, err("not_found", "belum dijawab"));
+      }
+      if (req.method === "POST") {
+        if (scan.status !== "done") return send(res, 409, err("not_ready", "scan belum selesai"));
+        const answer = { changed_decision: Boolean(json().changed_decision), answered_at: iso() };
+        state.feedback.set(scan.id, answer);
+        return send(res, 200, answer);
+      }
+    }
+  }
+  return send(res, 404, err("not_found", "tidak ada"));
+}
 
 createServer((req, res) => {
-  let raw = "";
-  req.on("data", (chunk) => (raw += chunk));
-  req.on("end", () => {
-    const auth = req.headers.authorization ?? "";
-    const authed = auth === `Bearer ${TOKEN}` && !revoked.has(TOKEN);
-    const url = new URL(req.url ?? "/", `http://127.0.0.1:${PORT}`);
-
-    if (url.pathname === "/v1/health") return send(res, 200, { status: "ok" });
-    if (req.method === "POST" && url.pathname === "/v1/auth/login") {
-      const body = raw ? JSON.parse(raw) : {};
-      if (body.password !== PASSWORD) return send(res, 401, unauthorized);
-      revoked.delete(TOKEN);
-      const expires = new Date(Date.now() + 12 * 3600 * 1000).toISOString();
-      return send(res, 201, {
-        id: "tok_1",
-        token: TOKEN,
-        prefix: "ctr_mock",
-        kind: "session",
-        expires_at: expires,
-      });
-    }
-    if (req.method === "POST" && url.pathname === "/v1/auth/logout") {
-      if (!authed) return send(res, 401, unauthorized);
-      revoked.add(TOKEN);
-      res.writeHead(204);
-      return res.end();
-    }
-    if (req.method === "GET" && url.pathname === "/v1/me") {
-      if (!authed) return send(res, 401, unauthorized);
-      return send(res, 200, { id: "usr_1", email: "uji@example.com" }, { "x-request-id": "mock" });
-    }
-    if (req.method === "GET" && url.pathname === "/v1/datasets") {
-      if (!authed) return send(res, 401, unauthorized);
-      return send(res, 200, [], { "x-query": url.search });
-    }
-    return send(res, 404, { error: { code: "not_found", message: "tidak ada", details: [] } });
-  });
+  const chunks = [];
+  req.on("data", (chunk) => chunks.push(chunk));
+  req.on("end", () => handle(req, res, Buffer.concat(chunks)));
 }).listen(PORT, "127.0.0.1");

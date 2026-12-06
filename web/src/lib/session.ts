@@ -39,6 +39,13 @@ export function safeNext(value: string | null | undefined): string {
   return value;
 }
 
+/** Login route that returns to `next` afterwards; `expired` shows the "Sesi habis" notice. */
+export function loginUrl(next: string, expired = true): string {
+  const params = new URLSearchParams({ lanjut: safeNext(next) });
+  if (expired) params.set("sesi", "habis");
+  return `/masuk?${params}`;
+}
+
 /** Base URL of the Ceteris API as seen from the Next.js server (never from the browser). */
 export function apiBaseUrl(): string {
   return (process.env.CETERIS_API_URL ?? "http://localhost:8000").replace(/\/+$/, "");
