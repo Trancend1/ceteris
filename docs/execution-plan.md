@@ -223,7 +223,7 @@ Rincian: [ADR 0014](decisions/0014-phase-5-e4-dan-holdout.md), [penutupan epoch 
 | Scope | Kerangka aplikasi Next.js sesuai desain yang disetujui |
 | Deliverable | Aplikasi Next.js; `components.json` dan shadcn/ui; tema dari token desain (mode terang dan gelap); pembungkus `<CeterisChart>` (tema dari CSS variable, resize, loading dan kosong, `aria` dan `decal`, impor modular); klien API dari OpenAPI; kerangka Playwright dan jalur CI |
 | Kriteria selesai | Uji pembungkus grafik (tema berganti, resize saat sidebar dilipat, keadaan kosong); lint, tipe, dan build bersih; setiap komponen yang dipakai tercatat beserta alasannya (AGENTS.md butir 12); UI tidak menghitung status sendiri |
-| Status | **Dikerjakan 06/12/2026, menunggu tinjauan.** Daftar dan detail dataset (ADR 0028 K4) di `server/`; fondasi di `web/` ([web/README.md](../web/README.md)): shadcn/ui, tema terang dan gelap, `<CeterisChart>`, klien API dari OpenAPI, sesi cookie dan BFF (ADR 0028 K3), Playwright, job CI `web`. Pemilih tema di `NavUser` dan layar 00–05 dibangun di Phase 11 |
+| Status | **Selesai 06/12/2026** (PR #19 dan #20 digabung). Daftar dan detail dataset (ADR 0028 K4) di `server/`; fondasi di `web/` ([web/README.md](../web/README.md)): shadcn/ui, tema terang dan gelap, `<CeterisChart>`, klien API dari OpenAPI, sesi cookie dan BFF (ADR 0028 K3), Playwright, job CI `web`. Pemilih tema di `NavUser` dan layar 00–05 dibangun di Phase 11 |
 
 ### Phase 11 — Implementasi F-L02 dan gerbang terakhir
 
@@ -232,6 +232,7 @@ Rincian: [ADR 0014](decisions/0014-phase-5-e4-dan-holdout.md), [penutupan epoch 
 | Scope | Halaman unggah, status scan, dan laporan; ekspor laporan HTML |
 | Deliverable | Unggah dan polling status; laporan dengan tabel temuan (shadcn + TanStack Table), grafik ECharts sesuai spesifikasi, status berupa ikon dan teks, kalimat kondisi dan label eksperimental; penanganan penolakan kontrak input; ekspor HTML |
 | Kriteria selesai | Alur unggah → laporan lulus uji Playwright; tampil benar mulai lebar 390 px; dapat dinavigasi dengan papan ketik; tidak ada angka tanpa interval dan kalimat kondisi (BR-06); keluaran sesuai `ScanReport` dengan label eksperimental bila berlaku (BR-35); kebijakan retensi data ditampilkan di layar unggah bila hosted dibangun (BR-72); tinjauan aksesibilitas dan tinjauan Critic selesai |
+| Status | **Dikerjakan 06/12/2026, menunggu tinjauan dan G7.** Umpan balik satu klik di `server/` (ADR 0028 K4, migrasi `0003`); layar 00–05 di `web/` ([web/README.md](../web/README.md)). Bukti kriteria selesai dan tinjauan di [design/reviews/g7-paket.md](design/reviews/g7-paket.md). Kebijakan retensi (BR-72) tidak ditampilkan karena hosted tidak dibangun |
 | **Gerbang G7 (terakhir)** | Lihat `product.md` 5.3. **Rencana ini berhenti di sini** |
 
 ---

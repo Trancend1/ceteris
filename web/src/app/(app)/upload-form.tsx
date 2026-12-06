@@ -11,7 +11,7 @@
  */
 import { CircleAlert, FileUp, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { ApiAlert } from "@/components/api-alert";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -99,6 +99,17 @@ export function UploadForm({
   const inputRef = useRef<HTMLInputElement>(null);
   const uploadRef = useRef<Upload | null>(null);
   const createdRef = useRef<LockedDataset | null>(null);
+  const submitRef = useRef<HTMLButtonElement>(null);
+  const mounted = useRef(true);
+
+  // Leaving the screen cancels the upload, so a finished upload never navigates from elsewhere (Critic F-2).
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      uploadRef.current?.abort();
+    };
+  }, []);
 
   const [file, setFile] = useState<File | null>(null);
   const [name, setName] = useState(locked?.name ?? initialName);
@@ -164,7 +175,7 @@ export function UploadForm({
     if (busy || blockedReason || !file) return;
     setFieldErrors({});
     const datasetId = await ensureDataset();
-    if (!datasetId) return;
+    if (!datasetId || !mounted.current) return;
 
     setPhase({ kind: "uploading", loaded: 0, total: file.size });
     const upload = sendScan(datasetId, file, (loaded, total) =>
@@ -175,13 +186,16 @@ export function UploadForm({
     try {
       response = await upload.promise;
     } catch {
+      if (!mounted.current) return;
       setPhase({ kind: "failed", failure: { kind: "network" } });
       return;
     } finally {
       uploadRef.current = null;
     }
+    if (!mounted.current) return;
     if (response === null) {
       setPhase({ kind: "idle" }); // cancelled; the dataset is kept for the retry (C-7)
+      submitRef.current?.focus(); // the cancel button unmounts; keep focus in the form (Critic F-4)
       return;
     }
     const result = toResult<{ id: string }>(response.status, response.body);
@@ -200,7 +214,7 @@ export function UploadForm({
   return (
     <Card className="mx-auto w-full max-w-2xl">
       <CardHeader>
-        <CardTitle>{locked ? `Scan baru untuk ${locked.name}` : "Unggah data untuk dipindai"}</CardTitle>
+        <CardTitle role="heading" aria-level={2}>{locked ? `Scan baru untuk ${locked.name}` : "Unggah data untuk dipindai"}</CardTitle>
         <CardDescription>
           Ceteris membaca berkas tanpa mengubahnya. Pemeriksaan kontrak input berjalan setelah unggah.
         </CardDescription>
@@ -339,6 +353,7 @@ export function UploadForm({
 
             <Field orientation="horizontal" className="flex-wrap">
               <Button
+                ref={submitRef}
                 type="submit"
                 className="aria-disabled:opacity-50 max-md:min-h-11"
                 aria-disabled={Boolean(blockedReason) || busy || undefined}

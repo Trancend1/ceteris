@@ -71,12 +71,25 @@ export function ScanView({ scanId }: { scanId: string }) {
   const active = scan?.status === "queued" || scan?.status === "running" || (!scan && !notFound);
   const now = useNow(active);
 
+  // One live region stays mounted across 02 and 03, so the transition is announced (Critic F-3).
+  const live = (
+    <p className="sr-only" role="status" data-testid="pengumuman-scan">
+      {report && polling.watched ? "Scan selesai, laporan dibuka" : ""}
+    </p>
+  );
+
   if (report && scan) {
-    return <ReportView scan={scan} report={report} dataset={dataset} announce />;
+    return (
+      <>
+        {live}
+        <ReportView scan={scan} report={report} dataset={dataset} announce={polling.watched} />
+      </>
+    );
   }
 
   return (
     <>
+      {live}
       <SiteHeader title="Status scan" />
       <div className="flex flex-1 flex-col gap-6 p-4 lg:p-6">
         {failures >= FAILURES_BEFORE_ALERT ? (
@@ -115,7 +128,7 @@ function StatusCard({ scanId, scan, now }: { scanId: string; scan: ScanOut | nul
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex flex-wrap items-center gap-2">
+        <CardTitle className="flex flex-wrap items-center gap-2" role="heading" aria-level={2}>
           {/* Only the status label is announced; the timer stays outside (W5-A2). */}
           <span aria-live="polite" aria-atomic="true" className="inline-flex items-center gap-2">
             {scan ? <ExecStatusBadge status={scan.status} /> : <span className="sr-only">Memuat status scan</span>}

@@ -1,0 +1,291 @@
+"use client";
+
+/**
+ * 04 Daftar scan (ui-design.md 4.5). No ΔAUC, interval or G2 here (K-12): numbers live in each
+ * report next to the OOD flag (BR-65). Rows keep the API order; consecutive rows with the same
+ * model version are grouped under "Model <versi>" without reordering (W4-03), and rows without a
+ * model version fall in "Tanpa hasil" (W5-K6). Every row links to `/scan/{id}`.
+ */
+import {
+  createPaginatedRowModel,
+  rowPaginationFeature,
+  tableFeatures,
+  useTable,
+  createColumnHelper,
+} from "@tanstack/react-table";
+import { ChevronLeft, ChevronRight, FlaskConical, List, ScanSearch } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+
+import { SiteHeader } from "@/components/site-header";
+import { ExecStatusBadge, StatusValueBadge } from "@/components/status-badges";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import type { Schemas } from "@/lib/api/client";
+import { FIXED_TEXT } from "@/lib/catalog";
+import { formatDateTime } from "@/lib/format";
+
+type Dataset = Schemas["DatasetSummary"];
+/** Row of `GET /v1/datasets/{id}/scans` (the generated history type uses `number[]` intervals). */
+type ScanSummary = Omit<Schemas["ScanSummary"], "interval_90"> & { interval_90: number[] | null };
+
+export const PAGE_SIZE = 10;
+
+const features = tableFeatures({ rowPaginationFeature, paginatedRowModel: createPaginatedRowModel() });
+const helper = createColumnHelper<typeof features, ScanSummary>();
+const columns = helper.columns([
+  helper.accessor("created_at", { header: "Tanggal" }),
+  helper.accessor("status", { header: "Status eksekusi" }),
+  helper.accessor("status_value", { header: "Status scan" }),
+  helper.accessor("model_version", { header: "Versi model" }),
+]);
+
+type Group = { label: string; rows: ScanSummary[] };
+
+/** Split consecutive rows by model version; order is untouched. */
+export function groupByModel(rows: ScanSummary[]): Group[] {
+  const groups: Group[] = [];
+  for (const row of rows) {
+    const label = row.model_version ? `Model ${row.model_version}` : "Tanpa hasil";
+    const last = groups.at(-1);
+    if (last && last.label === label) last.rows.push(row);
+    else groups.push({ label, rows: [row] });
+  }
+  return groups;
+}
+
+function linkText(row: ScanSummary) {
+  return row.status === "done" ? "Buka laporan" : "Lihat scan";
+}
+
+function ScanLink({ row }: { row: ScanSummary }) {
+  const date = formatDateTime(row.created_at);
+  return (
+    <Button asChild variant="outline" size="sm" className="max-md:min-h-11">
+      <Link href={`/scan/${encodeURIComponent(row.id)}`} aria-label={`${linkText(row)} scan ${date}`}>
+        {linkText(row)}
+      </Link>
+    </Button>
+  );
+}
+
+function Band() {
+  return (
+    <Alert data-testid="pita-eksperimental">
+      <FlaskConical aria-hidden />
+      <AlertTitle>{FIXED_TEXT.experimental}</AlertTitle>
+      <AlertDescription>Status scan berlabel eksperimental (KL-04, K-7).</AlertDescription>
+    </Alert>
+  );
+}
+
+export function NoDatasets() {
+  return (
+    <>
+      <SiteHeader title="Daftar scan" />
+      <div className="flex flex-1 flex-col gap-6 p-4 lg:p-6">
+        <Band />
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <List aria-hidden />
+            </EmptyMedia>
+            <EmptyTitle>Belum ada dataset</EmptyTitle>
+            <EmptyDescription>Dataset muncul di sini setelah scan pertamanya dimulai.</EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button asChild className="max-md:min-h-11">
+              <Link href="/">Scan baru</Link>
+            </Button>
+          </EmptyContent>
+        </Empty>
+      </div>
+    </>
+  );
+}
+
+export function ScanList({
+  datasets,
+  dataset,
+  scans,
+}: {
+  datasets: Dataset[];
+  dataset: Dataset;
+  scans: ScanSummary[];
+}) {
+  const router = useRouter();
+  const table = useTable({
+    features,
+    columns,
+    data: scans,
+    initialState: { pagination: { pageIndex: 0, pageSize: PAGE_SIZE } },
+  });
+  const pageRows = table.getRowModel().rows.map((r) => r.original);
+  const groups = groupByModel(pageRows);
+  const pageCount = Math.max(1, table.getPageCount());
+  const pageIndex = table.state.pagination.pageIndex;
+  const options = datasets.some((d) => d.id === dataset.id) ? datasets : [dataset, ...datasets];
+
+  return (
+    <>
+      <SiteHeader
+        title={`Daftar scan · ${dataset.name}`}
+        actions={
+          <Button asChild size="sm" className="max-md:size-11 max-md:px-0">
+            <Link href={`/?dataset=${encodeURIComponent(dataset.id)}`}>
+              <ScanSearch aria-hidden />
+              <span className="max-md:sr-only">Scan baru untuk dataset ini</span>
+            </Link>
+          </Button>
+        }
+      />
+      <div className="flex flex-1 flex-col gap-6 p-4 lg:p-6">
+        <Band />
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <label htmlFor="pemilih-dataset" className="text-sm font-medium">
+            Dataset
+          </label>
+          <Select
+            value={dataset.id}
+            onValueChange={(id) => router.push(`/dataset/${encodeURIComponent(id)}`)}
+          >
+            <SelectTrigger id="pemilih-dataset" className="w-full sm:w-72 max-md:min-h-11">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {options.map((d) => (
+                <SelectItem key={d.id} value={d.id}>
+                  {d.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <p className="text-sm text-muted-foreground">
+          Angka ΔAUC dan interval ada di laporan tiap scan, bersama flag OOD.
+        </p>
+
+        {scans.length === 0 ? (
+          <Empty className="border">
+            <EmptyHeader>
+              <EmptyTitle>Belum ada scan untuk dataset ini</EmptyTitle>
+            </EmptyHeader>
+            <EmptyContent>
+              <Button asChild className="max-md:min-h-11">
+                <Link href={`/?dataset=${encodeURIComponent(dataset.id)}`}>Scan baru untuk dataset ini</Link>
+              </Button>
+            </EmptyContent>
+          </Empty>
+        ) : (
+          <>
+            <div className="hidden overflow-hidden rounded-lg border md:block">
+              <Table data-testid="tabel-scan">
+                <TableHeader className="bg-muted">
+                  <TableRow>
+                    {table.getHeaderGroups()[0].headers.map((header) => (
+                      <TableHead key={header.id} scope="col">
+                        <table.FlexRender header={header} />
+                      </TableHead>
+                    ))}
+                    <TableHead scope="col">
+                      <span className="sr-only">Tautan</span>
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                {groups.map((group, g) => (
+                  <TableBody key={`${group.label}-${g}`}>
+                    <TableRow className="bg-muted/50 hover:bg-muted/50">
+                      <TableHead scope="rowgroup" colSpan={5} className="font-medium">
+                        {group.label}
+                      </TableHead>
+                    </TableRow>
+                    {group.rows.map((row) => (
+                      <TableRow key={row.id}>
+                        <TableCell className="tabular-nums">{formatDateTime(row.created_at)}</TableCell>
+                        <TableCell>
+                          <ExecStatusBadge status={row.status} />
+                        </TableCell>
+                        <TableCell>{row.status_value ? <StatusValueBadge value={row.status_value} /> : "—"}</TableCell>
+                        <TableCell className="font-mono">{row.model_version ?? "—"}</TableCell>
+                        <TableCell className="text-right">
+                          <ScanLink row={row} />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                ))}
+              </Table>
+            </div>
+
+            <div className="flex flex-col gap-4 md:hidden" data-testid="kartu-scan">
+              {groups.map((group, g) => (
+                <section key={`${group.label}-${g}`} className="flex flex-col gap-2">
+                  <h2 className="text-sm font-medium">{group.label}</h2>
+                  <ul className="flex flex-col gap-3">
+                    {group.rows.map((row) => (
+                      <li key={row.id} className="rounded-lg border p-4">
+                        <h3 className="font-medium tabular-nums">{formatDateTime(row.created_at)}</h3>
+                        <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+                          <dt className="text-muted-foreground">Status eksekusi</dt>
+                          <dd>
+                            <ExecStatusBadge status={row.status} />
+                          </dd>
+                          <dt className="text-muted-foreground">Status scan</dt>
+                          <dd>{row.status_value ? <StatusValueBadge value={row.status_value} /> : "—"}</dd>
+                          <dt className="text-muted-foreground">Versi model</dt>
+                          <dd className="font-mono">{row.model_version ?? "—"}</dd>
+                        </dl>
+                        <div className="mt-3">
+                          <ScanLink row={row} />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+
+            {pageCount > 1 ? (
+              <nav aria-label="Halaman daftar scan" className="flex items-center justify-end gap-2">
+                <span className="text-sm text-muted-foreground" role="status">
+                  Halaman {pageIndex + 1} dari {pageCount}
+                </span>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="aria-disabled:opacity-50 max-md:size-11"
+                  aria-label="Halaman sebelumnya"
+                  aria-disabled={!table.getCanPreviousPage() || undefined}
+                  onClick={() => table.getCanPreviousPage() && table.previousPage()}
+                >
+                  <ChevronLeft aria-hidden />
+                </Button>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="aria-disabled:opacity-50 max-md:size-11"
+                  aria-label="Halaman berikutnya"
+                  aria-disabled={!table.getCanNextPage() || undefined}
+                  onClick={() => table.getCanNextPage() && table.nextPage()}
+                >
+                  <ChevronRight aria-hidden />
+                </Button>
+              </nav>
+            ) : null}
+          </>
+        )}
+      </div>
+    </>
+  );
+}

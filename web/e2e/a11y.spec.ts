@@ -1,0 +1,85 @@
+/**
+ * Automated accessibility check with axe per screen (ui-design.md 7, 8), in light and dark mode.
+ * WCAG 2.1 A and AA rules; contrast covers W5-A5.
+ */
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+import { finishScan, login, resetMock, seedScan } from "./helpers";
+
+async function axe(page: Page) {
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  return results.violations.map((v) => ({
+    id: v.id,
+    impact: v.impact,
+    nodes: v.nodes.slice(0, 3).map((n) => n.target.join(" ")),
+  }));
+}
+
+async function setDark(page: Page, dark: boolean) {
+  await page.evaluate((value) => {
+    localStorage.setItem("ceteris-theme", value ? "dark" : "light");
+  }, dark);
+  await page.reload();
+}
+
+test.beforeEach(async ({ request }) => {
+  await resetMock(request);
+});
+
+for (const dark of [false, true]) {
+  const mode = dark ? "gelap" : "terang";
+
+  test(`00 masuk (${mode})`, async ({ page }) => {
+    await page.goto("/masuk?sesi=habis&lanjut=%2F");
+    await setDark(page, dark);
+    expect(await axe(page)).toEqual([]);
+  });
+
+  test(`01 unggah (${mode})`, async ({ page }) => {
+    await login(page);
+    await page.goto("/");
+    await setDark(page, dark);
+    await page.getByLabel("Berkas data").setInputFiles({ name: "x.xlsx", mimeType: "text/plain", buffer: Buffer.from("x") });
+    expect(await axe(page)).toEqual([]);
+  });
+
+  test(`02 status, input contract rejected (${mode})`, async ({ page, request }) => {
+    const { scanId } = await seedScan(request, "data-tolak");
+    await finishScan(request, scanId);
+    await login(page);
+    await page.goto(`/scan/${scanId}`);
+    await setDark(page, dark);
+    await expect(page.getByText("Data ditolak kontrak input")).toBeVisible({ timeout: 15_000 });
+    expect(await axe(page)).toEqual([]);
+  });
+
+  test(`03 laporan, tidak yakin (${mode})`, async ({ page, request }) => {
+    const { scanId } = await seedScan(request, "data-ragu");
+    await finishScan(request, scanId);
+    await login(page);
+    await page.goto(`/scan/${scanId}`);
+    await setDark(page, dark);
+    await expect(page.getByTestId("laporan")).toBeVisible({ timeout: 15_000 });
+    expect(await axe(page)).toEqual([]);
+  });
+
+  test(`04 daftar scan (${mode})`, async ({ page, request }) => {
+    const { scanId, datasetId } = await seedScan(request, "churn");
+    await finishScan(request, scanId);
+    await login(page);
+    await page.goto(`/dataset/${datasetId}`);
+    await setDark(page, dark);
+    await expect(page.getByTestId("tabel-scan")).toBeVisible();
+    expect(await axe(page)).toEqual([]);
+  });
+}
+
+test("05 ekspor HTML", async ({ page, request }) => {
+  const { scanId } = await seedScan(request, "data-bocor");
+  await finishScan(request, scanId);
+  await login(page);
+  const html = await (await page.request.get(`/scan/${scanId}/ekspor`)).text();
+  await page.setContent(html);
+  expect(await axe(page)).toEqual([]);
+});

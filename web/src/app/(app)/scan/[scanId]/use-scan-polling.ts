@@ -8,7 +8,8 @@
  * - network errors and 5xx do not stop polling; after 3 in a row the network alert shows and the
  *   delay stays at 10 s;
  * - 401 stops polling and ends the session; 404 shows "not found";
- * - on `done` the report is fetched once; 409 `not_ready` triggers one more poll.
+ * - on `done` the report is fetched once; 409 `not_ready` triggers one more poll, at most
+ *   REPORT_NOT_READY_RETRIES times, then the report alert shows.
  * The UI never changes the status it reads (4.3).
  */
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -21,6 +22,7 @@ export const FIRST_DELAY_MS = 2000;
 export const MAX_DELAY_MS = 10_000;
 export const GROWTH = 1.5;
 export const FAILURES_BEFORE_ALERT = 3;
+export const REPORT_NOT_READY_RETRIES = 5;
 
 export type ScanOut = Schemas["ScanOut"];
 export type ScanReport = Schemas["ScanReport"];
@@ -32,9 +34,11 @@ export type PollingState = {
   /** Consecutive network or 5xx failures. */
   failures: number;
   reportFailure: ApiFailure | null;
+  /** True once a `queued` or `running` status was seen, i.e. the user watched the scan finish. */
+  watched: boolean;
 };
 
-const INITIAL: PollingState = { scan: null, report: null, notFound: false, failures: 0, reportFailure: null };
+const INITIAL: PollingState = { scan: null, report: null, notFound: false, failures: 0, reportFailure: null, watched: false };
 
 export function useScanPolling(scanId: string) {
   const [state, setState] = useState<PollingState>(INITIAL);
@@ -48,6 +52,7 @@ export function useScanPolling(scanId: string) {
     let failures = 0;
     let stopped = false;
     let inFlight = false;
+    let notReady = 0;
 
     const schedule = (ms: number) => {
       clearTimeout(timer);
@@ -69,7 +74,8 @@ export function useScanPolling(scanId: string) {
         stopped = true;
         return;
       }
-      if (failure.kind === "http" && failure.status === 409) {
+      if (failure.kind === "http" && failure.status === 409 && notReady < REPORT_NOT_READY_RETRIES) {
+        notReady += 1;
         schedule(delay); // one more poll (C-5)
         return;
       }
@@ -104,7 +110,8 @@ export function useScanPolling(scanId: string) {
 
       failures = 0;
       const scan = result.data;
-      setState((s) => ({ ...s, scan, failures: 0 }));
+      const active = scan.status === "queued" || scan.status === "running";
+      setState((s) => ({ ...s, scan, failures: 0, watched: s.watched || active }));
       if (scan.status === "done") {
         await fetchReport();
         return;
@@ -133,6 +140,7 @@ export function useScanPolling(scanId: string) {
     };
     reloadReport.current = () => {
       stopped = false;
+      notReady = 0;
       setState((s) => ({ ...s, reportFailure: null }));
       void fetchReport();
     };

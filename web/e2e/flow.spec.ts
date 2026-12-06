@@ -166,10 +166,10 @@ test("/?dataset={id} locks name and target and skips creating a dataset (K-13)",
 test("theme picker in NavUser switches between light and dark (3.3)", async ({ page }) => {
   await login(page);
   await page.goto("/");
-  await page.getByRole("button", { name: /Menu akun uji@example.com/ }).click();
+  await page.getByRole("button", { name: /uji@example\.com.*menu akun/ }).click();
   await page.getByRole("menuitemradio", { name: "Gelap" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
-  await page.getByRole("button", { name: /Menu akun/ }).click();
+  await page.getByRole("button", { name: /menu akun/ }).click();
   await page.getByRole("menuitemradio", { name: "Terang" }).click();
   await expect(page.locator("html")).not.toHaveClass(/dark/);
 });
@@ -177,7 +177,7 @@ test("theme picker in NavUser switches between light and dark (3.3)", async ({ p
 test("logout from NavUser clears the session", async ({ page }) => {
   await login(page);
   await page.goto("/");
-  await page.getByRole("button", { name: /Menu akun/ }).click();
+  await page.getByRole("button", { name: /menu akun/ }).click();
   await page.getByRole("menuitem", { name: "Keluar" }).click();
   await expect(page).toHaveURL(/\/masuk/);
   await page.goto("/");
