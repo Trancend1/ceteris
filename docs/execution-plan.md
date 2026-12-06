@@ -232,7 +232,7 @@ Rincian: [ADR 0014](decisions/0014-phase-5-e4-dan-holdout.md), [penutupan epoch 
 | Scope | Halaman unggah, status scan, dan laporan; ekspor laporan HTML |
 | Deliverable | Unggah dan polling status; laporan dengan tabel temuan (shadcn + TanStack Table), grafik ECharts sesuai spesifikasi, status berupa ikon dan teks, kalimat kondisi dan label eksperimental; penanganan penolakan kontrak input; ekspor HTML |
 | Kriteria selesai | Alur unggah → laporan lulus uji Playwright; tampil benar mulai lebar 390 px; dapat dinavigasi dengan papan ketik; tidak ada angka tanpa interval dan kalimat kondisi (BR-06); keluaran sesuai `ScanReport` dengan label eksperimental bila berlaku (BR-35); kebijakan retensi data ditampilkan di layar unggah bila hosted dibangun (BR-72); tinjauan aksesibilitas dan tinjauan Critic selesai |
-| Status | **Dikerjakan 06/12/2026, menunggu tinjauan dan G7.** Umpan balik satu klik di `server/` (ADR 0028 K4, migrasi `0003`); layar 00–05 di `web/` ([web/README.md](../web/README.md)). Bukti kriteria selesai dan tinjauan di [design/reviews/g7-paket.md](design/reviews/g7-paket.md). Kebijakan retensi (BR-72) tidak ditampilkan karena hosted tidak dibangun |
+| Status | **Selesai; G7 disetujui 07/12/2026** oleh pemilik repo (PR #21–#23). Umpan balik satu klik di `server/` (ADR 0028 K4, migrasi `0003`); layar 00–05 di `web/` ([web/README.md](../web/README.md)). Bukti kriteria selesai dan tinjauan di [design/reviews/g7-paket.md](design/reviews/g7-paket.md). Kebijakan retensi (BR-72) tidak ditampilkan karena hosted tidak dibangun |
 | **Gerbang G7 (terakhir)** | Lihat `product.md` 5.3. **Rencana ini berhenti di sini** |
 
 ---
