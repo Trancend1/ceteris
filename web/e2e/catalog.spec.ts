@@ -1,0 +1,75 @@
+/**
+ * Catalogue test (ui-design.md 6.1, 8): every code the server can emit has a catalogue entry,
+ * unknown codes stay as their original string, and display formats follow section 6.
+ */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { expect, test } from "@playwright/test";
+
+import {
+  CONTRACT_REJECTIONS,
+  INPUT_WARNINGS,
+  SCAN_ERROR_TITLES,
+  STATUS_REASONS,
+  translate,
+} from "../src/lib/catalog";
+import { formatDelta, formatInterval, formatPercent, formatThreshold } from "../src/lib/format";
+
+const ROOT = join(__dirname, "..", "..");
+const source = (path: string) => readFileSync(join(ROOT, path), "utf-8");
+
+function codes(text: string, pattern: RegExp): Set<string> {
+  return new Set([...text.matchAll(pattern)].map((m) => m[1]));
+}
+
+test("every status reason in ceteris/scan.py has a catalogue entry", () => {
+  const scan = source("ceteris/scan.py");
+  const found = new Set([
+    ...codes(scan, /return "(?:material|tidak_material|tidak_yakin)", \["([a-z_]+)"\]/g),
+    ...codes(scan, /\("([a-z_]+)", (?:ood_high|leakage_flagged)\)/g),
+  ]);
+  expect(found.size).toBeGreaterThanOrEqual(5);
+  for (const code of found) expect(STATUS_REASONS, code).toHaveProperty(code);
+});
+
+test("every input warning and contract rejection has a catalogue entry", () => {
+  const text = source("ceteris/dqprofile.py") + source("ceteris/scan.py");
+  const prefixed = codes(text, /f?"(?:BR-\d+ )?([a-z_]+): /g);
+  const returned = codes(text, /"([a-z_]+_(?:dropped|converted))"/g);
+  const all = new Set([...prefixed, ...returned]);
+  const known = { ...INPUT_WARNINGS, ...CONTRACT_REJECTIONS };
+  expect(all.size).toBeGreaterThanOrEqual(12);
+  for (const code of all) expect(known, code).toHaveProperty(code);
+});
+
+test("every failure code in worker.py has an alert title", () => {
+  const found = codes(source("server/ceteris_server/worker.py"), /_fail\(context, scan_id, "([a-z_]+)"/g);
+  expect(found.size).toBeGreaterThanOrEqual(4);
+  for (const code of found) expect(SCAN_ERROR_TITLES, code).toHaveProperty(code);
+});
+
+test("codes split at the first colon, rule tags are kept, unknown codes stay raw", () => {
+  expect(translate("id_column_dropped: customer_id", INPUT_WARNINGS)).toMatchObject({
+    code: "id_column_dropped",
+    detail: "customer_id",
+    rule: "BR-13",
+  });
+  expect(translate("BR-10 format_unsupported: .xlsx", CONTRACT_REJECTIONS)).toMatchObject({
+    code: "format_unsupported",
+    detail: ".xlsx",
+    rule: "BR-10",
+  });
+  expect(translate("time: 12:30", INPUT_WARNINGS)).toMatchObject({ text: null, raw: "time: 12:30" });
+  expect(translate("Sesuatu yang baru", STATUS_REASONS)).toMatchObject({ code: null, text: null });
+});
+
+test("display formats follow ui-design.md 6 (K-2)", () => {
+  expect(formatDelta(0.023)).toBe("+0,023");
+  expect(formatDelta(-0.004)).toBe("−0,004");
+  expect(formatDelta(0.0001)).toBe("0,000");
+  expect(formatDelta(-0.0001)).toBe("0,000");
+  expect(formatInterval([0.008, 0.041])).toBe("[+0,008; +0,041]");
+  expect(formatThreshold(0.01)).toBe("0,010");
+  expect(formatPercent(12.44)).toBe("12,4%");
+});

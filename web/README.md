@@ -17,9 +17,19 @@ Web UI F-L02, dibangun mulai Phase 10 setelah G6 disetujui (05/12/2026). Desainn
 
 | Komponen | Dipakai di | Alasan |
 | --- | --- | --- |
-| `Button` | Harness uji grafik | Tombol standar shadcn. Dipasang oleh `shadcn init` dan dipakai lagi di Phase 11 |
-| `Skeleton` | `<CeterisChart>` keadaan memuat | Pola memuat di `ui-design.md` 4 |
-| `Empty` | `<CeterisChart>` keadaan kosong | Keadaan kosong di `ui-design.md` 4 |
+| `Button` | Semua aksi layar 00–04, harness uji grafik | Tombol standar shadcn |
+| `Skeleton` | `<CeterisChart>` keadaan memuat, bayangan laporan di layar 02 | Pola memuat di `ui-design.md` 4 |
+| `Empty` | `<CeterisChart>` keadaan kosong, scan tidak ditemukan (02) | Keadaan kosong di `ui-design.md` 4 |
+| `Sidebar`, `Separator`, `Sheet`, `Tooltip` | Kerangka `dashboard-01` (`app-sidebar.tsx`, `site-header.tsx`) | Perilaku lipat dan `Sheet` seluler tidak dibuat sendiri (`ui-design.md` 3.1). `TooltipProvider` dipasang di layout akar |
+| `DropdownMenu` (`DropdownMenuRadioGroup`), `Avatar` | `NavUser`: menu "Tema" dan "Keluar" | `ui-design.md` 3.1, 3.3 |
+| `Card` | Formulir masuk (00) dan unggah (01), ringkasan scan (02) | Block `login-03` dan `dashboard-01` |
+| `Field`, `Input`, `Label` | Email dan kata sandi, berkas, nama dataset, kolom target | Pesan galat per bidang lewat `FieldError` (W5-A12) |
+| `Alert` | Galat kredensial, sesi habis, penolakan format dan ukuran, galat scan, jaringan putus | Alasan wajib terbaca (`role="alert"` atau `"status"`) |
+| `Spinner` | Masuk, mulai scan, scan berjalan | API tidak memberi persentase scan |
+| `Progress` | Kemajuan unggah | Berkas sampai 500 MB; `aria-valuetext` "x dari y MB" (W5-A8) |
+| `Badge` | Status eksekusi (02) dan status scan | Ikon dan teks selalu bersama (K-1) |
+
+Penyesuaian kecil pada berkas bawaan shadcn: `Progress` meneruskan `value` ke Radix agar `aria-valuenow` terisi; label `Spinner` menjadi "Memuat"; `use-mobile` memakai `useSyncExternalStore` agar lolos aturan lint React.
 
 Tambahkan baris setiap kali komponen baru dipasang lewat `pnpm dlx shadcn@latest add <komponen>`.
 
@@ -30,6 +40,17 @@ Tambahkan baris setiap kali komponen baru dipasang lewat `pnpm dlx shadcn@latest
 - `POST /api/auth/logout` mencabut token, lalu menghapus cookie. Cookie tetap dihapus walaupun API gagal.
 - Perlindungan CSRF (`src/lib/same-origin.ts`): login hanya menerima `application/json`. Login, logout, dan metode yang mengubah data di proksi menolak permintaan yang `Sec-Fetch-Site` atau `Origin`-nya menunjukkan situs lain (403).
 - Parameter `lanjut` disaring oleh `safeNext` (`src/lib/session.ts`), sehingga hanya menerima *path* relatif yang diawali `/` dan bukan `//`.
+
+## Rute dan berkas utama
+
+| Rute | Layar | Berkas |
+| --- | --- | --- |
+| `/masuk` | 00 Masuk | `src/app/masuk/` |
+| `/` | 01 Unggah; `/?dataset={id}` mengunci nama dan target (K-13) | `src/app/(app)/page.tsx`, `upload-form.tsx` |
+| `/scan/{id}` | 02 Status scan, lalu 03 Laporan saat `done` | `src/app/(app)/scan/[scanId]/` |
+
+- `src/proxy.ts` mengarahkan layar aplikasi tanpa cookie sesi ke `/masuk?lanjut=<rute>`; respons 401 di layar mana pun melakukan hal yang sama dengan pemberitahuan sesi habis.
+- Semua teks dari kode API ada di `src/lib/catalog.ts` (`ui-design.md` 6.1); format angka dan tanggal di `src/lib/format.ts` (bagian 6). Polling layar 02 di `use-scan-polling.ts` (C-5).
 
 ## Variabel lingkungan
 
@@ -48,5 +69,5 @@ pnpm lint
 pnpm typecheck
 pnpm build
 pnpm api:types   # setelah snapshot OpenAPI /v1 berubah
-pnpm test:e2e    # menjalankan API tiruan dan next dev sendiri
+pnpm test:e2e    # menjalankan API tiruan (e2e/mock-api.mjs) dan next dev sendiri
 ```

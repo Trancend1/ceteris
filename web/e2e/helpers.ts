@@ -1,0 +1,51 @@
+import type { APIRequestContext, Page } from "@playwright/test";
+
+export const MOCK_API = `http://127.0.0.1:${process.env.MOCK_API_PORT ?? 3199}`;
+export const PASSWORD = "kata-sandi-uji-12";
+
+export async function resetMock(request: APIRequestContext) {
+  await request.post(`${MOCK_API}/__reset`);
+}
+
+export async function controlMock(request: APIRequestContext, values: Record<string, unknown>) {
+  await request.post(`${MOCK_API}/__control`, { data: values });
+}
+
+export async function mockState(request: APIRequestContext): Promise<{ datasets: number; scans: number }> {
+  return (await request.get(`${MOCK_API}/__state`)).json();
+}
+
+/** Log in through the BFF so the httpOnly cookie lands in the page context. */
+export async function login(page: Page) {
+  const response = await page.request.post("/api/auth/login", {
+    data: { email: "uji@example.com", password: PASSWORD },
+  });
+  if (!response.ok()) throw new Error(`login failed: ${response.status()}`);
+}
+
+/** Create a dataset and a scan straight on the mock API (bypassing the UI). */
+export async function seedScan(request: APIRequestContext, name: string): Promise<{ scanId: string; datasetId: string }> {
+  const headers = { authorization: "Bearer ctr_mock-session-token" };
+  await request.post(`${MOCK_API}/v1/auth/login`, { data: { email: "uji@example.com", password: PASSWORD } });
+  const dataset = await (
+    await request.post(`${MOCK_API}/v1/datasets`, { headers, data: { name, target: "class" } })
+  ).json();
+  const scan = await (
+    await request.post(`${MOCK_API}/v1/scans`, {
+      headers,
+      multipart: {
+        dataset_id: dataset.id,
+        file: { name: "data.csv", mimeType: "text/csv", buffer: Buffer.from("a,class\n1,0\n") },
+      },
+    })
+  ).json();
+  return { scanId: scan.id, datasetId: dataset.id };
+}
+
+/** Advance a seeded scan to its final state (the mock moves one step per read). */
+export async function finishScan(request: APIRequestContext, scanId: string) {
+  const headers = { authorization: "Bearer ctr_mock-session-token" };
+  for (let i = 0; i < 3; i += 1) await request.get(`${MOCK_API}/v1/scans/${scanId}`, { headers });
+}
+
+export const CSV = { name: "churn.csv", mimeType: "text/csv", buffer: Buffer.from("a,class\n1,0\n2,1\n") };
