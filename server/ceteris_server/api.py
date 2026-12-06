@@ -6,7 +6,8 @@ Semua galat berbentuk `{"error": {"code", "message", "details"}}`. Alias endpoin
 ada (ADR 0016 K6). Semua endpoint kecuali `GET /v1/health` dan `POST /v1/auth/login` butuh token
 bearer (US8.1, ADR 0020). Histori dan perbandingan antar-scan: `GET /v1/datasets/{id}/scans`
 (US2.1, BR-61, BR-62). Daftar dan detail dataset untuk web UI R1 adalah penambahan non-merusak
-(ADR 0028 K4): cakupan instans, hanya dataset yang punya scan, urut scan terakhir.
+(ADR 0028 K4): cakupan instans, hanya dataset yang punya scan, urut scan terakhir. Umpan balik
+satu klik (`/v1/scans/{id}/feedback`) disimpan per pengguna per scan (ADR 0028 K4).
 """
 
 from __future__ import annotations
@@ -28,7 +29,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from ceteris.scan import SCHEMA_VERSION, ScanReport
 from ceteris_server.auth import AuthError, authenticate, issue_token, resolve_token
-from ceteris_server.db import ApiToken, Dataset, Scan, User, new_id, now
+from ceteris_server.db import ApiToken, Dataset, Scan, ScanFeedback, User, new_id, now
 from ceteris_server.history import DatasetHistory, dataset_history
 from ceteris_server.worker import ServerContext, build_context
 
@@ -80,6 +81,21 @@ class ScanOut(BaseModel):
     created_at: datetime
     started_at: datetime | None
     finished_at: datetime | None
+
+
+class FeedbackIn(BaseModel):
+    """Jawaban "apakah laporan ini mengubah keputusan Anda?" (ADR 0026 K2)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    changed_decision: bool
+
+
+class FeedbackOut(BaseModel):
+    """Jawaban pengguna saat ini untuk satu scan (ADR 0028 K4)."""
+
+    changed_decision: bool
+    answered_at: datetime
 
 
 class LoginIn(BaseModel):
@@ -344,12 +360,43 @@ def create_app(context: ServerContext | None = None) -> FastAPI:
         scan_id: str, format: Annotated[Literal["json", "html"], Query()] = "json"
     ) -> dict[str, Any]:
         if format == "html":
-            raise ApiError(501, "not_implemented", "laporan HTML dibangun di Phase 11 (F-L02)")
+            raise ApiError(501, "not_implemented", "ekspor HTML dibuat oleh web UI (ADR 0026 K6)")
         with ctx.db.session() as session:
             scan = _live_scan(session, scan_id)
             if scan.status != "done" or scan.report is None:
                 raise ApiError(409, "not_ready", f"scan berstatus {scan.status}")
             return dict(scan.report)
+
+    @v1.post(
+        "/scans/{scan_id}/feedback",
+        response_model=FeedbackOut,
+        responses={409: {"model": ErrorResponse, "description": "scan belum selesai"}},
+    )
+    def put_feedback(
+        scan_id: str, body: FeedbackIn, me: Principal = Depends(current_user)
+    ) -> FeedbackOut:
+        """Idempoten per (pengguna, scan): jawaban kedua mengganti yang pertama."""
+        with ctx.db.session() as session:
+            scan = _live_scan(session, scan_id)
+            if scan.status != "done":
+                raise ApiError(409, "not_ready", f"scan berstatus {scan.status}")
+            row = _feedback(session, me.user_id, scan_id)
+            if row is None:
+                row = ScanFeedback(id=new_id("fbk"), user_id=me.user_id, scan_id=scan_id)
+                session.add(row)
+            row.changed_decision = body.changed_decision
+            row.answered_at = now()
+            session.flush()
+            return FeedbackOut(changed_decision=row.changed_decision, answered_at=row.answered_at)
+
+    @v1.get("/scans/{scan_id}/feedback", response_model=FeedbackOut)
+    def get_feedback(scan_id: str, me: Principal = Depends(current_user)) -> FeedbackOut:
+        with ctx.db.session() as session:
+            _live_scan(session, scan_id)
+            row = _feedback(session, me.user_id, scan_id)
+            if row is None:
+                raise ApiError(404, "not_found", f"umpan balik untuk scan {scan_id} belum ada")
+            return FeedbackOut(changed_decision=row.changed_decision, answered_at=row.answered_at)
 
     app.include_router(v1)
     return app
@@ -416,6 +463,12 @@ def _dataset_summaries(session: Any, dataset_id: str | None = None) -> list[Data
         )
         for row, last_scan_at in session.execute(query)
     ]
+
+
+def _feedback(session: Any, user_id: str, scan_id: str) -> ScanFeedback | None:
+    return session.execute(  # type: ignore[no-any-return]
+        select(ScanFeedback).where(ScanFeedback.user_id == user_id, ScanFeedback.scan_id == scan_id)
+    ).scalar_one_or_none()
 
 
 def _live_scan(session: Any, scan_id: str) -> Scan:

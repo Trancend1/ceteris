@@ -86,7 +86,7 @@ curl -s https://localhost/v1/datasets -H "Authorization: Bearer $TOKEN" -H 'cont
 curl -s https://localhost/v1/scans -H "Authorization: Bearer $TOKEN" -F dataset_id=$DATASET_ID -F file=@data.parquet
 ```
 
-Status dan laporan: `GET /v1/scans/{id}` dan `GET /v1/scans/{id}/report`. Daftar dan detail dataset: `GET /v1/datasets` dan `GET /v1/datasets/{id}` (ADR 0028). Histori dan perbandingan: `GET /v1/datasets/{id}/scans`. Spesifikasi lengkapnya ada di `https://<host>/docs`.
+Status dan laporan: `GET /v1/scans/{id}` dan `GET /v1/scans/{id}/report`. Daftar dan detail dataset: `GET /v1/datasets` dan `GET /v1/datasets/{id}` (ADR 0028). Histori dan perbandingan: `GET /v1/datasets/{id}/scans`. Umpan balik satu klik dari laporan web: `POST` dan `GET /v1/scans/{id}/feedback` (ADR 0028). Spesifikasi lengkapnya ada di `https://<host>/docs`.
 
 ## Keamanan (NFR-5)
 

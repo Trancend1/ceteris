@@ -1,5 +1,5 @@
 """Metadata store online (architecture.md 6.3): dataset, scan, finding, impact_estimate,
-model_version, scan_profile, app_user, api_token.
+model_version, scan_profile, app_user, api_token, scan_feedback.
 
 Postgres di Docker Compose dan produksi; SQLite untuk pengembangan dan uji. Store ini tidak
 menyimpan data mentah yang dipindai (AC-6): snapshot hanya di object store, dirujuk lewat
@@ -28,6 +28,7 @@ from sqlalchemy import (
     ForeignKey,
     String,
     Text,
+    UniqueConstraint,
     create_engine,
 )
 from sqlalchemy.engine import Engine
@@ -159,6 +160,22 @@ class ApiToken(Base):
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class ScanFeedback(Base):
+    """Jawaban pertanyaan satu klik di laporan web (ADR 0026 K2, ADR 0028 K4).
+
+    Satu baris per (pengguna, scan); jawaban berikutnya mengganti yang lama.
+    """
+
+    __tablename__ = "scan_feedback"
+    __table_args__ = (UniqueConstraint("user_id", "scan_id", name="uq_scan_feedback_user_scan"),)
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("app_user.id"))
+    scan_id: Mapped[str] = mapped_column(ForeignKey("scan.id"))
+    changed_decision: Mapped[bool] = mapped_column(Boolean)
+    answered_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
 class Database:

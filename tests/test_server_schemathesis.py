@@ -1,7 +1,8 @@
 """Uji properti API `/v1` dengan schemathesis (execution-plan Phase 7).
 
 Setiap respons harus sesuai skema OpenAPI-nya dan tidak boleh berstatus 5xx, kecuali 501 untuk
-laporan HTML yang memang menyusul di Phase 11. Antrian hanya mencatat job, sehingga uji ini tidak
+`?format=html`, yang tetap tidak diimplementasikan karena ekspor HTML dibuat web UI (ADR 0026 K6).
+Antrian hanya mencatat job, sehingga uji ini tidak
 menjalankan scan.
 """
 
