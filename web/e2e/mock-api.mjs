@@ -21,6 +21,7 @@ function reset() {
     failScanReads: 0,
     reportNotReady: 0,
     expireSession: false,
+    modelVersion: "learned-2026.11",
   };
 }
 reset();
@@ -102,7 +103,7 @@ function scanOut(scan) {
     id: scan.id,
     dataset_id: scan.dataset_id,
     status: scan.status,
-    model_version: scan.status === "done" ? "learned-2026.11" : null,
+    model_version: scan.status === "done" ? scan.model_version : null,
     report_schema_version: "1.0",
     error: scan.error,
     created_at: scan.created_at,
@@ -188,7 +189,7 @@ function handle(req, res, raw) {
         created_at: s.created_at,
         finished_at: null,
         status: s.status,
-        model_version: s.status === "done" ? s.model_version ?? "learned-2026.11" : null,
+        model_version: s.status === "done" ? s.model_version : null,
         status_value: s.status === "done" ? report(s.id, s.scenario).status.value : null,
         delta: null,
         interval_90: null,
@@ -218,6 +219,7 @@ function handle(req, res, raw) {
       started_at: null,
       reads: 0,
       scenario,
+      model_version: state.modelVersion,
     };
     state.scans.set(scan.id, scan);
     return send(res, 202, scanOut(scan));

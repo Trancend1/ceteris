@@ -67,7 +67,7 @@ export function LoginForm({ next, expired }: { next: string; expired: boolean })
   return (
     <Card>
       <CardHeader className="text-center">
-        <CardTitle className="text-xl">Masuk ke Ceteris</CardTitle>
+        <CardTitle className="text-xl" role="heading" aria-level={2}>Masuk ke Ceteris</CardTitle>
         <CardDescription>Gunakan akun lokal dari operator instans.</CardDescription>
       </CardHeader>
       <CardContent>

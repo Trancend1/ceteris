@@ -336,7 +336,7 @@ Spesifikasi di bawah disimpan sebagai rujukan bila layar 04 kelak memuat angka b
 | Baris terdampak | Persen satu desimal | 12,4% |
 | Tanggal dan waktu | DD/MM/YYYY HH.mm, zona waktu peramban | 15/11/2026 14.05 |
 
-- **Tidak ada pembulatan status di UI.** Pembulatan tampilan tidak boleh membuat interval terlihat tidak memotong `T` padahal statusnya `tidak_yakin`: bila angka yang dibulatkan tampak bertentangan dengan status, nilai penuh tersedia di `Popover`, dan status dari API tetap yang ditampilkan (BR-33, BR-34).
+- **Tidak ada pembulatan status di UI.** Pembulatan tampilan tidak boleh membuat interval terlihat tidak memotong `T` padahal statusnya `tidak_yakin`: bila angka yang dibulatkan tampak bertentangan dengan status, nilai penuh tersedia di `Popover`, dan status dari API tetap yang ditampilkan (BR-33, BR-34). **Revisi 06/12/2026 [K] (Phase 11):** `Popover` "Nilai penuh" selalu tersedia di kartu ΔAUC, karena mendeteksi "tampak bertentangan" mengharuskan UI membandingkan angka dengan `T`, yang dilarang bagian 8 (uji statik).
 - **Angka ΔAUC tidak pernah tampil tanpa interval dan kalimat kondisi** (BR-06), termasuk di ekspor HTML.
 - **Interval selalu didampingi flag OOD** (BR-65).
 - **Label eksperimental** mengikuti `model.experimental` (BR-35). Kata "akurat" dan "terbukti" tidak dipakai di teks UI (AGENTS.md butir 9).

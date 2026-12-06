@@ -103,6 +103,8 @@ export type CeterisChartProps = {
   option: EChartsCoreOption | null;
   /** Indonesian description for screen readers; required (W5-A7). */
   ariaLabel: string;
+  /** Id of a visible text equivalent; when set the container is labelled by it (ui-design.md 5). */
+  labelledBy?: string;
   loading?: boolean;
   /** Shown instead of the chart when there is nothing to draw. */
   emptyTitle?: string;
@@ -116,6 +118,7 @@ export type CeterisChartProps = {
 export function CeterisChart({
   option,
   ariaLabel,
+  labelledBy,
   loading = false,
   emptyTitle = "Belum ada data",
   emptyDescription,
@@ -199,7 +202,8 @@ export function CeterisChart({
       data-slot="ceteris-chart"
       data-state="ready"
       role="img"
-      aria-label={ariaLabel}
+      aria-label={labelledBy ? undefined : ariaLabel}
+      aria-labelledby={labelledBy}
       className={cn("w-full min-w-0", className)}
       style={{ height }}
     />

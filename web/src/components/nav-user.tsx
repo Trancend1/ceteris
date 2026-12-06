@@ -56,12 +56,14 @@ export function NavUser({ email }: { email: string | null }) {
             <SidebarMenuButton
               size="lg"
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-              aria-label={`Menu akun ${shown}`}
             >
-              <Avatar className="size-8 rounded-lg">
+              <Avatar className="size-8 rounded-lg" aria-hidden>
                 <AvatarFallback className="rounded-lg">{shown.slice(0, 1).toUpperCase()}</AvatarFallback>
               </Avatar>
-              <span className="flex-1 truncate text-left text-sm">{shown}</span>
+              <span className="flex-1 truncate text-left text-sm">
+                {shown}
+                <span className="sr-only">, menu akun</span>
+              </span>
               <EllipsisVertical className="ml-auto size-4" aria-hidden />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
