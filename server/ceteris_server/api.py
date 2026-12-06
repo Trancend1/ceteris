@@ -467,9 +467,7 @@ def _dataset_summaries(session: Any, dataset_id: str | None = None) -> list[Data
 
 def _feedback(session: Any, user_id: str, scan_id: str) -> ScanFeedback | None:
     return session.execute(  # type: ignore[no-any-return]
-        select(ScanFeedback).where(
-            ScanFeedback.user_id == user_id, ScanFeedback.scan_id == scan_id
-        )
+        select(ScanFeedback).where(ScanFeedback.user_id == user_id, ScanFeedback.scan_id == scan_id)
     ).scalar_one_or_none()
 
 
