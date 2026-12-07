@@ -1,5 +1,6 @@
-# CI Ceteris (NFR-6, ADR 0020): lint, tipe, uji, SAST, audit dependensi, lisensi, dan pemindaian
-# image di setiap PR dan push ke main.
+# CI Ceteris (NFR-6, NFR-11, ADR 0020, ADR 0029): lint, tipe, uji dengan gerbang cakupan, SAST,
+# audit dependensi, lisensi, pemindaian image, uji integrasi Compose, dan smoke stack penuh di
+# setiap PR dan push ke main. Semua action dikunci ke SHA commit (S-06); Dependabot memperbaruinya.
 name: ci
 
 on:
@@ -18,21 +19,22 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
         with:
           python-version: "3.11"
       - run: uv sync --frozen --all-extras
       - run: uv run ruff check ceteris server tests
       - run: uv run ruff format --check ceteris server tests
       - run: uv run mypy
-      - run: uv run pytest -q
+      - name: Uji dengan gerbang cakupan (Q-01, NFR-11; ambang di pyproject.toml)
+        run: uv run pytest -q --cov --cov-report=term-missing:skip-covered
 
   security:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
         with:
           python-version: "3.11"
       - run: uv sync --frozen --all-extras --no-dev
@@ -51,31 +53,46 @@ jobs:
 
   image:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: api
+            context: .
+            file: docker/Dockerfile
+          - name: web
+            context: web
+            file: web/Dockerfile
+          - name: backup
+            context: docker/backup
+            file: docker/backup/Dockerfile
     steps:
-      - uses: actions/checkout@v4
-      - run: docker build -f docker/Dockerfile -t ceteris:ci .
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: docker build -f ${{ matrix.file }} -t ceteris-${{ matrix.name }}:ci ${{ matrix.context }}
+      - name: Ukuran image
+        run: docker image ls ceteris-${{ matrix.name }}:ci --format '{{.Repository}}:{{.Tag}} {{.Size}}'
       - name: Pindai image (Trivy)
         # v0.36.0, dikunci ke SHA commit (tag rilis lama pernah dibuat ulang; jangan pakai tag).
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         with:
-          image-ref: ceteris:ci
+          image-ref: ceteris-${{ matrix.name }}:ci
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
 
   web:
     # Web UI R1 (Phase 10, ADR 0003, ADR 0028): tipe kontrak, lint, tipe, build, audit, lisensi,
-    # dan uji Playwright (BFF, sesi, <CeterisChart>).
+    # dan uji Playwright terhadap build produksi (W-04).
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         with:
           package_json_file: web/package.json
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "24"
           cache: pnpm
@@ -95,4 +112,59 @@ jobs:
           const bad=Object.keys(d).filter(k=>/(^|[^L])GPL|AGPL/.test(k));
           if(bad.length){console.error('lisensi ditolak:',bad,bad.map(k=>d[k].map(p=>p.name)));process.exit(1)}"
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
+      - name: e2e terhadap build produksi (standalone) dari langkah build di atas
+        run: pnpm test:e2e
+        env:
+          E2E_SKIP_BUILD: "1"
+
+  integration:
+    # Q-02: Postgres, Redis, dan object store S3 sungguhan lewat Docker Compose, lalu smoke stack
+    # penuh lewat Caddy (`e2e-stack`): readiness, login, /metrics tertutup, header keamanan, web.
+    runs-on: ubuntu-latest
+    env:
+      COMPOSE: docker compose --env-file .env.example -f compose.yaml -f compose.test.yaml
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+        with:
+          python-version: "3.11"
+      - run: uv sync --frozen --all-extras
+      - name: Jalankan stack
+        run: $COMPOSE up -d --build --wait --wait-timeout 600
+      - name: Uji integrasi (pytest -m integration)
+        env:
+          CETERIS_DATABASE_URL: postgresql+pg8000://ceteris:ceteris-dev@localhost:5432/ceteris
+          CETERIS_REDIS_URL: redis://:ceteris-dev-redis@localhost:6379/0
+          CETERIS_OBJECT_STORE: s3://ceteris-it
+          CETERIS_S3_ENDPOINT: localhost:8333
+          CETERIS_S3_ACCESS_KEY: ceteris
+          CETERIS_S3_SECRET_KEY: ceteris-dev-secret
+          CETERIS_AUTO_MIGRATE: "false"
+        run: uv run pytest -q -m integration tests/test_server_integration.py
+      - name: Smoke stack penuh lewat Caddy (e2e-stack)
+        env:
+          CETERIS_NEW_USER_PASSWORD: smoke-test-password-123
+        run: |
+          set -euo pipefail
+          $COMPOSE exec -T -e CETERIS_NEW_USER_PASSWORD api \
+            python -m ceteris_server.auth create-user --email smoke@example.com
+          base=https://localhost
+          curl -fsSk "$base/v1/health/ready" | grep -q '"status":"ready"'
+          test "$(curl -sk -o /dev/null -w '%{http_code}' "$base/metrics")" = 404
+          headers=$(curl -sk -D - -o /dev/null "$base/v1/health")
+          grep -qi '^strict-transport-security:' <<<"$headers"
+          grep -qi '^x-content-type-options: nosniff' <<<"$headers"
+          ! grep -qi '^server:' <<<"$headers"
+          token=$(curl -fsSk "$base/v1/auth/login" -H 'content-type: application/json' \
+            -d "{\"email\":\"smoke@example.com\",\"password\":\"$CETERIS_NEW_USER_PASSWORD\"}" \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')
+          curl -fsSk "$base/v1/me" -H "authorization: Bearer $token" | grep -q smoke@example.com
+          test "$(curl -sk -o /dev/null -w '%{http_code}' "$base/masuk")" = 200
+          web=$(curl -sk -D - -o /dev/null "$base/masuk")
+          grep -qi '^content-security-policy:' <<<"$web"
+      - name: Log stack bila gagal
+        if: failure()
+        run: $COMPOSE logs --no-color --tail 200
+      - name: Matikan stack
+        if: always()
+        run: $COMPOSE down -v

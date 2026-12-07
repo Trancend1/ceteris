@@ -1,10 +1,42 @@
-# Reverse proxy TLS untuk API Ceteris (NFR-5, ADR 0020).
-# CETERIS_DOMAIN kosong atau "localhost": sertifikat dari CA internal Caddy (jaringan lokal).
-# Domain publik: sertifikat otomatis (ACME). Caddy memakai TLS 1.2 sebagai versi minimum.
+# Reverse proxy TLS Ceteris (NFR-5, ADR 0020; D-01, D-07). Satu-satunya layanan yang dibuka ke jaringan.
+# - /v1/*, /docs, dan /openapi.json ke API; selainnya ke web (Next.js, termasuk BFF /api/*).
+# - /metrics hanya untuk jaringan internal (KP-4): Caddy selalu menjawab 404.
+# - CETERIS_DOMAIN "localhost": sertifikat dari CA internal Caddy. Domain publik: ACME otomatis.
+#   Caddy memakai TLS 1.2 sebagai versi minimum.
+# - HSTS milik proxy TLS dan berlaku untuk semua respons. Header keamanan lain dan CSP halaman web
+#   ditetapkan aplikasi web sendiri (web/next.config.ts, web/src/proxy.ts); Caddy hanya memasangnya
+#   pada respons API, agar tidak ada header ganda atau CSP yang bertentangan.
 {$CETERIS_DOMAIN:localhost} {
-	encode gzip
+	encode zstd gzip
+
 	request_body {
 		max_size 520MB
 	}
-	reverse_proxy api:8000
+
+	header {
+		Strict-Transport-Security "max-age={$CETERIS_HSTS_MAX_AGE:31536000}"
+		-Server
+		-X-Powered-By
+	}
+
+	@api path /v1/* /openapi.json /docs /docs/*
+	@api_json path /v1/* /openapi.json
+	@api_docs path /docs /docs/*
+
+	# `route` menjaga urutan penanganan persis seperti ditulis.
+	route {
+		respond /metrics* 404
+		header @api {
+			defer
+			X-Content-Type-Options "nosniff"
+			Referrer-Policy "strict-origin-when-cross-origin"
+			X-Frame-Options "DENY"
+			Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		}
+		header @api_json Content-Security-Policy "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+		# Swagger UI memuat skrip dari CDN, sehingga /docs hanya dilarang dibingkai.
+		header @api_docs Content-Security-Policy "frame-ancestors 'none'"
+		reverse_proxy @api api:8000
+		reverse_proxy web:3000
+	}
 }

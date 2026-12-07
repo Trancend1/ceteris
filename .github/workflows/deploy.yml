@@ -1,0 +1,66 @@
+# Deploy manual (D-02, KP-1): menarik image versi tertentu di VM lewat SSH, menjalankan migrasi
+# lewat layanan `migrate`, lalu menunggu readiness. Lingkungan `production` memakai GitHub
+# Environment dengan reviewer wajib, sehingga produksi tidak pernah ter-deploy tanpa persetujuan.
+# Rahasia per environment: DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS,
+# DEPLOY_PATH. Panduan: docs/release.md.
+name: deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: staging atau production
+        type: choice
+        options: [staging, production]
+        required: true
+      version:
+        description: versi rilis tanpa awalan v, misalnya 0.9.0
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Validasi versi
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "versi tidak sah"; exit 1; }
+      - name: Siapkan SSH
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Tarik image, migrasi, dan jalankan
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USER: ${{ secrets.DEPLOY_USER }}
+          DIR: ${{ secrets.DEPLOY_PATH }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          ssh -i ~/.ssh/id_deploy "$USER@$HOST" bash -s -- "$DIR" "$VERSION" <<'REMOTE'
+          set -euo pipefail
+          cd "$1"
+          sed -i "s/^CETERIS_VERSION=.*/CETERIS_VERSION=$2/" .env
+          docker compose pull
+          docker compose up -d --remove-orphans
+          for i in $(seq 1 30); do
+            if docker compose exec -T api python -c "import urllib.request,sys; sys.exit(urllib.request.urlopen('http://localhost:8000/v1/health/ready').status != 200)"; then
+              echo "siap: versi $2"; exit 0
+            fi
+            sleep 5
+          done
+          echo "readiness gagal; periksa 'docker compose logs api'" >&2
+          exit 1
+          REMOTE

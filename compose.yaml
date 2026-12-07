@@ -1,87 +1,282 @@
-# Ceteris R1 self-host kecil (architecture.md 10; ADR 0016 K2, ADR 0018, ADR 0019, ADR 0020).
-# Panduan: docs/self-host.md. API hanya bisa dicapai lewat Caddy (TLS); port 8000 tidak dibuka.
-# Kredensial di bawah hanya untuk pengembangan lokal. Ganti lewat berkas .env sebelum dipakai
-# tim; jangan commit .env (NFR-5).
+# Ceteris self-host: satu VM dengan Docker Compose, plus satu instans staging (KP-1, ADR 0029).
+# Panduan: docs/self-host.md. Cadangan dan pemulihan: docs/backup-restore.md.
+#
+# - Rahasia tidak punya nilai bawaan di sini: semuanya wajib dari .env (salin .env.example) (D-03).
+#   Dengan CETERIS_ENV=production, API, worker, dan maintenance menolak start bila rahasia
+#   pengembangan (`ceteris-dev`, `change-me`) masih dipakai.
+# - Migrasi hanya dijalankan layanan satu kali `migrate`; proses lain CETERIS_AUTO_MIGRATE=false (D-11).
+# - Image pihak ketiga dipin sampai digest (D-09). Perbarui tag dan digest bersama-sama.
+# - Hanya Caddy yang membuka port. Postgres, Redis, dan object store ada di jaringan `backend`
+#   yang internal (tanpa akses keluar).
 name: ceteris
 
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 x-ceteris-env: &ceteris-env
-  CETERIS_DATABASE_URL: postgresql+pg8000://${POSTGRES_USER:-ceteris}:${POSTGRES_PASSWORD:-ceteris-dev}@postgres:5432/${POSTGRES_DB:-ceteris}
-  CETERIS_REDIS_URL: redis://redis:6379/0
-  CETERIS_OBJECT_STORE: s3://${CETERIS_BUCKET:-ceteris}
+  CETERIS_ENV: ${CETERIS_ENV:-production}
+  CETERIS_AUTO_MIGRATE: "false"
+  CETERIS_DATABASE_URL: postgresql+pg8000://${POSTGRES_USER:?isi POSTGRES_USER di .env}:${POSTGRES_PASSWORD:?isi POSTGRES_PASSWORD di .env}@postgres:5432/${POSTGRES_DB:?isi POSTGRES_DB di .env}
+  CETERIS_REDIS_URL: redis://:${REDIS_PASSWORD:?isi REDIS_PASSWORD di .env}@redis:6379/0
+  CETERIS_OBJECT_STORE: s3://${CETERIS_BUCKET:?isi CETERIS_BUCKET di .env}
   CETERIS_S3_ENDPOINT: objectstore:8333
-  CETERIS_S3_ACCESS_KEY: ${S3_ACCESS_KEY:-ceteris}
-  CETERIS_S3_SECRET_KEY: ${S3_SECRET_KEY:-ceteris-dev-secret}
+  CETERIS_S3_ACCESS_KEY: ${S3_ACCESS_KEY:?isi S3_ACCESS_KEY di .env}
+  CETERIS_S3_SECRET_KEY: ${S3_SECRET_KEY:?isi S3_SECRET_KEY di .env}
   CETERIS_S3_SECURE: "false"
   CETERIS_ARTIFACT_VERSION: ${CETERIS_ARTIFACT_VERSION:-}
   CETERIS_ARTIFACT_CACHE: /tmp/ceteris-artifacts
+  CETERIS_RETENTION_DAYS: ${CETERIS_RETENTION_DAYS:-30}
+  CETERIS_STUCK_SCAN_MINUTES: ${CETERIS_STUCK_SCAN_MINUTES:-90}
+  CETERIS_LOGIN_MAX_ATTEMPTS: ${CETERIS_LOGIN_MAX_ATTEMPTS:-10}
+  CETERIS_LOGIN_WINDOW_SECONDS: ${CETERIS_LOGIN_WINDOW_SECONDS:-900}
+  CETERIS_API_TOKEN_TTL_DAYS: ${CETERIS_API_TOKEN_TTL_DAYS:-0}
+
+# Satu image Python untuk api, worker, migrate, dan maintenance (ADR 0018). Image rilis diterbitkan
+# ke GHCR oleh workflow `release`; VM memasangnya dengan `docker compose pull` setelah workflow
+# `deploy` mengganti CETERIS_VERSION di .env. `build` tetap ada agar `docker compose build` lokal jalan.
+x-ceteris-app: &ceteris-app
+  image: ${CETERIS_IMAGE_API:-ghcr.io/trancend1/ceteris/api}:${CETERIS_VERSION:-dev}
+  build: {context: ., dockerfile: docker/Dockerfile}
+  environment: *ceteris-env
+  logging: *logging
+  networks: [backend]
+
+x-objectstore-image: &objectstore-image chrislusf/seaweedfs:4.53@sha256:ccad23e18639c8b98cee17e7100b95830a06077b56d8e5b006d6dcf8ec5e94a0
+
+x-after-init: &after-init
+  postgres: {condition: service_healthy}
+  redis: {condition: service_healthy}
+  objectstore: {condition: service_healthy}
+  objectstore-init: {condition: service_completed_successfully}
+  migrate: {condition: service_completed_successfully}
 
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:16.16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-ceteris}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ceteris-dev}
-      POSTGRES_DB: ${POSTGRES_DB:-ceteris}
+      POSTGRES_USER: ${POSTGRES_USER:?isi POSTGRES_USER di .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?isi POSTGRES_PASSWORD di .env}
+      POSTGRES_DB: ${POSTGRES_DB:?isi POSTGRES_DB di .env}
     volumes: [postgres-data:/var/lib/postgresql/data]
+    networks: [backend]
+    logging: *logging
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 5s
+      timeout: 5s
       retries: 10
 
   redis:
-    image: redis:7-alpine
+    # Antrian scan. AOF aktif dan volume tetap, sehingga job antre tidak hilang saat restart (D-06).
+    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec",
+              "--requirepass", "${REDIS_PASSWORD:?isi REDIS_PASSWORD di .env}"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?isi REDIS_PASSWORD di .env}
+    volumes: [redis-data:/data]
+    networks: [backend]
+    logging: *logging
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
+      timeout: 5s
       retries: 10
 
   objectstore:
-    # Object store S3-compatible (SeaweedFS, Apache-2.0; ADR 0019). Bucket dibuat oleh API/worker.
-    image: chrislusf/seaweedfs:4.53
+    # Object store S3-compatible (SeaweedFS, Apache-2.0; ADR 0019). Identitas S3 aplikasi bukan Admin
+    # dan hanya berhak atas bucket aplikasi (S-04). S3 di dalam jaringan internal memakai HTTP polos.
+    image: *objectstore-image
+    restart: unless-stopped
     entrypoint: ["/bin/sh", "/ceteris/entrypoint.sh"]
     environment:
-      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-ceteris}
-      S3_SECRET_KEY: ${S3_SECRET_KEY:-ceteris-dev-secret}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?isi S3_ACCESS_KEY di .env}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?isi S3_SECRET_KEY di .env}
+      S3_BUCKET: ${CETERIS_BUCKET:?isi CETERIS_BUCKET di .env}
     volumes:
       - objectstore-data:/data
       - ./docker/objectstore/entrypoint.sh:/ceteris/entrypoint.sh:ro
+    networks: [backend]
+    logging: *logging
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9333/cluster/status && nc -z 127.0.0.1 8333"]
       interval: 5s
+      timeout: 5s
       retries: 20
 
-  api:
-    build: {context: ., dockerfile: docker/Dockerfile}
-    environment: *ceteris-env
+  objectstore-init:
+    # Satu kali: membuat bucket aplikasi, karena identitas S3 aplikasi tidak boleh membuat bucket.
+    image: *objectstore-image
+    restart: "no"
+    entrypoint: ["/bin/sh", "/ceteris/init-buckets.sh"]
+    environment:
+      S3_BUCKET: ${CETERIS_BUCKET:?isi CETERIS_BUCKET di .env}
+    volumes:
+      - ./docker/objectstore/init-buckets.sh:/ceteris/init-buckets.sh:ro
+    networks: [backend]
+    logging: *logging
+    depends_on:
+      objectstore: {condition: service_healthy}
+
+  migrate:
+    # Satu kali: migrasi Alembic sampai head dengan advisory lock Postgres (D-11).
+    <<: *ceteris-app
+    restart: "no"
+    command: ["python", "-m", "ceteris_server.db", "migrate"]
     depends_on:
       postgres: {condition: service_healthy}
-      redis: {condition: service_healthy}
-      objectstore: {condition: service_healthy}
-    volumes: ["./artifacts:/artifacts:ro"]
+
+  api:
+    <<: *ceteris-app
+    restart: unless-stopped
+    environment:
+      <<: *ceteris-env
+      # Header X-Forwarded-* hanya dipercaya dari jaringan `edge` (Caddy dan web) (D-10).
+      FORWARDED_ALLOW_IPS: ${CETERIS_EDGE_SUBNET:-172.30.80.0/24}
+      # Jumlah proses uvicorn (D-10). Metrik /metrics dihitung per proses; biarkan 1 sampai
+      # mode multiproses prometheus-client tersedia.
+      WEB_CONCURRENCY: ${CETERIS_API_WORKERS:-1}
+    # Nama layanan `api` dan port 8000 di localhost kontainer dipakai workflow `deploy` untuk
+    # memeriksa readiness setelah `up -d`. Artefak model dipasang lewat `publish-bundle` (D-14).
+    networks: [edge, backend]
+    depends_on: *after-init
+    healthcheck:
+      # Readiness: basis data, object store, dan Redis terjangkau (D-05).
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/v1/health/ready', timeout=5)"]
+      interval: 15s
+      timeout: 10s
+      start_period: 30s
+      retries: 5
 
   worker:
-    build: {context: ., dockerfile: docker/Dockerfile}
-    command: ["rq", "worker", "scans", "--url", "redis://redis:6379/0"]
-    environment: *ceteris-env
+    <<: *ceteris-app
+    restart: unless-stopped
+    command: ["python", "-m", "ceteris_server.worker"]
+    # Beri waktu job yang sedang berjalan untuk selesai; job yang terputus diambil reaper maintenance.
+    stop_grace_period: 2m
+    depends_on: *after-init
+    healthcheck:
+      # Sehat bila worker di kontainer ini terdaftar di Redis (heartbeat RQ).
+      test: ["CMD", "python", "-c", "import os, socket, sys; from redis import Redis; from rq import Worker; c = Redis.from_url(os.environ['CETERIS_REDIS_URL']); sys.exit(0 if any(w.hostname == socket.gethostname() for w in Worker.all(connection=c)) else 1)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+
+  maintenance:
+    # Pemeliharaan berkala setiap jam: reaper scan macet, retensi snapshot (CETERIS_RETENTION_DAYS),
+    # dan pembersihan token kedaluwarsa (B-05, D-13, S-03).
+    <<: *ceteris-app
+    restart: unless-stopped
+    command: ["python", "-m", "ceteris_server.manage", "loop", "--every", "3600"]
+    depends_on: *after-init
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, sqlalchemy as sa; sa.create_engine(os.environ['CETERIS_DATABASE_URL']).connect().close()"]
+      interval: 60s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+
+  web:
+    # Web UI Next.js standalone (D-01). Berbicara dengan API antar-server lewat jaringan `edge`.
+    image: ${CETERIS_IMAGE_WEB:-ghcr.io/trancend1/ceteris/web}:${CETERIS_VERSION:-dev}
+    build: {context: ./web, dockerfile: Dockerfile}
+    restart: unless-stopped
+    environment:
+      CETERIS_ENV: ${CETERIS_ENV:-production}
+      CETERIS_API_URL: http://api:8000
+      CETERIS_RETENTION_DAYS: ${CETERIS_RETENTION_DAYS:-30}
+      CETERIS_EXPORT_TZ: ${CETERIS_EXPORT_TZ:-Asia/Jakarta}
+    networks: [edge]
+    logging: *logging
     depends_on:
-      postgres: {condition: service_healthy}
-      redis: {condition: service_healthy}
-      objectstore: {condition: service_healthy}
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/masuk',{redirect:'manual'}).then(r=>process.exit(r.status<400?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 5
 
   caddy:
-    # Reverse proxy TLS (Caddy, Apache-2.0; NFR-5, ADR 0020).
-    image: caddy:2.11.9-alpine
+    # Reverse proxy TLS (Caddy, Apache-2.0; NFR-5, ADR 0020). /metrics tidak diekspos (KP-4).
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
     environment:
-      CETERIS_DOMAIN: ${CETERIS_DOMAIN:-localhost}
-    ports: ["443:443", "80:80"]
+      CETERIS_DOMAIN: ${CETERIS_DOMAIN:?isi CETERIS_DOMAIN di .env}
+      CETERIS_HSTS_MAX_AGE: ${CETERIS_HSTS_MAX_AGE:-31536000}
+    ports: ["80:80", "443:443", "443:443/udp"]
     volumes:
       - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
-    depends_on: [api]
+    networks: [edge]
+    logging: *logging
+    depends_on:
+      api: {condition: service_healthy}
+      web: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  backup:
+    # Opsional (profile `backup`): pg_dump + salinan bucket ke repository restic offsite (D-04, KP-7).
+    #   docker compose --profile backup up -d backup
+    # Variabel RESTIC_* sengaja tidak diwajibkan di sini agar stack tanpa cadangan tetap jalan;
+    # backup.sh menolak berjalan bila kosong. Panduan: docs/backup-restore.md.
+    profiles: [backup]
+    image: ${CETERIS_BACKUP_IMAGE:-ghcr.io/trancend1/ceteris/backup}:${CETERIS_VERSION:-dev}
+    build: {context: docker/backup}
+    restart: unless-stopped
+    environment:
+      CETERIS_ENV: ${CETERIS_ENV:-production}
+      CETERIS_BUCKET: ${CETERIS_BUCKET:?isi CETERIS_BUCKET di .env}
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER:?isi POSTGRES_USER di .env}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?isi POSTGRES_PASSWORD di .env}
+      PGDATABASE: ${POSTGRES_DB:?isi POSTGRES_DB di .env}
+      BACKUP_FILER_URL: http://objectstore:8888
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
+      BACKUP_KEEP_WITHIN: ${BACKUP_KEEP_WITHIN:-30d}
+      BACKUP_HOST: ${BACKUP_HOST:-ceteris}
+      RESTIC_REPOSITORY: ${RESTIC_REPOSITORY:-}
+      RESTIC_PASSWORD: ${RESTIC_PASSWORD:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-}
+    volumes: [backup-state:/var/lib/ceteris-backup]
+    networks: [backend, egress]
+    logging: *logging
+    depends_on:
+      postgres: {condition: service_healthy}
+      objectstore-init: {condition: service_completed_successfully}
+    healthcheck:
+      # Tidak sehat bila cadangan terakhir yang berhasil lebih tua dari 2 interval + 1 jam.
+      test: ["CMD-SHELL", "test -f /var/lib/ceteris-backup/last_success && test $$(( $$(date +%s) - $$(cat /var/lib/ceteris-backup/last_success) )) -lt $$(( 2 * $${BACKUP_INTERVAL_SECONDS:-86400} + 3600 ))"]
+      interval: 5m
+      timeout: 10s
+      start_period: 6h
+      retries: 1
+
+networks:
+  edge:
+    ipam:
+      config:
+        - subnet: ${CETERIS_EDGE_SUBNET:-172.30.80.0/24}
+  backend:
+    internal: true
+  egress: {}
 
 volumes:
   caddy-data:
   caddy-config:
   postgres-data:
+  redis-data:
   objectstore-data:
+  backup-state:

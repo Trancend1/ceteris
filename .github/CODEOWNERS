@@ -1,0 +1,7 @@
+# S-06: setiap perubahan butuh tinjauan pemilik repo. Kontrak dan aturan bisnis disebut eksplisit
+# agar perubahan di sana tidak lolos tanpa tinjauan (AGENTS.md bagian 8).
+*                                   @Trancend1
+/docs/business-rules.md             @Trancend1
+/tests/contracts/                   @Trancend1
+/server/ceteris_server/migrations/  @Trancend1
+/.github/                           @Trancend1
