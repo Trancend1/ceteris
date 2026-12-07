@@ -4,7 +4,7 @@ Dokumen ini menjawab **apa** yang dibangun, **untuk siapa**, dan **dalam urutan 
 
 Penanda status yang dipakai di semua dokumen: **[F]** fakta terverifikasi · **[K]** keputusan desain · **[T]** terbuka, belum diputuskan. Pernyataan tanpa penanda berstatus **[K]**. Tanggal ditulis DD/MM/YYYY.
 
-**Status per 10/11/2026.** **[F]** Ceteris berada di tahap konsep: belum ada kode, artefak model, atau pengguna. Seluruh isi dokumen ini adalah rencana yang dikonsolidasikan dari draft proyek (Fondasi, Skripsi, Short-MVP, Long-MVP). Angka target adalah usulan awal, bukan hasil pengukuran.
+**Status per 07/12/2026.** **[F]** R0 dan R1 sudah dibangun: paket Python, CLI, API `/v1`, worker, registry, dan Web UI. G7 disetujui 07/12/2026. Kesiapan produksi R1 dikerjakan di Sprint E–H (`execution-plan.md`, ADR 0029). Angka mode learned tetap berlabel eksperimental sampai G3 (BR-35). Angka target di dokumen ini adalah usulan awal, bukan hasil pengukuran.
 
 ## 1. Visi
 
@@ -158,15 +158,19 @@ Hasil negatif diterima. Jika hipotesis akurasi (H1) gagal, klaim "ΔAUC diperkir
 
 Jika hipotesis coverage (H3) gagal, interval dan status tetap tampil dengan label eksperimental, dan gate tidak memberi **block** (BR-51). Perbaikan interval diuji di epoch 1 dengan protokol tertulis lebih dulu, dan klaim interval dibuka paling cepat setelah validasi pada dataset holdout. Ini berlaku sejak G3 karena H3 gagal di E1 ([ADR 0012](decisions/0012-phase-4-dan-gate-g3.md), [ADR 0013](decisions/0013-epoch-eksperimen-dan-pelestarian.md)).
 
-### 5.3 Gerbang R1 hingga Web UI
+### 5.3 Gerbang R1 hingga produksi
 
-**[K]** Disetujui pemilik repo pada 10/11/2026. Urutan phase dan kriteria selesainya ada di [execution-plan.md](execution-plan.md); rencana itu berhenti di G7.
+**[K]** G5–G7 disetujui pemilik repo pada 10/11/2026; G7 tercapai 07/12/2026 **[F]**. G8–G11 menurunkan R1 ke produksi ([ADR 0029](decisions/0029-paket-keputusan-pra-produksi.md)); kriteria lengkapnya **[T]** sampai disetujui pemilik repo. Urutan phase dan kriteria selesai ada di [execution-plan.md](execution-plan.md).
 
 | Gerbang | Yang dibekukan atau dibuka | Akibat bagi produk |
 | --- | --- | --- |
 | **G5** | Platform R1 siap: OpenAPI `/v1` dibekukan, API lolos uji kontrak, self-host berjalan dari repositori bersih | UI boleh mengonsumsi API |
 | **G6** | Dokumen desain UI disetujui tertulis oleh pemilik repo | Kode UI dan implementasi visual boleh dimulai; sebelumnya dilarang |
-| **G7** | Web UI R1 (F-L02) selesai dan tervalidasi | Gerbang terakhir rencana eksekusi; R2 dan seterusnya di luar rencana |
+| **G7** | Web UI R1 (F-L02) selesai dan tervalidasi | Kesiapan produksi R1 boleh dimulai |
+| **G8** | R1 stabil: debt P0 dan P1 backend dan web tertutup, uji integrasi dan e2e build produksi hijau | Paket deploy boleh dibangun di atasnya |
+| **G9** | Staging berjalan dari image rilis lewat workflow `deploy`, rollback terbukti | Operasi dan keamanan diuji terhadap staging |
+| **G10** | *Production readiness review* ditandatangani pemilik repo | Go-live produksi boleh dilakukan |
+| **G11** | R1 produksi: kriteria keluar R1 bagian 5 terpenuhi | R2 dan seterusnya direncanakan sebagai revisi `execution-plan.md` |
 
 ## 6. Success metrics
 

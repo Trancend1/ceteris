@@ -1,0 +1,44 @@
+# Keamanan instans Ceteris
+
+Ringkasan kontrol keamanan R1 produksi dan batasnya. Keputusan dasarnya: ADR 0016 K4 (akun lokal), ADR 0020 (token), ADR 0028 D-3 (sesi web BFF), dan [ADR 0029](decisions/0029-paket-keputusan-pra-produksi.md) KP-3. RBAC, OIDC, dan audit log adalah R2 (F-L09).
+
+## 1. Permukaan dan kontrolnya **[F]**
+
+| Permukaan | Kontrol | Lokasi |
+| --- | --- | --- |
+| Login | Argon2id, kata sandi ≥ 12 karakter, pesan galat seragam, hash tiruan untuk email yang tidak ada; batas gagal per email dan per IP (bawaan 10 per 15 menit, Redis) | `auth.py`, `ratelimit.py` |
+| Token | Hanya hash SHA-256 yang disimpan; sesi 12 jam; token API sampai dicabut atau `CETERIS_API_TOKEN_TTL_DAYS`; dicabut semua saat akun dinonaktifkan atau kata sandi diganti; baris kedaluwarsa dibersihkan `maintenance` | `auth.py`, `manage.py` |
+| Sesi web | Token di cookie `httpOnly`, `Secure`, `SameSite=Strict`; peramban tidak pernah melihat token; parameter `lanjut` hanya *path* relatif | `web/src/lib/session.ts`, ADR 0028 D-3 |
+| Header HTTP | HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, CSP (web dan API), `frame-ancestors 'none'`, tanpa header `Server` | `docker/caddy/Caddyfile`, `web/next.config.ts` |
+| Unggahan | Hanya CSV/Parquet (BR-10), ≤ 500 MB di API dan 520 MB di Caddy, disalin ke berkas sementara lalu object store; nama berkas pengguna tidak dipakai sebagai kunci objek | `services.py` |
+| Data mentah | Hanya di object store, dihapus setelah 30 hari atau saat scan dihapus; metadata store hanya agregat (AC-6); data sumber tidak pernah ditulis (BR-70) | `services.py`, ADR 0029 KP-8 |
+| Jaringan | Hanya Caddy yang membuka port. `backend` internal tanpa akses keluar; `/metrics` 404 dari luar; API hanya memercayai `X-Forwarded-For` dari subnet `edge` | `compose.yaml` |
+| Object store | Identitas S3 aplikasi hanya berhak atas bucketnya sendiri, bukan Admin | `docker/objectstore/` |
+| Rahasia | Tidak ada nilai bawaan di Compose; `CETERIS_ENV=production` menolak rahasia pengembangan; `.env` tidak di-commit | `settings.py`, `compose.yaml` |
+| Log | JSON tanpa kata sandi, token, path mentah, query, atau isi data (diuji di `tests/test_server_sprint_e.py`) | `logs.py`, `api.py` |
+| Rantai pasok | Action GitHub dan image dikunci ke SHA/digest; Dependabot; pip-audit, `pnpm audit`, Semgrep, Trivy, dan pemeriksaan lisensi di CI; SBOM per rilis | `.github/` |
+
+## 2. Operasi akun
+
+```bash
+docker compose exec api python -m ceteris_server.auth create-user --email nama@contoh.id
+docker compose exec api python -m ceteris_server.auth list-users
+docker compose exec api python -m ceteris_server.auth disable-user --email nama@contoh.id
+docker compose exec api python -m ceteris_server.auth enable-user --email nama@contoh.id
+docker compose exec -e CETERIS_NEW_USER_PASSWORD api \
+  python -m ceteris_server.auth reset-password --email nama@contoh.id
+```
+
+Kata sandi dibaca dari `CETERIS_NEW_USER_PASSWORD` atau diminta interaktif, tidak pernah dari argumen baris perintah.
+
+## 3. Batas yang diketahui
+
+- Semua akun di satu instans setara: setiap akun melihat semua dataset dan scan (ADR 0028 D-4). Pembagian akses menunggu RBAC R2.
+- Belum ada audit log tindakan pengguna (R2).
+- Lalu lintas S3 dan filer SeaweedFS di jaringan internal tidak terenkripsi dan filer tidak berautentikasi; keduanya hanya terjangkau dari jaringan `backend`.
+- Pengaturan GitHub yang tidak bisa dibuat dari kode **[T]**: *secret scanning* dan *push protection*, *branch protection* `main` dengan CODEOWNERS wajib, dan *required reviewer* untuk environment `production`.
+- DAST terhadap staging dan uji pembaca layar belum dijalankan; keduanya butuh staging (KP-2).
+
+## 4. Melaporkan kerentanan
+
+Laporkan secara privat ke pemilik repo lewat GitHub Security Advisories pada repository ini, bukan lewat issue publik.

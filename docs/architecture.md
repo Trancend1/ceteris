@@ -6,7 +6,7 @@ Penanda: **[F]** fakta terverifikasi · **[K]** keputusan desain · **[T]** terb
 
 ## 1. Status dan prinsip
 
-**[F] Status per 10/11/2026:** belum ada kode. Dokumen ini menggambarkan arsitektur sasaran. Bagian yang berlaku untuk R0 (satu paket Python, tanpa server) ditandai **R0**; sisanya baru dibangun mulai R1.
+**[F] Status per 07/12/2026:** R0 (paket Python) dan R1 (API, worker, registry, Web UI, deploy Docker Compose) sudah dibangun. Bagian yang berlaku untuk R0 ditandai **R0**; bagian R2+ adalah arsitektur sasaran. Bentuk produksi R1: satu instans Compose di satu VM ditambah staging ([ADR 0029](decisions/0029-paket-keputusan-pra-produksi.md) KP-1).
 
 Empat prinsip menurunkan semua keputusan di bawah:
 
@@ -187,14 +187,17 @@ Metadata wajib setiap artefak model: `profile_schema_version`, `learner_spec_ver
 
 ### 6.4 API
 
-Semua endpoint di bawah `/v1` memakai bearer token (sesi login atau token API; `GET /v1/health` dan `POST /v1/auth/login` terbuka; ADR 0020), tanpa alias endpoint draf awal ([ADR 0016](decisions/0016-paket-keputusan-pra-r1.md) K6), dan mengembalikan galat dalam bentuk `{"error": {"code", "message", "details"}}`.
+Semua endpoint di bawah `/v1` memakai bearer token (sesi login atau token API; `GET /v1/health`, `GET /v1/health/ready`, dan `POST /v1/auth/login` terbuka; ADR 0020, ADR 0029), tanpa alias endpoint draf awal ([ADR 0016](decisions/0016-paket-keputusan-pra-r1.md) K6), dan mengembalikan galat dalam bentuk `{"error": {"code", "message", "details"}}`.
 
 | Endpoint | Fungsi | Fitur | Rilis |
 | --- | --- | --- | --- |
 | `POST /datasets` | Mendaftarkan dataset dan kolom target | F-L01 | R1 |
-| `POST /scans` · `GET /scans/{id}` | Membuat scan (202) dan membaca statusnya | F-L01 | R1 |
-| `GET /scans/{id}/report` | `ScanReport` v1 (`?format=json\|html`) | F-L01, F-L02 | R1 |
+| `POST /scans` · `GET /scans/{id}` · `DELETE /scans/{id}` | Membuat scan (202), membaca statusnya, dan menghapusnya (*soft delete*, ADR 0029) | F-L01 | R1 |
+| `GET /scans/{id}/report` | `ScanReport` v1 dalam JSON. `?format=html` mengembalikan 501: ekspor HTML dibuat Web UI ([ADR 0026](decisions/0026-keputusan-desain-phase-9.md) K6) | F-L01, F-L02 | R1 |
+| `GET /datasets` · `GET /datasets/{id}` | Daftar dan detail dataset ([ADR 0028](decisions/0028-penambahan-v1-dan-sesi-web-r1.md) D-4) | F-L02 | R1 |
 | `GET /datasets/{id}/scans` | Histori dan perbandingan terakhir | F-L03 | R1 |
+| `GET /scans/{id}/feedback` · `POST /scans/{id}/feedback` | Jawaban satu klik "mengubah keputusan?" ([ADR 0028](decisions/0028-penambahan-v1-dan-sesi-web-r1.md) D-4) | F-L02 | R1 |
+| `GET /health` · `GET /health/ready` | Liveness dan readiness (basis data, object store, antrian) | — | R1 |
 | `POST /auth/login` · `POST /auth/logout` · `GET /me` | Login akun lokal (token sesi 12 jam) dan identitas pemanggil | F-L05 | R1 |
 | `POST /tokens` · `GET /tokens` · `DELETE /tokens/{id}` | Token API pribadi (SDK, CI) | F-L05 | R1 |
 | `POST /scans/{id}/simulate` | Simulasi what-if | F-L07 | R2 |
@@ -261,7 +264,7 @@ Target adalah usulan awal dan disesuaikan setelah uji beban R1.
 | --- | --- | --- | --- | --- |
 | NFR-1 | Performa | Waktu scan | Median ≤ 5 menit untuk 100.000 baris × 100 kolom | Uji beban di CI rilis |
 | NFR-2 | Performa | Latensi API sinkron (bukan scan) | p95 ≤ 300 ms | Uji beban |
-| NFR-3 | Skalabilitas | Scan paralel | Bertambah linear sampai 20 worker | Uji beban |
+| NFR-3 | Skalabilitas | Scan paralel | Self-host R1 (satu VM, ADR 0029 KP-1): throughput bertambah dengan jumlah worker sampai batas inti CPU VM; hosted (R2+): linear sampai 20 worker | Uji beban |
 | NFR-4 | Ketersediaan | API dan gate | 99,5% per bulan (hosted); perilaku gate saat layanan mati bisa dikonfigurasi | Monitoring |
 | NFR-5 | Keamanan | Data saat transit dan tersimpan | TLS 1.2+; enkripsi at-rest object store dan Postgres; kredensial di secret manager | Audit konfigurasi |
 | NFR-6 | Keamanan | Rantai pasok | SAST, pemindaian dependensi dan lisensi di setiap PR | Gate CI |
@@ -297,32 +300,37 @@ Untuk R0 berlaku tambahan **reprodusibilitas**: seed turunan ([BR-84](business-r
 | Lapisan | Pilihan |
 | --- | --- |
 | Bahasa | Python 3.11 |
-| Data | Polars, pandas (interop scikit-learn), PyArrow |
+| Data | pandas, PyArrow |
 | Model | LightGBM, scikit-learn, cleanlab |
-| Statistik | SciPy, statsmodels |
+| Statistik | SciPy; statsmodels hanya untuk riset (extra `research`, tidak ikut image produksi) |
 | Penyimpanan R0 | Parquet + DuckDB |
 | CLI dan skema | Typer, Pydantic v2 |
-| Notebook | Jupyter + papermill, nbstripout |
+| Notebook | Tidak ada notebook di repo; riset lewat `python -m ceteris.*` dan run store (ADR 0029 KP-6) |
 | Lingkungan | uv (lock file), Docker |
 | Uji | pytest, hypothesis; mulai R1: schemathesis, Playwright, Locust, Semgrep, pip-audit, Trivy |
 | Server (R1+) | FastAPI, Redis Queue, Postgres, object store S3-compatible (SeaweedFS di self-host, ADR 0019), Next.js + shadcn/ui (kerangka) + ECharts (grafik; [ADR 0003](decisions/0003-web-ui-shadcn.md)); di `web/`: pnpm, klien API `openapi-typescript` + `openapi-fetch` dari snapshot OpenAPI `/v1`, sesi cookie `httpOnly` lewat BFF Next.js ([ADR 0028](decisions/0028-penambahan-v1-dan-sesi-web-r1.md)) **[K]** 06/12/2026; tabel `@tanstack/react-table` (MIT) dan uji aksesibilitas `@axe-core/playwright` (MPL-2.0, hanya dev) **[K]** 06/12/2026 |
 
 **[F]** cleanlab berlisensi Apache-2.0 sejak versi 2.8.0 (08/01/2026); versi sampai 2.7.1 berlisensi AGPL-3.0 (dicek 12/11/2026 di PyPI dan GitHub). Bila dipakai di produk, hanya versi ≥ 2.8.0 yang bebas kewajiban AGPL. **[K]** F-S05 memakai cleanlab `>=2.8.0,<3` ([ADR 0009](decisions/0009-paket-keputusan-g1.md)).
 
-Struktur repository (**[F]** per 12/11/2026: semua modul berisi kode Phase 1–3 kecuali `recovery`, yang menyusul di Phase 4):
+Struktur repository (**[F]** per 07/12/2026):
 
 ```text
 ceteris/            paket Python: corpus, corrupt, train, dqprofile, store,
                     metamodel, artifact, uncertainty, evaluate, recovery,
-                    scan, seeding, experiment
-configs/            experiment.yaml, learner.yaml, corruption.yaml, e0.yaml
-notebooks/          NB00–NB10, dijalankan lewat papermill
-tests/              unit, properti, determinisme, kontrak, konsistensi jalur
-server/             ceteris_server: API FastAPI, worker, registry (Phase 7; ADR 0016 K1, ADR 0018)
-web/                Web UI Next.js (mulai Phase 10, setelah G6)
-docs/               product.md, architecture.md, business-rules.md,
-                    domain/glossary.md, diagrams/
-AGENTS.md, CLAUDE.md
+                    scan, seeding, experiment, validation, hashing
+configs/            experiment.yaml, learner.yaml, corruption.yaml, e0.yaml, e1.yaml,
+                    registry/ (laporan akurasi artefak)
+tests/              unit, properti, determinisme, kontrak, konsistensi jalur, server;
+                    load/ (Locust)
+server/             ceteris_server: api, services, worker, registry, auth, ratelimit,
+                    metrics, kpi, manage, migrations/ (ADR 0016 K1, ADR 0018, ADR 0029)
+web/                Web UI Next.js (build standalone)
+docker/             Dockerfile server, Caddyfile, object store, backup (restic)
+compose.yaml        stack self-host produksi; compose.test.yaml untuk uji integrasi
+docs/               product.md, architecture.md, business-rules.md, self-host.md,
+                    release.md, runbook.md, security.md, backup-restore.md,
+                    domain/glossary.md, diagrams/, decisions/
+AGENTS.md, CLAUDE.md, CHANGELOG.md
 ```
 
 ## 11. Hal terbuka
