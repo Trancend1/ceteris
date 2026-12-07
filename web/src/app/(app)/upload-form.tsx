@@ -22,8 +22,8 @@ import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Spinner } from "@/components/ui/spinner";
 import { browserApi } from "@/lib/api/client";
-import { call, toResult, type ApiFailure } from "@/lib/api/call";
-import { API_ERRORS, CONTRACT_REJECTIONS } from "@/lib/catalog";
+import { call, fieldErrors as validationErrors, toResult, type ApiFailure } from "@/lib/api/call";
+import { API_ERRORS, CONTRACT_REJECTIONS, retentionNotice } from "@/lib/catalog";
 import { formatMegabytes } from "@/lib/format";
 
 export type LockedDataset = { id: string; name: string; target: string };
@@ -88,14 +88,24 @@ export function UploadForm({
   lookup,
   initialName,
   initialTarget,
+  retentionDays,
 }: {
   locked: LockedDataset | null;
   lookup: "none" | "not_found" | "network";
   initialName: string;
   initialTarget: string;
+  /** From `CETERIS_RETENTION_DAYS` on the server (D-13, KP-8). */
+  retentionDays: number;
 }) {
   const router = useRouter();
-  const ids = { file: useId(), fileAlert: useId(), name: useId(), target: useId(), reason: useId() };
+  const ids = {
+    file: useId(),
+    fileAlert: useId(),
+    retention: useId(),
+    name: useId(),
+    target: useId(),
+    reason: useId(),
+  };
   const inputRef = useRef<HTMLInputElement>(null);
   const uploadRef = useRef<Upload | null>(null);
   const createdRef = useRef<LockedDataset | null>(null);
@@ -155,12 +165,7 @@ export function UploadForm({
     }
     const { failure } = result;
     if (failure.kind === "http" && failure.status === 422) {
-      const errors: FieldErrors = {};
-      for (const detail of (failure.error.details ?? []) as { loc?: unknown[]; msg?: string }[]) {
-        const field = detail.loc?.at(-1);
-        if ((field === "name" || field === "target") && detail.msg) errors[field] = detail.msg;
-      }
-      setFieldErrors(errors);
+      setFieldErrors(validationErrors(failure.error.details, ["name", "target"] as const));
     }
     setPhase({ kind: "failed", failure });
     return null;
@@ -258,7 +263,7 @@ export function UploadForm({
                   disabled={busy}
                   className="max-w-sm max-md:min-h-11"
                   aria-invalid={fileInvalid || undefined}
-                  aria-describedby={fileInvalid ? ids.fileAlert : undefined}
+                  aria-describedby={fileInvalid ? `${ids.fileAlert} ${ids.retention}` : ids.retention}
                   onChange={(e) => chooseFile(e.target.files?.[0] ?? null)}
                 />
                 {file ? (
@@ -268,6 +273,9 @@ export function UploadForm({
                   </p>
                 ) : null}
               </div>
+              <FieldDescription id={ids.retention} data-testid="retensi">
+                {retentionNotice(retentionDays)}
+              </FieldDescription>
               {rejection === "format" || serverRejection?.status === 415 ? (
                 <Alert variant="destructive" role="alert" id={ids.fileAlert}>
                   <CircleAlert aria-hidden />

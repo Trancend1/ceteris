@@ -2,21 +2,24 @@
 
 /**
  * Cross-screen error states (ui-design.md 3.2): network failure and unexpected errors as an
- * `Alert` with "Coba lagi"; data already on screen stays.
+ * `Alert` with "Coba lagi"; data already on screen stays. Codes with a catalogue title (for
+ * example 503 `unavailable` when the scan queue is down) show that title instead of the API message.
  */
 import { CircleAlert, WifiOff } from "lucide-react";
 
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import type { ApiFailure } from "@/lib/api/call";
-import { API_ERRORS } from "@/lib/catalog";
+import { API_ERROR_TITLES, API_ERRORS } from "@/lib/catalog";
 
 export function ApiAlert({ failure, onRetry }: { failure: ApiFailure; onRetry?: () => void }) {
   const network = failure.kind === "network";
   return (
     <Alert variant={network ? "default" : "destructive"} role="alert">
       {network ? <WifiOff aria-hidden /> : <CircleAlert aria-hidden />}
-      <AlertTitle>{network ? API_ERRORS.network : failure.error.message}</AlertTitle>
+      <AlertTitle>
+        {network ? API_ERRORS.network : (API_ERROR_TITLES[failure.error.code] ?? failure.error.message)}
+      </AlertTitle>
       {!network ? (
         <AlertDescription>
           Kode galat: <code className="font-mono">{failure.error.code}</code> (HTTP {failure.status})

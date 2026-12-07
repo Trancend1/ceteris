@@ -111,6 +111,7 @@ Berlaku di semua layar setelah masuk. Teksnya ada di katalog teks (bagian 6.1).
 | Jaringan putus | Permintaan gagal tanpa respons HTTP | `Alert` di atas isi halaman "Tidak dapat menghubungi server Ceteris." dengan tombol "Coba lagi". Data yang sudah tampil tidak dihapus |
 | Galat tak terduga | Respons 5xx | `Alert` dengan `error.message` dan kode galat; tombol "Coba lagi" |
 | Validasi permintaan | Respons 422 `validation` | Pesan per bidang dari `error.details[].loc` dan `msg` di bawah `Field` yang bersangkutan |
+| Halaman tidak ditemukan, galat render, memuat **[K]** revisi 07/12/2026 (W-01) | URL tidak dikenal; galat saat server atau klien merender halaman; halaman server sedang dimuat | `Empty` "Halaman tidak ditemukan" dengan tautan "Scan baru" (404). `Empty` `role="alert"` "Halaman ini gagal ditampilkan" dengan kode galat (*digest*, sama dengan log server) dan tombol "Coba lagi"; pesan galat server tidak ditampilkan. `Skeleton` di dalam kerangka aplikasi saat memuat |
 
 ### 3.3 Tema **[K]**
 
@@ -139,6 +140,7 @@ Setiap layar memuat daftar komponen shadcn/ui (dengan alasan) dan keadaannya. Wi
 | Memuat | Tombol nonaktif dengan `Spinner` |
 | Galat 401 | `Alert` "Email atau kata sandi salah"; tidak menyebut mana yang salah |
 | Layanan tidak tersedia | `Alert` dengan saran memeriksa instans self-host |
+| Galat 429 `rate_limited` **[K]** revisi 07/12/2026 (S-01) | `Alert` "Terlalu banyak percobaan masuk yang gagal." dengan lama tunggu dari `details` `retry_after=<detik>`, dibulatkan ke atas dalam menit |
 
 ### 4.2 `01-unggah`
 
@@ -158,12 +160,14 @@ Setiap layar memuat daftar komponen shadcn/ui (dengan alasan) dan keadaannya. Wi
 | Berkas > 500 MB | `Alert`: berkas ditolak, dengan saran memakai SDK atau CLI (ADR 0016 K5). Pemeriksaan ukuran di klien **memblokir pengiriman** (tombol nonaktif dengan alasan) karena 413 baru datang setelah seluruh berkas terkirim; server tetap penentu (413 `upload_too_large`) (W5-K11) |
 | Format tidak didukung | `Alert` dari 415 `input_contract`. Respons ini berbentuk `message = "BR-10 format_unsupported"` dan `details = [ekstensi]`, sehingga dipetakan dari HTTP 415, bukan dipecah pada titik dua **[F]** (`api.py`, `create_scan`). Pemeriksaan ekstensi di klien memblokir pengiriman (W5-K10, W5-K11) |
 | Mengunggah | `Progress` dan tombol batal |
+| Antrean scan mati **[K]** revisi 07/12/2026 | 503 `unavailable` dari `POST /v1/scans`: `Alert` "Antrean scan sedang tidak tersedia. Berkas belum diproses; coba lagi beberapa saat lagi." dengan tombol coba lagi (C-7 tetap berlaku) |
 | Galat lain | `Alert` dengan `error.message` dan tombol coba lagi; lihat juga bagian 3.2 |
 
 - **Penolakan kontrak input (BR-10, BR-11) tidak tampil di layar ini.** Pemeriksaan jumlah baris, kolom, kelas, dan kolom target terjadi di worker, sehingga hasilnya tampil di layar 02 (bagian 4.3).
 - **Coba lagi tanpa dataset ganda (C-7).** `POST /v1/datasets` dipanggil sebelum berkas diunggah. Bila `POST /v1/scans` gagal (413, 415, jaringan, atau dibatalkan), `dataset_id` disimpan di keadaan halaman dan dipakai lagi selama nama dataset dan kolom target tidak berubah. Bila salah satunya berubah, dataset baru dibuat.
 - **Scan baru untuk dataset yang ada (K-13).** Rute `/?dataset={dataset_id}` mengambil `GET /v1/datasets/{id}`, menampilkan judul "Scan baru untuk <nama>", serta nama dataset dan kolom target sebagai `Input` `readOnly`. `POST /v1/datasets` dilewati dan berkas langsung dikirim lewat `POST /v1/scans` dengan `dataset_id` itu. Bila dataset tidak ditemukan (404), formulir biasa tampil dengan `Alert` "Data yang diminta tidak ditemukan."
 - Setelah `POST /v1/scans` berhasil (202), pengguna diarahkan ke `/scan/{scan_id}`.
+- **Pemberitahuan retensi [K] revisi 07/12/2026 (D-13, KP-8).** Di bawah area unggah tampil `FieldDescription` "Berkas yang diunggah disimpan N hari untuk audit, lalu dihapus otomatis. Laporan dan ringkasan agregat tetap tersimpan." N dibaca server web dari `CETERIS_RETENTION_DAYS` (bawaan 30, sama dengan API). Bila nilainya 0 (hapus otomatis mati), teksnya "Berkas yang diunggah disimpan untuk audit dan tidak dihapus otomatis. Laporan dan ringkasan agregat tetap tersimpan."
 
 ### 4.3 `02-status-scan`
 
@@ -182,7 +186,7 @@ Setiap layar memuat daftar komponen shadcn/ui (dengan alasan) dan keadaannya. Wi
 | `running` | "Sedang dipindai" dengan waktu berjalan sejak `started_at` |
 | `done` | Beralih otomatis ke laporan di rute yang sama |
 | `failed`, `error.code = input_contract` | `Alert` berjudul "Data ditolak kontrak input" dengan daftar alasan dari `error.details`, satu baris per alasan, diterjemahkan lewat katalog teks (bagian 6.1) beserta kode BR. Tidak ada estimasi parsial. Tombol "Unggah ulang" membuka layar 01 dengan nama dataset dan kolom target terisi; berkas dipilih ulang |
-| `failed`, kode lain (`artifact`, `snapshot`, `internal`) | `Alert` dengan judul dari katalog teks dan `error.message`; tombol "Scan baru". Versi profil tidak cocok (BR-23) datang sebagai `artifact` dan tampil sebagai galat eksplisit |
+| `failed`, kode lain (`artifact`, `snapshot`, `unreadable`, `internal`) | `Alert` dengan judul dari katalog teks dan `error.message`; tombol "Scan baru". Versi profil tidak cocok (BR-23) datang sebagai `artifact` dan tampil sebagai galat eksplisit. Untuk `unreadable`, penjelasan memakai teks tetap katalog; `error.details` selalu kosong karena teks pembaca berkas bisa memuat nilai sel mentah (AC-6) |
 | Scan tidak ditemukan (404) | `Empty` dengan tautan ke unggah |
 
 - **Pengumuman (W5-A2).** Satu wilayah `aria-live="polite"` kecil hanya berisi label status; penghitung waktu berada di luar wilayah itu. `Alert` saat `failed` memakai `role="alert"`. Saat `done`, fokus pindah ke judul laporan dan pembaca layar mengumumkan "Scan selesai, laporan dibuka".
@@ -192,7 +196,7 @@ Teks alasan penolakan adalah terjemahan kode dari API; UI tidak menilai sendiri 
 
 **Polling (C-5)**, usulan agent yang disetujui bersama dokumen ini di G6:
 
-- `GET /v1/scans/{id}` dipanggil 2 detik setelah layar terbuka, lalu jedanya dikali 1,5 sampai paling lama 10 detik. Scan median ≤ 5 menit (NFR-1), sehingga satu scan memicu sekitar 30–40 permintaan.
+- `GET /v1/scans/{id}` dipanggil segera saat layar terbuka, sehingga scan yang sudah selesai langsung menampilkan laporan (**[K]** revisi 07/12/2026, W-07). Permintaan berikutnya 2 detik kemudian, lalu jedanya dikali 1,5 sampai paling lama 10 detik. Scan median ≤ 5 menit (NFR-1), sehingga satu scan memicu sekitar 30–40 permintaan.
 - Polling berhenti saat status `done` atau `failed`, saat pengguna meninggalkan layar, dan saat tab tersembunyi (`visibilitychange`). Saat tab terlihat lagi, satu permintaan langsung dikirim lalu jeda kembali ke 2 detik.
 - Galat jaringan atau 5xx tidak menghentikan polling. Setelah 3 kegagalan berturut-turut, `Alert` jaringan (bagian 3.2) tampil dan polling tetap berjalan dengan jeda 10 detik.
 - 401 menghentikan polling dan mengikuti keadaan "Sesi habis" (bagian 3.2).
@@ -433,7 +437,7 @@ Semua teks yang berasal dari kode API ada di sini. Daftar kode diambil dari kode
 | `Alert` penolakan kontrak input, baris terakhir | Pemeriksaan bisa berhenti pada pelanggaran pertama; setelah diperbaiki, alasan lain dapat muncul. | BR-10, BR-11 |
 | Scan lama (02) | Scan berjalan lebih lama dari biasanya. Hubungi operator instans dan sebutkan ID scan di bawah. | NFR-1 |
 
-**Berkas yang tidak terbaca** (W5-K4). Worker memetakan galat baca berkas ke `error.code = internal` dengan `message` berupa nama kelas galat **[F]** (`worker.py`, `run_scan`). Untuk `message` ∈ {`ParserError`, `UnicodeDecodeError`, `EmptyDataError`, `ArrowInvalid`}, judul `Alert` menjadi "Berkas tidak dapat dibaca sebagai CSV atau Parquet" dengan saran "Pastikan pemisah kolom adalah koma dan encoding UTF-8." Teks `target_missing` ditambah "Bila semua kolom terbaca sebagai satu kolom, periksa pemisah CSV." Kode `input_contract` khusus (`unreadable`) di worker dicatat sebagai *carry-forward* Phase 10.
+**Berkas yang tidak terbaca** (W5-K4). Worker memetakan galat baca berkas ke `error.code = internal` dengan `message` berupa nama kelas galat **[F]** (`worker.py`, `run_scan`). Untuk `message` ∈ {`ParserError`, `UnicodeDecodeError`, `EmptyDataError`, `ArrowInvalid`}, judul `Alert` menjadi "Berkas tidak dapat dibaca sebagai CSV atau Parquet" dengan saran "Pastikan pemisah kolom adalah koma dan encoding UTF-8." Teks `target_missing` ditambah "Bila semua kolom terbaca sebagai satu kolom, periksa pemisah CSV." Kode `input_contract` khusus (`unreadable`) di worker dicatat sebagai *carry-forward* Phase 10. **[K]** Revisi 07/12/2026 (U-4): worker sekarang mengirim `error.code = unreadable` (`message` = nama kelas galat, `details` kosong karena teks pembaca berkas bisa memuat nilai sel mentah, AC-6); judul dan saran di atas dipakai untuk kode ini, dan pemetaan lama (`internal` + nama kelas) tetap berlaku untuk scan lama.
 
 **`findings[].issue_type`** (istilah mengikuti glosarium; istilah teknis tetap bahasa Inggris)
 

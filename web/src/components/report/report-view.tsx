@@ -8,11 +8,12 @@
  * Every number comes from `ScanReport`; ΔAUC is never shown without its interval and condition
  * sentence (BR-06), and the interval always sits next to the OOD flag (BR-65).
  */
-import { Download, FileWarning, FlaskConical, List, ScanSearch, TriangleAlert } from "lucide-react";
+import { Download, FileWarning, List, ScanSearch, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef } from "react";
 
 import { CeterisChart } from "@/components/ceteris-chart";
+import { ExperimentalBand } from "@/components/experimental-band";
 import { SiteHeader } from "@/components/site-header";
 import { StatusValueBadge } from "@/components/status-badges";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -30,7 +31,6 @@ import {
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Schemas } from "@/lib/api/client";
-import { FIXED_TEXT } from "@/lib/catalog";
 import { g1Option } from "@/lib/g1";
 import {
   conditionSentence,
@@ -54,7 +54,6 @@ import { FullValuesPopover, TermPopover } from "./term-popover";
 export type ReportViewProps = {
   scan: Schemas["ScanOut"];
   report: ScanReport;
-  dataset: Schemas["DatasetSummary"] | null;
   /** Focus the title: true only when screen 02 watched the scan finish (the live region is in `ScanView`). */
   announce?: boolean;
 };
@@ -90,7 +89,7 @@ function HeaderActions({ scanId, datasetId }: { scanId: string; datasetId: strin
   );
 }
 
-export function ReportView({ scan, report, dataset, announce }: ReportViewProps) {
+export function ReportView({ scan, report, announce }: ReportViewProps) {
   const focused = useRef(false);
   useEffect(() => {
     if (announce && !focused.current) {
@@ -111,18 +110,12 @@ export function ReportView({ scan, report, dataset, announce }: ReportViewProps)
   return (
     <>
       <SiteHeader
-        title={dataset?.name ?? scan.dataset_id}
+        title={scan.dataset_name || scan.dataset_id}
         titleId={TITLE_ID}
         actions={<HeaderActions scanId={scan.id} datasetId={scan.dataset_id} />}
       />
       <div className="flex flex-1 flex-col gap-6 p-4 lg:p-6" data-testid="laporan">
-        {report.model.experimental ? (
-          <Alert data-testid="pita-eksperimental">
-            <FlaskConical aria-hidden />
-            <AlertTitle>{FIXED_TEXT.experimental}</AlertTitle>
-            <AlertDescription>KL-02, KL-04 (BR-35)</AlertDescription>
-          </Alert>
-        ) : null}
+        {report.model.experimental ? <ExperimentalBand>KL-02, KL-04 (BR-35)</ExperimentalBand> : null}
 
         {leakage ? (
           <Alert variant="destructive">

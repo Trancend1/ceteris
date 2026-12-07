@@ -6,7 +6,8 @@
 import type { Metadata } from "next";
 
 import { SiteHeader } from "@/components/site-header";
-import { serverSession, sessionExpired } from "@/lib/server-session";
+import { retentionDays } from "@/lib/env";
+import { expireOn401, serverSession } from "@/lib/server-session";
 
 import { UploadForm, type LockedDataset } from "./upload-form";
 
@@ -27,7 +28,7 @@ export default async function UploadPage({ searchParams }: PageProps<"/">) {
     const result = await api
       .GET("/v1/datasets/{dataset_id}", { params: { path: { dataset_id: datasetId } } })
       .catch(() => null);
-    if (result?.response.status === 401) sessionExpired(path);
+    expireOn401(path, result);
     if (result?.data) locked = { id: result.data.id, name: result.data.name, target: result.data.target };
     else lookup = result ? "not_found" : "network";
   }
@@ -41,6 +42,7 @@ export default async function UploadPage({ searchParams }: PageProps<"/">) {
           lookup={lookup}
           initialName={first(params.nama) ?? ""}
           initialTarget={first(params.target) ?? ""}
+          retentionDays={retentionDays()}
         />
       </div>
     </>

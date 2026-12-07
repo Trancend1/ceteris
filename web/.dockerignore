@@ -1,0 +1,13 @@
+node_modules
+.next
+out
+coverage
+test-results
+playwright-report
+blob-report
+*.tsbuildinfo
+.env*
+npm-debug.log*
+pnpm-debug.log*
+Dockerfile
+.dockerignore

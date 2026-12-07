@@ -1,10 +1,11 @@
 /**
- * Static checks on the UI source (ui-design.md 8, AGENTS.md rules 9 and 12): the UI never compares
- * the threshold or the OOD score, never uses the words "akurat" or "terbukti", and does not use the
- * shadcn `chart` component.
+ * Static checks on the UI source (ui-design.md 8, AGENTS.md rules 9 and 12, W-09): the UI never
+ * compares the threshold, the OOD score or the interval, never clamps against them, imports ECharts
+ * only in `<CeterisChart>` and the HTML export, never uses the words "akurat" or "terbukti", and
+ * does not use the shadcn `chart` component.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative, sep } from "node:path";
 
 import { expect, test } from "@playwright/test";
 
@@ -18,11 +19,45 @@ function files(dir: string): string[] {
   });
 }
 
-const sources = files(SRC).map((path) => ({ path, text: readFileSync(path, "utf-8") }));
+const sources = files(SRC).map((path) => ({
+  path: relative(SRC, path).split(sep).join("/"),
+  text: readFileSync(path, "utf-8"),
+}));
 
-test("no comparison against threshold or ood_score in UI code", () => {
-  const comparison = /(threshold|ood_score)\s*(<=?|>=?)|(<=?|>=?)\s*[\w.?]*(threshold|ood_score)\b/;
-  const offenders = sources.filter(({ text }) => comparison.test(text)).map(({ path }) => path);
+/** Contract fields the UI must only show, never judge (BR-33, BR-34, BR-65). */
+const JUDGED = "threshold|ood_score|interval_90";
+
+test("no comparison against threshold, ood_score or interval_90 in UI code", () => {
+  // `x.threshold <`, `interval_90[1] >=`, `(report.status.threshold) >`, `0.5 < x?.ood_score`;
+  // `=>` and `->` are not comparisons.
+  const left = new RegExp(`\\b(${JUDGED})\\b(\\s*\\[\\d+\\])?\\)?\\s*(?<![=-])(<=?|>=?)(?![=>])`);
+  const right = new RegExp(`(?<![=-])(<=?|>=?)\\s*\\(?\\s*[\\w.?\\[\\]]*\\b(${JUDGED})\\b`);
+  const offenders = sources
+    .filter(({ text }) => text.split("\n").some((line) => left.test(line) || right.test(line)))
+    .map(({ path }) => path);
+  expect(offenders).toEqual([]);
+});
+
+test("no Math.min/max clamping against threshold, ood_score or interval_90", () => {
+  // The only use is the G1 axis range, which must include the T line (ui-design.md 5); it decides
+  // nothing about the status. Any other use, or a new one in g1.ts, fails here.
+  const allowed: Record<string, number> = { "lib/g1.ts": 2 };
+  const clamp = new RegExp(`Math\\.(min|max)\\([^)]*\\b(${JUDGED})\\b`, "g");
+  const found = Object.fromEntries(
+    sources
+      .map(({ path, text }) => [path, text.match(clamp)?.length ?? 0] as const)
+      .filter(([, count]) => count > 0),
+  );
+  expect(found).toEqual(allowed);
+});
+
+test("ECharts is imported only by <CeterisChart> and the HTML export", () => {
+  const allowed = ["components/ceteris-chart.tsx", "lib/export-html.ts"];
+  // Value imports and dynamic imports; `import type` is fine (option types in g1.ts, harness).
+  const valueImport = /^\s*import\s+(?!type\b)[^;]*?from\s+["']echarts(\/[^"']*)?["']|import\(\s*["']echarts/m;
+  const offenders = sources
+    .filter(({ path, text }) => !allowed.includes(path) && valueImport.test(text))
+    .map(({ path }) => path);
   expect(offenders).toEqual([]);
 });
 

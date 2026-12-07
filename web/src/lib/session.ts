@@ -8,6 +8,12 @@
 
 export const SESSION_COOKIE = "ceteris_session";
 
+/**
+ * Error code of the BFF's own 503 when the API gave no HTTP response at all. Browser code shows the
+ * network alert for it; the API's own 503 `unavailable` (scan queue down) keeps its own text.
+ */
+export const UPSTREAM_UNREACHABLE = "upstream_unreachable";
+
 /** Session tokens issued by `POST /v1/auth/login` live 12 hours (ADR 0016 K4, ADR 0020). */
 export const SESSION_MAX_AGE_S = 12 * 60 * 60;
 
@@ -44,9 +50,4 @@ export function loginUrl(next: string, expired = true): string {
   const params = new URLSearchParams({ lanjut: safeNext(next) });
   if (expired) params.set("sesi", "habis");
   return `/masuk?${params}`;
-}
-
-/** Base URL of the Ceteris API as seen from the Next.js server (never from the browser). */
-export function apiBaseUrl(): string {
-  return (process.env.CETERIS_API_URL ?? "http://localhost:8000").replace(/\/+$/, "");
 }

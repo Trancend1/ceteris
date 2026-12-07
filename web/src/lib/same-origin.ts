@@ -1,4 +1,6 @@
-import { NextResponse, type NextRequest } from "next/server";
+import type { NextRequest, NextResponse } from "next/server";
+
+import { errorResponse } from "@/lib/bff";
 
 /**
  * CSRF guard for state-changing BFF routes (ADR 0028 K3).
@@ -27,18 +29,12 @@ export function crossSiteRejection(request: NextRequest): NextResponse | null {
 }
 
 function forbidden() {
-  return NextResponse.json(
-    { error: { code: "forbidden", message: "permintaan lintas situs ditolak", details: [] } },
-    { status: 403 },
-  );
+  return errorResponse(403, "forbidden", "permintaan lintas situs ditolak");
 }
 
 /** Login accepts JSON only, which a plain cross-site form cannot send without a CORS preflight. */
 export function requireJson(request: NextRequest): NextResponse | null {
   const type = request.headers.get("content-type") ?? "";
   if (type.split(";")[0].trim().toLowerCase() === "application/json") return null;
-  return NextResponse.json(
-    { error: { code: "unsupported_media_type", message: "butuh application/json", details: [] } },
-    { status: 415 },
-  );
+  return errorResponse(415, "unsupported_media_type", "butuh application/json");
 }

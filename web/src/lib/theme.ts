@@ -7,10 +7,15 @@ export type ThemeMode = "light" | "dark" | "system";
 
 export const THEME_STORAGE_KEY = "ceteris-theme";
 
-/** Inline script for <head>: applies the stored mode before paint to avoid a flash. */
-export const THEME_INIT_SCRIPT = `(function(){try{var m=localStorage.getItem(${JSON.stringify(
+/**
+ * Inline script for <head>: applies the stored mode before paint to avoid a flash, and re-applies
+ * it whenever the OS colour scheme changes, which only matters in "Sistem" mode (W-06). The
+ * document lives for the whole session (client-side navigation), so one listener is enough.
+ * Allowed by the per-request CSP nonce (`src/proxy.ts`).
+ */
+export const THEME_INIT_SCRIPT = `(function(){try{var q=matchMedia("(prefers-color-scheme: dark)");var a=function(){try{var m=localStorage.getItem(${JSON.stringify(
   THEME_STORAGE_KEY,
-)})||"system";var d=m==="dark"||(m==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);document.documentElement.style.colorScheme=d?"dark":"light"}catch(e){}})()`;
+)})||"system";var d=m==="dark"||(m==="system"&&q.matches);document.documentElement.classList.toggle("dark",d);document.documentElement.style.colorScheme=d?"dark":"light"}catch(e){}};a();q.addEventListener("change",a)}catch(e){}})()`;
 
 export function applyTheme(mode: ThemeMode): void {
   const dark =
