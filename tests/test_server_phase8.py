@@ -26,7 +26,7 @@ from ceteris_server.auth import (
     issue_token,
     resolve_token,
 )
-from ceteris_server.db import ApiToken, Base, Database, Scan, ScanProfileRow, now
+from ceteris_server.db import ApiToken, Database, Scan, ScanProfileRow, now
 from ceteris_server.objects import LocalObjectStore
 from ceteris_server.registry import RegistryPublisher
 from ceteris_server.worker import RecordingQueue
@@ -233,13 +233,22 @@ def test_migrations_create_the_schema_and_upgrade_a_phase7_database(tmp_path: Pa
     fresh.migrate()  # idempoten
     tables = set(inspect(fresh.engine).get_table_names())
     assert {"scan", "scan_profile", "app_user", "api_token", "alembic_version"} <= tables
-    # Basis data Phase 7: dibuat create_all tanpa alembic_version dan tanpa tabel Phase 8.
+    # Basis data Phase 7: skema revisi 0001 tanpa alembic_version dan tanpa tabel Phase 8
+    # (meniru basis data yang dulu dibuat `create_all`).
+    from alembic import command
+    from alembic.config import Config
+
     url = f"sqlite:///{(tmp_path / 'phase7.db').as_posix()}"
-    phase7 = [
-        Base.metadata.tables[n]
-        for n in ("dataset", "model_version", "scan", "finding", "impact_estimate")
-    ]
-    Base.metadata.create_all(create_engine(url), tables=phase7)
+    engine = create_engine(url)
+    config = Config()
+    import ceteris_server.db as db_module
+
+    config.set_main_option("script_location", str(Path(db_module.__file__).parent / "migrations"))
+    with engine.begin() as connection:
+        config.attributes["connection"] = connection
+        command.upgrade(config, "0001")
+        connection.exec_driver_sql("DROP TABLE alembic_version")
+    assert "alembic_version" not in set(inspect(engine).get_table_names())
     old = Database(url)
     old.migrate()
     upgraded = set(inspect(old.engine).get_table_names())

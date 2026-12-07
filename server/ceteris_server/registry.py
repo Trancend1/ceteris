@@ -5,6 +5,10 @@ NFR-8 (artefak baru tidak lebih buruk dari laporan akurasi artefak sebelumnya), 
 membaca registry). `Registry` hanya membaca; penulisan lewat `RegistryPublisher`, yang dipakai
 peneliti saat merilis artefak, bukan oleh API atau worker.
 
+Distribusi ke produksi (KP-5, D-14): artefak dirilis sebagai bundel `.tar.gz` plus checksum
+SHA-256 di aset rilis GitHub, lalu dipasang dengan `publish-bundle`, yang memeriksa checksum
+sebelum menjalankan `publish` biasa (gerbang BR-63 tetap berlaku).
+
 Tata letak di object store:
 - `registry/manifest.json`: daftar rilis berurutan;
 - `registry/<versi>/<berkas>`: berkas artefak apa adanya.
@@ -13,8 +17,8 @@ Tata letak di object store:
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
+import tarfile
 import tempfile
 from collections.abc import Sequence
 from datetime import UTC, datetime
@@ -24,6 +28,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from ceteris.artifact import Artifact, ArtifactError, load_artifact
+from ceteris.hashing import sha256_file as _sha256
 from ceteris_server.objects import ObjectStore, object_store
 from ceteris_server.settings import Settings
 
@@ -91,14 +96,6 @@ def check_not_worse(
             "proporsi dataset dengan coverage dalam rentang turun "
             f"{previous.coverage_in_range_share:.4f} -> {new.coverage_in_range_share:.4f} (BR-63)"
         )
-
-
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with Path(path).open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 class Registry:
@@ -178,6 +175,21 @@ class RegistryPublisher(Registry):
         return release
 
 
+def unpack_bundle(bundle: Path, expected_sha256: str, target: Path) -> Path:
+    """Periksa checksum bundel lalu ekstrak dengan filter `data` (tanpa path absolut, `..`, atau
+    tautan keluar folder). Mengembalikan folder artefak (satu-satunya folder teratas, atau
+    `target` bila berkas ada langsung di akar arsip)."""
+    actual = _sha256(bundle)
+    if actual != expected_sha256.strip().lower():
+        raise RegistryError(f"checksum bundel tidak cocok: {actual}")
+    with tarfile.open(bundle, "r:gz") as archive:
+        archive.extractall(target, filter="data")
+    entries = [p for p in target.iterdir() if not p.name.startswith(".")]
+    if len(entries) == 1 and entries[0].is_dir():
+        return entries[0]
+    return target
+
+
 def registry(settings: Settings) -> Registry:
     return Registry(object_store(settings), settings.artifact_cache)
 
@@ -189,14 +201,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     pub.add_argument("--artifact", type=Path, required=True)
     pub.add_argument("--accuracy", type=Path, required=True, help="JSON AccuracyReport")
     pub.add_argument("--override", help="alasan tertulis bila set regresi berbeda")
+    bundle = sub.add_parser("publish-bundle", help="rilis bundel aset rilis GitHub (KP-5)")
+    bundle.add_argument("--bundle", type=Path, required=True, help="artefak .tar.gz")
+    bundle.add_argument("--sha256", required=True, help="checksum SHA-256 bundel")
+    bundle.add_argument("--accuracy", type=Path, required=True, help="JSON AccuracyReport")
+    bundle.add_argument("--override", help="alasan tertulis bila set regresi berbeda")
     sub.add_parser("list", help="daftar rilis")
     args = parser.parse_args(argv)
     settings = Settings()
-    if args.command == "publish":
+    if args.command in {"publish", "publish-bundle"}:
         accuracy = AccuracyReport.model_validate_json(args.accuracy.read_text(encoding="utf-8"))
         cache = Path(tempfile.mkdtemp(prefix="ceteris-registry-"))
-        release = RegistryPublisher(object_store(settings), cache).publish(
-            args.artifact, accuracy, args.override
+        artifact_dir = args.artifact if args.command == "publish" else None
+        if artifact_dir is None:
+            artifact_dir = unpack_bundle(args.bundle, args.sha256, cache / "bundle")
+        release = RegistryPublisher(object_store(settings), cache / "fetch").publish(
+            artifact_dir, accuracy, args.override
         )
         payload: Any = release.model_dump()
     else:

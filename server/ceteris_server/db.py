@@ -6,15 +6,18 @@ menyimpan data mentah yang dipindai (AC-6): snapshot hanya di object store, diru
 `snapshot_uri`; yang tersimpan di sini hanya hasil agregat `ScanReport`. Store online terpisah dari
 run store riset (AC-11).
 
-Skema dikelola migrasi berversi Alembic (`ceteris_server/migrations`, ADR 0020): proses API dan
-worker menjalankan `Database.migrate()` saat mulai. `scan_profile` hanya berisi fitur profil
-agregat untuk estimasi ulang BR-62, bukan data mentah.
+Skema dikelola migrasi berversi Alembic (`ceteris_server/migrations`, ADR 0020). Di produksi
+migrasi dijalankan sekali oleh layanan `migrate` (`python -m ceteris_server.db migrate`); di
+pengembangan proses API dan worker menjalankannya saat mulai (`CETERIS_AUTO_MIGRATE`). Di Postgres
+migrasi memegang advisory lock agar dua proses tidak bermigrasi bersamaan (D-11). `scan_profile`
+hanya berisi fitur profil agregat untuk estimasi ulang BR-62, bukan data mentah.
 """
 
 from __future__ import annotations
 
+import argparse
 import uuid
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
@@ -30,11 +33,13 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     create_engine,
+    text,
 )
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 SCAN_STATUSES = ("queued", "running", "done", "failed")
+MIGRATION_LOCK_ID = 0x0CE7E215  # kunci advisory Postgres untuk migrasi (D-11)
 
 
 def new_id(prefix: str) -> str:
@@ -72,7 +77,7 @@ class Scan(Base):
     __tablename__ = "scan"
 
     id: Mapped[str] = mapped_column(String(40), primary_key=True)
-    dataset_id: Mapped[str] = mapped_column(ForeignKey("dataset.id"))
+    dataset_id: Mapped[str] = mapped_column(ForeignKey("dataset.id"), index=True)
     status: Mapped[str] = mapped_column(String(16), default="queued")
     snapshot_uri: Mapped[str] = mapped_column(Text)
     snapshot_key: Mapped[str] = mapped_column(Text)
@@ -82,17 +87,23 @@ class Scan(Base):
     report: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
     error: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
     trace_id: Mapped[str] = mapped_column(String(64))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Pengguna yang membuat scan; kosong untuk scan sebelum Sprint E (KPI aktivasi, U-7).
+    created_by: Mapped[str | None] = mapped_column(ForeignKey("app_user.id"), nullable=True)
+    # Waktu snapshot dihapus dari object store (retensi D-13 atau hapus scan U-1).
+    snapshot_purged_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 
 
 class Finding(Base):
     __tablename__ = "finding"
 
     id: Mapped[str] = mapped_column(String(40), primary_key=True)
-    scan_id: Mapped[str] = mapped_column(ForeignKey("scan.id"))
+    scan_id: Mapped[str] = mapped_column(ForeignKey("scan.id"), index=True)
     issue_type: Mapped[str] = mapped_column(String(64))
     column: Mapped[str | None] = mapped_column(String(200), nullable=True)
     rows_affected_pct: Mapped[float] = mapped_column(Float)
@@ -107,7 +118,7 @@ class ImpactEstimate(Base):
     __tablename__ = "impact_estimate"
 
     id: Mapped[str] = mapped_column(String(40), primary_key=True)
-    scan_id: Mapped[str] = mapped_column(ForeignKey("scan.id"))
+    scan_id: Mapped[str] = mapped_column(ForeignKey("scan.id"), index=True)
     finding_id: Mapped[str | None] = mapped_column(ForeignKey("finding.id"), nullable=True)
     metric: Mapped[str] = mapped_column(String(16))
     delta: Mapped[float] = mapped_column(Float)
@@ -151,7 +162,7 @@ class ApiToken(Base):
     __tablename__ = "api_token"
 
     id: Mapped[str] = mapped_column(String(40), primary_key=True)
-    user_id: Mapped[str] = mapped_column(ForeignKey("app_user.id"))
+    user_id: Mapped[str] = mapped_column(ForeignKey("app_user.id"), index=True)
     kind: Mapped[str] = mapped_column(String(16))
     name: Mapped[str] = mapped_column(String(200))
     prefix: Mapped[str] = mapped_column(String(16))
@@ -173,7 +184,7 @@ class ScanFeedback(Base):
 
     id: Mapped[str] = mapped_column(String(40), primary_key=True)
     user_id: Mapped[str] = mapped_column(ForeignKey("app_user.id"))
-    scan_id: Mapped[str] = mapped_column(ForeignKey("scan.id"))
+    scan_id: Mapped[str] = mapped_column(ForeignKey("scan.id"), index=True)
     changed_decision: Mapped[bool] = mapped_column(Boolean)
     answered_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
@@ -184,9 +195,11 @@ class Database:
     def __init__(self, url: str) -> None:
         if url.startswith("sqlite:///") and not url.startswith("sqlite:///:memory:"):
             Path(url.removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
-        kwargs: dict[str, Any] = {}
+        kwargs: dict[str, Any] = {"pool_pre_ping": True}  # B-08
         if url.startswith("sqlite"):
             kwargs["connect_args"] = {"check_same_thread": False}
+        else:
+            kwargs["pool_recycle"] = 1800
         self.engine: Engine = create_engine(url, **kwargs)
         self._sessions = sessionmaker(self.engine, expire_on_commit=False)
 
@@ -194,7 +207,8 @@ class Database:
         """Jalankan migrasi Alembic sampai revisi terbaru (ADR 0020).
 
         Basis data yang dibuat Phase 7 dengan `create_all` (ada tabel `scan` tanpa
-        `alembic_version`) ditandai berada di revisi awal lebih dulu, lalu dinaikkan.
+        `alembic_version`) ditandai berada di revisi awal lebih dulu, lalu dinaikkan. Di Postgres
+        migrasi memegang `pg_advisory_xact_lock` sampai transaksi selesai (D-11).
         """
         from alembic import command
         from alembic.config import Config
@@ -204,6 +218,10 @@ class Database:
         config.set_main_option("script_location", str(Path(__file__).parent / "migrations"))
         with self.engine.begin() as connection:
             config.attributes["connection"] = connection
+            if connection.dialect.name == "postgresql":
+                connection.execute(
+                    text("SELECT pg_advisory_xact_lock(:id)"), {"id": MIGRATION_LOCK_ID}
+                )
             tables = set(inspect(connection).get_table_names())
             if "scan" in tables and "alembic_version" not in tables:
                 command.stamp(config, "0001")
@@ -220,3 +238,20 @@ class Database:
             raise
         finally:
             session.close()
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """CLI operasi: `migrate` menaikkan skema ke revisi terbaru (layanan `migrate`, D-11)."""
+    from ceteris_server.settings import Settings
+
+    parser = argparse.ArgumentParser(prog="python -m ceteris_server.db")
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("migrate", help="jalankan migrasi Alembic sampai head")
+    parser.parse_args(argv)
+    Database(Settings().database_url).migrate()
+    print("migrasi selesai")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

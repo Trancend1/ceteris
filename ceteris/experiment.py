@@ -45,6 +45,7 @@ from ceteris.dqprofile import (
     prepare_input,
     single_feature_aucs,
 )
+from ceteris.hashing import sha256_json
 from ceteris.seeding import derive_seed, run_seed, sub_seed
 from ceteris.store import (
     REPO_ROOT,
@@ -70,8 +71,7 @@ def spec_json(specs: Sequence[AnySpec]) -> str:
 
 def learner_spec_sha256(learner: LearnerSpec) -> str:
     """Hash seluruh isi spesifikasi learner (versi, ronde, dan parameter)."""
-    payload = json.dumps(learner.model_dump(), sort_keys=True)
-    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+    return sha256_json(learner.model_dump())
 
 
 def config_id_for(specs: Sequence[AnySpec], learner: LearnerSpec) -> str:

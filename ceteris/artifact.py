@@ -19,7 +19,6 @@ execution-plan Phase 3). Satu artefak adalah satu folder:
 
 from __future__ import annotations
 
-import hashlib
 import json
 import math
 from collections.abc import Mapping, Sequence
@@ -34,6 +33,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
 from ceteris.dqprofile import NoiseFloorStatistic
+from ceteris.hashing import sha256_json
 from ceteris.train import LearnerSpec
 from ceteris.uncertainty import (
     OODReference,
@@ -81,8 +81,7 @@ class ArtifactMetadata(BaseModel):
 
 
 def learner_sha256(learner: LearnerSpec) -> str:
-    payload = json.dumps(learner.model_dump(), sort_keys=True)
-    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+    return sha256_json(learner.model_dump())
 
 
 @dataclass(frozen=True)

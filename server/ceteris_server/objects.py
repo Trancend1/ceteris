@@ -2,8 +2,8 @@
 
 Dua implementasi dengan antarmuka yang sama: folder lokal (pengembangan, uji, self-host satu
 mesin) dan S3-compatible lewat klien `minio` sebagai klien S3 generik (SeaweedFS di Docker Compose,
-ADR 0019). Hanya API S3 dasar yang dipakai (bucket, put, get, stat) agar layanan S3 lain, misalnya
-Cloudflare R2, tetap bisa dipakai tanpa perubahan kode.
+ADR 0019). Hanya API S3 dasar yang dipakai (bucket, put, get, stat, remove) agar layanan S3 lain,
+misalnya Cloudflare R2, tetap bisa dipakai tanpa perubahan kode.
 """
 
 from __future__ import annotations
@@ -30,6 +30,14 @@ class ObjectStore(Protocol):
     def download(self, key: str, path: Path) -> None: ...
 
     def exists(self, key: str) -> bool: ...
+
+    def delete(self, key: str) -> None:
+        """Hapus objek; objek yang tidak ada bukan galat (kompensasi B-04, retensi)."""
+        ...
+
+    def ping(self) -> None:
+        """Periksa object store terjangkau; galat menjadi `ObjectStoreError` (readiness)."""
+        ...
 
     def uri(self, key: str) -> str: ...
 
@@ -75,6 +83,13 @@ class LocalObjectStore:
 
     def exists(self, key: str) -> bool:
         return self._path(key).is_file()
+
+    def delete(self, key: str) -> None:
+        self._path(key).unlink(missing_ok=True)
+
+    def ping(self) -> None:
+        if not self.root.is_dir():
+            raise ObjectStoreError(f"folder object store tidak ada: {self.root}")
 
     def uri(self, key: str) -> str:
         return f"local://{_check_key(key)}"
@@ -135,6 +150,22 @@ class S3ObjectStore:
             return False
         return True
 
+    def delete(self, key: str) -> None:
+        from minio.error import S3Error
+
+        try:
+            self.client.remove_object(self.bucket, _check_key(key))
+        except S3Error as err:
+            raise ObjectStoreError(f"objek gagal dihapus: {key}") from err
+
+    def ping(self) -> None:
+        try:
+            found = self.client.bucket_exists(self.bucket)
+        except Exception as err:  # koneksi, TLS, atau kredensial
+            raise ObjectStoreError(f"object store tidak terjangkau: {type(err).__name__}") from err
+        if not found:
+            raise ObjectStoreError(f"bucket {self.bucket} tidak ada")
+
     def uri(self, key: str) -> str:
         return f"s3://{self.bucket}/{_check_key(key)}"
 
@@ -142,7 +173,9 @@ class S3ObjectStore:
 def object_store(settings: Settings) -> ObjectStore:
     spec = settings.object_store
     if spec.startswith("local:"):
-        return LocalObjectStore(Path(spec.removeprefix("local:")))
+        root = Path(spec.removeprefix("local:"))
+        root.mkdir(parents=True, exist_ok=True)
+        return LocalObjectStore(root)
     if spec.startswith("s3://"):
         store = S3ObjectStore(spec.removeprefix("s3://").strip("/"), settings)
         store.ensure_bucket()

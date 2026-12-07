@@ -290,6 +290,7 @@ def test_report_contract_matches_the_frozen_schema(small_pilot: SmallPilot, tmp_
     assert set(served["properties"]) == set(stored["properties"])
     assert set(spec["paths"]) == {
         "/v1/health",
+        "/v1/health/ready",  # ADR 0029, penambahan non-merusak
         "/v1/auth/login",
         "/v1/auth/logout",
         "/v1/me",
