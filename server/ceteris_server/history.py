@@ -6,6 +6,9 @@ Aturan:
 - BR-62: perbandingan hanya antar-scan dengan versi model yang sama. Bila versinya berbeda, profil
   lama yang tersimpan diestimasi ulang dengan model scan terbaru (fungsi estimasi yang sama dengan
   scan, `ceteris.scan.estimate_from_profile`), dan perbedaan versinya disebutkan.
+- BR-65: setiap interval membawa `status_reasons`, sehingga flag OOD (`ood_high`) bisa tampil
+  bersama interval. Untuk scan yang diestimasi ulang, alasannya dari hasil estimasi ulang
+  (ADR 0031 K3).
 """
 
 from __future__ import annotations
@@ -32,6 +35,7 @@ class ScanSummary(BaseModel):
     delta: float | None
     interval_90: tuple[float, float] | None
     status_value: Literal["material", "tidak_material", "tidak_yakin"] | None
+    status_reasons: list[str] | None
 
 
 class ScanPoint(BaseModel):
@@ -40,6 +44,7 @@ class ScanPoint(BaseModel):
     delta: float
     interval_90: tuple[float, float]
     status_value: Literal["material", "tidak_material", "tidak_yakin"]
+    status_reasons: list[str]
 
 
 class Comparison(BaseModel):
@@ -69,6 +74,7 @@ def _point(scan: Scan) -> ScanPoint:
         delta=float(report["estimate"]["delta"]),
         interval_90=(float(lo), float(hi)),
         status_value=report["status"]["value"],
+        status_reasons=[str(r) for r in report["status"]["reasons"]],
     )
 
 
@@ -83,6 +89,7 @@ def _summary(scan: Scan) -> ScanSummary:
         delta=point.delta if point else None,
         interval_90=point.interval_90 if point else None,
         status_value=point.status_value if point else None,
+        status_reasons=point.status_reasons if point else None,
     )
 
 
@@ -117,6 +124,7 @@ def compare(session: Session, registry: Registry, latest: Scan, previous: Scan) 
         delta=est.delta,
         interval_90=est.interval,
         status_value=est.status,
+        status_reasons=list(est.reasons),
     )
     return Comparison(
         basis="reestimated",
