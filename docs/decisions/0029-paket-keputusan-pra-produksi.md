@@ -28,7 +28,7 @@
 
 | Penambahan | Bentuk | Debt |
 | --- | --- | --- |
-| `DELETE /v1/scans/{id}` | 204. *Soft delete*: `deleted_at` diisi dan snapshot dihapus segera. Laporan agregat tetap di metadata store untuk audit, tetapi scan hilang dari semua endpoint (404) dan dari histori. Tidak ada tombol hapus di web R1 (sejalan dengan ADR 0026 K5) | U-1 |
+| `DELETE /v1/scans/{id}` | 204. *Soft delete*: `deleted_at` diisi dan snapshot dihapus segera. Laporan agregat tetap di metadata store untuk audit, tetapi scan hilang dari semua endpoint (404) dan dari histori. Tidak ada tombol hapus di web R1 (sejalan dengan ADR 0026 K5). **Digantikan 08/12/2026 oleh [ADR 0032](0032-kelola-token-dan-hapus-scan-di-web.md) butir 2:** aksi hapus di halaman scan | U-1 |
 | `ScanOut.dataset_name` | Nama dataset saat ini, sehingga ekspor tidak perlu tiga panggilan | U-3 |
 | Kode galat scan `unreadable` | Berkas bukan CSV/Parquet yang sah (`ParserError`, `EmptyDataError`, `UnicodeDecodeError`, `ArrowInvalid`). `message` berisi nama kelas galat, `details` kosong karena teks galat pembaca bisa memuat nilai sel (AC-6). Scan lama dengan `internal` tetap dipetakan web | U-4 |
 | `GET /v1/health/ready` | Tanpa token. 200 `{"status":"ready","checks":{…}}` atau 503 `not_ready`, dengan pemeriksaan basis data, object store, dan antrian | D-05 |

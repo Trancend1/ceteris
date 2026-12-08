@@ -2,10 +2,10 @@
 
 /**
  * App sidebar from the `dashboard-01` block (ui-design.md 3.1): brand, "Scan baru" as the main
- * action, "Daftar scan", "Dokumentasi", and `NavUser` in the footer. shadcn/ui `Sidebar` is used
+ * action, "Daftar scan", "Token API" (Phase 16, K-19), "Dokumentasi", and `NavUser` in the footer. shadcn/ui `Sidebar` is used
  * whole so collapse and mobile `Sheet` behaviour is not rebuilt.
  */
-import { BookOpen, CirclePlus, List, ScanSearch } from "lucide-react";
+import { BookOpen, CirclePlus, KeyRound, List, ScanSearch } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -77,6 +77,14 @@ export function AppSidebar({ email, ...props }: { email: string | null } & React
         <SidebarGroup className="mt-auto">
           <SidebarGroupContent>
             <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={pathname.startsWith("/token")} className="max-md:min-h-11">
+                  <Link href="/token">
+                    <KeyRound aria-hidden />
+                    <span>Token API</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild className="max-md:min-h-11">
                   <a href={DOCS_URL} target="_blank" rel="noreferrer">

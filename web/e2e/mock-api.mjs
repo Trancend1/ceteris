@@ -31,6 +31,14 @@ function reset() {
     reportNotReady: 0,
     expireSession: false,
     modelVersion: "learned-2026.11",
+    // Scenario for the next uploads regardless of the dataset name (Phase 15 history tests).
+    scenario: null,
+    // Different model versions: re-estimate the previous scan ("reestimated", with this scenario
+    // or the scan's own) or report "unavailable".
+    reestimate: true,
+    reestimateScenario: null,
+    // API tokens of the test user (Phase 16, screen 06); the session token is listed too, as the API does.
+    tokens: [],
   };
 }
 reset();
@@ -134,6 +142,59 @@ function lastScanAt(datasetId) {
 }
 const summary = (d) => ({ ...d, last_scan_at: lastScanAt(d.id) });
 
+/** `ScanPoint` from a scenario report (ADR 0031: with `status_reasons`). */
+function point(scan, scenario, modelVersion) {
+  const r = report(scan.id, scenario);
+  return {
+    scan_id: scan.id,
+    model_version: modelVersion,
+    delta: r.estimate.delta,
+    interval_90: r.estimate.interval_90,
+    status_value: r.status.value,
+    status_reasons: r.status.reasons,
+  };
+}
+
+/** Latest finished scan against the previous one, as `server/ceteris_server/history.py` does. */
+function comparison(done) {
+  if (done.length < 2) return null;
+  const [latest, previous] = done;
+  const now = point(latest, latest.scenario, latest.model_version);
+  if (latest.model_version === previous.model_version) {
+    const prev = point(previous, previous.scenario, previous.model_version);
+    return {
+      basis: "same_model",
+      latest: now,
+      previous: prev,
+      previous_model_version: previous.model_version,
+      delta_change: now.delta - prev.delta,
+      status_changed: now.status_value !== prev.status_value,
+      note: `kedua scan memakai model ${latest.model_version}`,
+    };
+  }
+  if (!state.reestimate) {
+    return {
+      basis: "unavailable",
+      latest: now,
+      previous: null,
+      previous_model_version: previous.model_version,
+      delta_change: null,
+      status_changed: null,
+      note: "profil scan sebelumnya tidak tersimpan",
+    };
+  }
+  const prev = point(previous, state.reestimateScenario ?? previous.scenario, latest.model_version);
+  return {
+    basis: "reestimated",
+    latest: now,
+    previous: prev,
+    previous_model_version: previous.model_version,
+    delta_change: now.delta - prev.delta,
+    status_changed: now.status_value !== prev.status_value,
+    note: `versi model berbeda: scan sebelumnya dibuat dengan ${previous.model_version}, diestimasi ulang dengan ${latest.model_version} dari profil tersimpan (BR-62); laporan aslinya tidak diubah (BR-61)`,
+  };
+}
+
 function handle(req, res, raw) {
   const text = raw.toString("latin1");
   const auth = req.headers.authorization ?? "";
@@ -186,6 +247,30 @@ function handle(req, res, raw) {
   if (req.method === "GET" && path === "/v1/me") {
     return send(res, 200, { id: "usr_1", email: "uji@example.com" }, { "x-request-id": "mock" });
   }
+  if (path === "/v1/tokens" && req.method === "GET") {
+    const session = { id: "tok_1", name: "sesi web", prefix: "ctr_mock", kind: "session", created_at: iso(), expires_at: iso(12 * 3600 * 1000), last_used_at: iso() };
+    return send(res, 200, [session, ...state.tokens]);
+  }
+  if (path === "/v1/tokens" && req.method === "POST") {
+    const body = json();
+    if (!body.name || body.name.length > 200) {
+      return send(res, 422, err("validation", "permintaan tidak sah", [
+        { loc: ["body", "name"], msg: "String should have at least 1 character" },
+      ]));
+    }
+    const tokenId = id("tok");
+    const secret = `ctr_${tokenId}_rahasia-uji`;
+    state.tokens.push({ id: tokenId, name: body.name, prefix: secret.slice(0, 12), kind: "api", created_at: iso(), expires_at: null, last_used_at: null });
+    return send(res, 201, { id: tokenId, token: secret, prefix: secret.slice(0, 12), kind: "api", expires_at: null });
+  }
+  let t = /^\/v1\/tokens\/([^/]+)$/.exec(path);
+  if (t && req.method === "DELETE") {
+    const before = state.tokens.length;
+    state.tokens = state.tokens.filter((tok) => tok.id !== decodeURIComponent(t[1]));
+    if (state.tokens.length === before) return send(res, 404, err("not_found", "token tidak ada"));
+    res.writeHead(204);
+    return res.end();
+  }
   if (req.method === "GET" && path === "/v1/datasets") {
     const rows = [...state.datasets.values()]
       .map(summary)
@@ -214,20 +299,25 @@ function handle(req, res, raw) {
   if (req.method === "GET" && m) {
     const datasetId = decodeURIComponent(m[1]);
     if (!state.datasets.has(datasetId)) return send(res, 404, err("not_found", "dataset tidak ada"));
-    const scans = [...state.scans.values()]
+    const rows = [...state.scans.values()]
       .filter((s) => s.dataset_id === datasetId)
-      .sort((a, b) => b.created_at.localeCompare(a.created_at))
-      .map((s) => ({
+      .sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id));
+    const scans = rows.map((s) => {
+      const r = s.status === "done" ? report(s.id, s.scenario) : null;
+      return {
         id: s.id,
         created_at: s.created_at,
         finished_at: null,
         status: s.status,
-        model_version: s.status === "done" ? s.model_version : null,
-        status_value: s.status === "done" ? report(s.id, s.scenario).status.value : null,
-        delta: null,
-        interval_90: null,
-      }));
-    return send(res, 200, { dataset_id: datasetId, scans, comparison: null });
+        model_version: r ? s.model_version : null,
+        status_value: r ? r.status.value : null,
+        status_reasons: r ? r.status.reasons : null,
+        delta: r ? r.estimate.delta : null,
+        interval_90: r ? r.estimate.interval_90 : null,
+      };
+    });
+    const done = rows.filter((s) => s.status === "done");
+    return send(res, 200, { dataset_id: datasetId, scans, comparison: comparison(done) });
   }
   if (req.method === "POST" && path === "/v1/scans") {
     if (state.failScanUploads > 0) {
@@ -246,7 +336,8 @@ function handle(req, res, raw) {
     if (![".csv", ".parquet", ".pq"].includes(suffix)) {
       return send(res, 415, err("input_contract", "BR-10 format_unsupported", [suffix || "?"]));
     }
-    const scenario = ["ragu", "ood", "bocor", "bersih"].find((s) => dataset.name.includes(s)) ?? "material";
+    const scenario =
+      state.scenario ?? ["ragu", "ood", "bocor", "bersih"].find((s) => dataset.name.includes(s)) ?? "material";
     const scan = {
       id: id("scn"),
       dataset_id: dataset.id,
@@ -265,6 +356,12 @@ function handle(req, res, raw) {
   if (m) {
     const scan = state.scans.get(decodeURIComponent(m[1]));
     if (!scan) return send(res, 404, err("not_found", "scan tidak ada"));
+    if (!m[2] && req.method === "DELETE") {
+      // U-1 soft delete: the scan leaves every endpoint and the history.
+      state.scans.delete(scan.id);
+      res.writeHead(204);
+      return res.end();
+    }
     if (!m[2] && req.method === "GET") {
       if (state.failScanReads > 0) {
         state.failScanReads -= 1;

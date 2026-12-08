@@ -17,6 +17,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, inspect
 
 from ceteris.artifact import load_artifact
+from ceteris.scan import estimate_from_profile
 from ceteris_server.api import create_app
 from ceteris_server.auth import (
     SESSION_TTL,
@@ -161,6 +162,13 @@ def test_br62_same_model_comparison_and_profile_without_raw_data(
     assert comparison["previous"]["scan_id"] == first
     expected = comparison["latest"]["delta"] - comparison["previous"]["delta"]
     assert comparison["delta_change"] == pytest.approx(expected)
+    # BR-65, ADR 0031 K3: alasan status ikut di histori agar flag OOD tampil bersama interval.
+    for scan_id, point in ((second, comparison["latest"]), (first, comparison["previous"])):
+        report = client.get(f"/v1/scans/{scan_id}/report").json()
+        assert point["status_reasons"] == report["status"]["reasons"]
+    for summary in history["scans"]:
+        report = client.get(f"/v1/scans/{summary['id']}/report").json()
+        assert summary["status_reasons"] == report["status"]["reasons"]
     with context.db.session() as session:
         profile = session.get(ScanProfileRow, first)
         assert profile is not None and set(profile.features) >= {"n_rows", "missing_rate"}
@@ -195,6 +203,13 @@ def test_br61_br62_new_model_reestimates_old_profile_without_touching_the_old_re
         profile = session.get(ScanProfileRow, old_scan)
         assert profile is not None
         assert comparison["previous"]["delta"] == pytest.approx(artifact.predict(profile.features))
+        # BR-65: alasan status scan sebelumnya berasal dari estimasi ulang, bukan laporan asli.
+        threshold = float(before["status"]["threshold"])
+        redone = estimate_from_profile(
+            profile.features, artifact, threshold, leakage_flagged=profile.leakage_flagged
+        )
+        assert comparison["previous"]["status_reasons"] == redone.reasons
+        assert comparison["previous"]["status_value"] == redone.status
         after = dict(session.get(Scan, old_scan).report)  # type: ignore[union-attr]
     assert after == before  # BR-61: laporan lama tidak diubah
     assert history["scans"][0]["id"] == new_scan

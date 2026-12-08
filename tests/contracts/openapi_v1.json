@@ -679,6 +679,13 @@
             "title": "Scan Id",
             "type": "string"
           },
+          "status_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Status Reasons",
+            "type": "array"
+          },
           "status_value": {
             "enum": [
               "material",
@@ -694,7 +701,8 @@
           "model_version",
           "delta",
           "interval_90",
-          "status_value"
+          "status_value",
+          "status_reasons"
         ],
         "title": "ScanPoint",
         "type": "object"
@@ -829,6 +837,20 @@
             "title": "Status",
             "type": "string"
           },
+          "status_reasons": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status Reasons"
+          },
           "status_value": {
             "anyOf": [
               {
@@ -854,7 +876,8 @@
           "finished_at",
           "delta",
           "interval_90",
-          "status_value"
+          "status_value",
+          "status_reasons"
         ],
         "title": "ScanSummary",
         "type": "object"

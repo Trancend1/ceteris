@@ -183,7 +183,29 @@ export const FIXED_TEXT = {
   staleScan:
     "Scan berjalan lebih lama dari biasanya. Hubungi operator instans dan sebutkan ID scan di bawah.",
   experimental: "Eksperimental: interval dan status belum dibuka sebagai klaim",
+  // Screen 04, Phase 15 (ui-design.md 4.5, 6.1; ADR 0031).
+  historyCondition:
+    "Angka ΔAUC di halaman ini dihitung dibanding model yang dilatih pada versi bersih dan dievaluasi pada data bersih.",
+  comparisonEmpty: "Perbandingan muncul setelah dua scan selesai.",
+  comparisonUnavailable: "Perbandingan tidak tersedia:",
+  trendEmpty: "Tren muncul setelah dua scan selesai dengan versi model yang sama.",
+  // Screen 06 and scan deletion, Phase 16 (ui-design.md 4.7, 4.8, 6.1; ADR 0032).
+  tokenIntro:
+    "Token API dipakai SDK, CLI, dan CI untuk memanggil Ceteris atas nama Anda. Token hanya tampil sekali saat dibuat.",
+  tokenOnce: "Token ini hanya tampil sekali. Simpan sekarang; Ceteris tidak bisa menampilkannya lagi.",
+  tokenRevoke: "Aplikasi yang memakai token ini akan langsung ditolak. Tindakan ini tidak bisa dibatalkan.",
+  deleteScan:
+    "Scan hilang dari daftar dan histori dataset, dan berkas unggahannya dihapus sekarang. Ringkasan hasilnya tetap tersimpan untuk audit. Tindakan ini tidak bisa dibatalkan.",
+  deleteScanRunning: "Scan yang sedang berjalan dihentikan.",
+  scanDeleted: "Scan dihapus.",
 } as const;
+
+/** Previous-scan note on screen 04 (6.1): same model or re-estimated from the stored profile. */
+export function comparisonNote(basis: "same_model" | "reestimated", latestModel: string, previousModel: string | null) {
+  return basis === "same_model"
+    ? `Kedua scan memakai model ${latestModel}.`
+    : `Scan ini dibuat dengan model ${previousModel ?? "?"} dan diestimasi ulang dengan model ${latestModel} dari profil tersimpan. Laporan aslinya tidak berubah.`;
+}
 
 export type Translated = {
   /** The original string, always available. */

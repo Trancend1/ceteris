@@ -1,10 +1,12 @@
 "use client";
 
 /**
- * 04 Daftar scan (ui-design.md 4.5). No ΔAUC, interval or G2 here (K-12): numbers live in each
- * report next to the OOD flag (BR-65). Rows keep the API order; consecutive rows with the same
- * model version are grouped under "Model <versi>" without reordering (W4-03), and rows without a
- * model version fall in "Tanpa hasil" (W5-K6). Every row links to `/scan/{id}`.
+ * 04 Daftar scan, histori dataset (ui-design.md 4.5, revisi Phase 15; ADR 0031): comparison cards,
+ * trend chart G3, then the scan table. ΔAUC and the interval always sit next to the OOD flag read
+ * from `status_reasons` (K-18, BR-65), under one condition sentence (BR-06). G2 stays out (K-12).
+ * Rows keep the API order; consecutive rows with the same model version are grouped under
+ * "Model <versi>" without reordering (W4-03), and rows without a model version fall in
+ * "Tanpa hasil" (W5-K6). Every row links to `/scan/{id}`.
  */
 import {
   createPaginatedRowModel,
@@ -13,13 +15,15 @@ import {
   useTable,
   createColumnHelper,
 } from "@tanstack/react-table";
-import { ChevronLeft, ChevronRight, List, ScanSearch } from "lucide-react";
+import { ChevronLeft, ChevronRight, CircleCheck, List, ScanSearch } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 import { ExperimentalBand } from "@/components/experimental-band";
 import { SiteHeader } from "@/components/site-header";
 import { ExecStatusBadge, StatusValueBadge } from "@/components/status-badges";
+import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Label } from "@/components/ui/label";
@@ -33,11 +37,12 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { Schemas } from "@/lib/api/client";
-import { formatDateTime } from "@/lib/format";
+import { FIXED_TEXT } from "@/lib/catalog";
+import { formatDateTime, formatDelta, formatInterval } from "@/lib/format";
+
+import { ComparisonCards, OodBadge, TrendCard, type Comparison, type ScanSummary } from "./history";
 
 type Dataset = Schemas["DatasetSummary"];
-/** Row of `GET /v1/datasets/{id}/scans` (the generated history type uses `number[]` intervals). */
-type ScanSummary = Omit<Schemas["ScanSummary"], "interval_90"> & { interval_90: number[] | null };
 
 export const PAGE_SIZE = 10;
 
@@ -48,7 +53,27 @@ const columns = helper.columns([
   helper.accessor("status", { header: "Status eksekusi" }),
   helper.accessor("status_value", { header: "Status scan" }),
   helper.accessor("model_version", { header: "Versi model" }),
+  helper.accessor("delta", { header: "ΔAUC" }),
+  helper.accessor("interval_90", { header: "Interval 90%" }),
+  helper.accessor("status_reasons", { header: "Flag OOD" }),
 ]);
+
+/** ΔAUC cell: the point, or none for `tidak_yakin` (BR-33); "—" without a result. */
+function DeltaText({ row }: { row: ScanSummary }) {
+  if (row.delta == null) return <>—</>;
+  if (row.status_value === "tidak_yakin") {
+    return (
+      <>
+        <span aria-hidden>—</span>
+        <span className="sr-only">Tanpa titik estimasi</span>
+      </>
+    );
+  }
+  return <>{formatDelta(row.delta)}</>;
+}
+
+const intervalText = (row: ScanSummary) => (row.interval_90 ? formatInterval(row.interval_90) : "—");
+const ood = (row: ScanSummary) => (row.status_reasons ? <OodBadge reasons={row.status_reasons} /> : "—");
 
 type Group = { label: string; rows: ScanSummary[] };
 
@@ -112,12 +137,22 @@ export function ScanList({
   datasets,
   dataset,
   scans,
+  comparison,
+  deleted = false,
 }: {
   datasets: Dataset[];
   dataset: Dataset;
   scans: ScanSummary[];
+  comparison: Comparison | null;
+  /** Arrived from "Hapus scan" (`?dihapus=1`, ui-design.md 4.8). */
+  deleted?: boolean;
 }) {
   const router = useRouter();
+  // Shown once: the flag is kept in state and dropped from the URL without a new request.
+  const [showDeleted] = useState(deleted);
+  useEffect(() => {
+    if (deleted) window.history.replaceState(null, "", window.location.pathname);
+  }, [deleted]);
   const table = useTable({
     features,
     columns,
@@ -145,6 +180,12 @@ export function ScanList({
       />
       <div className="flex flex-1 flex-col gap-6 p-4 lg:p-6">
         <Band />
+        {showDeleted ? (
+          <Alert role="status" data-testid="scan-dihapus">
+            <CircleCheck aria-hidden />
+            <AlertTitle>{FIXED_TEXT.scanDeleted}</AlertTitle>
+          </Alert>
+        ) : null}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <Label htmlFor="pemilih-dataset">Dataset</Label>
           <Select
@@ -164,9 +205,24 @@ export function ScanList({
           </Select>
         </div>
 
-        <p className="text-sm text-muted-foreground">
-          Angka ΔAUC dan interval ada di laporan tiap scan, bersama flag OOD.
-        </p>
+        {scans.some((s) => s.delta != null) ? (
+          <p className="text-sm text-muted-foreground" data-testid="kalimat-kondisi">
+            {FIXED_TEXT.historyCondition}
+          </p>
+        ) : null}
+
+        {scans.length ? (
+          <section aria-labelledby="judul-perbandingan" className="flex flex-col gap-3">
+            <h2 id="judul-perbandingan" className="text-base font-medium">
+              Perbandingan dengan scan sebelumnya
+            </h2>
+            <ComparisonCards comparison={comparison} scans={scans} />
+          </section>
+        ) : null}
+
+        {scans.length ? <TrendCard scans={scans} /> : null}
+
+        {scans.length ? <h2 className="text-base font-medium">Daftar scan</h2> : null}
 
         {scans.length === 0 ? (
           <Empty className="border">
@@ -198,7 +254,7 @@ export function ScanList({
                 {groups.map((group, g) => (
                   <TableBody key={`${group.label}-${g}`}>
                     <TableRow className="bg-muted/50 hover:bg-muted/50">
-                      <TableHead scope="rowgroup" colSpan={5} className="font-medium">
+                      <TableHead scope="rowgroup" colSpan={8} className="font-medium">
                         {group.label}
                       </TableHead>
                     </TableRow>
@@ -210,6 +266,11 @@ export function ScanList({
                         </TableCell>
                         <TableCell>{row.status_value ? <StatusValueBadge value={row.status_value} /> : "—"}</TableCell>
                         <TableCell className="font-mono">{row.model_version ?? "—"}</TableCell>
+                        <TableCell className="tabular-nums">
+                          <DeltaText row={row} />
+                        </TableCell>
+                        <TableCell className="tabular-nums">{intervalText(row)}</TableCell>
+                        <TableCell>{ood(row)}</TableCell>
                         <TableCell className="text-right">
                           <ScanLink row={row} />
                         </TableCell>
@@ -237,6 +298,14 @@ export function ScanList({
                           <dd>{row.status_value ? <StatusValueBadge value={row.status_value} /> : "—"}</dd>
                           <dt className="text-muted-foreground">Versi model</dt>
                           <dd className="font-mono">{row.model_version ?? "—"}</dd>
+                          <dt className="text-muted-foreground">ΔAUC</dt>
+                          <dd className="tabular-nums">
+                            <DeltaText row={row} />
+                          </dd>
+                          <dt className="text-muted-foreground">Interval 90%</dt>
+                          <dd className="tabular-nums">{intervalText(row)}</dd>
+                          <dt className="text-muted-foreground">Flag OOD</dt>
+                          <dd>{ood(row)}</dd>
                         </dl>
                         <div className="mt-3">
                           <ScanLink row={row} />

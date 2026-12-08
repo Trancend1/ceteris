@@ -13,6 +13,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef } from "react";
 
 import { CeterisChart } from "@/components/ceteris-chart";
+import { DeleteScanButton } from "@/components/delete-scan";
 import { ExperimentalBand } from "@/components/experimental-band";
 import { SiteHeader } from "@/components/site-header";
 import { StatusValueBadge } from "@/components/status-badges";
@@ -85,6 +86,7 @@ function HeaderActions({ scanId, datasetId }: { scanId: string; datasetId: strin
           <span className="max-md:sr-only">Scan baru untuk dataset ini</span>
         </Link>
       </Button>
+      <DeleteScanButton scanId={scanId} datasetId={datasetId} running={false} />
     </>
   );
 }
