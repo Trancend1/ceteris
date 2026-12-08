@@ -1,16 +1,19 @@
 """Uji integrasi dengan Postgres, Redis, dan object store S3 sungguhan (marker `integration`).
 
-Jalankan setelah `docker compose -f compose.yaml -f compose.test.yaml up -d`, dengan variabel
-`CETERIS_*` menunjuk ke layanan itu dari host, misalnya:
+Dijalankan job CI `integration`. Secara lokal, setelah
+`docker compose --env-file .env.example -f compose.yaml -f compose.test.yaml up -d --build --wait`,
+dengan variabel `CETERIS_*` menunjuk ke layanan itu dari host:
 
     CETERIS_DATABASE_URL=postgresql+pg8000://ceteris:ceteris-dev@localhost:5432/ceteris
-    CETERIS_REDIS_URL=redis://localhost:6379/0
+    CETERIS_REDIS_URL=redis://:ceteris-dev-redis@localhost:6379/0
     CETERIS_OBJECT_STORE=s3://ceteris-it  CETERIS_S3_ENDPOINT=localhost:8333
     CETERIS_S3_ACCESS_KEY=ceteris  CETERIS_S3_SECRET_KEY=ceteris-dev-secret
+    CETERIS_AUTO_MIGRATE=false
     uv run pytest -m integration tests/test_server_integration.py
 
-`compose.test.yaml` membuka port layanan ke host. Bucket `ceteris-it` dibuat lewat klien S3 saat
-konteks dibangun (ADR 0019), sehingga uji ini juga menguji pembuatan bucket.
+`compose.test.yaml` membuka port layanan ke host. Bucket `ceteris-it` dibuat layanan
+`objectstore-init`, karena identitas S3 aplikasi tidak berhak membuat bucket (S-04); migrasi
+dijalankan layanan `migrate` (D-11).
 """
 
 from __future__ import annotations

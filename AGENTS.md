@@ -4,9 +4,10 @@ Ceteris adalah platform *data intelligence* di ekosistem data CSIS: ia membaca d
 
 ## 1. Status proyek
 
-- Tahap konsep per 10/11/2026: dokumen di `docs/` menggambarkan **rencana**, bukan kode yang sudah ada.
-- Sebelum mengandaikan sebuah modul, perintah, atau endpoint ada, periksa isi repository. Jika belum ada, katakan demikian; jangan menulis seolah-olah sudah ada.
-- Rilis yang sedang dikerjakan: **R0** (bukti mode *learned*, fitur F-S01–F-S14). Jangan membangun fitur R1+ (API, web UI, gate) kecuali diminta.
+- Per 07/12/2026: R0 (F-S01–F-S14) dan R1 (API `/v1`, worker, registry, Web UI) sudah dibangun; G7 disetujui 07/12/2026. Sprint E (debt R1) selesai. Sejak 08/12/2026 urutannya fitur dulu: pematangan R1, platform data intelligence, Control R2, lalu kesiapan produksi di sprint terakhir (`docs/execution-plan.md` Sprint F–I, [ADR 0030](docs/decisions/0030-fitur-dulu-produksi-di-sprint-akhir.md)).
+- Dokumen di `docs/` memuat rencana dan keadaan. Sebelum mengandaikan sebuah modul, perintah, atau endpoint ada, periksa isi repository. Jika belum ada, katakan demikian; jangan menulis seolah-olah sudah ada.
+- Kerjakan fitur sesuai urutan sprint di `docs/execution-plan.md`. Jangan membangun fitur R3+ (F-L10–F-L15), mode hosted, atau fitur platform tanpa ID fitur (sebelum discovery G9, ADR 0025) kecuali diminta.
+- Selama Sprint F–H jangan menambah infrastruktur deploy (Docker Compose, image, rilis, staging, job CI baru). Pengembangan berjalan lokal tanpa Docker (`docs/development.md`).
 
 ## 2. Peta dokumen
 
@@ -25,7 +26,13 @@ Setiap dokumen punya satu tanggung jawab. Baca yang relevan sebelum bekerja; jan
 | Lengan, ukuran, dan kriteria konfirmatori epoch 1 (draf sampai dibekukan pemilik repo) | `docs/analysis-plan-epoch-1.md` |
 | Klaim yang boleh tampil, buktinya, dan gerbangnya (BR-64) | `docs/claims-register.md` |
 | User story dan acceptance criteria per rilis | `docs/backlog/r1.md` (R1) |
-| Menjalankan self-host R1 (Docker Compose, TLS, akun, token) | `docs/self-host.md` |
+| Menjalankan lokal untuk pengembangan (tanpa Docker) | `docs/development.md` |
+| Menjalankan self-host R1 (Docker Compose, TLS, akun, token; diparkir sampai Sprint I) | `docs/self-host.md` |
+| Rilis, versi, deploy, dan artefak model ke produksi | `docs/release.md`; `CHANGELOG.md` |
+| Insiden dan alert operasi (gejala → diagnosis → tindakan) | `docs/runbook.md` |
+| Cadangan dan restore | `docs/backup-restore.md` |
+| Kontrol keamanan instans dan batasnya | `docs/security.md` |
+| Debt dan gap pasca-G7 beserta buktinya | `docs/production-readiness-plan.md` |
 | Batas epoch eksperimen, arsip, manifest, dan dataset holdout | ADR 0013; arsip tiap epoch di `docs/epochs/epoch-N/` |
 | Desain Web UI dan wireframe (Phase 9), alur kerja Figma manual | `docs/design/` (README); ADR 0021 |
 | Penyusunan skripsi (workspace lokal, repository git terpisah, diabaikan repo ini) | `.skripsi/README.md`; kode, uji, dan dokumen repo ini tidak boleh merujuk ke sana |
@@ -60,21 +67,23 @@ Setiap butir diberi label tingkat berlakunya ([ADR 0024](docs/decisions/0024-bat
 
 ## 5. Cara bekerja pada kode
 
-Struktur yang direncanakan (lihat `docs/architecture.md` bagian 10):
+Struktur repository (rincian di `docs/architecture.md` bagian 10):
 
 ```text
-ceteris/     corpus, corrupt, train, dqprofile, store, metamodel,
-             uncertainty, evaluate, recovery, scan, seeding, experiment
-configs/     experiment.yaml, learner.yaml, corruption.yaml
-notebooks/   NB00–NB10 (papermill)
-tests/       unit, properti, determinisme, kontrak, konsistensi jalur
+ceteris/     corpus, corrupt, train, dqprofile, store, metamodel, artifact,
+             uncertainty, evaluate, recovery, scan, seeding, experiment,
+             validation, hashing
+server/      ceteris_server: API, services, worker, registry, auth, migrasi
+web/         Web UI Next.js
+configs/     experiment.yaml, learner.yaml, corruption.yaml, e0.yaml, e1.yaml
+tests/       unit, properti, determinisme, kontrak, konsistensi jalur, server
 ```
 
 - Python 3.11, dikelola `uv`. Dependensi baru: periksa lisensinya dan sebutkan di PR (cleanlab dipakai untuk F-S05 dengan versi `>=2.8.0,<3`, berlisensi Apache-2.0; ADR 0009).
 - Setiap fitur merujuk ID di `docs/product.md` (F-S.. atau F-L..). Kode tanpa ID fitur berarti di luar scope: tanyakan dulu.
 - Setiap aturan `BR-xx` punya kolom Verifikasi. Saat mengimplementasikan aturan, tulis uji yang disebut di sana dan sebut ID aturan di nama atau docstring uji.
 - Keacakan selalu memakai seed eksplisit yang diturunkan dari (`dataset_id`, `config_id`, indeks seed) (BR-84). LightGBM dijalankan deterministik.
-- Notebook untuk hasil final hanya dijalankan lewat papermill; bersihkan output dengan nbstripout sebelum commit.
+- Hasil final riset dijalankan lewat `python -m ceteris.*` dan dicatat di run store; tidak ada notebook di repo (ADR 0029 KP-6). Notebook eksplorasi lokal dibersihkan dengan nbstripout dan tidak di-commit.
 - Angka di naskah dan laporan dibaca dari run store, bukan diketik manual.
 - Jangan mengubah `configs/learner.yaml` atau skema profil setelah G1; perubahan berarti versi baru.
 

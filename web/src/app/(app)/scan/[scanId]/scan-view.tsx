@@ -82,7 +82,7 @@ export function ScanView({ scanId }: { scanId: string }) {
     return (
       <>
         {live}
-        <ReportView scan={scan} report={report} dataset={dataset} announce={polling.watched} />
+        <ReportView scan={scan} report={report} announce={polling.watched} />
       </>
     );
   }

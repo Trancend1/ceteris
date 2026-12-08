@@ -5,7 +5,7 @@
  */
 import createClient from "openapi-fetch";
 
-import { apiBaseUrl } from "@/lib/session";
+import { apiBaseUrl } from "@/lib/env";
 
 import type { components, paths } from "./schema";
 

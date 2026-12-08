@@ -4,15 +4,26 @@ Worker membaca snapshot dari object store, mengambil artefak dari registry hanya
 menjalankan scan, lalu menulis hasil agregat ke metadata store. Data sumber tidak pernah ditulis
 (AC-7, BR-70). Antrian: Redis Queue di Docker Compose; antrian sinkron dalam proses untuk
 pengembangan dan uji (ADR 0018).
+
+Keandalan (B-05, B-06): job dicoba ulang dua kali bila proses kerja mati atau galat infrastruktur
+sementara terjadi saat mengambil artefak dan snapshot; `run_scan` idempoten (scan yang sudah
+`done`, `failed`, atau dihapus dilewati); scan macet ditutup oleh `services.reap_stuck_scans`.
+Setiap perubahan status bersyarat pada status sebelumnya (`transition`), sehingga worker dan
+reaper tidak saling menimpa. `python -m ceteris_server.worker` membangun konteks sekali di proses
+induk sebelum `rq` melakukan fork per job; anak fork membuang pool koneksi warisan induk.
 """
 
 from __future__ import annotations
 
 import logging
+import os
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
-from typing import Any, Protocol
+from typing import Any, Protocol, cast
+
+from sqlalchemy import ColumnElement, CursorResult, update
+from sqlalchemy.orm import Session
 
 from ceteris.artifact import ArtifactError
 from ceteris.dqprofile import InputContractError
@@ -30,7 +41,7 @@ from ceteris_server.db import (
 from ceteris_server.logs import configure_logging
 from ceteris_server.objects import ObjectStore, ObjectStoreError, object_store
 from ceteris_server.registry import Registry, RegistryError
-from ceteris_server.settings import Settings
+from ceteris_server.settings import Settings, check_production
 
 log = logging.getLogger("ceteris_server.worker")
 
@@ -48,6 +59,7 @@ class ServerContext:
     store: ObjectStore
     registry: Registry
     queue: JobQueue = field(init=False)
+    pid: int = field(default_factory=os.getpid)
 
 
 _CONTEXT: ServerContext | None = None
@@ -58,9 +70,11 @@ def build_context(settings: Settings | None = None, queue: JobQueue | None = Non
     global _CONTEXT
     configure_logging()
     cfg = settings or Settings()
+    check_production(cfg)
     store = object_store(cfg)
     db = Database(cfg.database_url)
-    db.migrate()
+    if cfg.auto_migrate:
+        db.migrate()
     context = ServerContext(cfg, db, store, Registry(store, cfg.artifact_cache))
     context.queue = queue or (RQQueue(cfg.redis_url) if cfg.redis_url else SyncQueue())
     _CONTEXT = context
@@ -68,7 +82,12 @@ def build_context(settings: Settings | None = None, queue: JobQueue | None = Non
 
 
 def get_context() -> ServerContext:
-    return _CONTEXT if _CONTEXT is not None else build_context()
+    if _CONTEXT is None:
+        return build_context()
+    if _CONTEXT.pid != os.getpid():  # anak fork rq: koneksi induk tidak boleh dipakai bersama
+        _CONTEXT.db.engine.dispose(close=False)
+        _CONTEXT.pid = os.getpid()
+    return _CONTEXT
 
 
 class SyncQueue:
@@ -91,21 +110,61 @@ class RecordingQueue:
 class RQQueue:
     """Redis Queue: job `run_scan` dijalankan proses `rq worker scans`."""
 
+    JOB_TIMEOUT = 3600
+    FAILURE_TTL = 7 * 24 * 3600
+    RESULT_TTL = 24 * 3600
+
     def __init__(self, redis_url: str, name: str = "scans", connection: Any = None) -> None:
         from redis import Redis
         from rq import Queue
 
-        self.queue = Queue(name, connection=connection or Redis.from_url(redis_url))
+        self.connection = connection or Redis.from_url(redis_url)
+        self.queue = Queue(name, connection=self.connection)
 
     def enqueue(self, scan_id: str, trace_id: str) -> None:
+        from rq import Retry
+
         self.queue.enqueue(
             "ceteris_server.worker.run_scan",
             scan_id,
             trace_id,
             job_id=scan_id,
-            job_timeout=3600,
+            job_timeout=self.JOB_TIMEOUT,
+            result_ttl=self.RESULT_TTL,
+            failure_ttl=self.FAILURE_TTL,
+            retry=Retry(max=2, interval=[30, 120]),
             meta={"trace_id": trace_id},
         )
+
+    def ping(self) -> None:
+        self.connection.ping()
+
+
+ACTIVE = ("queued", "running")
+
+
+class TransientError(Exception):
+    """Galat infrastruktur sementara saat mengambil input scan; job dicoba ulang oleh RQ."""
+
+
+def transition(
+    session: Session,
+    scan_id: str,
+    allowed: tuple[str, ...],
+    *where: ColumnElement[bool],
+    **values: Any,
+) -> bool:
+    """Ubah baris scan hanya bila statusnya masih di `allowed` dan belum dihapus.
+
+    Satu `UPDATE … WHERE` atomik: pihak yang kalah balapan (worker atau reaper) mendapat
+    `False` dan tidak menimpa hasil pihak lain.
+    """
+    statement = (
+        update(Scan)
+        .where(Scan.id == scan_id, Scan.status.in_(allowed), Scan.deleted_at.is_(None), *where)
+        .values(**values)
+    )
+    return cast("CursorResult[Any]", session.execute(statement)).rowcount == 1
 
 
 def run_scan(scan_id: str, trace_id: str = "") -> str:
@@ -117,8 +176,16 @@ def run_scan(scan_id: str, trace_id: str = "") -> str:
         if scan is None:
             log.error("scan tidak ada", extra=extra)
             return "missing"
-        scan.status, scan.started_at = "running", now()
+        if scan.deleted_at is not None:
+            log.info("scan dihapus, dilewati", extra=extra)
+            return "deleted"
+        if scan.status in ("done", "failed"):  # idempoten: job ulang tidak menghitung ulang
+            log.info("scan sudah selesai, dilewati", extra={**extra, "status": scan.status})
+            return str(scan.status)
         snapshot_key, target = scan.snapshot_key, _target(session, scan)
+        if not transition(session, scan_id, ACTIVE, status="running", started_at=now()):
+            log.info("scan berubah status, dilewati", extra=extra)
+            return "skipped"
     log.info("scan mulai", extra=extra)
     try:
         report, profile = _scan(context, snapshot_key, target, scan_id)
@@ -128,12 +195,61 @@ def run_scan(scan_id: str, trace_id: str = "") -> str:
         return _fail(context, scan_id, "artifact", str(err), [], extra)
     except ObjectStoreError as err:
         return _fail(context, scan_id, "snapshot", str(err), [], extra)
+    except UNREADABLE as err:  # W5-K4: berkas bukan CSV/Parquet yang sah
+        # Teks galat pembaca bisa memuat nilai sel; hanya nama kelasnya yang disimpan (AC-6).
+        return _fail(context, scan_id, "unreadable", type(err).__name__, [], extra)
+    except TransientError as err:
+        if _retries_left() > 0:
+            log.warning("job dicoba ulang", extra={**extra, "code": "transient"})
+            raise
+        log.exception("scan gagal", extra=extra)
+        return _fail(context, scan_id, "internal", str(err), [], extra)
     except Exception as err:  # galat tak terduga tetap tercatat, bukan hilang diam-diam
         log.exception("scan gagal", extra=extra)
         return _fail(context, scan_id, "internal", type(err).__name__, [], extra)
-    _store_report(context, scan_id, report, profile)
+    if not _store_report(context, scan_id, report, profile):
+        log.warning("scan ditutup atau dihapus selama berjalan; hasil dibuang", extra=extra)
+        return "discarded"
     log.info("scan selesai", extra={**extra, "status": report.status.value})
     return "done"
+
+
+def _retries_left() -> int:
+    """Sisa percobaan job RQ yang sedang berjalan; 0 di luar RQ (antrian sinkron)."""
+    from rq import get_current_job
+
+    job = get_current_job()
+    return int(job.retries_left or 0) if job is not None else 0
+
+
+def _transient_errors() -> tuple[type[BaseException], ...]:
+    """Galat jaringan dan berkas saat mengambil artefak atau snapshot (bukan isi berkas)."""
+    errors: list[type[BaseException]] = [OSError]
+    try:
+        from urllib3.exceptions import HTTPError
+    except ImportError:  # pragma: no cover - urllib3 ikut extra server lewat minio
+        return tuple(errors)
+    errors.append(HTTPError)
+    return tuple(errors)
+
+
+TRANSIENT = _transient_errors()
+
+
+def _unreadable_errors() -> tuple[type[BaseException], ...]:
+    """Galat pembacaan berkas dari pandas dan pyarrow (kode `unreadable`, W5-K4)."""
+    import pandas as pd
+    import pyarrow as pa
+
+    return (
+        pd.errors.ParserError,
+        pd.errors.EmptyDataError,
+        UnicodeDecodeError,
+        pa.ArrowInvalid,
+    )
+
+
+UNREADABLE = _unreadable_errors()
 
 
 def _target(session: Any, scan: Scan) -> str:
@@ -146,11 +262,14 @@ def _target(session: Any, scan: Scan) -> str:
 def _scan(
     context: ServerContext, snapshot_key: str, target: str, scan_id: str
 ) -> tuple[ScanReport, ScanProfile]:
-    artifact_dir = context.registry.fetch(context.settings.artifact_version or None)
     suffix = PurePosixPath(snapshot_key).suffix
     with tempfile.TemporaryDirectory(prefix="ceteris-scan-") as tmp:
         local = Path(tmp) / f"snapshot{suffix}"
-        context.store.download(snapshot_key, local)
+        try:
+            artifact_dir = context.registry.fetch(context.settings.artifact_version or None)
+            context.store.download(snapshot_key, local)
+        except TRANSIENT as err:
+            raise TransientError(type(err).__name__) from err
         return scan_file_with_profile(local, target, artifact_dir, scan_id)
 
 
@@ -162,18 +281,22 @@ def _fail(
     details: list[str],
     extra: dict[str, str],
 ) -> str:
+    error = {"code": code, "message": message, "details": details}
     with context.db.session() as session:
-        scan = session.get(Scan, scan_id)
-        if scan is not None:
-            scan.status, scan.finished_at = "failed", now()
-            scan.error = {"code": code, "message": message, "details": details}
+        written = transition(
+            session, scan_id, ACTIVE, status="failed", finished_at=now(), error=error
+        )
+    if not written:
+        log.warning("scan ditutup atau dihapus selama berjalan; galat dibuang", extra=extra)
+        return "discarded"
     log.warning("scan ditolak atau gagal", extra={**extra, "code": code})
     return "failed"
 
 
 def _store_report(
     context: ServerContext, scan_id: str, report: ScanReport, profile: ScanProfile
-) -> None:
+) -> bool:
+    """Simpan hasil bila scan masih `running`; `False` bila reaper atau penghapusan mendahului."""
     payload = report.model_dump(mode="json")
     model = report.model
     with context.db.session() as session:
@@ -186,11 +309,17 @@ def _store_report(
                 )
             )
             session.flush()
-        scan = session.get(Scan, scan_id)
-        if scan is None:
-            return
-        scan.status, scan.finished_at = "done", now()
-        scan.model_version, scan.report = model.version, payload
+        if not transition(
+            session,
+            scan_id,
+            ("running",),
+            status="done",
+            finished_at=now(),
+            model_version=model.version,
+            report=payload,
+            error=None,
+        ):
+            return False
         session.add(
             ScanProfileRow(
                 scan_id=scan_id,
@@ -228,3 +357,20 @@ def _store_report(
                 model_version=model.version,
             )
         )
+    return True
+
+
+def main() -> int:
+    """`rq worker` dengan konteks dimuat sekali di proses induk (B-06)."""
+    from rq import Worker
+
+    context = build_context()
+    if not isinstance(context.queue, RQQueue):
+        raise SystemExit("CETERIS_REDIS_URL kosong: worker butuh Redis")
+    worker = Worker([context.queue.queue], connection=context.queue.connection)
+    worker.work(with_scheduler=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

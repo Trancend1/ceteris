@@ -65,23 +65,28 @@ export const CONTRACT_REJECTIONS: Record<string, CatalogEntry> = {
 export const CONTRACT_REJECTION_FOOTER =
   "Pemeriksaan bisa berhenti pada pelanggaran pertama; setelah diperbaiki, alasan lain dapat muncul.";
 
+export const UNREADABLE_FILE_TITLE = "Berkas tidak dapat dibaca sebagai CSV atau Parquet";
+export const UNREADABLE_FILE_HINT = "Pastikan pemisah kolom adalah koma dan encoding UTF-8.";
+
 /** `ScanOut.error.code` when `failed` (`server/ceteris_server/worker.py`). */
 export const SCAN_ERROR_TITLES: Record<string, string> = {
   input_contract: "Data ditolak kontrak input",
   artifact: "Model atau profil tidak cocok dengan versi yang terpasang",
   snapshot: "Berkas unggahan tidak dapat dibaca dari penyimpanan",
+  unreadable: UNREADABLE_FILE_TITLE,
   internal: "Scan gagal karena galat internal",
 };
 
-/** `internal` failures whose message is a file-reading error class (W5-K4). */
+/**
+ * Scans failed before U-4 report an unreadable file as `internal` with the error class as the
+ * message (W5-K4); newer scans use `unreadable`. Both get the same title and hint.
+ */
 export const UNREADABLE_FILE_ERRORS = new Set([
   "ParserError",
   "UnicodeDecodeError",
   "EmptyDataError",
   "ArrowInvalid",
 ]);
-export const UNREADABLE_FILE_TITLE = "Berkas tidak dapat dibaca sebagai CSV atau Parquet";
-export const UNREADABLE_FILE_HINT = "Pastikan pemisah kolom adalah koma dan encoding UTF-8.";
 
 /** API errors (`server/ceteris_server/api.py`). */
 export const API_ERRORS = {
@@ -92,6 +97,50 @@ export const API_ERRORS = {
   uploadTooLarge: "Berkas lebih dari 500 MB. Gunakan SDK atau CLI untuk data besar.",
   network: "Tidak dapat menghubungi server Ceteris.",
   unavailableHint: "Periksa apakah instans self-host Ceteris berjalan, lalu coba lagi.",
+} as const;
+
+/**
+ * Titles for API error codes that need more than the API's own message (`server/ceteris_server`):
+ * 503 `unavailable` when the scan queue is down (`POST /v1/scans`), 429 `rate_limited` on login.
+ */
+export const API_ERROR_TITLES: Record<string, string> = {
+  unavailable: "Antrean scan sedang tidak tersedia. Berkas belum diproses; coba lagi beberapa saat lagi.",
+  rate_limited: "Terlalu banyak percobaan masuk yang gagal.",
+};
+
+/** Seconds from a `"retry_after=<s>"` detail of a 429 `rate_limited` response, or null. */
+export function retryAfterSeconds(details: unknown[] | undefined): number | null {
+  for (const detail of details ?? []) {
+    const match = /^retry_after=(\d+)$/.exec(String(detail));
+    if (match) return Number(match[1]);
+  }
+  return null;
+}
+
+/** Hint under the 429 login alert; the wait is rounded up to whole minutes. */
+export function loginRetryHint(seconds: number | null): string {
+  if (seconds === null) return "Tunggu beberapa saat, lalu coba lagi.";
+  return `Coba lagi dalam ${Math.max(1, Math.ceil(seconds / 60))} menit.`;
+}
+
+/**
+ * Retention notice on screen 01 (D-13, KP-8); `days` comes from `CETERIS_RETENTION_DAYS`, where 0
+ * means automatic deletion is off.
+ */
+export function retentionNotice(days: number): string {
+  if (days === 0) {
+    return "Berkas yang diunggah disimpan untuk audit dan tidak dihapus otomatis. Laporan dan ringkasan agregat tetap tersimpan.";
+  }
+  return `Berkas yang diunggah disimpan ${days} hari untuk audit, lalu dihapus otomatis. Laporan dan ringkasan agregat tetap tersimpan.`;
+}
+
+/** Global page states (W-01): `not-found.tsx`, `error.tsx`, `global-error.tsx`. */
+export const PAGE_STATES = {
+  notFoundTitle: "Halaman tidak ditemukan",
+  notFoundText: "Alamat ini tidak ada di Ceteris. Periksa tautan, atau mulai dari halaman scan baru.",
+  errorTitle: "Halaman ini gagal ditampilkan",
+  errorText: "Coba lagi. Bila galat berulang, hubungi operator instans dan sebutkan kode galat di bawah.",
+  errorCode: "Kode galat:",
 } as const;
 
 export type ExecStatus = "queued" | "running" | "done" | "failed";
@@ -160,12 +209,12 @@ export function translate(raw: string, table: Record<string, CatalogEntry>): Tra
   return { raw, code, text: entry.text, rule: entry.rule ?? tagged?.[1] ?? null, detail };
 }
 
-/** Title for a failed scan (`ScanOut.error`), including the unreadable-file case (W5-K4). */
+/** Title for a failed scan (`ScanOut.error`), including the unreadable-file case (U-4, W5-K4). */
 export function scanErrorTitle(error: { code: string; message: string }): {
   title: string;
   hint: string | null;
 } {
-  if (error.code === "internal" && UNREADABLE_FILE_ERRORS.has(error.message)) {
+  if (error.code === "unreadable" || (error.code === "internal" && UNREADABLE_FILE_ERRORS.has(error.message))) {
     return { title: UNREADABLE_FILE_TITLE, hint: UNREADABLE_FILE_HINT };
   }
   return { title: SCAN_ERROR_TITLES[error.code] ?? error.code, hint: null };

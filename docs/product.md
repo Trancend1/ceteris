@@ -4,7 +4,7 @@ Dokumen ini menjawab **apa** yang dibangun, **untuk siapa**, dan **dalam urutan 
 
 Penanda status yang dipakai di semua dokumen: **[F]** fakta terverifikasi · **[K]** keputusan desain · **[T]** terbuka, belum diputuskan. Pernyataan tanpa penanda berstatus **[K]**. Tanggal ditulis DD/MM/YYYY.
 
-**Status per 10/11/2026.** **[F]** Ceteris berada di tahap konsep: belum ada kode, artefak model, atau pengguna. Seluruh isi dokumen ini adalah rencana yang dikonsolidasikan dari draft proyek (Fondasi, Skripsi, Short-MVP, Long-MVP). Angka target adalah usulan awal, bukan hasil pengukuran.
+**Status per 07/12/2026.** **[F]** R0 dan R1 sudah dibangun: paket Python, CLI, API `/v1`, worker, registry, dan Web UI. G7 disetujui 07/12/2026. Sejak 08/12/2026 fitur dan kematangan platform dikerjakan lebih dulu, dan kesiapan produksi di sprint terakhir (`execution-plan.md`, ADR 0030). Angka mode learned tetap berlabel eksperimental sampai G3 (BR-35). Angka target di dokumen ini adalah usulan awal, bukan hasil pengukuran.
 
 ## 1. Visi
 
@@ -158,15 +158,21 @@ Hasil negatif diterima. Jika hipotesis akurasi (H1) gagal, klaim "ΔAUC diperkir
 
 Jika hipotesis coverage (H3) gagal, interval dan status tetap tampil dengan label eksperimental, dan gate tidak memberi **block** (BR-51). Perbaikan interval diuji di epoch 1 dengan protokol tertulis lebih dulu, dan klaim interval dibuka paling cepat setelah validasi pada dataset holdout. Ini berlaku sejak G3 karena H3 gagal di E1 ([ADR 0012](decisions/0012-phase-4-dan-gate-g3.md), [ADR 0013](decisions/0013-epoch-eksperimen-dan-pelestarian.md)).
 
-### 5.3 Gerbang R1 hingga Web UI
+### 5.3 Gerbang R1 hingga produksi
 
-**[K]** Disetujui pemilik repo pada 10/11/2026. Urutan phase dan kriteria selesainya ada di [execution-plan.md](execution-plan.md); rencana itu berhenti di G7.
+**[K]** G5–G7 disetujui pemilik repo pada 10/11/2026; G7 tercapai 07/12/2026 **[F]**. Urutan G8–G13 diputuskan 08/12/2026 ([ADR 0030](decisions/0030-fitur-dulu-produksi-di-sprint-akhir.md)): fitur lebih dulu, kesiapan produksi di akhir. Kriteria rinci tiap gerbang **[T]** sampai disetujui pemilik repo. Urutan phase dan kriteria selesai ada di [execution-plan.md](execution-plan.md).
 
 | Gerbang | Yang dibekukan atau dibuka | Akibat bagi produk |
 | --- | --- | --- |
 | **G5** | Platform R1 siap: OpenAPI `/v1` dibekukan, API lolos uji kontrak, self-host berjalan dari repositori bersih | UI boleh mengonsumsi API |
 | **G6** | Dokumen desain UI disetujui tertulis oleh pemilik repo | Kode UI dan implementasi visual boleh dimulai; sebelumnya dilarang |
-| **G7** | Web UI R1 (F-L02) selesai dan tervalidasi | Gerbang terakhir rencana eksekusi; R2 dan seterusnya di luar rencana |
+| **G7** | Web UI R1 (F-L02) selesai dan tervalidasi | Stabilisasi dan pematangan R1 boleh dimulai |
+| **G8** | R1 lengkap: semua user story R1 terpenuhi lewat web atau API, uji pembaca layar selesai | Lapisan platform boleh dibangun di atas R1 |
+| **G9** | Discovery ekosistem disetujui: persona, ukuran keberhasilan, ID fitur platform `F-L16`+, aturan, dan desain layar | Fitur platform di luar modul dampak boleh diimplementasikan |
+| **G10** | Platform data intelligence: fitur yang lolos G9 berjalan end-to-end (data Terusan dibaca, dinilai, ditampilkan) | Control modul dampak dimulai |
+| **G11** | Control R2: F-L06–F-L09 berjalan dan lulus uji BR | Kesiapan produksi boleh dimulai |
+| **G12** | *Production readiness review* ditandatangani pemilik repo | Go-live produksi boleh dilakukan |
+| **G13** | Platform produksi: kriteria keluar R1 dan R2 terpenuhi, ukuran keberhasilan ekosistem dilaporkan | R3 dan seterusnya direncanakan sebagai revisi `execution-plan.md` |
 
 ## 6. Success metrics
 

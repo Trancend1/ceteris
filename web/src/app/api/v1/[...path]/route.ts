@@ -1,14 +1,25 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { unreachableResponse } from "@/lib/bff";
+import { apiBaseUrl } from "@/lib/env";
+import { errorName, logEvent, requestIdFrom } from "@/lib/log";
 import { crossSiteRejection } from "@/lib/same-origin";
-import { apiBaseUrl, SESSION_COOKIE } from "@/lib/session";
+import { SESSION_COOKIE } from "@/lib/session";
 
 /**
  * BFF proxy (ADR 0028 K3): the browser calls `/api/v1/...` with its cookie; the Next.js server
  * forwards to `<CETERIS_API_URL>/v1/...` with `Authorization: Bearer <token>`. The proxy does
  * not read or change bodies, so it computes nothing (AGENTS.md rule 12).
+ *
+ * Every request carries an `x-request-id` to the API (the browser's, or a new one) and is logged
+ * as one JSON line with method, route, status and duration; never the token, cookie or body (W-03).
  */
-const FORWARDED_REQUEST_HEADERS = ["accept", "content-type", "x-request-id"];
+/**
+ * `x-forwarded-for` is set by the TLS proxy (Caddy) and passed on unchanged, so the API's per-IP
+ * login limit (S-01) sees the browser's address rather than the web container's. The API trusts it
+ * only from the edge network.
+ */
+const FORWARDED_REQUEST_HEADERS = ["accept", "content-type", "x-forwarded-for"];
 const FORWARDED_RESPONSE_HEADERS = ["content-type", "x-request-id", "allow"];
 
 async function proxy(request: NextRequest, context: RouteContext<"/api/v1/[...path]">) {
@@ -16,11 +27,14 @@ async function proxy(request: NextRequest, context: RouteContext<"/api/v1/[...pa
     const rejected = crossSiteRejection(request);
     if (rejected) return rejected;
   }
+  const started = Date.now();
+  const requestId = requestIdFrom(request.headers);
   const { path } = await context.params;
-  const target = new URL(`${apiBaseUrl()}/v1/${path.map(encodeURIComponent).join("/")}`);
+  const route = `/v1/${path.map(encodeURIComponent).join("/")}`;
+  const target = new URL(`${apiBaseUrl()}${route}`);
   target.search = request.nextUrl.search;
 
-  const headers = new Headers();
+  const headers = new Headers({ "x-request-id": requestId });
   for (const name of FORWARDED_REQUEST_HEADERS) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
@@ -40,14 +54,25 @@ async function proxy(request: NextRequest, context: RouteContext<"/api/v1/[...pa
       cache: "no-store",
       redirect: "manual",
     } as RequestInit);
-  } catch {
-    return NextResponse.json(
-      { error: { code: "unavailable", message: "layanan tidak tersedia", details: [] } },
-      { status: 503 },
-    );
+  } catch (error) {
+    logEvent("error", "bff.upstream_unreachable", {
+      request_id: requestId,
+      method: request.method,
+      route,
+      error: errorName(error),
+      duration_ms: Date.now() - started,
+    });
+    return unreachableResponse(requestId);
   }
 
-  const responseHeaders = new Headers();
+  logEvent(upstream.status >= 500 ? "error" : "info", "bff.request", {
+    request_id: requestId,
+    method: request.method,
+    route,
+    status: upstream.status,
+    duration_ms: Date.now() - started,
+  });
+  const responseHeaders = new Headers({ "x-request-id": requestId });
   for (const name of FORWARDED_RESPONSE_HEADERS) {
     const value = upstream.headers.get(name);
     if (value) responseHeaders.set(name, value);

@@ -1,0 +1,35 @@
+# Changelog
+
+Semua perubahan yang terlihat oleh operator atau pengguna dicatat di sini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), dan versi mengikuti [docs/release.md](docs/release.md).
+
+## [Belum dirilis]
+
+### Diubah
+
+- Urutan kerja: fitur dulu, kesiapan produksi di sprint terakhir ([ADR 0030](docs/decisions/0030-fitur-dulu-produksi-di-sprint-akhir.md)). Pengembangan berjalan lokal tanpa Docker ([docs/development.md](docs/development.md)).
+- CI hanya menjalankan `test`, `security`, dan `web`. Job pemindaian image dan uji integrasi Compose, workflow rilis dan deploy, serta Dependabot dikeluarkan sampai Sprint I. Docker Compose dan image tetap di repo, tetapi tidak dirawat selama fase fitur.
+
+## [0.9.0] - 07/12/2026
+
+Rilis kandidat produksi pertama (Sprint E, [ADR 0029](docs/decisions/0029-paket-keputusan-pra-produksi.md)). Angka mode learned tetap eksperimental sampai G3 (BR-35).
+
+### Ditambahkan
+
+- `DELETE /v1/scans/{id}` (*soft delete*), `ScanOut.dataset_name`, kode galat scan `unreadable`, dan `GET /v1/health/ready`. Parameter `limit`/`offset` pada daftar.
+- Batas login gagal per email dan per IP (429 `rate_limited`). CLI akun: `list-users`, `disable-user`, `enable-user`, `reset-password`. Umur token API opsional.
+- `/metrics` Prometheus internal, log akses JSON, dan KPI produk (`python -m ceteris_server.kpi`).
+- Layanan `migrate`, `maintenance` (retensi snapshot 30 hari, scan macet, token kedaluwarsa), `web`, dan `backup` (restic) di Docker Compose.
+- Workflow rilis (GHCR, SBOM) dan deploy, Dependabot, dan CODEOWNERS.
+
+### Diubah
+
+- Unggahan disalin ke berkas sementara per potongan, bukan ditampung di memori. Galat tak terduga kini beramplop `{"error": …}`.
+- Job scan dicoba ulang bila proses kerja mati atau galat jaringan terjadi saat mengambil artefak dan snapshot. Job ulang tidak menghitung ulang scan yang sudah selesai. Perubahan status scan bersyarat, sehingga worker dan penutup scan macet tidak saling menimpa.
+- Galat `unreadable` hanya memuat nama kelas galat pembaca, tanpa teks yang bisa berisi nilai sel (AC-6).
+- Web dibangun sebagai *standalone* dengan CSP, dan uji e2e berjalan terhadap build produksi.
+- `statsmodels` tidak lagi ikut image produksi; `polars` dihapus.
+
+### Perlu tindakan
+
+- Jalankan migrasi `0004` lewat layanan `migrate` sebelum `api` dan `worker`.
+- Isi `.env` dari `.env.example`. Dengan `CETERIS_ENV=production`, rahasia pengembangan ditolak.

@@ -19,6 +19,15 @@ function reset() {
     // Test hooks: fail the next N `POST /v1/scans` or `GET /v1/scans/{id}` with 500.
     failScanUploads: 0,
     failScanReads: 0,
+    // Next N `POST /v1/scans` answer 503 `unavailable` (scan queue down).
+    queueDown: 0,
+    // Next N `POST /v1/auth/login` answer 429 `rate_limited` (S-01).
+    loginRateLimited: 0,
+    // Reads of `GET /v1/datasets/{id}` (the export must not need one, U-3).
+    datasetReads: 0,
+    // Last `x-request-id` and `x-forwarded-for` the BFF sent (W-03, S-01).
+    lastRequestId: null,
+    lastForwardedFor: null,
     reportNotReady: 0,
     expireSession: false,
     modelVersion: "learned-2026.11",
@@ -93,6 +102,12 @@ function finalScan(scan) {
       ]).error,
     };
   }
+  if (name.includes("takterbaca")) {
+    // U-4: the worker's own code; message is the error class only. `details` stays empty because the
+    // reader's text can contain raw cell values (AC-6).
+    return { status: "failed", error: err("unreadable", "ParserError").error };
+  }
+  // Scans failed before U-4 carry the error class under `internal` (W5-K4).
   if (name.includes("rusak")) return { status: "failed", error: err("internal", "ParserError").error };
   if (name.includes("lambat")) return { status: "running", error: null };
   return { status: "done", error: null };
@@ -102,6 +117,7 @@ function scanOut(scan) {
   return {
     id: scan.id,
     dataset_id: scan.dataset_id,
+    dataset_name: state.datasets.get(scan.dataset_id)?.name ?? "",
     status: scan.status,
     model_version: scan.status === "done" ? scan.model_version : null,
     report_schema_version: "1.0",
@@ -128,11 +144,27 @@ function handle(req, res, raw) {
 
   // Test controls (not part of /v1).
   if (path === "/__reset") return reset(), send(res, 204);
+  if (path.startsWith("/v1/")) {
+    state.lastRequestId = req.headers["x-request-id"] ?? null;
+    state.lastForwardedFor = req.headers["x-forwarded-for"] ?? null;
+  }
   if (path === "/__control" && req.method === "POST") return Object.assign(state, json()), send(res, 204);
-  if (path === "/__state") return send(res, 200, { datasets: state.datasets.size, scans: state.scans.size });
+  if (path === "/__state") {
+    return send(res, 200, {
+      datasets: state.datasets.size,
+      scans: state.scans.size,
+      datasetReads: state.datasetReads,
+      lastRequestId: state.lastRequestId,
+      lastForwardedFor: state.lastForwardedFor,
+    });
+  }
 
   if (path === "/v1/health") return send(res, 200, { status: "ok", report_schema_version: "1.0" });
   if (req.method === "POST" && path === "/v1/auth/login") {
+    if (state.loginRateLimited > 0) {
+      state.loginRateLimited -= 1;
+      return send(res, 429, err("rate_limited", "terlalu banyak percobaan login gagal; coba lagi nanti", ["retry_after=120"]));
+    }
     if (json().password !== PASSWORD) return send(res, 401, err("unauthorized", "kredensial salah"));
     state.revoked.delete(TOKEN);
     state.expireSession = false;
@@ -174,6 +206,7 @@ function handle(req, res, raw) {
   }
   let m = /^\/v1\/datasets\/([^/]+)$/.exec(path);
   if (req.method === "GET" && m) {
+    state.datasetReads += 1;
     const dataset = state.datasets.get(decodeURIComponent(m[1]));
     return dataset ? send(res, 200, summary(dataset)) : send(res, 404, err("not_found", "dataset tidak ada"));
   }
@@ -200,6 +233,10 @@ function handle(req, res, raw) {
     if (state.failScanUploads > 0) {
       state.failScanUploads -= 1;
       return send(res, 500, err("internal", "galat tiruan"));
+    }
+    if (state.queueDown > 0) {
+      state.queueDown -= 1;
+      return send(res, 503, err("unavailable", "antrian scan tidak tersedia; coba lagi"));
     }
     const datasetId = /name="dataset_id"\r\n\r\n([^\r\n]+)/.exec(text)?.[1];
     const filename = /filename="([^"]*)"/.exec(text)?.[1] ?? "";

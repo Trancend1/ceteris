@@ -5,13 +5,13 @@
  */
 import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { serverSession, sessionExpired } from "@/lib/server-session";
+import { expireOn401, serverSession } from "@/lib/server-session";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const { api, path } = await serverSession();
   // An unreachable API leaves the email empty; each screen shows its own network alert.
   const me = await api.GET("/v1/me").catch(() => null);
-  if (me?.response.status === 401) sessionExpired(path);
+  expireOn401(path, me);
   const email = me?.data?.email ?? null;
 
   return (

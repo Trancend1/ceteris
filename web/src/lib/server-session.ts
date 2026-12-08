@@ -20,3 +20,11 @@ export async function serverSession() {
 export function sessionExpired(path: string): never {
   redirect(loginUrl(path));
 }
+
+/**
+ * End the session when any of the API results is a 401 (W-08). `null` stands for a call that got
+ * no HTTP response; the caller shows its own network state for it.
+ */
+export function expireOn401(path: string, ...results: ({ response: Response } | null | undefined)[]): void {
+  if (results.some((result) => result?.response.status === 401)) sessionExpired(path);
+}

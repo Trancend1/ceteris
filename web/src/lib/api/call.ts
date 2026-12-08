@@ -3,9 +3,9 @@
 /**
  * Browser-side result handling for `/v1` calls through the BFF (ui-design.md 3.2):
  * 401 ends the session and goes to `/masuk?lanjut=<current route>`; no HTTP response (or the BFF's
- * 503 `unavailable`) is a network failure; anything else is returned as the API error body.
+ * 503 `upstream_unreachable`) is a network failure; anything else is returned as the API error body.
  */
-import { loginUrl } from "@/lib/session";
+import { loginUrl, UPSTREAM_UNREACHABLE } from "@/lib/session";
 
 import type { Schemas } from "./client";
 
@@ -39,8 +39,21 @@ export function toResult<T>(status: number, body: unknown): ApiResult<T> {
     endSession();
     return { ok: false, failure: { kind: "http", status, error } };
   }
-  if (status === 503 && error.code === "unavailable") return { ok: false, failure: { kind: "network" } };
+  if (status === 503 && error.code === UPSTREAM_UNREACHABLE) return { ok: false, failure: { kind: "network" } };
   return { ok: false, failure: { kind: "http", status, error } };
+}
+
+/**
+ * Per-field messages of a 422 `validation` body (ui-design.md 3.2): the last `loc` element names
+ * the field. Only fields in `known` are kept.
+ */
+export function fieldErrors<F extends string>(details: unknown[] | undefined, known: readonly F[]): Partial<Record<F, string>> {
+  const errors: Partial<Record<F, string>> = {};
+  for (const detail of (details ?? []) as { loc?: unknown[]; msg?: unknown }[]) {
+    const field = detail?.loc?.at(-1);
+    if (known.includes(field as F) && typeof detail.msg === "string") errors[field as F] = detail.msg;
+  }
+  return errors;
 }
 
 /** Wrap an `openapi-fetch` call. */

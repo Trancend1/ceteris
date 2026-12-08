@@ -13,15 +13,16 @@ import {
   useTable,
   createColumnHelper,
 } from "@tanstack/react-table";
-import { ChevronLeft, ChevronRight, FlaskConical, List, ScanSearch } from "lucide-react";
+import { ChevronLeft, ChevronRight, List, ScanSearch } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { ExperimentalBand } from "@/components/experimental-band";
 import { SiteHeader } from "@/components/site-header";
 import { ExecStatusBadge, StatusValueBadge } from "@/components/status-badges";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   Table,
@@ -32,7 +33,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { Schemas } from "@/lib/api/client";
-import { FIXED_TEXT } from "@/lib/catalog";
 import { formatDateTime } from "@/lib/format";
 
 type Dataset = Schemas["DatasetSummary"];
@@ -80,13 +80,7 @@ function ScanLink({ row }: { row: ScanSummary }) {
 }
 
 function Band() {
-  return (
-    <Alert data-testid="pita-eksperimental">
-      <FlaskConical aria-hidden />
-      <AlertTitle>{FIXED_TEXT.experimental}</AlertTitle>
-      <AlertDescription>Status scan berlabel eksperimental (KL-04, K-7).</AlertDescription>
-    </Alert>
-  );
+  return <ExperimentalBand>Status scan berlabel eksperimental (KL-04, K-7).</ExperimentalBand>;
 }
 
 export function NoDatasets() {
@@ -152,9 +146,7 @@ export function ScanList({
       <div className="flex flex-1 flex-col gap-6 p-4 lg:p-6">
         <Band />
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <label htmlFor="pemilih-dataset" className="text-sm font-medium">
-            Dataset
-          </label>
+          <Label htmlFor="pemilih-dataset">Dataset</Label>
           <Select
             value={dataset.id}
             onValueChange={(id) => router.push(`/dataset/${encodeURIComponent(id)}`)}

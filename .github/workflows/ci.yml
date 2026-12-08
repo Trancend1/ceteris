@@ -1,5 +1,8 @@
-# CI Ceteris (NFR-6, ADR 0020): lint, tipe, uji, SAST, audit dependensi, lisensi, dan pemindaian
-# image di setiap PR dan push ke main.
+# CI Ceteris (NFR-6, NFR-11, ADR 0030): lint, tipe, uji dengan gerbang cakupan, SAST, audit
+# dependensi, lisensi, dan web (tipe kontrak, build, e2e terhadap build produksi) di setiap PR dan
+# push ke main. Semua action dikunci ke SHA commit (S-06).
+# Selama fase fitur, pemindaian image, uji integrasi Compose, dan smoke stack penuh tidak
+# dijalankan (ADR 0030); ketiganya kembali di sprint kesiapan produksi (execution-plan.md Sprint I).
 name: ci
 
 on:
@@ -18,21 +21,22 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
         with:
           python-version: "3.11"
       - run: uv sync --frozen --all-extras
       - run: uv run ruff check ceteris server tests
       - run: uv run ruff format --check ceteris server tests
       - run: uv run mypy
-      - run: uv run pytest -q
+      - name: Uji dengan gerbang cakupan (Q-01, NFR-11; ambang di pyproject.toml)
+        run: uv run pytest -q --cov --cov-report=term-missing:skip-covered
 
   security:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
         with:
           python-version: "3.11"
       - run: uv sync --frozen --all-extras --no-dev
@@ -49,33 +53,19 @@ jobs:
           uv run --with pip-licenses==5.5.5 pip-licenses --partial-match
           --fail-on "GNU General Public License;GNU Affero General Public License;AGPL"
 
-  image:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: docker build -f docker/Dockerfile -t ceteris:ci .
-      - name: Pindai image (Trivy)
-        # v0.36.0, dikunci ke SHA commit (tag rilis lama pernah dibuat ulang; jangan pakai tag).
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
-        with:
-          image-ref: ceteris:ci
-          severity: CRITICAL,HIGH
-          ignore-unfixed: true
-          exit-code: "1"
-
   web:
     # Web UI R1 (Phase 10, ADR 0003, ADR 0028): tipe kontrak, lint, tipe, build, audit, lisensi,
-    # dan uji Playwright (BFF, sesi, <CeterisChart>).
+    # dan uji Playwright terhadap build produksi (W-04).
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         with:
           package_json_file: web/package.json
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "24"
           cache: pnpm
@@ -95,4 +85,8 @@ jobs:
           const bad=Object.keys(d).filter(k=>/(^|[^L])GPL|AGPL/.test(k));
           if(bad.length){console.error('lisensi ditolak:',bad,bad.map(k=>d[k].map(p=>p.name)));process.exit(1)}"
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
+      - name: e2e terhadap build produksi (standalone) dari langkah build di atas
+        run: pnpm test:e2e
+        env:
+          E2E_SKIP_BUILD: "1"
+

@@ -13,17 +13,17 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
-import { API_ERRORS } from "@/lib/catalog";
+import { fieldErrors as validationErrors } from "@/lib/api/call";
+import { API_ERROR_TITLES, API_ERRORS, loginRetryHint, retryAfterSeconds } from "@/lib/catalog";
 
 type State =
   | { kind: "idle" }
   | { kind: "loading" }
   | { kind: "unauthorized" }
   | { kind: "unavailable" }
-  | { kind: "validation"; fields: Record<string, string> }
+  | { kind: "rate_limited"; retryAfter: number | null }
+  | { kind: "validation"; fields: Partial<Record<"email" | "password", string>> }
   | { kind: "error"; message: string };
-
-type ErrorDetail = { loc?: unknown[]; msg?: string };
 
 export function LoginForm({ next, expired }: { next: string; expired: boolean }) {
   const [state, setState] = useState<State>({ kind: "idle" });
@@ -53,12 +53,11 @@ export function LoginForm({ next, expired }: { next: string; expired: boolean })
     const body = await response.json().catch(() => null);
     if (response.status === 401) return setState({ kind: "unauthorized" });
     if (response.status === 503) return setState({ kind: "unavailable" });
+    if (response.status === 429) {
+      return setState({ kind: "rate_limited", retryAfter: retryAfterSeconds(body?.error?.details) });
+    }
     if (response.status === 422) {
-      const fields: Record<string, string> = {};
-      for (const detail of (body?.error?.details ?? []) as ErrorDetail[]) {
-        const name = detail.loc?.at(-1);
-        if (typeof name === "string" && detail.msg) fields[name] = detail.msg;
-      }
+      const fields = validationErrors(body?.error?.details, ["email", "password"] as const);
       if (Object.keys(fields).length) return setState({ kind: "validation", fields });
     }
     setState({ kind: "error", message: body?.error?.message ?? `HTTP ${response.status}` });
@@ -90,6 +89,13 @@ export function LoginForm({ next, expired }: { next: string; expired: boolean })
                 <CircleAlert aria-hidden />
                 <AlertTitle>{API_ERRORS.network}</AlertTitle>
                 <AlertDescription>{API_ERRORS.unavailableHint}</AlertDescription>
+              </Alert>
+            ) : null}
+            {state.kind === "rate_limited" ? (
+              <Alert variant="destructive" role="alert">
+                <CircleAlert aria-hidden />
+                <AlertTitle>{API_ERROR_TITLES.rate_limited}</AlertTitle>
+                <AlertDescription>{loginRetryHint(state.retryAfter)}</AlertDescription>
               </Alert>
             ) : null}
             {state.kind === "error" ? (

@@ -12,6 +12,18 @@ export async function controlMock(request: APIRequestContext, values: Record<str
 }
 
 export async function mockState(request: APIRequestContext): Promise<{ datasets: number; scans: number }> {
+  const { datasets, scans } = await mockTrace(request);
+  return { datasets, scans };
+}
+
+/** Counters plus what the BFF last sent to the mock (W-03, S-01, U-3). */
+export async function mockTrace(request: APIRequestContext): Promise<{
+  datasets: number;
+  scans: number;
+  datasetReads: number;
+  lastRequestId: string | null;
+  lastForwardedFor: string | null;
+}> {
   return (await request.get(`${MOCK_API}/__state`)).json();
 }
 

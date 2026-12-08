@@ -1,1 +1,12 @@
-*.sh text eol=lf
+# Q-07: semua berkas teks memakai LF di repo dan di working tree, termasuk di Windows dengan
+# core.autocrlf=true, agar `ruff format --check` dan Prettier konsisten dengan CI Linux.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.parquet binary
+*.pq binary
+*.joblib binary
+*.txt.gz binary
+*.woff2 binary

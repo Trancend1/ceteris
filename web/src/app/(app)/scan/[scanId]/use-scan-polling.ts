@@ -2,7 +2,8 @@
 
 /**
  * Polling for screen 02 (ui-design.md 4.3, C-5):
- * - `GET /v1/scans/{id}` 2 s after the screen opens, then the delay grows ×1.5 up to 10 s;
+ * - `GET /v1/scans/{id}` as soon as the screen opens, so a finished scan shows its report at once
+ *   (W-07); the next request follows 2 s later and the delay grows ×1.5 up to 10 s;
  * - stops on `done` or `failed`, on leaving the screen, and while the tab is hidden; when the
  *   tab shows again one request goes out at once and the delay returns to 2 s;
  * - network errors and 5xx do not stop polling; after 3 in a row the network alert shows and the
@@ -17,6 +18,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Schemas } from "@/lib/api/client";
 import { browserApi } from "@/lib/api/client";
 import { call, type ApiFailure } from "@/lib/api/call";
+import type { ScanReport } from "@/lib/report-display";
 
 export const FIRST_DELAY_MS = 2000;
 export const MAX_DELAY_MS = 10_000;
@@ -25,7 +27,6 @@ export const FAILURES_BEFORE_ALERT = 3;
 export const REPORT_NOT_READY_RETRIES = 5;
 
 export type ScanOut = Schemas["ScanOut"];
-export type ScanReport = Schemas["ScanReport"];
 
 export type PollingState = {
   scan: ScanOut | null;
@@ -103,8 +104,9 @@ export function useScanPolling(scanId: string) {
         }
         failures += 1;
         setState((s) => ({ ...s, failures }));
-        delay = failures >= FAILURES_BEFORE_ALERT ? MAX_DELAY_MS : Math.min(delay * GROWTH, MAX_DELAY_MS);
+        if (failures >= FAILURES_BEFORE_ALERT) delay = MAX_DELAY_MS;
         schedule(delay);
+        delay = Math.min(delay * GROWTH, MAX_DELAY_MS);
         return;
       }
 
@@ -120,8 +122,8 @@ export function useScanPolling(scanId: string) {
         stopped = true;
         return;
       }
-      delay = Math.min(delay * GROWTH, MAX_DELAY_MS);
       schedule(delay);
+      delay = Math.min(delay * GROWTH, MAX_DELAY_MS);
     }
 
     const onVisibility = () => {
@@ -146,7 +148,7 @@ export function useScanPolling(scanId: string) {
     };
 
     document.addEventListener("visibilitychange", onVisibility);
-    schedule(FIRST_DELAY_MS);
+    if (document.visibilityState !== "hidden") void tick();
     return () => {
       stopped = true;
       clearTimeout(timer);

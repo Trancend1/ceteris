@@ -8,11 +8,18 @@ bearer (US8.1, ADR 0020). Histori dan perbandingan antar-scan: `GET /v1/datasets
 (US2.1, BR-61, BR-62). Daftar dan detail dataset untuk web UI R1 adalah penambahan non-merusak
 (ADR 0028 K4): cakupan instans, hanya dataset yang punya scan, urut scan terakhir. Umpan balik
 satu klik (`/v1/scans/{id}/feedback`) disimpan per pengguna per scan (ADR 0028 K4).
+
+Penambahan Sprint E (ADR 0029, non-merusak, AC-10): `DELETE /v1/scans/{id}` (soft delete, U-1),
+`dataset_name` di `ScanOut` (U-3), kode galat scan `unreadable` (U-4), `GET /v1/health/ready`
+(D-05), parameter `limit`/`offset` pada daftar (B-11), respons 429 login (S-01) dan 503. Logika
+tulis ada di `services.py` (B-10); route di sini hanya memvalidasi dan membentuk respons.
 """
 
 from __future__ import annotations
 
 import logging
+import re
+import time
 import uuid
 from collections.abc import Awaitable, Callable
 from datetime import datetime
@@ -24,19 +31,26 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import func, select
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from ceteris.scan import SCHEMA_VERSION, ScanReport
+from ceteris_server import services
 from ceteris_server.auth import AuthError, authenticate, issue_token, resolve_token
-from ceteris_server.db import ApiToken, Dataset, Scan, ScanFeedback, User, new_id, now
+from ceteris_server.db import ApiToken, Dataset, User, now
 from ceteris_server.history import DatasetHistory, dataset_history
+from ceteris_server.metrics import CONTENT_TYPE, Metrics
+from ceteris_server.ratelimit import LoginLimiter, login_limiter
+from ceteris_server.services import ServiceError
 from ceteris_server.worker import ServerContext, build_context
 
 log = logging.getLogger("ceteris_server.api")
+access = logging.getLogger("ceteris_server.access")
 
 ALLOWED_SUFFIXES = {".csv", ".parquet", ".pq"}  # BR-10
-CHUNK = 1 << 20
+TRACE_ID = re.compile(r"^[A-Za-z0-9._-]{1,64}$")  # B-01: muat di `scan.trace_id String(64)`
+MAX_PAGE = 500
+Limit = Annotated[int | None, Query(ge=1, le=MAX_PAGE, description="jumlah maksimum butir")]
+Offset = Annotated[int, Query(ge=0, description="lewati sejumlah butir pertama")]
 
 
 class ErrorBody(BaseModel):
@@ -74,6 +88,7 @@ class DatasetSummary(DatasetOut):
 class ScanOut(BaseModel):
     id: str
     dataset_id: str
+    dataset_name: str = Field(description="nama dataset saat ini (U-3)")
     status: Literal["queued", "running", "done", "failed"]
     model_version: str | None
     report_schema_version: str = SCHEMA_VERSION
@@ -147,6 +162,13 @@ class Health(BaseModel):
     report_schema_version: str
 
 
+class Readiness(BaseModel):
+    """D-05: setiap dependensi bernilai `ok` atau nama galatnya."""
+
+    status: Literal["ready", "not_ready"]
+    checks: dict[str, str]
+
+
 class ApiError(Exception):
     def __init__(self, status: int, code: str, message: str, details: list[Any] | None = None):
         super().__init__(message)
@@ -159,34 +181,82 @@ def _error(status: int, code: str, message: str, details: list[Any] | None = Non
 
 
 ERRORS: dict[int | str, dict[str, Any]] = {
-    code: {"model": ErrorResponse} for code in (400, 401, 404, 409, 413, 415, 422, 501)
+    code: {"model": ErrorResponse} for code in (400, 401, 404, 409, 413, 415, 422, 500, 501, 503)
 }
 _BEARER = HTTPBearer(auto_error=False, description="Token `ctr_...` dari login atau token API")
 
 
-def create_app(context: ServerContext | None = None) -> FastAPI:
+def create_app(
+    context: ServerContext | None = None, limiter: LoginLimiter | None = None
+) -> FastAPI:
     """Pabrik aplikasi; uji menyuntikkan konteks sendiri (SQLite, object store lokal)."""
     ctx = context or build_context()
+    cfg = ctx.settings
+    attempts = limiter or login_limiter(
+        cfg.redis_url, cfg.login_max_attempts, cfg.login_window_seconds
+    )
+    metrics = Metrics(ctx)
     app = FastAPI(
         title="Ceteris API",
         version="1",
         summary="Estimasi dampak kekotoran data pada ΔAUC model (eksperimental, BR-35).",
+        dependencies=[Depends(_remember_route)],
     )
 
     @app.middleware("http")
     async def trace(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
-        """NFR-9: setiap permintaan punya `trace_id` yang diteruskan ke job scan."""
-        trace_id = request.headers.get("x-request-id") or uuid.uuid4().hex
+        """NFR-9: setiap permintaan punya `trace_id` yang diteruskan ke job scan.
+
+        Satu baris log akses JSON per permintaan dan latensi per template rute (D-12). Path mentah,
+        query, header, dan isi tidak dicatat (NFR-5).
+        """
+        incoming = request.headers.get("x-request-id", "")
+        trace_id = incoming if TRACE_ID.fullmatch(incoming) else uuid.uuid4().hex
         request.state.trace_id = trace_id
-        response = await call_next(request)
+        start = time.perf_counter()
+        status = 500
+        try:
+            response = await call_next(request)
+            status = response.status_code
+        finally:
+            elapsed = time.perf_counter() - start
+            route = str(getattr(request.state, "route", "unmatched"))
+            metrics.observe(request.method, route, status, elapsed)
+            access.info(
+                "request",
+                extra={
+                    "trace_id": trace_id,
+                    "method": request.method,
+                    "route": route,
+                    "http_status": status,
+                    "duration_ms": round(elapsed * 1000, 1),
+                },
+            )
         response.headers["x-request-id"] = trace_id
         return response
 
     @app.exception_handler(ApiError)
     async def api_error(_: Request, exc: ApiError) -> JSONResponse:
         return _error(exc.status, exc.code, exc.message, exc.details)
+
+    @app.exception_handler(ServiceError)
+    async def service_error(_: Request, exc: ServiceError) -> JSONResponse:
+        return _error(exc.status, exc.code, exc.message, exc.details)
+
+    @app.exception_handler(Exception)
+    async def unexpected_error(request: Request, exc: Exception) -> JSONResponse:
+        """B-02: galat tak terduga tetap beramplop dan tercatat dengan `trace_id`."""
+        trace_id = str(getattr(request.state, "trace_id", "")) or uuid.uuid4().hex
+        log.error(
+            "galat tak terduga",
+            exc_info=(type(exc), exc, exc.__traceback__),
+            extra={"trace_id": trace_id},
+        )
+        response = _error(500, "internal", "galat internal server", [trace_id])
+        response.headers["x-request-id"] = trace_id
+        return response
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
@@ -219,19 +289,56 @@ def create_app(context: ServerContext | None = None) -> FastAPI:
 
     @app.get("/v1/health", response_model=Health)
     def health() -> Health:
+        """Liveness: proses API hidup. Tidak memeriksa dependensi."""
         return Health(status="ok", report_schema_version=SCHEMA_VERSION)
 
-    @app.post("/v1/auth/login", response_model=IssuedTokenOut, status_code=201, responses=ERRORS)
-    def login(body: LoginIn) -> IssuedTokenOut:
-        """Akun lokal → token sesi 12 jam (ADR 0016 K4, ADR 0020)."""
+    @app.get("/metrics", include_in_schema=False)
+    def prometheus() -> Response:
+        """D-12: metrik internal; Caddy tidak meneruskan `/metrics` ke luar."""
+        return Response(metrics.render(), media_type=CONTENT_TYPE)
+
+    @app.get(
+        "/v1/health/ready",
+        response_model=Readiness,
+        responses={503: {"model": Readiness, "description": "dependensi belum siap"}},
+    )
+    def ready() -> JSONResponse:
+        """Readiness (D-05): basis data, object store, dan antrian terjangkau."""
+        checks = services.readiness(ctx)
+        ok = all(value == "ok" for value in checks.values())
+        body = Readiness(status="ready" if ok else "not_ready", checks=checks)
+        return JSONResponse(status_code=200 if ok else 503, content=body.model_dump())
+
+    @app.post(
+        "/v1/auth/login",
+        response_model=IssuedTokenOut,
+        status_code=201,
+        responses={**ERRORS, 429: {"model": ErrorResponse, "description": "terlalu banyak gagal"}},
+    )
+    def login(body: LoginIn, request: Request) -> IssuedTokenOut:
+        """Akun lokal → token sesi 12 jam (ADR 0016 K4, ADR 0020); login gagal dibatasi (S-01)."""
+        client = request.client.host if request.client else "?"
+        keys = [f"email:{body.email.strip().lower()}", f"ip:{client}"]
+        wait = attempts.blocked(keys)
+        if wait:
+            raise ApiError(
+                429,
+                "rate_limited",
+                "terlalu banyak percobaan login gagal; coba lagi nanti",
+                [f"retry_after={wait}"],
+            )
         with ctx.db.session() as session:
             try:
                 user = authenticate(session, body.email, body.password)
             except AuthError as err:
+                attempts.failed(keys)
                 raise ApiError(401, "unauthorized", str(err)) from err
+            attempts.reset(keys[0])
             issued = issue_token(session, user, "session", "login")
             return IssuedTokenOut(**issued.__dict__)
 
+    # Endpoint yang memakai `me` mendapat Principal yang sama dari cache dependensi FastAPI,
+    # sehingga token hanya diresolusi sekali per permintaan (B-09).
     v1 = APIRouter(prefix="/v1", dependencies=[Depends(current_user)], responses=ERRORS)
 
     @v1.post("/auth/logout", status_code=204)
@@ -252,16 +359,20 @@ def create_app(context: ServerContext | None = None) -> FastAPI:
             user = session.get(User, me.user_id)
             if user is None:
                 raise ApiError(401, "unauthorized", "pengguna tidak ada")
-            issued = issue_token(session, user, "api", body.name)
+            issued = issue_token(session, user, "api", body.name, cfg.api_token_ttl_days)
             return IssuedTokenOut(**issued.__dict__)
 
     @v1.get("/tokens", response_model=list[TokenOut])
-    def list_tokens(me: Principal = Depends(current_user)) -> list[TokenOut]:
+    def list_tokens(
+        limit: Limit = None, offset: Offset = 0, me: Principal = Depends(current_user)
+    ) -> list[TokenOut]:
         with ctx.db.session() as session:
             rows = (
                 session.query(ApiToken)
                 .filter(ApiToken.user_id == me.user_id, ApiToken.revoked_at.is_(None))
-                .order_by(ApiToken.created_at)
+                .order_by(ApiToken.created_at, ApiToken.id)
+                .offset(offset)
+                .limit(limit)
             )
             return [
                 TokenOut(
@@ -286,70 +397,61 @@ def create_app(context: ServerContext | None = None) -> FastAPI:
         return Response(status_code=204)
 
     @v1.get("/datasets", response_model=list[DatasetSummary])
-    def list_datasets() -> list[DatasetSummary]:
+    def list_datasets(limit: Limit = None, offset: Offset = 0) -> list[DatasetSummary]:
         """ADR 0028 K4: semua dataset di instans yang punya minimal satu scan, scan terbaru dulu."""
         with ctx.db.session() as session:
-            return _dataset_summaries(session)
+            return [_summary(row) for row in services.dataset_rows(session, None, limit, offset)]
 
     @v1.get("/datasets/{dataset_id}", response_model=DatasetSummary)
     def get_dataset(dataset_id: str) -> DatasetSummary:
         with ctx.db.session() as session:
-            found = _dataset_summaries(session, dataset_id)
+            found = services.dataset_rows(session, dataset_id)
             if not found:
                 raise ApiError(404, "not_found", f"dataset {dataset_id} tidak ada")
-            return found[0]
+            return _summary(found[0])
 
     @v1.get("/datasets/{dataset_id}/scans", response_model=DatasetHistory)
-    def history(dataset_id: str) -> DatasetHistory:
+    def history(dataset_id: str, limit: Limit = None, offset: Offset = 0) -> DatasetHistory:
+        """`limit`/`offset` hanya memotong daftar `scans`; perbandingan tetap dua scan terbaru."""
         with ctx.db.session() as session:
-            if _dataset(session, dataset_id) is None:
+            if services.live_dataset(session, dataset_id) is None:
                 raise ApiError(404, "not_found", f"dataset {dataset_id} tidak ada")
-            return dataset_history(session, ctx.registry, dataset_id)
+            result = dataset_history(session, ctx.registry, dataset_id)
+        end = None if limit is None else offset + limit
+        return result.model_copy(update={"scans": result.scans[offset:end]})
 
     @v1.post("/datasets", response_model=DatasetOut, status_code=201)
     def create_dataset(body: DatasetIn) -> DatasetOut:
         with ctx.db.session() as session:
-            row = Dataset(id=new_id("ds"), name=body.name, target=body.target)
-            session.add(row)
-            session.flush()
+            row = services.create_dataset(session, body.name, body.target)
             return DatasetOut(
                 id=row.id, name=row.name, target=row.target, created_at=row.created_at
             )
 
     @v1.post("/scans", response_model=ScanOut, status_code=202)
-    async def create_scan(
+    def create_scan(
         request: Request,
         dataset_id: Annotated[str, Form(min_length=1, max_length=40)],
         file: Annotated[UploadFile, File(description="CSV atau Parquet (BR-10), ≤ 500 MB")],
+        me: Principal = Depends(current_user),
     ) -> ScanOut:
+        """Route sinkron: salinan unggahan dan I/O store berjalan di threadpool (B-03)."""
         suffix = PurePosixPath(file.filename or "").suffix.lower()
         if suffix not in ALLOWED_SUFFIXES:
             raise ApiError(415, "input_contract", "BR-10 format_unsupported", [suffix or "?"])
-        with ctx.db.session() as session:
-            if _dataset(session, dataset_id) is None:
-                raise ApiError(404, "not_found", f"dataset {dataset_id} tidak ada")
-        scan_id = new_id("scn")
-        key = f"snapshots/{scan_id}{'.parquet' if suffix == '.pq' else suffix}"
-        data = await _read_limited(file, ctx.settings.max_upload_bytes)
-        ctx.store.put_bytes(key, data)
         trace_id = str(request.state.trace_id)
-        with ctx.db.session() as session:
-            row = Scan(
-                id=scan_id,
-                dataset_id=dataset_id,
-                status="queued",
-                snapshot_key=key,
-                snapshot_uri=ctx.store.uri(key),
-                trace_id=trace_id,
-            )
-            session.add(row)
-        log.info("scan dibuat", extra={"scan_id": scan_id, "trace_id": trace_id})
-        ctx.queue.enqueue(scan_id, trace_id)
+        scan_id = services.create_scan(ctx, dataset_id, file.file, suffix, trace_id, me.user_id)
         return _scan_out(ctx, scan_id)
 
     @v1.get("/scans/{scan_id}", response_model=ScanOut)
     def get_scan(scan_id: str) -> ScanOut:
         return _scan_out(ctx, scan_id)
+
+    @v1.delete("/scans/{scan_id}", status_code=204)
+    def delete_scan(scan_id: str) -> Response:
+        """U-1: soft delete. Scan hilang dari daftar dan histori; snapshot dihapus segera."""
+        services.delete_scan(ctx, scan_id)
+        return Response(status_code=204)
 
     @v1.get(
         "/scans/{scan_id}/report",
@@ -362,7 +464,7 @@ def create_app(context: ServerContext | None = None) -> FastAPI:
         if format == "html":
             raise ApiError(501, "not_implemented", "ekspor HTML dibuat oleh web UI (ADR 0026 K6)")
         with ctx.db.session() as session:
-            scan = _live_scan(session, scan_id)
+            scan = services.live_scan(session, scan_id)
             if scan.status != "done" or scan.report is None:
                 raise ApiError(409, "not_ready", f"scan berstatus {scan.status}")
             return dict(scan.report)
@@ -377,29 +479,25 @@ def create_app(context: ServerContext | None = None) -> FastAPI:
     ) -> FeedbackOut:
         """Idempoten per (pengguna, scan): jawaban kedua mengganti yang pertama."""
         with ctx.db.session() as session:
-            scan = _live_scan(session, scan_id)
-            if scan.status != "done":
-                raise ApiError(409, "not_ready", f"scan berstatus {scan.status}")
-            row = _feedback(session, me.user_id, scan_id)
-            if row is None:
-                row = ScanFeedback(id=new_id("fbk"), user_id=me.user_id, scan_id=scan_id)
-                session.add(row)
-            row.changed_decision = body.changed_decision
-            row.answered_at = now()
-            session.flush()
+            row = services.upsert_feedback(session, me.user_id, scan_id, body.changed_decision)
             return FeedbackOut(changed_decision=row.changed_decision, answered_at=row.answered_at)
 
     @v1.get("/scans/{scan_id}/feedback", response_model=FeedbackOut)
     def get_feedback(scan_id: str, me: Principal = Depends(current_user)) -> FeedbackOut:
         with ctx.db.session() as session:
-            _live_scan(session, scan_id)
-            row = _feedback(session, me.user_id, scan_id)
+            services.live_scan(session, scan_id)
+            row = services.feedback(session, me.user_id, scan_id)
             if row is None:
                 raise ApiError(404, "not_found", f"umpan balik untuk scan {scan_id} belum ada")
             return FeedbackOut(changed_decision=row.changed_decision, answered_at=row.answered_at)
 
     app.include_router(v1)
     return app
+
+
+def _remember_route(request: Request) -> None:
+    """Simpan template rute (`/v1/scans/{scan_id}`) untuk label metrik dan log akses (D-12)."""
+    request.state.route = getattr(request.scope.get("route"), "path", "unmatched")
 
 
 def _allowed_methods(app: FastAPI, request: Request) -> list[str]:
@@ -415,75 +513,25 @@ def _allowed_methods(app: FastAPI, request: Request) -> list[str]:
     return sorted(methods)
 
 
-async def _read_limited(file: UploadFile, limit: int) -> bytes:
-    """ADR 0016 K5: tolak unggahan di atas batas tanpa membaca seluruhnya ke memori."""
-    chunks: list[bytes] = []
-    size = 0
-    while chunk := await file.read(CHUNK):
-        size += len(chunk)
-        if size > limit:
-            raise ApiError(
-                413,
-                "upload_too_large",
-                f"berkas melebihi {limit} byte; pakai SDK/CLI untuk data besar (ADR 0016 K5)",
-            )
-        chunks.append(chunk)
-    return b"".join(chunks)
-
-
-def _dataset(session: Any, dataset_id: str) -> Dataset | None:
-    row = session.get(Dataset, dataset_id)
-    return None if row is None or row.deleted_at is not None else row
-
-
-def _dataset_summaries(session: Any, dataset_id: str | None = None) -> list[DatasetSummary]:
-    """Tanpa `dataset_id`: dataset bersama scan. Dengan `dataset_id`: satu dataset, boleh kosong."""
-    last_scan = (
-        select(Scan.dataset_id, func.max(Scan.created_at).label("last_scan_at"))
-        .where(Scan.deleted_at.is_(None))
-        .group_by(Scan.dataset_id)
-        .subquery()
+def _summary(row: services.DatasetRow) -> DatasetSummary:
+    dataset: Dataset = row.dataset
+    return DatasetSummary(
+        id=dataset.id,
+        name=dataset.name,
+        target=dataset.target,
+        created_at=dataset.created_at,
+        last_scan_at=row.last_scan_at,
     )
-    query = select(Dataset, last_scan.c.last_scan_at).where(Dataset.deleted_at.is_(None))
-    if dataset_id is None:
-        query = query.join(last_scan, last_scan.c.dataset_id == Dataset.id).order_by(
-            last_scan.c.last_scan_at.desc(), Dataset.id.desc()
-        )
-    else:
-        query = query.outerjoin(last_scan, last_scan.c.dataset_id == Dataset.id).where(
-            Dataset.id == dataset_id
-        )
-    return [
-        DatasetSummary(
-            id=row.id,
-            name=row.name,
-            target=row.target,
-            created_at=row.created_at,
-            last_scan_at=last_scan_at,
-        )
-        for row, last_scan_at in session.execute(query)
-    ]
-
-
-def _feedback(session: Any, user_id: str, scan_id: str) -> ScanFeedback | None:
-    return session.execute(  # type: ignore[no-any-return]
-        select(ScanFeedback).where(ScanFeedback.user_id == user_id, ScanFeedback.scan_id == scan_id)
-    ).scalar_one_or_none()
-
-
-def _live_scan(session: Any, scan_id: str) -> Scan:
-    scan = session.get(Scan, scan_id)
-    if scan is None or scan.deleted_at is not None:
-        raise ApiError(404, "not_found", f"scan {scan_id} tidak ada")
-    return scan  # type: ignore[no-any-return]
 
 
 def _scan_out(ctx: ServerContext, scan_id: str) -> ScanOut:
     with ctx.db.session() as session:
-        scan = _live_scan(session, scan_id)
+        scan = services.live_scan(session, scan_id)
+        dataset = session.get(Dataset, scan.dataset_id)
         return ScanOut(
             id=scan.id,
             dataset_id=scan.dataset_id,
+            dataset_name=dataset.name if dataset is not None else "",
             status=scan.status,  # type: ignore[arg-type]
             model_version=scan.model_version,
             error=ErrorBody(**scan.error) if scan.error else None,
