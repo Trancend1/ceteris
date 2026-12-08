@@ -540,6 +540,8 @@ export interface components {
             model_version: string;
             /** Scan Id */
             scan_id: string;
+            /** Status Reasons */
+            status_reasons: string[];
             /**
              * Status Value
              * @enum {string}
@@ -595,6 +597,8 @@ export interface components {
              * @enum {string}
              */
             status: "queued" | "running" | "done" | "failed";
+            /** Status Reasons */
+            status_reasons: string[] | null;
             /** Status Value */
             status_value: ("material" | "tidak_material" | "tidak_yakin") | null;
         };

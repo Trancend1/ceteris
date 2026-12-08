@@ -14,5 +14,5 @@ export default async function DatasetPage({ params }: PageProps<"/dataset/[datas
   const data = await loadScanList(datasetId);
   if (data.notFound) return <NotFoundPage />;
   if (!data.dataset || data.network) return <NetworkPage />;
-  return <ScanList key={data.dataset.id} datasets={data.datasets} dataset={data.dataset} scans={data.scans} />;
+  return <ScanList key={data.dataset.id} datasets={data.datasets} dataset={data.dataset} scans={data.scans} comparison={data.comparison} />;
 }

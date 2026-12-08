@@ -61,6 +61,15 @@ test("ECharts is imported only by <CeterisChart> and the HTML export", () => {
   expect(offenders).toEqual([]);
 });
 
+test("screen 04 shows no ΔAUC difference and computes none (K-16, BR-64)", () => {
+  // `delta_change` is never read, and no ΔAUC is subtracted from another (ui-design.md 8, Phase 15).
+  const subtract = /\bdelta\b\s*-(?![-=>])|-\s*[\w?.]*\.delta\b/;
+  const offenders = sources
+    .filter(({ text }) => text.includes("delta_change") || text.split("\n").some((line) => subtract.test(line)))
+    .map(({ path }) => path);
+  expect(offenders).toEqual([]);
+});
+
 test('UI text never says "akurat" or "terbukti"', () => {
   const offenders = sources.filter(({ text }) => /\b(akurat|terbukti)\b/i.test(text)).map(({ path }) => path);
   expect(offenders).toEqual([]);

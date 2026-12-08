@@ -183,7 +183,20 @@ export const FIXED_TEXT = {
   staleScan:
     "Scan berjalan lebih lama dari biasanya. Hubungi operator instans dan sebutkan ID scan di bawah.",
   experimental: "Eksperimental: interval dan status belum dibuka sebagai klaim",
+  // Screen 04, Phase 15 (ui-design.md 4.5, 6.1; ADR 0031).
+  historyCondition:
+    "Angka ΔAUC di halaman ini dihitung dibanding model yang dilatih pada versi bersih dan dievaluasi pada data bersih.",
+  comparisonEmpty: "Perbandingan muncul setelah dua scan selesai.",
+  comparisonUnavailable: "Perbandingan tidak tersedia:",
+  trendEmpty: "Tren muncul setelah dua scan selesai dengan versi model yang sama.",
 } as const;
+
+/** Previous-scan note on screen 04 (6.1): same model or re-estimated from the stored profile. */
+export function comparisonNote(basis: "same_model" | "reestimated", latestModel: string, previousModel: string | null) {
+  return basis === "same_model"
+    ? `Kedua scan memakai model ${latestModel}.`
+    : `Scan ini dibuat dengan model ${previousModel ?? "?"} dan diestimasi ulang dengan model ${latestModel} dari profil tersimpan. Laporan aslinya tidak berubah.`;
+}
 
 export type Translated = {
   /** The original string, always available. */

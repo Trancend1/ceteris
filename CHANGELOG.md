@@ -4,6 +4,11 @@ Semua perubahan yang terlihat oleh operator atau pengguna dicatat di sini. Forma
 
 ## [Belum dirilis]
 
+### Ditambahkan
+
+- Layar daftar scan menjadi histori dataset: perbandingan scan selesai terbaru dengan scan selesai sebelumnya, grafik tren ΔAUC per versi model, serta ΔAUC, interval 90%, dan flag OOD di tabel (US2.1, [ADR 0031](docs/decisions/0031-histori-dan-perbandingan-di-web.md)). Selisih estimasi antar-scan tidak ditampilkan.
+- `/v1`: field `status_reasons` pada `ScanSummary` dan `ScanPoint` di `GET /v1/datasets/{id}/scans` (penambahan non-merusak; `ScanReport` tetap 1.0).
+
 ### Diubah
 
 - Urutan kerja: fitur dulu, kesiapan produksi di sprint terakhir ([ADR 0030](docs/decisions/0030-fitur-dulu-produksi-di-sprint-akhir.md)). Pengembangan berjalan lokal tanpa Docker ([docs/development.md](docs/development.md)).

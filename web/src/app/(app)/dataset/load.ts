@@ -23,6 +23,7 @@ export async function loadScanList(datasetId: string) {
     datasets: datasets ?? [],
     dataset: detail?.data ?? null,
     scans: history?.data?.scans ?? [],
+    comparison: history?.data?.comparison ?? null,
     network: !detail || !history || datasets === null,
     notFound: detail?.response.status === 404,
   };

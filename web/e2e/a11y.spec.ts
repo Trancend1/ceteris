@@ -5,7 +5,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-import { finishScan, login, resetMock, seedScan } from "./helpers";
+import { addScan, controlMock, finishScan, login, resetMock, seedScan } from "./helpers";
 
 async function axe(page: Page) {
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
@@ -71,6 +71,22 @@ for (const dark of [false, true]) {
     await page.goto(`/dataset/${datasetId}`);
     await setDark(page, dark);
     await expect(page.getByTestId("tabel-scan")).toBeVisible();
+    expect(await axe(page)).toEqual([]);
+  });
+
+  test(`04 histori dataset (${mode})`, async ({ page, request }) => {
+    // Phase 15: comparison, OOD flag, two model versions and trend G3 (4.5, 5).
+    const { scanId, datasetId } = await seedScan(request, "churn");
+    await finishScan(request, scanId);
+    await addScan(request, datasetId);
+    await controlMock(request, { modelVersion: "learned-2026.12", scenario: "ood" });
+    await addScan(request, datasetId);
+    await addScan(request, datasetId);
+    await login(page);
+    await page.goto(`/dataset/${datasetId}`);
+    await setDark(page, dark);
+    await expect(page.getByTestId("kartu-sebelumnya")).toBeVisible();
+    await expect(page.locator("[data-slot=ceteris-chart][data-state=ready] svg")).toBeVisible();
     expect(await axe(page)).toEqual([]);
   });
 }

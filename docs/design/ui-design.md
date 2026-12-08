@@ -3,6 +3,7 @@
 - **Status:** **G6 disetujui 05/12/2026.** Paket dan baris persetujuan: [reviews/w6-paket-g6.md](reviews/w6-paket-g6.md). Phase 10–11 boleh dimulai; perubahan desain setelah G6 dicatat sebagai revisi dokumen ini (`execution-plan.md` prinsip 3).
 - **Tanggal:** 15/11/2026; direvisi 04/12/2026 (paket W1 [phase-9-plan.md](phase-9-plan.md): C-1 sampai C-7, K-4 sampai K-11) dan 05/12/2026 (wireframe W3 dan temuan W4, [ADR 0027](../decisions/0027-wireframe-oleh-agent.md))
 - **Scope:** F-L02 (unggah lewat web dan laporan HTML; US1.2, US1.3), ditambah layar masuk (F-L05, US8.1) dan daftar scan sederhana (bagian dari F-L03, keputusan K-3 di bawah).
+- **Revisi Phase 15 (08/12/2026, disetujui pemilik repo):** layar 04 menjadi histori dataset dengan perbandingan dua scan dan tren ΔAUC (US2.1 penuh, F-L03; `execution-plan.md` Phase 15). Bagian yang berubah: 1 (K-3, K-12, K-16 sampai K-18), 3.1, 4.5, 5 (G3), 6.1, 8, dan 9.1. Keputusan dan alasannya: [ADR 0031](../decisions/0031-histori-dan-perbandingan-di-web.md).
 - **Rujukan:** [execution-plan.md](../execution-plan.md) Phase 9; [backlog/r1.md](../backlog/r1.md); [ADR 0003](../decisions/0003-web-ui-shadcn.md); [ADR 0021](../decisions/0021-figma-manual-menggantikan-figcraft.md); kontrak `tests/contracts/scan_report_1.0.schema.json` dan `tests/contracts/openapi_v1.json`.
 
 Dokumen ini adalah sumber kebenaran desain UI. Wireframe di `exports/` hanya lampiran. Aturan angka dan status tetap di `business-rules.md`; dokumen ini hanya mengatur cara menampilkannya.
@@ -15,7 +16,7 @@ K-1 sampai K-3 diputuskan pemilik repo pada 15/11/2026. K-4 sampai K-11 diputusk
 | --- | --- | --- |
 | K-1 | UI R1 hanya menampilkan **status scan** dari `ScanReport.status.value`. Label gate (Lolos, Ditahan) tidak ada di R1 dan diputuskan bersama F-L06 di R2, sehingga tidak ada pemetaan ke `allow`/`warn`/`block` (BR-50, BR-51) di UI R1. | ADR 0003 pedoman 7 |
 | K-2 | ΔAUC tampil **tiga desimal dengan tanda eksplisit dan koma desimal**; tanggal DD/MM/YYYY; antarmuka R1 hanya berbahasa Indonesia. Rincian di bagian 6. | ADR 0003 pedoman 8 |
-| K-3 | Histori masuk UI R1 sebagai **daftar scan sederhana** per dataset. Grafik tren dan perbandingan antar-scan (BR-62) tidak masuk UI R1. | Hal terbuka "tampilan histori" |
+| K-3 | Histori masuk UI R1 sebagai **daftar scan sederhana** per dataset. Grafik tren dan perbandingan antar-scan (BR-62) tidak masuk UI R1. **Direvisi 08/12/2026 (Phase 15, ADR 0031):** layar 04 memuat perbandingan scan selesai terbaru dengan scan selesai sebelumnya dan grafik tren G3 per versi model (bagian 4.5, 5; K-16 sampai K-18). | Hal terbuka "tampilan histori" |
 | K-4 | Daftar dataset tersedia lewat `GET /v1/datasets` dan `GET /v1/datasets/{id}` (penambahan non-merusak, dibangun di Phase 10). Layar 04 dapat dibuka dari sidebar, dan nama dataset tampil di laporan. | T-1 |
 | K-5 | Laporan memuat pertanyaan satu klik "apakah laporan ini mengubah keputusan Anda?" yang disimpan lewat endpoint umpan balik baru (dibangun di Phase 11). | T-2 |
 | K-6 | Ukuran sampel probe dan jumlah baris tidak tampil di UI R1; `ScanReport` tetap 1.0. | T-3 |
@@ -24,10 +25,13 @@ K-1 sampai K-3 diputuskan pemilik repo pada 15/11/2026. K-4 sampai K-11 diputusk
 | K-9 | Ekspor HTML dibuat oleh web UI: satu route menghasilkan berkas HTML tunggal dari `ScanReport` yang sama, dengan G1 dirender ECharts di sisi server sebagai SVG inline. `?format=html` di API tetap 501. | T-6 |
 | K-10 | Ikon `lucide-react`; tema bawaan shadcn/ui (basis `neutral`, terang dan gelap) tanpa warna merek di R1. | T-7, T-8 |
 | K-11 | Desain Figma sebelum G6 tetap wireframe low-fidelity, memakai kit komunitas shadcn/ui berlisensi jelas; `.fig` tidak disimpan di repository. Wireframe kemudian digambar agent sebagai SVG (ADR 0027). | T-9, T-10, T-11 (ADR 0021 hal terbuka 1, 2, 4) |
-| K-12 | Layar 04 tanpa ΔAUC, interval, dan G2; `ScanSummary` tidak berubah (D-1, [ADR 0028](../decisions/0028-penambahan-v1-dan-sesi-web-r1.md)). | W4-07, W5-L7 |
+| K-12 | Layar 04 tanpa ΔAUC, interval, dan G2; `ScanSummary` tidak berubah (D-1, [ADR 0028](../decisions/0028-penambahan-v1-dan-sesi-web-r1.md)). **Direvisi 08/12/2026 (K-18, ADR 0031):** `ScanSummary` mendapat `status_reasons`, sehingga layar 04 menampilkan ΔAUC dan interval bersama flag OOD (BR-65). G2 tetap tidak dipakai. | W4-07, W5-L7 |
 | K-13 | Aksi "Scan baru untuk dataset ini" di 03 dan 04 membuka `/?dataset={id}` dengan nama dan target terkunci (D-2). | W5-K1 |
 | K-14 | Sesi web memakai cookie `httpOnly` dan proksi BFF Next.js; `lanjut` hanya *path* relatif (D-3). | W5-K3 |
 | K-15 | Penambahan `/v1`: daftar dan detail dataset (cakupan instans, urut scan terakhir, tanpa dataset kosong) serta umpan balik idempoten per pengguna per scan (D-4). | W5-K2, W5-K7 |
+| K-16 | `Comparison.delta_change` tidak ditampilkan di web; kedua estimasi tampil berdampingan dengan interval dan flag OOD, ditambah perubahan status, tanpa kata arah (D-5, [ADR 0031](../decisions/0031-histori-dan-perbandingan-di-web.md)). | BR-64 |
+| K-17 | Pasangan yang dibandingkan adalah scan selesai terbaru dan scan selesai sebelumnya, dari `comparison` yang sudah ada; tanpa endpoint baru (D-6). | US2.1 |
+| K-18 | Penambahan non-merusak `/v1`: `ScanSummary.status_reasons` dan `ScanPoint.status_reasons` (D-7). `ScanReport` tetap 1.0. | BR-65, K-12 |
 
 Label status di UI (K-1):
 
@@ -91,7 +95,7 @@ Penyesuaian terhadap block (yang dibuang atau diganti):
 | Seret-lepas baris (`@dnd-kit`), `Checkbox` pilih baris, "Customize columns", "Add section", `Drawer` rincian baris | Dibuang | Urutan temuan dari API tidak boleh diubah (BR-43); UI hanya menampilkan |
 | Pengurutan kolom `DataTable` | Dimatikan di tabel temuan | BR-43 |
 | Pagination `DataTable` | Dipakai di daftar scan; tidak dipakai di tabel temuan (paling banyak lima baris) | Jumlah baris |
-| Lencana tren dan teks "Trending up" di `SectionCards` | Diganti `Badge` status dan flag OOD; kaki kartu memuat interval dan kalimat kondisi | Tidak ada klaim tren di R1 (K-3); BR-06, BR-65 |
+| Lencana tren dan teks "Trending up" di `SectionCards` | Diganti `Badge` status dan flag OOD; kaki kartu memuat interval dan kalimat kondisi. Di layar 04 (revisi Phase 15) kartu perbandingan juga tanpa panah naik/turun dan tanpa kata "membaik" atau "memburuk" | Tidak ada klaim tren di register klaim (BR-64, K-16); BR-06, BR-65 |
 | `NavDocuments`, tombol kotak masuk, tautan GitHub | Dibuang | Tidak ada padanan fitur di R1 |
 | Tombol masuk Apple/Google, `FieldSeparator`, tautan daftar, "Forgot password" di `login-03` | Dibuang | R1 hanya akun lokal buatan operator; OIDC di R2 (ADR 0016 K4) |
 | Ikon `@tabler/icons-react` | **[K]** diganti `lucide-react` (pustaka ikon bawaan shadcn; K-10) | Menghindari dependensi ikon kedua |
@@ -265,27 +269,64 @@ Tabel temuan, satu baris per `Finding`:
 
 Flag OOD dibaca dari `status.reasons`; UI tidak membandingkan `ood_score` dengan ambang apa pun.
 
-### 4.5 `04-daftar-scan`
+### 4.5 `04-daftar-scan` (histori dataset)
+
+**Revisi Phase 15 (08/12/2026, K-16 sampai K-18).** Layar ini berubah dari daftar scan sederhana menjadi histori dataset: perbandingan scan selesai terbaru dengan scan selesai sebelumnya, grafik tren G3, lalu daftar scan (US2.1, F-L03). Semua data tetap dari satu panggilan `GET /v1/datasets/{id}/scans` (`DatasetHistory`): `scans[]` untuk tabel dan G3, `comparison` untuk kartu perbandingan. Tidak ada endpoint baru (K-17); satu penambahan field `status_reasons` (K-18).
+
+Urutan blok mengikuti `dashboard-01`, sama dengan layar 03:
+
+1. **`SiteHeader`**: pemilih dataset (`Select`, K-4) dan "Scan baru untuk dataset ini" (`Button`, K-13).
+2. **Pita eksperimental** (`Alert`, K-7), karena status dan interval berlabel eksperimental (KL-02, KL-04).
+3. **Kalimat kondisi**, sekali di atas blok angka: "Angka ΔAUC di halaman ini dihitung dibanding model yang dilatih pada versi bersih dan dievaluasi pada data bersih." Berlaku untuk kartu perbandingan, G3, dan tabel (BR-06).
+4. **`SectionCards` perbandingan**, tiga kartu (rincian di bawah).
+5. **Kartu grafik G3**, tren ΔAUC untuk satu versi model (bagian 5).
+6. **`DataTable` daftar scan.**
 
 | Komponen shadcn/ui | Dipakai untuk | Alasan |
 | --- | --- | --- |
-| `Select` | Memilih dataset di `SiteHeader` (K-4) | Daftar dari `GET /v1/datasets`; memilih dataset membuka `/dataset/{dataset_id}` |
+| `Select` dan `Label` | Pemilih dataset (K-4) dan pemilih "Versi model" di atas grafik G3 | Sudah terpasang. Label terlihat dan pemilih selebar layar di bawah 640 px, karena di `CardAction` pemilih terpotong pada 390 px. `ToggleGroup` tidak dipakai karena jumlah versi tidak tetap |
+| `Card` (`CardHeader`, `CardDescription`, `CardTitle`, `CardAction`, `CardFooter`) | Tiga kartu perbandingan dan kartu G3 | Pola `SectionCards` yang sama dengan layar 03, sehingga angka, interval, dan flag OOD tetap dalam satu kartu |
+| `Badge` | Status eksekusi, status scan, flag OOD, "Diestimasi ulang" | Ikon dan teks, konsisten dengan layar 03 |
+| `Alert` | Pita eksperimental; perbandingan tidak tersedia (`basis = unavailable`) | Informasi yang tidak boleh terlewat |
+| `Popover` (pemicu `Button` link "Nilai penuh") | Nilai penuh ΔAUC dan interval di kartu perbandingan | Aturan bagian 6: nilai penuh selalu tersedia di kartu ΔAUC; bisa dibuka papan ketik dan sentuhan (W5-A3). Penjelasan "diestimasi ulang" tampil sebagai teks di kaki kartu, bukan di `Popover` |
 | `Table` (+ TanStack Table) | Daftar scan | Pola yang sama dengan tabel temuan |
-| `Badge` | Status eksekusi dan status scan | Konsisten dengan laporan |
-| `Button` | "Scan baru untuk dataset ini" (K-13) | Aksi utama |
-| `Button` (ikon, outline) | Pagination `DataTable` seperti di `dashboard-01` | Daftar scan bisa panjang |
-| `Empty` | Belum ada dataset atau belum ada scan | Mengarahkan ke unggah |
+| `Button` (ikon, outline) | Pagination `DataTable` | Daftar scan bisa panjang |
+| `Button` (link) | "Buka laporan" di kartu perbandingan, termasuk laporan asli scan sebelumnya | Navigasi ke `/scan/{scan_id}` |
+| `Empty` | Belum ada dataset, belum ada scan, perbandingan belum ada, tren belum ada | Mengarahkan ke unggah atau menjelaskan syaratnya |
 | `Skeleton` | Memuat | Tata letak stabil |
 
-Di rute `/dataset` tanpa ID, layar memakai dataset pertama dari `GET /v1/datasets`, yang diurutkan menurut scan terakhir dan tidak memuat dataset tanpa scan (K-15). Bila belum ada dataset, `Empty` tampil dengan tombol "Scan baru".
+Tidak ada komponen shadcn/ui baru yang perlu dipasang. Grafik memakai `<CeterisChart>` (ADR 0003).
 
-Kolom, satu baris per `ScanSummary`: tanggal (`created_at`), status eksekusi (`status`), status scan (`status_value`), dan versi model (`model_version`). **ΔAUC, interval, dan G2 tidak tampil di layar ini (K-12)**, karena `ScanSummary` tidak memuat flag OOD yang wajib menyertai interval (BR-65). Di atas tabel tampil "Angka ΔAUC dan interval ada di laporan tiap scan, bersama flag OOD." **Semua baris menaut ke `/scan/{scan_id}`**, yang sudah menangani setiap status: "Buka laporan" untuk `done`, "Lihat scan" untuk yang lain. Tautan memuat tanggal di `aria-label` (W5-K6, W5-A4).
+**Kartu perbandingan** (dari `comparison`; tanggal tiap scan dicari dari `scans[]` lewat `scan_id`, tanpa perhitungan):
+
+| Kartu | Judul kartu | Lencana | Isi dan kaki kartu | Field |
+| --- | --- | --- | --- | --- |
+| Scan terbaru | Estimasi titik ΔAUC; untuk `tidak_yakin` rentang "lo s.d. hi" tanpa titik (sama dengan kartu ΔAUC layar 03) | `Badge` status | Tanggal scan, versi model, interval 90%, flag OOD, tautan "Buka laporan" | `latest.*`, `latest.status_reasons` (K-18) |
+| Scan sebelumnya | Sama dengan kartu scan terbaru | `Badge` status; `Badge` "Diestimasi ulang" bila `basis = reestimated` | Sama, ditambah teks diestimasi ulang (6.1) dan tautan "Buka laporan asli" | `previous.*`, `previous_model_version`, `basis` |
+| Perubahan status | "Status berubah" bila `status_changed = true`, selain itu "Status tetap" | — | Dua baris "Sebelumnya" dan "Terbaru", masing-masing dengan `Badge` status (ikon dan teks, K-1), tanpa panah | `status_changed`, `previous.status_value`, `latest.status_value` |
+
+- **`delta_change` tidak ditampilkan** (K-16). Kedua estimasi titik tampil berdampingan di kartunya masing-masing, masing-masing dengan interval dan flag OOD. Kata "membaik", "memburuk", "naik", "turun", dan panah arah tidak dipakai, karena register klaim tidak punya klaim perubahan antar-scan (BR-64).
+- Untuk `basis = reestimated`, angka di kartu scan sebelumnya adalah hasil estimasi ulang dengan model scan terbaru, bukan angka di laporan aslinya (BR-61, BR-62). Laporan asli tetap bisa dibuka dan tidak berubah.
+- Untuk `basis = unavailable`, kartu scan sebelumnya dan kartu perubahan status diganti satu `Alert` "Perbandingan tidak tersedia" dengan `note` dari API apa adanya. Kartu scan terbaru tetap tampil.
+- Bila `comparison = null` (kurang dari dua scan selesai), ketiga kartu diganti `Empty` "Perbandingan muncul setelah dua scan selesai."
+- Status dan flag OOD dibaca dari `status_value` dan `status_reasons`. UI tidak membandingkan angka dengan ambang dan tidak menghitung selisih (bagian 8, uji statik).
+
+**Daftar scan**, satu baris per `ScanSummary`, urutan dari API. Kolom: tanggal (`created_at`), status eksekusi (`status`), status scan (`status_value`), versi model (`model_version`), ΔAUC (`delta`; "—" untuk `tidak_yakin`), interval 90% (`interval_90`), dan flag OOD (`status_reasons`) (K-18). Baris tanpa hasil mengosongkan ketiga kolom itu. Tabel ini juga menjadi padanan teks G3 (bagian 5).
 
 - **Kelompok per versi model (W4-03) [K].** Baris berurutan dengan `model_version` yang sama dikelompokkan di bawah sub-judul "Model <versi>". Urutan baris tetap urutan API; kelompok hanya memisahkan, tidak mengurutkan ulang. Baris tanpa versi model (scan `failed` atau belum selesai) masuk kelompok "Tanpa hasil" (W5-K6). Di tabel desktop, setiap kelompok adalah `<tbody>` dengan `<th scope="rowgroup">`. Di bawah 768 px, sub-judul kelompok menjadi heading di atas kartunya dan setiap kartu punya tombol tautan sendiri (W5-A4).
-- Kalimat kondisi (BR-06) tidak diperlukan di layar ini karena tidak ada angka ΔAUC. Pita eksperimental tetap tampil (K-7) karena status scan berlabel eksperimental (KL-04).
+- **Semua baris menaut ke `/scan/{scan_id}`**: "Buka laporan" untuk `done`, "Lihat scan" untuk yang lain. Tautan memuat tanggal di `aria-label` (W5-K6, W5-A4).
+- Versi model tampil di setiap baris. Angka dari versi model berbeda tidak pernah digambar pada sumbu yang sama (BR-62): kelompok tabel memisahkannya, dan G3 hanya menggambar satu versi.
 
-- Versi model tampil di setiap baris, dan baris dengan versi berbeda tidak dibandingkan secara visual (BR-61, BR-62). Field `comparison` dari API tidak ditampilkan di R1 (K-3).
-- Kalimat kondisi tampil sekali di atas tabel dan berlaku untuk semua angka ΔAUC di layar ini (BR-06). Pita eksperimental selalu tampil di layar ini selama KL-02 dan KL-04 belum dibuka (K-7).
+Di rute `/dataset` tanpa ID, layar memakai dataset pertama dari `GET /v1/datasets`, yang diurutkan menurut scan terakhir dan tidak memuat dataset tanpa scan (K-15). Bila belum ada dataset, `Empty` tampil dengan tombol "Scan baru". Dataset tanpa scan yang dibuka lewat `/dataset/{id}` adalah bagian Phase 16.
+
+| Keadaan | Tampilan |
+| --- | --- |
+| Memuat | `Skeleton` untuk kartu perbandingan, G3, dan tabel |
+| Satu scan selesai | `Empty` perbandingan; G3 `Empty`; tabel terisi |
+| Scan selesai terbaru `tidak_yakin` | Kartu scan terbaru tanpa titik, rentang saja (BR-33) |
+| Versi model berbeda (`reestimated`) | `Badge` "Diestimasi ulang", teks 6.1, tautan laporan asli |
+| Estimasi ulang gagal (`unavailable`) | `Alert` dengan `note`; kartu scan terbaru tetap |
+| Galat memuat atau jaringan putus | Keadaan lintas layar (bagian 3.2) |
 
 ### 4.6 `05-ekspor-html` **[K]**
 
@@ -310,7 +351,7 @@ Akibat bagi Phase 10: route ekspor butuh server Next.js (bukan ekspor statis), d
 
 ## 5. Spesifikasi grafik (ECharts lewat `<CeterisChart>`)
 
-Hanya satu grafik di R1 (G1). G2 dikeluarkan dari R1 bersama angka di layar 04 (K-12). Heatmap kolom × jenis temuan, histogram profil, reliability diagram, dan tren ΔAUC tidak dibuat karena datanya tidak ada di `ScanReport` 1.0 atau di luar K-3.
+Dua grafik: G1 di layar 03 dan, sejak revisi Phase 15, G3 di layar 04. G2 dikeluarkan dari R1 (K-12). Heatmap kolom × jenis temuan, histogram profil, dan reliability diagram tidak dibuat karena datanya tidak ada di `ScanReport` 1.0.
 
 ### G1 — Interval ΔAUC terhadap ambang (layar 03)
 
@@ -328,6 +369,25 @@ Hanya satu grafik di R1 (G1). G2 dikeluarkan dari R1 bersama angka di layar 04 (
 ### G2 — Interval mini per baris (dikeluarkan dari R1, K-12)
 
 Spesifikasi di bawah disimpan sebagai rujukan bila layar 04 kelak memuat angka bersama flag OOD. Bentuk yang sama dengan G1 tanpa sumbu dan label, dari `ScanSummary.delta` dan `ScanSummary.interval_90`. Skala x sama untuk semua baris dalam satu kelompok versi model (bagian 4.5, W4-03); kelompok yang berbeda punya skala sendiri, agar interval dari versi model berbeda tidak dibandingkan secara visual (BR-62). Titik tidak digambar bila `status_value = tidak_yakin`. Garis ambang tidak digambar karena `ScanSummary` tidak memuat `threshold`. Baris tanpa hasil (`delta` kosong) tidak menampilkan grafik. Bila kelak dipakai, G2 diberi `aria-hidden="true"` karena angkanya ada sebagai teks di baris yang sama (W5-A7).
+
+### G3 — Tren ΔAUC per versi model (layar 04, revisi Phase 15)
+
+| Aspek | Spesifikasi |
+| --- | --- |
+| Data | Baris `scans[]` dengan `status = done` dan `model_version` sama dengan versi terpilih. Hanya **satu versi model** per grafik (BR-62); versi lain tidak pernah digambar pada sumbu yang sama |
+| Pemilih versi | `Select` dengan `Label` "Versi model" di atas grafik. Pilihannya versi model dari baris `done`, menurut urutan kemunculan di API. Bawaan: versi terbaru yang punya minimal dua scan selesai; bila tidak ada, versi scan selesai terbaru. Hanya tampil bila ada lebih dari satu versi |
+| Tipe | `custom` series: whisker vertikal dan titik per scan, bentuk yang sama dengan G1 diputar 90° |
+| Sumbu x | Waktu (`created_at`), `type: 'time'`, label DD/MM/YYYY HH.mm (scan ulang di hari yang sama sering terjadi), `boundaryGap` 5% agar whisker pertama dan terakhir tidak terpotong di tepi |
+| Sumbu y | ΔAUC; rentang mencakup semua interval yang digambar dan 0. Label tiga desimal dengan koma (bagian 6) |
+| Whisker | `interval_90` tiap scan; putus-putus (`lineStyle.type: 'dashed'`) bila `status_value = tidak_yakin` |
+| Titik | `delta`; **tidak digambar** bila `status_value = tidak_yakin` (sama dengan G1, BR-33) |
+| Garis antar-scan | **Tidak ada.** Garis penghubung menyiratkan nilai di antara dua scan dan arah perubahan yang tidak ada di register klaim (BR-64, K-16) |
+| Garis ambang | **Tidak digambar.** `ScanSummary` tidak memuat `threshold`, dan T bisa berbeda per scan (BR-05). Status tiap scan ada di tabel |
+| Flag OOD | Label teks "OOD" di atas whisker untuk scan dengan `ood_high` di `status_reasons` (BR-65, K-18) |
+| Tooltip | Tanggal, estimasi titik atau "tanpa titik estimasi", interval, label status, flag OOD. Tooltip bukan satu-satunya pembawa angka |
+| Aksesibilitas | Kontainer `role="img"` dengan `aria-labelledby` ke ringkasan teks di kartu: "N scan selesai dengan model X, DD/MM/YYYY sampai DD/MM/YYYY. Angka tiap scan ada di tabel daftar scan." Angka per scan ada sebagai teks di tabel (bagian 4.5). `aria.label.description` ditulis eksplisit dalam Bahasa Indonesia |
+| Kurang dari dua scan | `Empty` di dalam kartu: "Tren muncul setelah dua scan selesai dengan versi model yang sama." |
+| Kosong atau memuat | Ditangani `<CeterisChart>` |
 
 ## 6. Aturan tampil angka dan ketidakpastian
 
@@ -436,6 +496,12 @@ Semua teks yang berasal dari kode API ada di sini. Daftar kode diambil dari kode
 | Catatan kaki `null` | ¹ Potensi pemulihan ideal tidak ditampilkan (BR-45). | BR-45 |
 | `Alert` penolakan kontrak input, baris terakhir | Pemeriksaan bisa berhenti pada pelanggaran pertama; setelah diperbaiki, alasan lain dapat muncul. | BR-10, BR-11 |
 | Scan lama (02) | Scan berjalan lebih lama dari biasanya. Hubungi operator instans dan sebutkan ID scan di bawah. | NFR-1 |
+| Kalimat kondisi layar 04 (revisi Phase 15) | Angka ΔAUC di halaman ini dihitung dibanding model yang dilatih pada versi bersih dan dievaluasi pada data bersih. | BR-06 |
+| Kartu scan sebelumnya, `basis = reestimated` | Scan ini dibuat dengan model {previous_model_version} dan diestimasi ulang dengan model {latest.model_version} dari profil tersimpan. Laporan aslinya tidak berubah. | BR-61, BR-62 |
+| Kartu scan sebelumnya, `basis = same_model` | Kedua scan memakai model {latest.model_version}. | BR-62 |
+| `Alert` `basis = unavailable` | Perbandingan tidak tersedia: {note} | BR-62 |
+| `Empty` perbandingan | Perbandingan muncul setelah dua scan selesai. | US2.1 |
+| `Empty` G3 | Tren muncul setelah dua scan selesai dengan versi model yang sama. | BR-62 |
 
 **Berkas yang tidak terbaca** (W5-K4). Worker memetakan galat baca berkas ke `error.code = internal` dengan `message` berupa nama kelas galat **[F]** (`worker.py`, `run_scan`). Untuk `message` ∈ {`ParserError`, `UnicodeDecodeError`, `EmptyDataError`, `ArrowInvalid`}, judul `Alert` menjadi "Berkas tidak dapat dibaca sebagai CSV atau Parquet" dengan saran "Pastikan pemisah kolom adalah koma dan encoding UTF-8." Teks `target_missing` ditambah "Bila semua kolom terbaca sebagai satu kolom, periksa pemisah CSV." Kode `input_contract` khusus (`unreadable`) di worker dicatat sebagai *carry-forward* Phase 10. **[K]** Revisi 07/12/2026 (U-4): worker sekarang mengirim `error.code = unreadable` (`message` = nama kelas galat, `details` kosong karena teks pembaca berkas bisa memuat nilai sel mentah, AC-6); judul dan saran di atas dipakai untuk kode ini, dan pemetaan lama (`internal` + nama kelas) tetap berlaku untuk scan lama.
 
@@ -485,6 +551,10 @@ Ketentuan tambahan dari tinjauan W5 ([reviews/w5-tinjauan.md](reviews/w5-tinjaua
 | Uji polling dengan jam palsu: jeda, berhenti saat tab tersembunyi, perilaku 401 dan 409 | Bagian 4.3 |
 | Uji ekspor: berkas tanpa `<script>` dan tanpa sumber jaringan; angka, kalimat kondisi, pita eksperimental, dan tabel temuan sama dengan layar 03 | Bagian 4.6; BR-06, BR-35, BR-41–BR-45 |
 | Uji coba lagi unggah: tidak ada dataset ganda bila nama dan target tidak berubah | Bagian 4.2 (C-7) |
+| Playwright histori (Phase 15): `comparison` `same_model`, `reestimated`, `unavailable`, dan `null` | Bagian 4.5; BR-61, BR-62 |
+| Playwright G3: dua versi model, hanya versi terpilih yang digambar; `tidak_yakin` tanpa titik; label OOD | Bagian 5 G3; BR-33, BR-62, BR-65 |
+| Uji teks layar 04: kalimat kondisi tampil sekali; tidak ada "membaik", "memburuk", "naik", "turun", atau `delta_change` di DOM | BR-06, BR-64 (K-16) |
+| Uji statik W-09 diperluas: tidak ada pengurangan antar-`delta` dan tidak ada perbandingan `delta` atau `interval_90` dengan angka di kode layar 04 | UI tidak menghitung status atau selisih |
 
 ## 9. Hal terbuka untuk G6
 
@@ -498,6 +568,16 @@ Ketentuan tambahan dari tinjauan W5 ([reviews/w5-tinjauan.md](reviews/w5-tinjaua
 | D-4 | Penambahan `/v1` dan cakupan pengguna (W5-K2, W5-K7) | Satu ADR, cakupan instans (K-15) |
 
 Tidak ada hal terbuka yang tersisa untuk G6.
+
+### 9.1 Hal terbuka revisi Phase 15
+
+Diusulkan 08/12/2026 dan **ditutup 08/12/2026** oleh pemilik repo dengan opsi yang direkomendasikan: D-5 opsi B, D-6 opsi A, D-7 opsi A. Ketiganya menjadi K-16 sampai K-18 di bagian 1 ([ADR 0031](../decisions/0031-histori-dan-perbandingan-di-web.md)).
+
+| # | Hal | Opsi | Rekomendasi |
+| --- | --- | --- | --- |
+| D-5 | Klaim perubahan antar-scan (BR-64). `Comparison.delta_change` adalah selisih dua estimasi titik tanpa interval; register klaim belum punya klaim perubahan | **A.** Tambah KL-11 "selisih estimasi titik ΔAUC antar-scan" berlabel eksperimental, lalu tampilkan `delta_change`. **B.** Jangan tampilkan `delta_change`; kedua estimasi tampil berdampingan dengan interval dan flag OOD masing-masing, ditambah perubahan status | **B.** Tanpa klaim baru, dan US2.1 tetap terjawab lewat dua estimasi dan perubahan status. Selisih titik tanpa interval mudah dibaca sebagai perubahan nyata padahal kedua interval bisa tumpang tindih |
+| D-6 | Pasangan scan yang dibandingkan | **A.** Scan selesai terbaru dengan scan selesai sebelumnya, dari `comparison` yang sudah ada. **B.** Pengguna memilih dua scan bebas lewat endpoint baru | **A.** Sesuai bunyi US2.1 ("dengan scan sebelumnya") dan tanpa penambahan `/v1`. Opsi B bisa diusulkan lagi bila ada kebutuhan nyata |
+| D-7 | Flag OOD di histori (BR-65). `ScanSummary` dan `ScanPoint` tidak memuat `status.reasons`, sehingga interval di layar 04 tidak bisa tampil bersama flag OOD | **A.** Penambahan non-merusak di `/v1`: `ScanSummary.status_reasons: list[str] \| null` (dari laporan tersimpan) dan `ScanPoint.status_reasons: list[str]` (dari laporan, atau dari hasil estimasi ulang untuk `reestimated`). `ScanReport` tetap 1.0. **B.** Tanpa perubahan API: UI memanggil `GET /v1/scans/{id}/report` untuk setiap scan selesai; scan `reestimated` tetap tanpa flag OOD, sehingga intervalnya tidak boleh tampil | **A.** Satu panggilan per layar, flag OOD hasil estimasi ulang ikut tersedia, dan alasan K-12 hilang. Butuh persetujuan penambahan `/v1` (AGENTS.md bagian 8) |
 
 ## 10. Wireframe
 
@@ -515,3 +595,4 @@ Wireframe digambar agent sebagai SVG low-fi ([ADR 0027](../decisions/0027-wirefr
 - Semua angka, nama dataset, email, dan kode galat di wireframe adalah **ilustrasi**, bukan hasil eksperimen.
 - Struktur mengikuti block di bagian 3.1: `login-03` untuk layar 00 dan `dashboard-01` untuk layar 01–04. Nama komponen mengikuti shadcn/ui dan kit Obra shadcn/ui Community (CC BY 4.0, atribusi di [README.md](README.md)).
 - Sketsa di `referensi/` tidak dipakai lagi dan boleh dihapus (ADR 0021 butir 7).
+- Wireframe 04 masih menggambarkan daftar scan sebelum revisi Phase 15. *Frame* histori (perbandingan `same_model`, `reestimated`, `unavailable`, tren G3, dan `390`) belum digambar ulang; dokumen ini tetap sumber kebenaran (carry-forward Phase 15).

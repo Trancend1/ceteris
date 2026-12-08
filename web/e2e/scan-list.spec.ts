@@ -1,6 +1,7 @@
 /**
- * Screen 04 (ui-design.md 4.5): no ΔAUC or interval (K-12), API order with model-version groups
- * (W4-03, W5-K6), links to every scan, dataset picker, empty state and pagination.
+ * Screen 04 (ui-design.md 4.5): API order with model-version groups (W4-03, W5-K6), ΔAUC and
+ * interval next to the OOD flag (K-18, BR-65), links to every scan, dataset picker, empty state
+ * and pagination. History blocks (comparison, G3) are in `history.spec.ts`.
  */
 import { expect, test } from "@playwright/test";
 
@@ -18,7 +19,7 @@ test("no datasets shows an empty state with the experimental band", async ({ pag
   await expect(page.getByRole("link", { name: "Scan baru" }).last()).toHaveAttribute("href", "/");
 });
 
-test("rows are grouped by model version in API order, without numbers", async ({ page, request }) => {
+test("rows are grouped by model version in API order, with numbers next to the OOD flag", async ({ page, request }) => {
   const headers = { authorization: "Bearer ctr_mock-session-token" };
   const first = await seedScan(request, "churn");
   await finishScan(request, first.scanId);
@@ -45,8 +46,11 @@ test("rows are grouped by model version in API order, without numbers", async ({
     "Model learned-2026.12",
     "Model learned-2026.11",
   ]);
-  await expect(page.getByText("Angka ΔAUC dan interval ada di laporan tiap scan, bersama flag OOD.")).toBeVisible();
-  await expect(table.getByText(/[+−]\d,\d{3}/)).toHaveCount(0);
+  await expect(page.getByTestId("kalimat-kondisi")).toHaveCount(1);
+  // Two finished rows, each with the point and the interval of the `material` fixture (Contoh 2).
+  await expect(table.getByText("+0,031", { exact: true })).toHaveCount(2);
+  await expect(table.getByText("[+0,012; +0,050]")).toHaveCount(2);
+  await expect(table.locator("[data-ood]")).toHaveCount(2);
   await expect(table.getByRole("link", { name: /^Buka laporan scan \d{2}\/\d{2}\/\d{4}/ })).toHaveCount(2);
   await expect(table.getByRole("link", { name: /^Lihat scan scan / })).toHaveCount(1);
   await expect(page.getByTestId("pita-eksperimental")).toBeVisible();

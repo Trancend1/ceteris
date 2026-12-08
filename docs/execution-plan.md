@@ -370,6 +370,7 @@ Sprint E tidak lagi ditutup oleh gerbang sendiri; G8 lama ("R1 stabil") dihapus 
 | Kriteria selesai | Uji e2e untuk perbandingan, tren, dan beda versi model; axe bersih; UI tidak menghitung status atau delta sendiri (uji statik W-09). AC-1–AC-12 lulus |
 | Di luar scope | Perbandingan lintas dataset; notifikasi perubahan (F-L06) |
 | Bergantung | Sprint E |
+| Status | **Kode selesai 08/12/2026, menunggu tinjauan pemilik repo.** Desain direvisi dan D-5–D-7 diputuskan ([ADR 0031](decisions/0031-histori-dan-perbandingan-di-web.md), `ui-design.md` K-16–K-18). `status_reasons` di API histori; layar 04 dengan kartu perbandingan, G3, dan kolom angka; e2e `web/e2e/history.spec.ts`, axe 04 histori, uji statik selisih. *Carry-forward:* wireframe histori belum digambar ulang (`ui-design.md` bagian 10) |
 
 ### Phase 16 — Kelola data dan akses di web
 

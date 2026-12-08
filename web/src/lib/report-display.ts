@@ -40,30 +40,50 @@ export function intervalText(report: ScanReport): string {
   return formatInterval(report.estimate.interval_90);
 }
 
-/** ΔAUC card (4.4): `tidak_yakin` shows the range only, never a point (BR-33). */
-export function deltaCard(report: ScanReport) {
-  const [lo, hi] = report.estimate.interval_90;
-  if (isUncertain(report)) {
+/** An estimate as screens 03 and 04 show it: point, 90% interval and the status from the API. */
+export type EstimateView = {
+  delta: number;
+  interval: readonly [number, number] | number[];
+  statusValue: string;
+};
+
+/** ΔAUC card text (4.4, 4.5): `tidak_yakin` shows the range only, never a point (BR-33). */
+export function estimateCard({ delta, interval, statusValue }: EstimateView) {
+  const [lo, hi] = interval;
+  const range = `Interval 90% ${formatInterval(interval)}`;
+  if (statusValue === "tidak_yakin") {
     return {
       description: "ΔAUC · interval 90%",
       title: `${formatDelta(lo)} s.d. ${formatDelta(hi)}`,
-      lines: ["Tanpa titik estimasi (BR-33)", `Interval 90% ${intervalText(report)}`],
+      lines: ["Tanpa titik estimasi (BR-33)", range],
     };
   }
-  return {
-    description: "ΔAUC · estimasi titik",
-    title: formatDelta(report.estimate.delta),
-    lines: [`Interval 90% ${intervalText(report)}`],
-  };
+  return { description: "ΔAUC · estimasi titik", title: formatDelta(delta), lines: [range] };
+}
+
+/** Full, unrounded point and interval for the popover (ui-design.md 6). */
+export function estimateFullValues({ delta, interval, statusValue }: EstimateView) {
+  const [lo, hi] = interval;
+  return [
+    ...(statusValue === "tidak_yakin" ? [] : [{ label: "Estimasi titik", value: formatFull(delta) }]),
+    { label: "Batas bawah interval", value: formatFull(lo) },
+    { label: "Batas atas interval", value: formatFull(hi) },
+  ];
+}
+
+function estimateOf(report: ScanReport): EstimateView {
+  return { delta: report.estimate.delta, interval: report.estimate.interval_90, statusValue: report.status.value };
+}
+
+/** ΔAUC card (4.4). */
+export function deltaCard(report: ScanReport) {
+  return estimateCard(estimateOf(report));
 }
 
 /** Full, unrounded values for the popover (ui-design.md 6). */
 export function fullValues(report: ScanReport) {
-  const [lo, hi] = report.estimate.interval_90;
   return [
-    ...(isUncertain(report) ? [] : [{ label: "Estimasi titik", value: formatFull(report.estimate.delta) }]),
-    { label: "Batas bawah interval", value: formatFull(lo) },
-    { label: "Batas atas interval", value: formatFull(hi) },
+    ...estimateFullValues(estimateOf(report)),
     { label: "Ambang T", value: String(report.status.threshold).replace(".", ",") },
   ];
 }
@@ -81,7 +101,12 @@ export function thresholdCard(report: ScanReport) {
 
 /** OOD card (6.1, W5-L5): read from `status.reasons`, never from `ood_score`. */
 export function oodCard(report: ScanReport) {
-  return hasReason(report, "ood_high")
+  return oodFlag(report.status.reasons);
+}
+
+/** OOD flag from status reasons (6.1, BR-65); screen 04 reads `status_reasons` the same way. */
+export function oodFlag(reasons: readonly string[]) {
+  return reasons.includes("ood_high")
     ? { high: true, title: "OOD tinggi", badge: "OOD tinggi", footer: "Skor OOD melewati ambang p95 korpus (BR-65)." }
     : {
         high: false,

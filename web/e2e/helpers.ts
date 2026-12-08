@@ -61,3 +61,19 @@ export async function finishScan(request: APIRequestContext, scanId: string) {
 }
 
 export const CSV = { name: "churn.csv", mimeType: "text/csv", buffer: Buffer.from("a,class\n1,0\n2,1\n") };
+
+/** Upload one more scan to an existing dataset on the mock API and, by default, finish it. */
+export async function addScan(request: APIRequestContext, datasetId: string, finish = true): Promise<string> {
+  const headers = { authorization: "Bearer ctr_mock-session-token" };
+  const scan = await (
+    await request.post(`${MOCK_API}/v1/scans`, {
+      headers,
+      multipart: {
+        dataset_id: datasetId,
+        file: { name: "data.csv", mimeType: "text/csv", buffer: Buffer.from("a,class\n1,0\n") },
+      },
+    })
+  ).json();
+  if (finish) await finishScan(request, scan.id);
+  return scan.id;
+}
