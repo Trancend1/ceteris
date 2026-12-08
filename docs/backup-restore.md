@@ -1,6 +1,6 @@
 # Cadangan dan pemulihan Ceteris
 
-> **Diparkir sampai Sprint I ([ADR 0030](decisions/0030-fitur-dulu-produksi-di-sprint-akhir.md)).** Selama fase fitur (Sprint F–H) layanan `backup` tidak dijalankan, tidak diuji di CI, dan tidak dirawat. Pengembangan berjalan lokal tanpa Docker ([development.md](development.md)). Isi di bawah diselaraskan lagi di Phase 24–26.
+> **Diparkir sampai Sprint J ([ADR 0030](decisions/0030-fitur-dulu-produksi-di-sprint-akhir.md)).** Selama fase fitur (Sprint F–I) layanan `backup` tidak dijalankan, tidak diuji di CI, dan tidak dirawat. Pengembangan berjalan lokal tanpa Docker ([development.md](development.md)). Isi di bawah diselaraskan lagi di Phase 27–29.
 
 Panduan operator untuk mencadangkan dan memulihkan instans self-host (D-04, Phase 18). Alatnya restic (BSD-2-Clause), alat operasi yang disetujui di KP-7 (ADR 0029). Cara menjalankan stack ada di [self-host.md](self-host.md).
 

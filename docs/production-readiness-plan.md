@@ -1,7 +1,7 @@
 # Audit pasca-G7: evaluasi, register debt, dan rekomendasi stack
 
 - **Status:** laporan audit, 07/12/2026.
-  - Rencana sprint yang diturunkan dari audit ini ada di [execution-plan.md](execution-plan.md). Sejak 08/12/2026 ([ADR 0030](decisions/0030-fitur-dulu-produksi-di-sprint-akhir.md)), debt infrastruktur dan operasi dikerjakan di Sprint I (Phase 24–27), setelah fitur selesai. Nomor phase dan gerbang di bagian 2 (kolom "Fase") dan 3.4 mengikuti rencana 07/12/2026; pemetaannya ke rencana baru ada di bagian 2.8.
+  - Rencana sprint yang diturunkan dari audit ini ada di [execution-plan.md](execution-plan.md). Sejak 08/12/2026 ([ADR 0030](decisions/0030-fitur-dulu-produksi-di-sprint-akhir.md)), debt infrastruktur dan operasi dikerjakan di Sprint J (Phase 27–30; Sprint I dan Phase 24–27 sebelum [ADR 0033](decisions/0033-sprint-pemantapan-fitur-sebelum-produksi.md)), setelah fitur selesai dan dibekukan di G12. Nomor phase dan gerbang di bagian 2 (kolom "Fase") dan 3.4 mengikuti rencana 07/12/2026; pemetaannya ke rencana baru ada di bagian 2.8.
   - Rekomendasi KP-1 dan KP-3–KP-8 di bagian 3.4 diputuskan di [ADR 0029](decisions/0029-paket-keputusan-pra-produksi.md); KP-2 (domain dan VM) masih **[T]**.
   - Keadaan penutupan tiap butir debt ada di bagian 2.8.
   - Register debt di bagian 2 diperbarui saat butirnya ditutup (tanggal dan commit atau PR).
@@ -27,7 +27,7 @@ Penanda: **[F]** fakta terverifikasi · **[K]** keputusan · **[T]** terbuka. Ru
 
   Sprint itu ditutup gerbang **G8–G11**. Fitur R2+ (gate CI, RBAC, OIDC, konektor) dan modul ekosistem Terusan tidak masuk.
 
-  *Diubah 08/12/2026 (ADR 0030): sprint F–H di atas dipadatkan menjadi Sprint I di akhir rencana, setelah pematangan R1, platform data intelligence, dan Control R2.*
+  *Diubah 08/12/2026 (ADR 0030): sprint F–H di atas dipadatkan menjadi sprint terakhir rencana (Sprint J sejak ADR 0033), setelah pematangan R1, platform data intelligence, Control R2, dan pemantapan fitur platform.*
 
 ---
 
@@ -77,7 +77,7 @@ Penanda: **[F]** fakta terverifikasi · **[K]** keputusan · **[T]** terbuka. Ru
 Prioritas:
 - **P0:** menghalangi produksi.
 - **P1:** wajib sebelum go-live.
-- **P2:** wajib sebelum platform berjalan di produksi (G13 sejak ADR 0030; sebelumnya G11).
+- **P2:** wajib sebelum platform berjalan di produksi (G14 sejak ADR 0030; sebelumnya G11).
 - **P3:** kebersihan.
 
 Kolom "Fase" merujuk roadmap di bagian 4.
@@ -228,14 +228,14 @@ Dikerjakan di working tree branch `chore/sprint-e-production-debt`, belum di-com
 
 **[K] Dipertahankan.** B-12: tabel `finding` dan `impact_estimate` tetap ditulis untuk audit (`architecture.md` 6.3).
 
-**[F] Ditulis, lalu diparkir sampai Sprint I (ADR 0030 K2, K3).** Docker tidak tersedia di mesin audit. Di CI PR #25, job `image` gagal karena digest base image tertinggal (Trivy menemukan CVE HIGH yang sudah ada perbaikannya) dan `web/Dockerfile` menyalin folder `public` yang tidak ada; job `integration` gagal karena `.env.example` belum ada. Kedua job dikeluarkan dari CI 08/12/2026. Ketiga masalah itu masuk deliverable Phase 24.
+**[F] Ditulis, lalu diparkir sampai Sprint J (ADR 0030 K2, K3).** Docker tidak tersedia di mesin audit. Di CI PR #25, job `image` gagal karena digest base image tertinggal (Trivy menemukan CVE HIGH yang sudah ada perbaikannya) dan `web/Dockerfile` menyalin folder `public` yang tidak ada; job `integration` gagal karena `.env.example` belum ada. Kedua job dikeluarkan dari CI 08/12/2026. Ketiga masalah itu masuk deliverable Phase 27.
 
 | ID | Yang ada | Yang belum terbukti |
 | --- | --- | --- |
 | D-01, D-07 | `web/Dockerfile` standalone, layanan `web`, rute Caddy, header keamanan dan CSP | Build image dan respons header nyata (job `e2e-stack` di CI) |
 | D-06, D-08, D-09, D-10 | Redis AOF + kata sandi; Dockerfile multi-tahap dipin digest; image pihak ketiga dipin digest; `--proxy-headers` dan `WEB_CONCURRENCY` | Build dan jalan di CI |
-| D-02 | `release.yml` (GHCR, SBOM) dan `deploy.yml` (SSH, readiness), ditulis di commit `261d9a4` lalu dikeluarkan dari repo | Dipulihkan dan dijalankan di Phase 25; butuh VM dan secret environment (KP-2) |
-| Q-02 | `tests/load/locustfile.py`; job `integration` dan `e2e-stack` ditulis lalu dikeluarkan dari CI | Job dikembalikan di Phase 24; uji beban di Phase 26 |
+| D-02 | `release.yml` (GHCR, SBOM) dan `deploy.yml` (SSH, readiness), ditulis di commit `261d9a4` lalu dikeluarkan dari repo | Dipulihkan dan dijalankan di Phase 28; butuh VM dan secret environment (KP-2) |
+| Q-02 | `tests/load/locustfile.py`; job `integration` dan `e2e-stack` ditulis lalu dikeluarkan dari CI | Job dikembalikan di Phase 27; uji beban di Phase 29 |
 
 **[T] Sebagian.**
 
@@ -244,12 +244,12 @@ Dikerjakan di working tree branch `chore/sprint-e-production-debt`, belum di-com
 | D-04 | Layanan `backup` (restic), `backup.sh`, `restore.sh`, `backup-restore.md` | Uji restore (*drill*) belum dilakukan |
 | D-12 | `/metrics` internal, log akses JSON, aturan alert di `runbook.md` 2 | Kanal dan alat pengiriman alert belum ditetapkan |
 | S-04 | Identitas S3 aplikasi bukan Admin | S3 dan filer internal tetap teks polos (dicatat di `security.md` 3) |
-| S-06 | Action dipin SHA, CODEOWNERS | Dependabot dikeluarkan sampai Phase 25. *Secret scanning*, *branch protection*, dan *required reviewer* environment `production` diatur pemilik repo di GitHub (Phase 25) |
-| — | `.env.example` disiapkan | Belum ada di repo, karena penulisannya ditolak aturan izin agent. Ditambahkan pemilik repo di Phase 24 |
+| S-06 | Action dipin SHA, CODEOWNERS | Dependabot dikeluarkan sampai Phase 28. *Secret scanning*, *branch protection*, dan *required reviewer* environment `production` diatur pemilik repo di GitHub (Phase 28) |
+| — | `.env.example` disiapkan | Belum ada di repo, karena penulisannya ditolak aturan izin agent. Ditambahkan pemilik repo di Phase 27 |
 
-**[T] Butuh orang atau staging.** U-5 (uji pembaca layar, Phase 16), U-6 (uji 5 ML engineer, menunggu epoch 1; Phase 27), DAST terhadap staging (Phase 26), dan keputusan KP-2 (domain dan VM; Phase 25).
+**[T] Butuh orang atau staging.** U-5 (uji pembaca layar, Phase 16), U-6 (uji 5 ML engineer, menunggu epoch 1; Phase 30), DAST terhadap staging (Phase 29), dan keputusan KP-2 (domain dan VM; Phase 28).
 
-**Pemetaan ke rencana 08/12/2026.** Semua butir "Ditulis, lalu diparkir" dan "Sebagian" di atas dikerjakan di Sprint I: D-01, D-03 (`.env.example`), D-06–D-10, S-04, dan Q-02 di Phase 24; D-02, D-14 (rilis), dan S-06 di Phase 25; D-04, D-12, serta DAST dan beban di Phase 26.
+**Pemetaan ke rencana 08/12/2026.** Semua butir "Ditulis, lalu diparkir" dan "Sebagian" di atas dikerjakan di Sprint J: D-01, D-03 (`.env.example`), D-06–D-10, S-04, dan Q-02 di Phase 27; D-02, D-14 (rilis), dan S-06 di Phase 28; D-04, D-12, serta DAST dan beban di Phase 29.
 
 **[T] Ditemukan saat penutupan.**
 - FastAPI mengurai body multipart sebelum dependensi autentikasi, sehingga `POST /v1/scans` tanpa token mungkin menampung body sampai batas Caddy (520 MB) ke disk sementara sebelum menjawab 401. Belum diukur. Mitigasi yang mungkin: tolak lebih awal bila header `Authorization` tidak ada atau `Content-Length` melewati batas.
@@ -328,7 +328,7 @@ Internet / jaringan CSIS
 ## 4. Roadmap
 
 Roadmap sprint yang disusun dari audit ini ada di [execution-plan.md](execution-plan.md):
-- Sprint E–I, Phase 12–27, gerbang G8–G13 (urutan ADR 0030);
+- Sprint E–J, Phase 12–30, gerbang G8–G14 (urutan ADR 0030);
 - hal terbuka KP-1–KP-8 di bagian 4;
 - risiko di bagian 5;
 - peta area kerja di bagian 6;

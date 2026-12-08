@@ -1,6 +1,6 @@
 # Self-host Ceteris R1
 
-> **Diparkir sampai Sprint I ([ADR 0030](decisions/0030-fitur-dulu-produksi-di-sprint-akhir.md)).** Selama fase fitur (Sprint F–H) Docker Compose dan image tidak dijalankan, tidak diuji di CI, dan tidak dirawat. Pengembangan berjalan lokal tanpa Docker ([development.md](development.md)). Isi di bawah diselaraskan lagi di Phase 24–26.
+> **Diparkir sampai Sprint J ([ADR 0030](decisions/0030-fitur-dulu-produksi-di-sprint-akhir.md)).** Selama fase fitur (Sprint F–I) Docker Compose dan image tidak dijalankan, tidak diuji di CI, dan tidak dirawat. Pengembangan berjalan lokal tanpa Docker ([development.md](development.md)). Isi di bawah diselaraskan lagi di Phase 27–29.
 
 Panduan menjalankan Ceteris R1 (API, worker, dan Web UI) di satu VM dengan Docker Compose (F-L05, US8.3). Bentuk produksinya satu instans di VM plus satu instans staging yang sama (KP-1, ADR 0029). Keputusan di balik paket ini ada di [ADR 0016](decisions/0016-paket-keputusan-pra-r1.md) (tanpa hosted), [ADR 0018](decisions/0018-phase-7-api-worker-registry.md), [ADR 0019](decisions/0019-object-store-seaweedfs.md), dan [ADR 0020](decisions/0020-phase-8-histori-login-self-host.md). Cadangan dan pemulihan dibahas di [backup-restore.md](backup-restore.md).
 

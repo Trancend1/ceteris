@@ -1,6 +1,6 @@
 # ADR 0030: Fitur dulu, kesiapan produksi di sprint akhir
 
-- **Status:** Diterima **[K]** oleh pemilik repo 08/12/2026.
+- **Status:** Diterima **[K]** oleh pemilik repo 08/12/2026. **Penomoran diubah [ADR 0033](0033-sprint-pemantapan-fitur-sebelum-produksi.md) 08/12/2026:** Sprint I, Phase 24–27, dan G12–G13 di ADR ini kini Sprint J, Phase 27–30, dan G13–G14; Sprint I baru adalah pemantapan fitur platform.
 - **Tanggal:** 08/12/2026
 - **Rilis terdampak:** urutan kerja setelah G7 (Sprint E dan seterusnya). R0, epoch 1, dan analisis yang dibekukan tidak berubah (ADR 0022 K3 aturan 2).
 - **Rujukan:** [execution-plan.md](../execution-plan.md) bagian 1, 2, dan Sprint E–I; [product.md](../product.md) 4, 5.3; [production-readiness-plan.md](../production-readiness-plan.md) bagian 2.8; ADR 0022 K1, K4; ADR 0023; ADR 0024; ADR 0025 K2, A-05, A-07; ADR 0029

@@ -1,6 +1,6 @@
 # Panduan rilis dan deploy
 
-> **Diparkir sampai Sprint I ([ADR 0030](decisions/0030-fitur-dulu-produksi-di-sprint-akhir.md)).** Selama fase fitur (Sprint F–H) workflow rilis dan deploy tidak dijalankan, tidak diuji di CI, dan tidak dirawat. Berkas `.github/workflows/release.yml`, `deploy.yml`, dan `.github/dependabot.yml` sudah dikeluarkan dari repo dan dipulihkan dari commit `261d9a4` di Phase 25. Pengembangan berjalan lokal tanpa Docker ([development.md](development.md)). Isi di bawah diselaraskan lagi di Phase 24–26.
+> **Diparkir sampai Sprint J ([ADR 0030](decisions/0030-fitur-dulu-produksi-di-sprint-akhir.md)).** Selama fase fitur (Sprint F–I) workflow rilis dan deploy tidak dijalankan, tidak diuji di CI, dan tidak dirawat. Berkas `.github/workflows/release.yml`, `deploy.yml`, dan `.github/dependabot.yml` sudah dikeluarkan dari repo dan dipulihkan dari commit `261d9a4` di Phase 28. Pengembangan berjalan lokal tanpa Docker ([development.md](development.md)). Isi di bawah diselaraskan lagi di Phase 27–29.
 
 Dokumen ini menjawab satu pertanyaan: bagaimana versi baru Ceteris sampai ke staging dan produksi. Keputusan dasarnya ada di [ADR 0029](decisions/0029-paket-keputusan-pra-produksi.md) (KP-1, KP-5). Menjalankan stack ada di [self-host.md](self-host.md), dan cadangan di [backup-restore.md](backup-restore.md).
 
