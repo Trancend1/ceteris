@@ -130,12 +130,12 @@ Istilah teknis berbahasa Inggris dipertahankan bila itu bentuk yang dipakai di k
 | **Rilis R0–R5** | Tahap produk. R0 = bukti mode learned (Short-MVP); R1 scan untuk tim; R2 gate; R3 kontrol; R4 trust dan exact; R5 translate. |
 | **Short-MVP / Long-MVP** | Nama draft untuk R0 dan untuk R1–R5. |
 | **Design partner** | Organisasi yang memberi data nyata dan umpan balik untuk memvalidasi fitur di luar bukti skripsi. |
-| **Sprint dan phase** | Phase adalah unit kerja berurutan dengan scope, deliverable, dan kriteria selesai; sebagian diakhiri gerbang. Sprint adalah kelompok phase (A–H). Urutannya ada di [execution-plan.md](../execution-plan.md). |
+| **Sprint dan phase** | Phase adalah unit kerja berurutan dengan scope, deliverable, dan kriteria selesai; sebagian diakhiri gerbang. Sprint adalah kelompok phase (A–I). Urutannya ada di [execution-plan.md](../execution-plan.md). |
 | **Pembekuan** | Status butir setelah gerbangnya disetujui: perubahan berarti versi baru, dan korpus tidak dihitung ulang kecuali pembimbing setuju. |
 | **ADR** | Architecture Decision Record di `docs/decisions/`. Satu ADR mencatat konteks, opsi, keputusan, dan konsekuensi dari satu keputusan desain. |
 | **Penanda [F] / [K] / [T]** | **[F]**: fakta terverifikasi. **[K]**: keputusan desain. **[T]**: terbuka, belum diputuskan, dan menunggu keputusan pemilik repo. |
 | **Hal terbuka** | Butir **[T]** yang dicatat di [business-rules.md](../business-rules.md) bagian 11 beserta gerbang paling lambat untuk memutuskannya. |
-| **Gerbang G8–G11** | Gerbang kesiapan produksi R1 di [execution-plan.md](../execution-plan.md): G8 backend dan web siap, G9 paket deploy dan rilis, G10 operasi dan keamanan, G11 R1 produksi. |
+| **Gerbang G8–G13** | Gerbang setelah G7 di [execution-plan.md](../execution-plan.md) ([ADR 0030](../decisions/0030-fitur-dulu-produksi-di-sprint-akhir.md)): G8 R1 lengkap, G9 discovery ekosistem disetujui, G10 platform data intelligence, G11 Control R2, G12 *production readiness review*, G13 platform produksi. Sebelum 08/12/2026, G8–G11 berarti gerbang produksi R1. |
 | **Soft delete** | Penghapusan yang hanya mengisi `deleted_at`: baris tetap ada untuk audit, tetapi tidak lagi terlihat di API. Scan yang dihapus kehilangan snapshot-nya segera ([ADR 0029](../decisions/0029-paket-keputusan-pra-produksi.md)). |
 | **Retensi snapshot** | Masa simpan berkas data mentah yang diunggah untuk scan: 30 hari di instans self-host (`CETERIS_RETENTION_DAYS`), lalu dihapus otomatis. Laporan dan profil agregat tetap disimpan. Untuk hosted berlaku BR-72 (24 jam). |
 | **Liveness / readiness** | Liveness (`GET /v1/health`): proses API hidup. Readiness (`GET /v1/health/ready`): basis data, object store, dan antrian terjangkau, sehingga instans siap menerima permintaan. |

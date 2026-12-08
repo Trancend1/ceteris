@@ -16,7 +16,7 @@ Ringkasan kontrol keamanan R1 produksi dan batasnya. Keputusan dasarnya: ADR 001
 | Object store | Identitas S3 aplikasi hanya berhak atas bucketnya sendiri, bukan Admin | `docker/objectstore/` |
 | Rahasia | Tidak ada nilai bawaan di Compose; `CETERIS_ENV=production` menolak rahasia pengembangan; `.env` tidak di-commit | `settings.py`, `compose.yaml` |
 | Log | JSON tanpa kata sandi, token, path mentah, query, atau isi data (diuji di `tests/test_server_sprint_e.py`) | `logs.py`, `api.py` |
-| Rantai pasok | Action GitHub dan image dikunci ke SHA/digest; Dependabot; pip-audit, `pnpm audit`, Semgrep, Trivy, dan pemeriksaan lisensi di CI; SBOM per rilis | `.github/` |
+| Rantai pasok | Action GitHub dan image dikunci ke SHA/digest; pip-audit, `pnpm audit`, Semgrep, dan pemeriksaan lisensi di CI. Dependabot, Trivy, dan SBOM per rilis kembali di Sprint I (ADR 0030 K3) | `.github/` |
 
 ## 2. Operasi akun
 

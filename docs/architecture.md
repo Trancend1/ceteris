@@ -6,7 +6,7 @@ Penanda: **[F]** fakta terverifikasi · **[K]** keputusan desain · **[T]** terb
 
 ## 1. Status dan prinsip
 
-**[F] Status per 07/12/2026:** R0 (paket Python) dan R1 (API, worker, registry, Web UI, deploy Docker Compose) sudah dibangun. Bagian yang berlaku untuk R0 ditandai **R0**; bagian R2+ adalah arsitektur sasaran. Bentuk produksi R1: satu instans Compose di satu VM ditambah staging ([ADR 0029](decisions/0029-paket-keputusan-pra-produksi.md) KP-1).
+**[F] Status per 07/12/2026:** R0 (paket Python) dan R1 (API, worker, registry, Web UI, deploy Docker Compose) sudah dibangun. Bagian yang berlaku untuk R0 ditandai **R0**; bagian R2+ adalah arsitektur sasaran. Bentuk produksi: satu instans Compose di satu VM ditambah staging ([ADR 0029](decisions/0029-paket-keputusan-pra-produksi.md) KP-1). Paket deploy itu diparkir sampai sprint kesiapan produksi; selama fase fitur, pengembangan berjalan lokal tanpa Docker ([ADR 0030](decisions/0030-fitur-dulu-produksi-di-sprint-akhir.md), [development.md](development.md)).
 
 Empat prinsip menurunkan semua keputusan di bawah:
 

@@ -4,6 +4,11 @@ Semua perubahan yang terlihat oleh operator atau pengguna dicatat di sini. Forma
 
 ## [Belum dirilis]
 
+### Diubah
+
+- Urutan kerja: fitur dulu, kesiapan produksi di sprint terakhir ([ADR 0030](docs/decisions/0030-fitur-dulu-produksi-di-sprint-akhir.md)). Pengembangan berjalan lokal tanpa Docker ([docs/development.md](docs/development.md)).
+- CI hanya menjalankan `test`, `security`, dan `web`. Job pemindaian image dan uji integrasi Compose, workflow rilis dan deploy, serta Dependabot dikeluarkan sampai Sprint I. Docker Compose dan image tetap di repo, tetapi tidak dirawat selama fase fitur.
+
 ## [0.9.0] - 07/12/2026
 
 Rilis kandidat produksi pertama (Sprint E, [ADR 0029](docs/decisions/0029-paket-keputusan-pra-produksi.md)). Angka mode learned tetap eksperimental sampai G3 (BR-35).

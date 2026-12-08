@@ -1,6 +1,6 @@
 # ADR 0029: Paket keputusan pra-produksi R1 dan penambahan `/v1` Sprint E
 
-- **Status:** Diterima **[K]**. KP-1 dan KP-3 sampai KP-8 serta empat penambahan kontrak disetujui pemilik repo 07/12/2026. KP-2 tetap **[T]**. Implementasi di branch `chore/sprint-e-production-debt` **[F]** (lihat bagian "Implementasi").
+- **Status:** Diterima **[K]**. KP-1 dan KP-3 sampai KP-8 serta empat penambahan kontrak disetujui pemilik repo 07/12/2026. KP-2 tetap **[T]**. Implementasi di branch `chore/sprint-e-production-debt` **[F]** (lihat bagian "Implementasi"). **Urutan diubah [ADR 0030](0030-fitur-dulu-produksi-di-sprint-akhir.md) 08/12/2026:** keputusan di sini tetap berlaku, tetapi paket deploy, rilis, dan operasi dijalankan di sprint akhir (Sprint I).
 - **Tanggal:** 07/12/2026
 - **Rilis terdampak:** R1 produksi, Sprint E–H (Phase 12–21)
 - **Rujukan:** [production-readiness-plan.md](../production-readiness-plan.md) bagian 2 dan 3.4; [execution-plan.md](../execution-plan.md) bagian 4; ADR 0016 K2, K4, K5; ADR 0018; ADR 0019; ADR 0020; ADR 0026 K5, K6; ADR 0028 D-4; AC-6, AC-10; BR-60, BR-72
@@ -30,7 +30,7 @@
 | --- | --- | --- |
 | `DELETE /v1/scans/{id}` | 204. *Soft delete*: `deleted_at` diisi dan snapshot dihapus segera. Laporan agregat tetap di metadata store untuk audit, tetapi scan hilang dari semua endpoint (404) dan dari histori. Tidak ada tombol hapus di web R1 (sejalan dengan ADR 0026 K5) | U-1 |
 | `ScanOut.dataset_name` | Nama dataset saat ini, sehingga ekspor tidak perlu tiga panggilan | U-3 |
-| Kode galat scan `unreadable` | Berkas bukan CSV/Parquet yang sah (`ParserError`, `EmptyDataError`, `UnicodeDecodeError`, `ArrowInvalid`). `message` berisi nama kelas galat, `details` berisi ringkasan pendek. Scan lama dengan `internal` tetap dipetakan web | U-4 |
+| Kode galat scan `unreadable` | Berkas bukan CSV/Parquet yang sah (`ParserError`, `EmptyDataError`, `UnicodeDecodeError`, `ArrowInvalid`). `message` berisi nama kelas galat, `details` kosong karena teks galat pembaca bisa memuat nilai sel (AC-6). Scan lama dengan `internal` tetap dipetakan web | U-4 |
 | `GET /v1/health/ready` | Tanpa token. 200 `{"status":"ready","checks":{…}}` atau 503 `not_ready`, dengan pemeriksaan basis data, object store, dan antrian | D-05 |
 
 Penambahan yang mengikuti dari keputusan di atas, juga non-merusak: parameter opsional `limit` (1–500) dan `offset` pada `GET /v1/datasets`, `GET /v1/tokens`, dan `GET /v1/datasets/{id}/scans` (B-11; tanpa `limit` perilakunya sama seperti sebelumnya); respons 429 `rate_limited` di login (KP-3); 503 `unavailable` saat antrian mati ketika scan dibuat (B-04); 500 `internal` beramplop untuk galat tak terduga (B-02).
@@ -46,4 +46,4 @@ Penambahan yang mengikuti dari keputusan di atas, juga non-merusak: parameter op
 
 - Server: `api.py`, `services.py` (lapisan service, B-10), `worker.py`, `auth.py`, `ratelimit.py`, `metrics.py`, `kpi.py`, `manage.py`, `settings.py`, migrasi `0004_sprint_e.py`. Uji: `tests/test_server_sprint_e.py`.
 - Deploy: `compose.yaml`, `docker/`, `web/Dockerfile`, `docs/self-host.md`, `docs/backup-restore.md`.
-- Rilis: `.github/workflows/release.yml`, `deploy.yml`, `docs/release.md`, `CHANGELOG.md`.
+- Rilis: `docs/release.md`, `CHANGELOG.md`. Workflow `release.yml` dan `deploy.yml` ditulis di commit `261d9a4`, lalu dikeluarkan dari repo sampai Sprint I (ADR 0030 K3).

@@ -4,9 +4,10 @@ Ceteris adalah platform *data intelligence* di ekosistem data CSIS: ia membaca d
 
 ## 1. Status proyek
 
-- Per 07/12/2026: R0 (F-S01–F-S14) dan R1 (API `/v1`, worker, registry, Web UI) sudah dibangun; G7 disetujui 07/12/2026. Yang sedang dikerjakan adalah kesiapan produksi R1, Sprint E–H (`docs/execution-plan.md`, [ADR 0029](docs/decisions/0029-paket-keputusan-pra-produksi.md)).
+- Per 07/12/2026: R0 (F-S01–F-S14) dan R1 (API `/v1`, worker, registry, Web UI) sudah dibangun; G7 disetujui 07/12/2026. Sprint E (debt R1) selesai. Sejak 08/12/2026 urutannya fitur dulu: pematangan R1, platform data intelligence, Control R2, lalu kesiapan produksi di sprint terakhir (`docs/execution-plan.md` Sprint F–I, [ADR 0030](docs/decisions/0030-fitur-dulu-produksi-di-sprint-akhir.md)).
 - Dokumen di `docs/` memuat rencana dan keadaan. Sebelum mengandaikan sebuah modul, perintah, atau endpoint ada, periksa isi repository. Jika belum ada, katakan demikian; jangan menulis seolah-olah sudah ada.
-- Jangan membangun fitur R2+ (gate, simulasi, RBAC, OIDC, hosted) kecuali diminta.
+- Kerjakan fitur sesuai urutan sprint di `docs/execution-plan.md`. Jangan membangun fitur R3+ (F-L10–F-L15), mode hosted, atau fitur platform tanpa ID fitur (sebelum discovery G9, ADR 0025) kecuali diminta.
+- Selama Sprint F–H jangan menambah infrastruktur deploy (Docker Compose, image, rilis, staging, job CI baru). Pengembangan berjalan lokal tanpa Docker (`docs/development.md`).
 
 ## 2. Peta dokumen
 
@@ -25,7 +26,8 @@ Setiap dokumen punya satu tanggung jawab. Baca yang relevan sebelum bekerja; jan
 | Lengan, ukuran, dan kriteria konfirmatori epoch 1 (draf sampai dibekukan pemilik repo) | `docs/analysis-plan-epoch-1.md` |
 | Klaim yang boleh tampil, buktinya, dan gerbangnya (BR-64) | `docs/claims-register.md` |
 | User story dan acceptance criteria per rilis | `docs/backlog/r1.md` (R1) |
-| Menjalankan self-host R1 (Docker Compose, TLS, akun, token) | `docs/self-host.md` |
+| Menjalankan lokal untuk pengembangan (tanpa Docker) | `docs/development.md` |
+| Menjalankan self-host R1 (Docker Compose, TLS, akun, token; diparkir sampai Sprint I) | `docs/self-host.md` |
 | Rilis, versi, deploy, dan artefak model ke produksi | `docs/release.md`; `CHANGELOG.md` |
 | Insiden dan alert operasi (gejala → diagnosis → tindakan) | `docs/runbook.md` |
 | Cadangan dan restore | `docs/backup-restore.md` |
