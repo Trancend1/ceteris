@@ -9,10 +9,11 @@ import { ScanList } from "../scan-list";
 
 export const metadata: Metadata = { title: "Daftar scan · Ceteris" };
 
-export default async function DatasetPage({ params }: PageProps<"/dataset/[datasetId]">) {
+export default async function DatasetPage({ params, searchParams }: PageProps<"/dataset/[datasetId]">) {
   const { datasetId } = await params;
+  const deleted = (await searchParams).dihapus === "1"; // after "Hapus scan" (ui-design.md 4.8)
   const data = await loadScanList(datasetId);
   if (data.notFound) return <NotFoundPage />;
   if (!data.dataset || data.network) return <NetworkPage />;
-  return <ScanList key={data.dataset.id} datasets={data.datasets} dataset={data.dataset} scans={data.scans} comparison={data.comparison} />;
+  return <ScanList key={data.dataset.id} datasets={data.datasets} dataset={data.dataset} scans={data.scans} comparison={data.comparison} deleted={deleted} />;
 }

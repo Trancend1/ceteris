@@ -189,6 +189,15 @@ export const FIXED_TEXT = {
   comparisonEmpty: "Perbandingan muncul setelah dua scan selesai.",
   comparisonUnavailable: "Perbandingan tidak tersedia:",
   trendEmpty: "Tren muncul setelah dua scan selesai dengan versi model yang sama.",
+  // Screen 06 and scan deletion, Phase 16 (ui-design.md 4.7, 4.8, 6.1; ADR 0032).
+  tokenIntro:
+    "Token API dipakai SDK, CLI, dan CI untuk memanggil Ceteris atas nama Anda. Token hanya tampil sekali saat dibuat.",
+  tokenOnce: "Token ini hanya tampil sekali. Simpan sekarang; Ceteris tidak bisa menampilkannya lagi.",
+  tokenRevoke: "Aplikasi yang memakai token ini akan langsung ditolak. Tindakan ini tidak bisa dibatalkan.",
+  deleteScan:
+    "Scan hilang dari daftar dan histori dataset, dan berkas unggahannya dihapus sekarang. Ringkasan hasilnya tetap tersimpan untuk audit. Tindakan ini tidak bisa dibatalkan.",
+  deleteScanRunning: "Scan yang sedang berjalan dihentikan.",
+  scanDeleted: "Scan dihapus.",
 } as const;
 
 /** Previous-scan note on screen 04 (6.1): same model or re-estimated from the stored profile. */

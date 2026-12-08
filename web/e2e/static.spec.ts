@@ -70,6 +70,12 @@ test("screen 04 shows no ΔAUC difference and computes none (K-16, BR-64)", () =
   expect(offenders).toEqual([]);
 });
 
+test("the API token text is never stored, put in a URL or logged (ui-design.md 4.7)", () => {
+  const screen = sources.find(({ path }) => path === "app/(app)/token/token-manager.tsx");
+  expect(screen).toBeDefined();
+  expect(screen?.text).not.toMatch(/localStorage|sessionStorage|document\.cookie|console\.|logEvent|searchParams|router\.(push|replace)|location\./);
+});
+
 test('UI text never says "akurat" or "terbukti"', () => {
   const offenders = sources.filter(({ text }) => /\b(akurat|terbukti)\b/i.test(text)).map(({ path }) => path);
   expect(offenders).toEqual([]);

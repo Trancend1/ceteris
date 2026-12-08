@@ -9,6 +9,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { ApiAlert } from "@/components/api-alert";
+import { DeleteScanButton } from "@/components/delete-scan";
 import { ReportView } from "@/components/report/report-view";
 import { SiteHeader } from "@/components/site-header";
 import { ExecStatusBadge } from "@/components/status-badges";
@@ -90,7 +91,18 @@ export function ScanView({ scanId }: { scanId: string }) {
   return (
     <>
       {live}
-      <SiteHeader title="Status scan" />
+      <SiteHeader
+        title="Status scan"
+        actions={
+          scan ? (
+            <DeleteScanButton
+              scanId={scan.id}
+              datasetId={scan.dataset_id}
+              running={scan.status === "queued" || scan.status === "running"}
+            />
+          ) : null
+        }
+      />
       <div className="flex flex-1 flex-col gap-6 p-4 lg:p-6">
         {failures >= FAILURES_BEFORE_ALERT ? (
           <ApiAlert failure={{ kind: "network" }} onRetry={polling.retry} />

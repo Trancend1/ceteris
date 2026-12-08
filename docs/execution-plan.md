@@ -384,6 +384,7 @@ Sprint E tidak lagi ditutup oleh gerbang sendiri; G8 lama ("R1 stabil") dihapus 
 | Kriteria selesai | Uji e2e untuk buat dan cabut token serta hapus scan; token hanya tampil sekali; axe bersih; catatan uji pembaca layar tersimpan di `docs/design/reviews/` |
 | Di luar scope | Peran dan izin per pengguna (Phase 23); kelola akun lewat web, karena CLI akun tetap jalurnya sampai RBAC |
 | Bergantung | Phase 15 (berbagi revisi `ui-design.md`) |
+| Status | **Kode selesai 08/12/2026; uji pembaca layar (U-5) belum dijalankan.** Desain direvisi dan D-8–D-10 diputuskan ([ADR 0032](decisions/0032-kelola-token-dan-hapus-scan-di-web.md), `ui-design.md` K-19–K-21). Layar 06 token API, aksi hapus scan di layar 02/03, dataset tanpa scan tetap terbuka; e2e `web/e2e/tokens.spec.ts` dan `delete-scan.spec.ts`, axe 06 dan dialog hapus, uji statik penyimpanan token. U-5 butuh penguji manusia dengan NVDA; catatannya disimpan di `docs/design/reviews/`. *Carry-forward:* wireframe layar 06 belum digambar |
 
 **Gerbang G8 — R1 lengkap [T].** US1.1–US2.2 dan US8.1 terpenuhi lewat web atau API sesuai backlog, tanpa butir yang ditunda. Uji pembaca layar selesai. CI ramping hijau. Pemilik repo menyetujui.
 

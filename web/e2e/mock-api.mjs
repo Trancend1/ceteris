@@ -37,6 +37,8 @@ function reset() {
     // or the scan's own) or report "unavailable".
     reestimate: true,
     reestimateScenario: null,
+    // API tokens of the test user (Phase 16, screen 06); the session token is listed too, as the API does.
+    tokens: [],
   };
 }
 reset();
@@ -245,6 +247,30 @@ function handle(req, res, raw) {
   if (req.method === "GET" && path === "/v1/me") {
     return send(res, 200, { id: "usr_1", email: "uji@example.com" }, { "x-request-id": "mock" });
   }
+  if (path === "/v1/tokens" && req.method === "GET") {
+    const session = { id: "tok_1", name: "sesi web", prefix: "ctr_mock", kind: "session", created_at: iso(), expires_at: iso(12 * 3600 * 1000), last_used_at: iso() };
+    return send(res, 200, [session, ...state.tokens]);
+  }
+  if (path === "/v1/tokens" && req.method === "POST") {
+    const body = json();
+    if (!body.name || body.name.length > 200) {
+      return send(res, 422, err("validation", "permintaan tidak sah", [
+        { loc: ["body", "name"], msg: "String should have at least 1 character" },
+      ]));
+    }
+    const tokenId = id("tok");
+    const secret = `ctr_${tokenId}_rahasia-uji`;
+    state.tokens.push({ id: tokenId, name: body.name, prefix: secret.slice(0, 12), kind: "api", created_at: iso(), expires_at: null, last_used_at: null });
+    return send(res, 201, { id: tokenId, token: secret, prefix: secret.slice(0, 12), kind: "api", expires_at: null });
+  }
+  let t = /^\/v1\/tokens\/([^/]+)$/.exec(path);
+  if (t && req.method === "DELETE") {
+    const before = state.tokens.length;
+    state.tokens = state.tokens.filter((tok) => tok.id !== decodeURIComponent(t[1]));
+    if (state.tokens.length === before) return send(res, 404, err("not_found", "token tidak ada"));
+    res.writeHead(204);
+    return res.end();
+  }
   if (req.method === "GET" && path === "/v1/datasets") {
     const rows = [...state.datasets.values()]
       .map(summary)
@@ -330,6 +356,12 @@ function handle(req, res, raw) {
   if (m) {
     const scan = state.scans.get(decodeURIComponent(m[1]));
     if (!scan) return send(res, 404, err("not_found", "scan tidak ada"));
+    if (!m[2] && req.method === "DELETE") {
+      // U-1 soft delete: the scan leaves every endpoint and the history.
+      state.scans.delete(scan.id);
+      res.writeHead(204);
+      return res.end();
+    }
     if (!m[2] && req.method === "GET") {
       if (state.failScanReads > 0) {
         state.failScanReads -= 1;

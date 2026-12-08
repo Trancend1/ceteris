@@ -15,13 +15,15 @@ import {
   useTable,
   createColumnHelper,
 } from "@tanstack/react-table";
-import { ChevronLeft, ChevronRight, List, ScanSearch } from "lucide-react";
+import { ChevronLeft, ChevronRight, CircleCheck, List, ScanSearch } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 import { ExperimentalBand } from "@/components/experimental-band";
 import { SiteHeader } from "@/components/site-header";
 import { ExecStatusBadge, StatusValueBadge } from "@/components/status-badges";
+import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Label } from "@/components/ui/label";
@@ -136,13 +138,21 @@ export function ScanList({
   dataset,
   scans,
   comparison,
+  deleted = false,
 }: {
   datasets: Dataset[];
   dataset: Dataset;
   scans: ScanSummary[];
   comparison: Comparison | null;
+  /** Arrived from "Hapus scan" (`?dihapus=1`, ui-design.md 4.8). */
+  deleted?: boolean;
 }) {
   const router = useRouter();
+  // Shown once: the flag is kept in state and dropped from the URL without a new request.
+  const [showDeleted] = useState(deleted);
+  useEffect(() => {
+    if (deleted) window.history.replaceState(null, "", window.location.pathname);
+  }, [deleted]);
   const table = useTable({
     features,
     columns,
@@ -170,6 +180,12 @@ export function ScanList({
       />
       <div className="flex flex-1 flex-col gap-6 p-4 lg:p-6">
         <Band />
+        {showDeleted ? (
+          <Alert role="status" data-testid="scan-dihapus">
+            <CircleCheck aria-hidden />
+            <AlertTitle>{FIXED_TEXT.scanDeleted}</AlertTitle>
+          </Alert>
+        ) : null}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <Label htmlFor="pemilih-dataset">Dataset</Label>
           <Select

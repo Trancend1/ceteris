@@ -5,7 +5,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-import { addScan, controlMock, finishScan, login, resetMock, seedScan } from "./helpers";
+import { addScan, controlMock, finishScan, login, MOCK_API, resetMock, seedScan } from "./helpers";
 
 async function axe(page: Page) {
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
@@ -87,6 +87,34 @@ for (const dark of [false, true]) {
     await setDark(page, dark);
     await expect(page.getByTestId("kartu-sebelumnya")).toBeVisible();
     await expect(page.locator("[data-slot=ceteris-chart][data-state=ready] svg")).toBeVisible();
+    expect(await axe(page)).toEqual([]);
+  });
+
+  test(`06 token API dengan dialog token (${mode})`, async ({ page, request }) => {
+    const headers = { authorization: "Bearer ctr_mock-session-token" };
+    await request.post(`${MOCK_API}/v1/auth/login`, { data: { email: "uji@example.com", password: "kata-sandi-uji-12" } });
+    await request.post(`${MOCK_API}/v1/tokens`, { headers, data: { name: "notebook" } });
+    await login(page);
+    await page.goto("/token");
+    await setDark(page, dark);
+    await expect(page.getByTestId("tabel-token")).toBeVisible();
+    expect(await axe(page)).toEqual([]);
+    await page.getByRole("button", { name: "Buat token" }).first().click();
+    await page.getByLabel("Nama token").fill("CI");
+    await page.getByRole("button", { name: "Buat" }).click();
+    await expect(page.getByTestId("teks-token")).toBeVisible();
+    expect(await axe(page)).toEqual([]);
+  });
+
+  test(`03 dialog hapus scan (${mode})`, async ({ page, request }) => {
+    const { scanId } = await seedScan(request, "churn");
+    await finishScan(request, scanId);
+    await login(page);
+    await page.goto(`/scan/${scanId}`);
+    await setDark(page, dark);
+    await expect(page.getByTestId("laporan")).toBeVisible({ timeout: 15_000 });
+    await page.getByRole("button", { name: "Hapus scan" }).click();
+    await expect(page.getByTestId("dialog-hapus")).toBeVisible();
     expect(await axe(page)).toEqual([]);
   });
 }

@@ -1,6 +1,6 @@
 # ADR 0026: Keputusan desain Phase 9 sebelum G6
 
-- **Status:** Diterima **[K]**. Diputuskan pemilik repo pada 04/12/2026.
+- **Status:** Diterima **[K]**. Diputuskan pemilik repo pada 04/12/2026. **08/12/2026:** K5 digantikan [ADR 0032](0032-kelola-token-dan-hapus-scan-di-web.md) (layar kelola token API di web).
 - **Tanggal:** 04/12/2026
 - **Rilis terdampak:** R1, Sprint D (Phase 9 desain, Phase 10–11 implementasi)
 - **Rujukan:**

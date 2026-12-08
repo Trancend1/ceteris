@@ -4,6 +4,7 @@
 - **Tanggal:** 15/11/2026; direvisi 04/12/2026 (paket W1 [phase-9-plan.md](phase-9-plan.md): C-1 sampai C-7, K-4 sampai K-11) dan 05/12/2026 (wireframe W3 dan temuan W4, [ADR 0027](../decisions/0027-wireframe-oleh-agent.md))
 - **Scope:** F-L02 (unggah lewat web dan laporan HTML; US1.2, US1.3), ditambah layar masuk (F-L05, US8.1) dan daftar scan sederhana (bagian dari F-L03, keputusan K-3 di bawah).
 - **Revisi Phase 15 (08/12/2026, disetujui pemilik repo):** layar 04 menjadi histori dataset dengan perbandingan dua scan dan tren ΔAUC (US2.1 penuh, F-L03; `execution-plan.md` Phase 15). Bagian yang berubah: 1 (K-3, K-12, K-16 sampai K-18), 3.1, 4.5, 5 (G3), 6.1, 8, dan 9.1. Keputusan dan alasannya: [ADR 0031](../decisions/0031-histori-dan-perbandingan-di-web.md).
+- **Revisi Phase 16 (08/12/2026, disetujui pemilik repo):** layar 06 token API, aksi hapus scan, dan dataset tanpa scan (US8.1 butir 2, U-1; `execution-plan.md` Phase 16). Bagian yang berubah: 1 (K-8, K-19 sampai K-21), 3, 4.7, 4.8, 6.1, 8, dan 9.2. Keputusan dan alasannya: [ADR 0032](../decisions/0032-kelola-token-dan-hapus-scan-di-web.md).
 - **Rujukan:** [execution-plan.md](../execution-plan.md) Phase 9; [backlog/r1.md](../backlog/r1.md); [ADR 0003](../decisions/0003-web-ui-shadcn.md); [ADR 0021](../decisions/0021-figma-manual-menggantikan-figcraft.md); kontrak `tests/contracts/scan_report_1.0.schema.json` dan `tests/contracts/openapi_v1.json`.
 
 Dokumen ini adalah sumber kebenaran desain UI. Wireframe di `exports/` hanya lampiran. Aturan angka dan status tetap di `business-rules.md`; dokumen ini hanya mengatur cara menampilkannya.
@@ -21,7 +22,7 @@ K-1 sampai K-3 diputuskan pemilik repo pada 15/11/2026. K-4 sampai K-11 diputusk
 | K-5 | Laporan memuat pertanyaan satu klik "apakah laporan ini mengubah keputusan Anda?" yang disimpan lewat endpoint umpan balik baru (dibangun di Phase 11). | T-2 |
 | K-6 | Ukuran sampel probe dan jumlah baris tidak tampil di UI R1; `ScanReport` tetap 1.0. | T-3 |
 | K-7 | Pita eksperimental selalu tampil di layar 04 selama KL-02 dan KL-04 belum dibuka. | T-4 |
-| K-8 | Token API dikelola lewat API di R1; tidak ada layar kelola token. | T-5 |
+| K-8 | Token API dikelola lewat API di R1; tidak ada layar kelola token. **Digantikan 08/12/2026 oleh K-19 ([ADR 0032](../decisions/0032-kelola-token-dan-hapus-scan-di-web.md)):** layar 06 Token API. | T-5 |
 | K-9 | Ekspor HTML dibuat oleh web UI: satu route menghasilkan berkas HTML tunggal dari `ScanReport` yang sama, dengan G1 dirender ECharts di sisi server sebagai SVG inline. `?format=html` di API tetap 501. | T-6 |
 | K-10 | Ikon `lucide-react`; tema bawaan shadcn/ui (basis `neutral`, terang dan gelap) tanpa warna merek di R1. | T-7, T-8 |
 | K-11 | Desain Figma sebelum G6 tetap wireframe low-fidelity, memakai kit komunitas shadcn/ui berlisensi jelas; `.fig` tidak disimpan di repository. Wireframe kemudian digambar agent sebagai SVG (ADR 0027). | T-9, T-10, T-11 (ADR 0021 hal terbuka 1, 2, 4) |
@@ -32,6 +33,9 @@ K-1 sampai K-3 diputuskan pemilik repo pada 15/11/2026. K-4 sampai K-11 diputusk
 | K-16 | `Comparison.delta_change` tidak ditampilkan di web; kedua estimasi tampil berdampingan dengan interval dan flag OOD, ditambah perubahan status, tanpa kata arah (D-5, [ADR 0031](../decisions/0031-histori-dan-perbandingan-di-web.md)). | BR-64 |
 | K-17 | Pasangan yang dibandingkan adalah scan selesai terbaru dan scan selesai sebelumnya, dari `comparison` yang sudah ada; tanpa endpoint baru (D-6). | US2.1 |
 | K-18 | Penambahan non-merusak `/v1`: `ScanSummary.status_reasons` dan `ScanPoint.status_reasons` (D-7). `ScanReport` tetap 1.0. | BR-65, K-12 |
+| K-19 | Layar 06 Token API: buat, lihat sekali, dan cabut token API; hanya `kind = api` yang tampil (D-8, [ADR 0032](../decisions/0032-kelola-token-dan-hapus-scan-di-web.md)). | US8.1, K-8 |
+| K-20 | Aksi "Hapus scan" hanya di `SiteHeader` layar 02 dan 03, dengan `AlertDialog` (D-9). | U-1 |
+| K-21 | Semua akun di instans boleh menghapus scan, sesuai API; izin per pengguna menunggu RBAC Phase 23 (D-10). | U-1, ADR 0028 D-4 |
 
 Label status di UI (K-1):
 
@@ -69,6 +73,7 @@ Status tidak pernah dibedakan hanya dengan warna: ikon dan teks selalu tampil be
 | `/dataset` | 04 Daftar scan untuk dataset terbaru, dengan pemilih dataset | `GET /v1/datasets` (K-4), lalu `GET /v1/datasets/{id}/scans` |
 | `/dataset/{dataset_id}` | 04 Daftar scan | `GET /v1/datasets/{id}` (K-4), `GET /v1/datasets/{id}/scans` |
 | `/scan/{scan_id}/ekspor` | 05 Ekspor HTML (unduhan berkas, bukan layar) | `GET /v1/scans/{id}/report`, `GET /v1/datasets/{id}` |
+| `/token` (revisi Phase 16) | 06 Token API | `GET`/`POST /v1/tokens`, `DELETE /v1/tokens/{id}` |
 
 Lebar minimum 390 px; di bawah 768 px sidebar menjadi `Sheet` (perilaku bawaan komponen `sidebar`) dan tabel berubah menjadi kartu bertumpuk.
 
@@ -349,6 +354,60 @@ Ekspor laporan dibuat oleh web UI, bukan oleh API (K-9, ADR 0026 K6). Hasilnya b
 
 Akibat bagi Phase 10: route ekspor butuh server Next.js (bukan ekspor statis), dan `<CeterisChart>` perlu jalur render sisi server untuk G1.
 
+### 4.7 `06-token-api` (revisi Phase 16, K-19)
+
+Pengguna membuat, melihat, dan mencabut token API sendiri tanpa `curl` (US8.1 butir 2). Revisi ini mengganti K-8 dan ADR 0026 K5. Endpoint yang dipakai sudah ada **[F]** (`server/ceteris_server/api.py`): `POST /v1/tokens` (badan `{"name"}`, respons `IssuedTokenOut` yang memuat teks token satu kali), `GET /v1/tokens` (token aktif milik pengguna, `TokenOut`), dan `DELETE /v1/tokens/{id}` (204, atau 404 bila sudah dicabut). Tidak ada penambahan `/v1`.
+
+Rute `/token`, dibuka dari butir "Token API" di `NavSecondary` sidebar (di atas "Dokumentasi"). Urutan blok:
+
+1. **`SiteHeader`**: judul "Token API", aksi "Buat token" (`Button`).
+2. **Keterangan** satu paragraf: "Token API dipakai SDK, CLI, dan CI untuk memanggil Ceteris atas nama Anda. Token hanya tampil sekali saat dibuat." Umur token mengikuti konfigurasi instans dan tampil di kolom "Kedaluwarsa".
+3. **`Table`** token API aktif (K-19: hanya `kind = api`), urutan dari API. Kolom: nama (`name`), awalan (`prefix`, monospace, ditambah "…"), dibuat (`created_at`), terakhir dipakai (`last_used_at`, "Belum pernah" bila kosong), kedaluwarsa (`expires_at`, "Tidak kedaluwarsa" bila kosong), dan aksi "Cabut". Di bawah 768 px tabel menjadi kartu (`<ul>` dengan `<dl>`, W5-A9).
+
+| Komponen shadcn/ui | Dipakai untuk | Alasan |
+| --- | --- | --- |
+| `Sidebar` (`NavSecondary`) | Butir "Token API" | Pola `dashboard-01`; bukan aksi utama, jadi tidak di `NavMain` |
+| `Dialog` (**baru dipasang**) | Formulir "Buat token", lalu tampilan token sekali | Alur dua langkah dalam satu wadah modal dengan fokus terjebak dan `Esc`; `Sheet` dipakai untuk navigasi seluler, bukan formulir |
+| `Field`, `Label`, `Input`, `FieldError` | Nama token (wajib, 1–200 karakter) dan galat 422 per bidang | Pola formulir yang sama dengan layar 00 dan 01 |
+| `Input` (`readOnly`, monospace) dan `Button` "Salin" | Teks token di langkah kedua | Pengguna bisa memilih teks sendiri bila salin gagal; tombol memakai Clipboard API dan mengumumkan "Token disalin" lewat `role="status"` |
+| `Alert` | "Token ini hanya tampil sekali. Simpan sekarang; Ceteris tidak bisa menampilkannya lagi." | Informasi yang tidak boleh terlewat |
+| `AlertDialog` (**baru dipasang**) | Konfirmasi cabut token | Aksi yang tidak bisa dibatalkan butuh konfirmasi eksplisit; `AlertDialog` tidak tertutup dengan klik di luar |
+| `Table` (+ TanStack Table) | Daftar token | Pola yang sama dengan daftar scan |
+| `Badge` | "Belum pernah dipakai" | Label singkat |
+| `Empty` | Belum ada token API | Mengarahkan ke "Buat token" |
+| `Skeleton` | Memuat | Tata letak stabil |
+
+| Keadaan | Tampilan |
+| --- | --- |
+| Belum ada token | `Empty` "Belum ada token API" dengan tombol "Buat token" |
+| Membuat | Tombol "Buat" `aria-busy`; `Dialog` tidak bisa ditutup sampai respons datang |
+| Token dibuat | Langkah kedua `Dialog`: `Alert` sekali tampil, `Input` berisi token, tombol "Salin" dan "Selesai". Menutup `Dialog` membuang teks token dari memori halaman dan memuat ulang daftar. Token tidak pernah disimpan di `localStorage`, URL, atau log |
+| Galat 422 | Pesan per bidang di bawah `Field` nama |
+| Cabut | `AlertDialog` "Cabut token {name}?" dengan teks "Aplikasi yang memakai token ini akan langsung ditolak. Tindakan ini tidak bisa dibatalkan." dan tombol "Cabut token" (`variant="destructive"`). Setelah 204, baris hilang dan `role="status"` mengumumkan "Token {name} dicabut." |
+| Cabut, 404 | Token sudah dicabut di tempat lain: daftar dimuat ulang dan `role="status"` mengumumkan "Token sudah tidak aktif." |
+| Galat lain | Keadaan lintas layar (bagian 3.2) |
+
+- Token sesi web tidak tampil (K-19). Sesi berakhir lewat "Keluar" atau kedaluwarsa 12 jam.
+- Teks token hanya ada di respons `POST /v1/tokens` yang diteruskan BFF ke halaman. Ini satu-satunya token yang pernah sampai ke JavaScript klien, dan memang harus dibaca pengguna; token sesi tetap di cookie `httpOnly` (K-14).
+
+### 4.8 Hapus scan (revisi Phase 16, K-20, K-21)
+
+Pengguna menghapus scan dari web lewat `DELETE /v1/scans/{id}` yang sudah ada (U-1, ADR 0029). Revisi ini mengganti catatan ADR 0029 "tidak ada tombol hapus di web R1".
+
+- **Tempat (K-20):** aksi "Hapus scan" di `SiteHeader` layar 02 dan 03 (rute `/scan/{scan_id}`), untuk scan dengan status apa pun. Tidak ada aksi hapus per baris di layar 04, agar tabel tetap hanya membaca dan risiko salah klik kecil. Di bawah 768 px aksi ini menjadi tombol ikon 44 px dengan `aria-label`.
+- **Konfirmasi:** `AlertDialog` "Hapus scan ini?" dengan teks "Scan hilang dari daftar dan histori dataset, dan berkas unggahannya dihapus sekarang. Ringkasan hasilnya tetap tersimpan untuk audit. Tindakan ini tidak bisa dibatalkan." Untuk scan `queued` atau `running` ditambah "Scan yang sedang berjalan dihentikan." Tombol "Hapus scan" (`variant="destructive"`) dan "Batal" (fokus awal).
+- **Setelah 204:** pengguna diarahkan ke `/dataset/{dataset_id}?dihapus=1`. Layar 04 menampilkan `Alert` `role="status"` "Scan dihapus." sekali; parameter dibuang dari URL dengan `router.replace`. Bila dataset itu kini tanpa scan, layar 04 menampilkan `Empty` "Belum ada scan untuk dataset ini" (lihat di bawah).
+- **Galat:** 404 berarti scan sudah dihapus atau tidak ada: arahkan ke layar 04 dengan pesan yang sama. Galat lain mengikuti bagian 3.2, dan `AlertDialog` tetap terbuka.
+- **Siapa:** semua akun di instans boleh menghapus scan, mengikuti API dan cakupan instans ADR 0028 D-4 (K-21). Peran dan izin per pengguna menunggu RBAC (Phase 23).
+
+| Komponen shadcn/ui | Dipakai untuk | Alasan |
+| --- | --- | --- |
+| `Button` (`ghost`, ikon `trash-2`) | Aksi "Hapus scan" di `SiteHeader` | Aksi sekunder; warna merah hanya di tombol konfirmasi |
+| `AlertDialog` (**baru dipasang**) | Konfirmasi hapus | Sama dengan cabut token |
+| `Alert` (`role="status"`) | "Scan dihapus." di layar 04 | Umpan balik setelah pindah halaman |
+
+**Dataset tanpa scan.** `/dataset/{id}` untuk dataset yang ada tetapi tidak punya scan aktif (belum pernah, atau semua sudah dihapus) menampilkan nama dataset di judul dan `Empty` "Belum ada scan untuk dataset ini" dengan tombol "Scan baru untuk dataset ini" **[F]** (`GET /v1/datasets/{id}` mengembalikan dataset dengan `last_scan_at` kosong). Dataset ini tidak muncul di pemilih dataset (K-15), sehingga pemilih menambahkannya sebagai pilihan pertama selama halaman itu terbuka.
+
 ## 5. Spesifikasi grafik (ECharts lewat `<CeterisChart>`)
 
 Dua grafik: G1 di layar 03 dan, sejak revisi Phase 15, G3 di layar 04. G2 dikeluarkan dari R1 (K-12). Heatmap kolom × jenis temuan, histogram profil, dan reliability diagram tidak dibuat karena datanya tidak ada di `ScanReport` 1.0.
@@ -502,6 +561,12 @@ Semua teks yang berasal dari kode API ada di sini. Daftar kode diambil dari kode
 | `Alert` `basis = unavailable` | Perbandingan tidak tersedia: {note} | BR-62 |
 | `Empty` perbandingan | Perbandingan muncul setelah dua scan selesai. | US2.1 |
 | `Empty` G3 | Tren muncul setelah dua scan selesai dengan versi model yang sama. | BR-62 |
+| Layar 06, keterangan (revisi Phase 16) | Token API dipakai SDK, CLI, dan CI untuk memanggil Ceteris atas nama Anda. Token hanya tampil sekali saat dibuat. | US8.1 |
+| Layar 06, token dibuat | Token ini hanya tampil sekali. Simpan sekarang; Ceteris tidak bisa menampilkannya lagi. | US8.1 |
+| Layar 06, cabut | Aplikasi yang memakai token ini akan langsung ditolak. Tindakan ini tidak bisa dibatalkan. | — |
+| Hapus scan, konfirmasi | Scan hilang dari daftar dan histori dataset, dan berkas unggahannya dihapus sekarang. Ringkasan hasilnya tetap tersimpan untuk audit. Tindakan ini tidak bisa dibatalkan. | U-1 |
+| Hapus scan, scan berjalan | Scan yang sedang berjalan dihentikan. | U-1 |
+| Hapus scan, selesai | Scan dihapus. | U-1 |
 
 **Berkas yang tidak terbaca** (W5-K4). Worker memetakan galat baca berkas ke `error.code = internal` dengan `message` berupa nama kelas galat **[F]** (`worker.py`, `run_scan`). Untuk `message` ∈ {`ParserError`, `UnicodeDecodeError`, `EmptyDataError`, `ArrowInvalid`}, judul `Alert` menjadi "Berkas tidak dapat dibaca sebagai CSV atau Parquet" dengan saran "Pastikan pemisah kolom adalah koma dan encoding UTF-8." Teks `target_missing` ditambah "Bila semua kolom terbaca sebagai satu kolom, periksa pemisah CSV." Kode `input_contract` khusus (`unreadable`) di worker dicatat sebagai *carry-forward* Phase 10. **[K]** Revisi 07/12/2026 (U-4): worker sekarang mengirim `error.code = unreadable` (`message` = nama kelas galat, `details` kosong karena teks pembaca berkas bisa memuat nilai sel mentah, AC-6); judul dan saran di atas dipakai untuk kode ini, dan pemetaan lama (`internal` + nama kelas) tetap berlaku untuk scan lama.
 
@@ -554,6 +619,10 @@ Ketentuan tambahan dari tinjauan W5 ([reviews/w5-tinjauan.md](reviews/w5-tinjaua
 | Playwright histori (Phase 15): `comparison` `same_model`, `reestimated`, `unavailable`, dan `null` | Bagian 4.5; BR-61, BR-62 |
 | Playwright G3: dua versi model, hanya versi terpilih yang digambar; `tidak_yakin` tanpa titik; label OOD | Bagian 5 G3; BR-33, BR-62, BR-65 |
 | Uji teks layar 04: kalimat kondisi tampil sekali; tidak ada "membaik", "memburuk", "naik", "turun", atau `delta_change` di DOM | BR-06, BR-64 (K-16) |
+| Playwright token (Phase 16): buat, token tampil sekali dan hilang setelah `Dialog` ditutup, salin, cabut dengan konfirmasi, 404 saat cabut | Bagian 4.7; US8.1 |
+| Playwright hapus scan (Phase 16): konfirmasi, batal, hapus dari 02 dan 03, pesan di 04, dataset menjadi tanpa scan | Bagian 4.8; U-1 |
+| Uji statik: teks token tidak ditulis ke `localStorage`, `sessionStorage`, atau URL | Bagian 4.7 |
+| Uji pembaca layar manual (NVDA) pada layar 00–06, catatan di `reviews/` | Bagian 7; U-5 |
 | Uji statik W-09 diperluas: tidak ada pengurangan antar-`delta` dan tidak ada perbandingan `delta` atau `interval_90` dengan angka di kode layar 04 | UI tidak menghitung status atau selisih |
 
 ## 9. Hal terbuka untuk G6
@@ -579,6 +648,16 @@ Diusulkan 08/12/2026 dan **ditutup 08/12/2026** oleh pemilik repo dengan opsi ya
 | D-6 | Pasangan scan yang dibandingkan | **A.** Scan selesai terbaru dengan scan selesai sebelumnya, dari `comparison` yang sudah ada. **B.** Pengguna memilih dua scan bebas lewat endpoint baru | **A.** Sesuai bunyi US2.1 ("dengan scan sebelumnya") dan tanpa penambahan `/v1`. Opsi B bisa diusulkan lagi bila ada kebutuhan nyata |
 | D-7 | Flag OOD di histori (BR-65). `ScanSummary` dan `ScanPoint` tidak memuat `status.reasons`, sehingga interval di layar 04 tidak bisa tampil bersama flag OOD | **A.** Penambahan non-merusak di `/v1`: `ScanSummary.status_reasons: list[str] \| null` (dari laporan tersimpan) dan `ScanPoint.status_reasons: list[str]` (dari laporan, atau dari hasil estimasi ulang untuk `reestimated`). `ScanReport` tetap 1.0. **B.** Tanpa perubahan API: UI memanggil `GET /v1/scans/{id}/report` untuk setiap scan selesai; scan `reestimated` tetap tanpa flag OOD, sehingga intervalnya tidak boleh tampil | **A.** Satu panggilan per layar, flag OOD hasil estimasi ulang ikut tersedia, dan alasan K-12 hilang. Butuh persetujuan penambahan `/v1` (AGENTS.md bagian 8) |
 
+### 9.2 Hal terbuka revisi Phase 16
+
+Diusulkan 08/12/2026 dan **ditutup 08/12/2026** oleh pemilik repo dengan opsi yang direkomendasikan (D-8 A, D-9 A, D-10 A), menjadi K-19 sampai K-21 di bagian 1 ([ADR 0032](../decisions/0032-kelola-token-dan-hapus-scan-di-web.md)). Tidak ada penambahan `/v1`.
+
+| # | Hal | Opsi | Rekomendasi |
+| --- | --- | --- | --- |
+| D-8 | Token yang tampil di layar 06. `GET /v1/tokens` mengembalikan token API dan token sesi web milik pengguna | **A.** Hanya token API (`kind = api`). **B.** Token API dan sesi web aktif, dengan aksi cabut sesi | **A.** US8.1 butir 2 meminta kelola token API. Sesi berakhir lewat "Keluar" atau 12 jam; daftar sesi lebih cocok bersama audit log di Phase 23 |
+| D-9 | Tempat aksi hapus scan | **A.** Hanya di `SiteHeader` layar 02 dan 03, dengan `AlertDialog`. **B.** Juga per baris di layar 04 | **A.** Pengguna melihat scan yang akan dihapus sebelum menghapusnya; tabel layar 04 tetap hanya membaca |
+| D-10 | Siapa yang boleh menghapus scan | **A.** Semua akun di instans, sesuai API sekarang dan cakupan instans ADR 0028 D-4. **B.** Hanya pembuat scan, yang menuntut perubahan API | **A.** Tanpa perubahan API; izin per pengguna diputuskan bersama RBAC di Phase 23 |
+
 ## 10. Wireframe
 
 Wireframe digambar agent sebagai SVG low-fi ([ADR 0027](../decisions/0027-wireframe-oleh-agent.md), mengubah ADR 0021 butir 2 dan 5). Sumbernya `wireframes/build_wireframes.py`; halaman tinjauan per layar ada di `wireframes/src/<layar>.html`. Ekspor PNG dan SVG dengan nama sama ada di `exports/`. Teks biru di wireframe adalah anotasi (komponen shadcn/ui dan field kontrak), bukan bagian UI.
@@ -595,4 +674,5 @@ Wireframe digambar agent sebagai SVG low-fi ([ADR 0027](../decisions/0027-wirefr
 - Semua angka, nama dataset, email, dan kode galat di wireframe adalah **ilustrasi**, bukan hasil eksperimen.
 - Struktur mengikuti block di bagian 3.1: `login-03` untuk layar 00 dan `dashboard-01` untuk layar 01–04. Nama komponen mengikuti shadcn/ui dan kit Obra shadcn/ui Community (CC BY 4.0, atribusi di [README.md](README.md)).
 - Sketsa di `referensi/` tidak dipakai lagi dan boleh dihapus (ADR 0021 butir 7).
+- Wireframe 06 dan aksi hapus belum digambar; bagian 4.7 dan 4.8 adalah sumber kebenaran (carry-forward Phase 16).
 - Wireframe 04 masih menggambarkan daftar scan sebelum revisi Phase 15. *Frame* histori (perbandingan `same_model`, `reestimated`, `unavailable`, tren G3, dan `390`) belum digambar ulang; dokumen ini tetap sumber kebenaran (carry-forward Phase 15).
