@@ -160,7 +160,7 @@ Jika hipotesis coverage (H3) gagal, interval dan status tetap tampil dengan labe
 
 ### 5.3 Gerbang R1 hingga produksi
 
-**[K]** G5–G7 disetujui pemilik repo pada 10/11/2026; G7 tercapai 07/12/2026 **[F]**. Urutan G8–G13 diputuskan 08/12/2026 ([ADR 0030](decisions/0030-fitur-dulu-produksi-di-sprint-akhir.md)): fitur lebih dulu, kesiapan produksi di akhir. Kriteria rinci tiap gerbang **[T]** sampai disetujui pemilik repo. Urutan phase dan kriteria selesai ada di [execution-plan.md](execution-plan.md).
+**[K]** G5–G7 disetujui pemilik repo pada 10/11/2026; G7 tercapai 07/12/2026 **[F]**. Urutan G8–G14 diputuskan 08/12/2026 ([ADR 0030](decisions/0030-fitur-dulu-produksi-di-sprint-akhir.md)): fitur lebih dulu, kesiapan produksi di akhir. Gerbang G12 (set fitur lengkap) disisipkan 08/12/2026 ([ADR 0033](decisions/0033-sprint-pemantapan-fitur-sebelum-produksi.md)), sehingga gerbang produksi menjadi G13–G14. Kriteria rinci tiap gerbang **[T]** sampai disetujui pemilik repo. Urutan phase dan kriteria selesai ada di [execution-plan.md](execution-plan.md).
 
 | Gerbang | Yang dibekukan atau dibuka | Akibat bagi produk |
 | --- | --- | --- |
@@ -170,9 +170,10 @@ Jika hipotesis coverage (H3) gagal, interval dan status tetap tampil dengan labe
 | **G8** | R1 lengkap: semua user story R1 terpenuhi lewat web atau API, uji pembaca layar selesai | Lapisan platform boleh dibangun di atas R1 |
 | **G9** | Discovery ekosistem disetujui: persona, ukuran keberhasilan, ID fitur platform `F-L16`+, aturan, dan desain layar | Fitur platform di luar modul dampak boleh diimplementasikan |
 | **G10** | Platform data intelligence: fitur yang lolos G9 berjalan end-to-end (data Terusan dibaca, dinilai, ditampilkan) | Control modul dampak dimulai |
-| **G11** | Control R2: F-L06–F-L09 berjalan dan lulus uji BR | Kesiapan produksi boleh dimulai |
-| **G12** | *Production readiness review* ditandatangani pemilik repo | Go-live produksi boleh dilakukan |
-| **G13** | Platform produksi: kriteria keluar R1 dan R2 terpenuhi, ukuran keberhasilan ekosistem dilaporkan | R3 dan seterusnya direncanakan sebagai revisi `execution-plan.md` |
+| **G11** | Control R2: F-L06–F-L09 berjalan dan lulus uji BR | Pemantapan fitur platform boleh dimulai |
+| **G12** | Set fitur lengkap: fitur pemantapan yang lolos G9 berjalan end-to-end, tinjauan alur kerja selesai, set fitur dibekukan | Kesiapan produksi boleh dimulai; fitur baru menunggu revisi rencana setelah G14 |
+| **G13** | *Production readiness review* ditandatangani pemilik repo | Go-live produksi boleh dilakukan |
+| **G14** | Platform produksi: kriteria keluar R1 dan R2 terpenuhi, ukuran keberhasilan ekosistem dilaporkan | R3 dan seterusnya direncanakan sebagai revisi `execution-plan.md` |
 
 ## 6. Success metrics
 

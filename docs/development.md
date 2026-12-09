@@ -1,6 +1,6 @@
 # Pengembangan lokal
 
-Cara menjalankan Ceteris (API, scan, dan Web UI) di mesin pengembang **tanpa Docker**. Selama fase fitur (Sprint F–H), cara ini yang dipakai. Docker Compose dan paket deploy diparkir sampai Sprint I ([ADR 0030](decisions/0030-fitur-dulu-produksi-di-sprint-akhir.md) K2, K4); panduannya tetap di [self-host.md](self-host.md).
+Cara menjalankan Ceteris (API, scan, dan Web UI) di mesin pengembang **tanpa Docker**. Selama fase fitur (Sprint F–I), cara ini yang dipakai. Docker Compose dan paket deploy diparkir sampai Sprint J ([ADR 0030](decisions/0030-fitur-dulu-produksi-di-sprint-akhir.md) K2, K4); panduannya tetap di [self-host.md](self-host.md).
 
 ## Bawaan tanpa konfigurasi **[F]**
 

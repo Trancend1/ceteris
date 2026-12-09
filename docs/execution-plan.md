@@ -7,29 +7,31 @@ Penanda: **[F]** fakta terverifikasi · **[K]** keputusan desain · **[T]** terb
 **Status dokumen:**
 - **Sprint A–D (Phase 0–11, G1–G7):** disetujui pemilik repo pada 10/11/2026 **[K]** dan selesai 07/12/2026 **[F]**. Isinya tidak diubah oleh revisi ini, kecuali penanda "gerbang terakhir" pada G7.
 - **Sprint E (Phase 12–14):** keputusan KP-1 dan KP-3 sampai KP-8 serta penambahan kontrak `/v1` disetujui pemilik repo 07/12/2026 **[K]** ([ADR 0029](decisions/0029-paket-keputusan-pra-produksi.md)). Debt kode ditutup di PR #25; keadaan tiap debt ada di register audit [production-readiness-plan.md](production-readiness-plan.md) bagian 2.8. Register itu memuat bukti kode dan ID debt (`U-`, `D-`, `B-`, `S-`, `W-`, `Q-`, `T-`); dokumen ini hanya merujuk ID-nya.
-- **Sprint F–I (Phase 15–27, G8–G13):** urutan disusun ulang 08/12/2026 atas arahan pemilik repo **[K]** ([ADR 0030](decisions/0030-fitur-dulu-produksi-di-sprint-akhir.md)): fitur dan kematangan produk lebih dulu, kesiapan produksi dan go-live di sprint terakhir. Urutan sprint dan gerbang bersifat **[K]**; kriteria rinci tiap gerbang tetap **[T]** sampai disetujui pemilik repo saat gerbang itu dicapai.
+- **Sprint F–J (Phase 15–30, G8–G14):** urutan disusun ulang 08/12/2026 atas arahan pemilik repo **[K]** ([ADR 0030](decisions/0030-fitur-dulu-produksi-di-sprint-akhir.md)): fitur dan kematangan produk lebih dulu, kesiapan produksi dan go-live di sprint terakhir. Urutan sprint dan gerbang bersifat **[K]**; kriteria rinci tiap gerbang tetap **[T]** sampai disetujui pemilik repo saat gerbang itu dicapai.
+  - *Revisi 08/12/2026 ([ADR 0033](decisions/0033-sprint-pemantapan-fitur-sebelum-produksi.md)):* Sprint I baru (pemantapan fitur platform, Phase 24–26, G12) disisipkan sebelum kesiapan produksi. Kesiapan produksi menjadi Sprint J (Phase 27–30, G13–G14). Di ADR 0030 dan sebelumnya, "Sprint I", "Phase 24–27", dan "G12–G13" berarti Sprint J, Phase 27–30, dan G13–G14.
 
 ## 1. Prinsip
 
 1. **Berurutan.** Satu phase dimulai hanya setelah kriteria selesai phase sebelumnya terpenuhi. Tidak ada tanggal atau durasi; yang ada hanya rilis, gerbang, dan kriteria keluar (AGENTS.md bagian 4). Pengecualian:
    - jalur riset epoch 1 berjalan sejajar dengan Phase 6–8 ([ADR 0015](decisions/0015-epoch-1-sejajar-sprint-c.md)) dan sesudahnya;
    - phase yang ditandai "sejajar" di peta bagian 2, karena berkas yang disentuhnya tidak beririsan.
-2. **Tujuan akhir rencana adalah Ceteris sebagai platform data intelligence yang lengkap, berjalan di produksi (G13).** Isinya:
+2. **Tujuan akhir rencana adalah Ceteris sebagai platform data intelligence yang lengkap, berjalan di produksi (G14).** Isinya:
    - R1 yang lengkap secara fitur;
    - kapabilitas data intelligence platform yang lolos discovery ekosistem (ADR 0022 K4, ADR 0025 A-05);
-   - fitur Control modul dampak R2 (F-L06–F-L09).
+   - fitur Control modul dampak R2 (F-L06–F-L09);
+   - set fitur platform yang dimantapkan dan dibekukan sebelum produksi (Sprint I, [ADR 0033](decisions/0033-sprint-pemantapan-fitur-sebelum-produksi.md)).
 
-   Ketiganya dioperasikan dengan rilis, cadangan, pemantauan, dan keamanan yang terbukti. F-L10–F-L15 (R3–R5) tetap di luar rencana ini, kecuali discovery memindahkan adapter Terusan dari F-L10 (ADR 0025 A-07). *Revisi 08/12/2026 (ADR 0030); sebelumnya: "tujuan akhir adalah R1 produksi (G11)".*
+   Keempatnya dioperasikan dengan rilis, cadangan, pemantauan, dan keamanan yang terbukti. F-L10–F-L15 (R3–R5) tetap di luar rencana ini, kecuali discovery memindahkan adapter Terusan dari F-L10 (ADR 0025 A-07). *Revisi 08/12/2026 (ADR 0030); sebelumnya: "tujuan akhir adalah R1 produksi (G11)".*
 3. **Desain mendahului visual.** Tidak ada kode UI, instalasi Next.js, mockup visual, atau komponen sebelum dokumen desain UI disetujui (G6). Phase 9 hanya menghasilkan dokumen; Phase 10–11 hanya boleh dimulai setelah persetujuan tertulis pemilik repo. Sejak G6, layar atau perilaku UI baru dicatat lebih dulu sebagai revisi `ui-design.md`, baru kemudian dikodekan.
 4. **Klaim mengikuti bukti.** Semua angka mode learned berlabel *eksperimental* sampai G3 (BR-35). Hasil negatif diterima dan dilaporkan apa adanya. Kesiapan produksi **tidak** membuka klaim baru: label eksperimental tetap tampil sesuai [register klaim](claims-register.md).
-5. **Fitur dulu, produksi terakhir (ADR 0030).** Selama Sprint F–H tidak ada pekerjaan infrastruktur deploy: tidak ada Docker Compose, image, rilis, staging, atau job CI tambahan.
+5. **Fitur dulu, produksi terakhir (ADR 0030).** Selama Sprint F–I tidak ada pekerjaan infrastruktur deploy: tidak ada Docker Compose, image, rilis, staging, atau job CI tambahan.
    - Pengembangan berjalan lokal tanpa Docker ([development.md](development.md)).
-   - Infrastruktur yang sudah ada diparkir sampai Sprint I.
+   - Infrastruktur yang sudah ada diparkir sampai Sprint J.
    - CI hanya menjalankan uji kode dan web.
 
    *Revisi 08/12/2026; sebelumnya: "fitur R2+ tidak dibangun sebelum R1 produksi".*
 6. **Pertahankan yang berjalan.** Sprint E dan seterusnya tidak menulis ulang komponen yang lolos G1–G7. Perubahannya hanya perbaikan, penambahan non-merusak, pengerasan, dan modul baru di samping modul yang ada. Kontrak `ScanReport` 1.0 dan OpenAPI `/v1` hanya boleh bertambah (AC-10). Setiap penambahan butuh persetujuan pemilik repo (AGENTS.md bagian 8).
-7. **Produksi dibuktikan, bukan dinyatakan.** Di Sprint I, setiap kriteria produksi (deploy, cadangan, alert, rollback, beban) selesai hanya bila sudah **dijalankan** di staging atau produksi dan buktinya tercatat.
+7. **Produksi dibuktikan, bukan dinyatakan.** Di Sprint J, setiap kriteria produksi (deploy, cadangan, alert, rollback, beban) selesai hanya bila sudah **dijalankan** di staging atau produksi dan buktinya tercatat.
 8. **Fitur platform baru melewati discovery.** Kapabilitas di luar modul dampak diberi ID `F-L16` dan seterusnya hanya setelah discovery ekosistem disetujui (G9; ADR 0025 K2, A-05). Klaimnya dikelompokkan per modul dan mengikuti bukti modul itu sendiri (ADR 0024 K4, A-10).
 
 ## 2. Peta sprint, phase, dan gerbang
@@ -68,22 +70,27 @@ Sprint H  Control modul dampak (R2)
   Phase 21 Prioritizer dan simulator what-if
   Phase 22 Gate CI dan kebijakan per dataset
   Phase 23 RBAC, audit log, dan OIDC              ──► G11  Control R2
-Sprint I  Kesiapan produksi dan go-live
-  Phase 24 Paket deploy dan CI lengkap
-  Phase 25 Rilis, staging, dan deploy
-  Phase 26 Operasi, keamanan, dan beban           ──► G12  Production readiness review
-  Phase 27 Go-live dan uji pengguna               ──► G13  Platform produksi
+Sprint I  Pemantapan fitur platform
+  Phase 24 Pemahaman data: profil, penjelasan, katalog
+  Phase 25 Pemantauan berkala: jadwal, drift, PII
+  Phase 26 Tindak lanjut temuan dan konsolidasi  ──► G12  Set fitur lengkap
+Sprint J  Kesiapan produksi dan go-live         (Sprint I sebelum ADR 0033)
+  Phase 27 Paket deploy dan CI lengkap
+  Phase 28 Rilis, staging, dan deploy
+  Phase 29 Operasi, keamanan, dan beban           ──► G13  Production readiness review
+  Phase 30 Go-live dan uji pengguna               ──► G14  Platform produksi
 ```
 
-Gerbang G1–G4 didefinisikan di [product.md](product.md) bagian 5.1, dan G5–G13 di bagian 5.3. Baris gerbang di atas hanya mengaitkan gerbang dengan phase; definisinya tidak diulang. Nomor G8–G11 sebelum 08/12/2026 berarti gerbang produksi R1; artinya diganti ADR 0030.
+Gerbang G1–G4 didefinisikan di [product.md](product.md) bagian 5.1, dan G5–G14 di bagian 5.3. Baris gerbang di atas hanya mengaitkan gerbang dengan phase; definisinya tidak diulang. Nomor G8–G11 sebelum 08/12/2026 berarti gerbang produksi R1; artinya diganti ADR 0030. G12–G13 di ADR 0030 menjadi G13–G14 sejak ADR 0033.
 
-**Alasan urutan Sprint F–I** (ADR 0030 K1):
+**Alasan urutan Sprint F–J** (ADR 0030 K1):
 - **F lebih dulu:** R1 sudah dipakai sebagai fondasi semua modul berikutnya. Celah yang diketahui (perbandingan antar-scan, layar kelola token, hapus scan, uji pembaca layar) ditutup sebelum lapisan baru ditambahkan.
 - **G sebelum H:** pemilik repo memilih kapabilitas platform data intelligence sebelum Control modul dampak. Phase 17 hanya berisi dokumen, sehingga discovery tidak menahan perbaikan kecil di Sprint F.
 - **Phase 18 sebelum 19–20:** penilaian deret waktu dan trust signal membaca data dan sinyal Terusan lewat adapter.
 - **Phase 19 dan 20 sejajar:** modul penilaian baru dan lapisan agregasi beserta UI menyentuh berkas yang terpisah. Titik temunya kontrak hasil penilaian yang ditetapkan di Phase 17.
 - **H setelah G:** Control memakai estimasi dampak yang sudah ada dan tidak bergantung pada Sprint G. Bila discovery tertahan, H boleh dimulai lebih dulu dengan persetujuan tertulis pemilik repo (bagian 5).
-- **I terakhir:** paket deploy, rilis, dan operasi dibangun sekali untuk platform yang fiturnya sudah lengkap, bukan dirawat ulang setiap kali layanan bertambah.
+- **I setelah H (ADR 0033 K1):** usulan pemantapan fitur bergantung pada hasil Sprint G (katalog Terusan, kontrak hasil penilaian) dan Sprint H (gate, notifikasi, RBAC, audit log). Siklus hidup temuan, misalnya, butuh peran dan jejak aktivitas.
+- **J terakhir:** paket deploy, rilis, dan operasi dibangun sekali untuk platform yang fiturnya sudah lengkap dan dibekukan di G12, bukan dirawat ulang setiap kali layanan bertambah.
 
 ## 3. Kriteria selesai yang berlaku di setiap phase
 
@@ -98,10 +105,10 @@ Selain kriteria khusus phase, setiap phase menunggu hal berikut:
 Tambahan untuk Phase 12 dan seterusnya:
 
 - Butir debt yang ditutup ditandai di register audit, dengan tanggal dan commit atau PR.
-- CI ramping (`test`, `security`, `web`; ADR 0030 K3) tetap hijau. Playwright berjalan terhadap build produksi. Job integrasi Compose dan e2e full-stack kembali di Phase 24, dan sejak itu tidak boleh dimatikan.
+- CI ramping (`test`, `security`, `web`; ADR 0030 K3) tetap hijau. Playwright berjalan terhadap build produksi. Job integrasi Compose dan e2e full-stack kembali di Phase 27, dan sejak itu tidak boleh dimatikan.
 - Uji AC-1–AC-12 dan uji wajib AGENTS.md bagian 6 tetap lulus. Fitur baru tidak boleh mengubah hasil scan modul dampak.
 - Fitur baru punya baris di feature index `product.md` sebelum kodenya ditulis (AGENTS.md bagian 7). Layar baru dicatat lebih dulu sebagai revisi `ui-design.md` (prinsip 3). Penambahan `/v1` disetujui pemilik repo (AGENTS.md bagian 8).
-- Env baru, layanan baru, atau langkah migrasi dicatat di `CHANGELOG.md` bagian "Belum dirilis" dan di [development.md](development.md) pada PR yang sama. `self-host.md` diselaraskan di Phase 24.
+- Env baru, layanan baru, atau langkah migrasi dicatat di `CHANGELOG.md` bagian "Belum dirilis" dan di [development.md](development.md) pada PR yang sama. `self-host.md` diselaraskan di Phase 27.
 
 ---
 
@@ -299,7 +306,7 @@ Rincian: [ADR 0014](decisions/0014-phase-5-e4-dan-holdout.md), [penutupan epoch 
 
 **Tujuan sprint:** semua debt yang diketahui pada kode R1 ditutup. Repo dan dokumen mencerminkan keadaan sebenarnya, dan keputusan produksi diambil di awal.
 
-**[F] Status 08/12/2026:** Phase 12–14 dikerjakan di PR #25. Penutupan tiap ID debt dan buktinya ada di register audit bagian 2.8. Kriteria yang membutuhkan Docker dipindah ke Phase 24 (ADR 0030 K2, K3):
+**[F] Status 08/12/2026:** Phase 12–14 dikerjakan di PR #25. Penutupan tiap ID debt dan buktinya ada di register audit bagian 2.8. Kriteria yang membutuhkan Docker dipindah ke Phase 27 (ADR 0030 K2, K3):
 - job integrasi Compose;
 - header 65 karakter terhadap Postgres;
 - `docker compose up` tanpa dua migrasi;
@@ -320,7 +327,7 @@ Polanya sama dengan Phase 6: keputusan ditutup dulu, kode menyusul.
 | Kriteria selesai | ADR 0029 disetujui; CI hijau dengan gerbang cakupan dan job integrasi aktif. Cakupan `server` diukur dulu, lalu ambangnya ditetapkan dan dicatat. `ruff format --check` lulus di Windows dan Linux. `uv.lock` tanpa paket yang tidak dipakai. Tidak ada pernyataan basi yang tersisa di daftar T-01/T-02 |
 | Di luar scope | Perubahan perilaku kode; perubahan `ScanReport` atau OpenAPI |
 | Bergantung | G7 |
-| Status | **[F]** Selesai, kecuali job CI `integration`, yang ditulis lalu dikeluarkan dari CI sampai Phase 24 (ADR 0030 K3) |
+| Status | **[F]** Selesai, kecuali job CI `integration`, yang ditulis lalu dikeluarkan dari CI sampai Phase 27 (ADR 0030 K3) |
 
 ### Phase 13 — Ketahanan backend
 
@@ -334,7 +341,7 @@ Polanya sama dengan Phase 6: keputusan ditutup dulu, kode menyusul.
 | Kriteria selesai | Ada uji regresi untuk B-01–B-05, termasuk header 65 karakter terhadap Postgres di job integrasi. Memori API saat unggah 500 MB diukur dan tidak tumbuh sebanding ukuran berkas. `docker compose up` dengan API dan worker tidak lagi menjalankan dua migrasi. Snapshot OpenAPI baru hanya bertambah dan lulus uji kontrak. `ScanReport` tetap 1.0. AC-1–AC-12 lulus |
 | Di luar scope | RBAC, gate, perubahan definisi status atau ΔAUC; endpoint R2 |
 | Bergantung | Phase 12 (ADR 0029, gerbang cakupan, job integrasi) |
-| Status | **[F]** Selesai dengan uji regresi di `tests/test_server_sprint_e.py`. Kriteria yang butuh Postgres atau Compose pindah ke Phase 24 |
+| Status | **[F]** Selesai dengan uji regresi di `tests/test_server_sprint_e.py`. Kriteria yang butuh Postgres atau Compose pindah ke Phase 27 |
 
 ### Phase 14 — Kesiapan produksi web (UI/UX)
 
@@ -399,7 +406,7 @@ Sprint E tidak lagi ditutup oleh gerbang sendiri; G8 lama ("R1 stabil") dihapus 
 | | |
 | --- | --- |
 | Tujuan | Persona, keputusan, dan ukuran keberhasilan platform di luar modul dampak ditetapkan, sehingga fitur bisa diberi ID |
-| Scope | ADR 0025 tahap 2 (P-01, P-03, sisa P-08) dan tahap 3 (A-01, A-05, A-07, A-10) |
+| Scope | ADR 0025 tahap 2 (P-01, P-03, sisa P-08) dan tahap 3 (A-01, A-05, A-07, A-10). Calon tambahan A-05 dari daftar pemilik repo 08/12/2026 untuk Sprint I ([ADR 0033](decisions/0033-sprint-pemantapan-fitur-sebelum-produksi.md) K2): profil dataset yang terlihat, penjelasan hasil, katalog dengan pencarian dan filter, penjadwalan scan berkala, drift antar-versi, deteksi PII, siklus hidup temuan, notifikasi dan webhook di luar F-L06, serta aturan data buatan pengguna (dinilai saja, ADR 0033 K3) |
 | Deliverable — produk | `product.md` 1–2: visi dan persona ekosistem yang terverifikasi (A-01). Feature index: calon A-05 yang lolos aturan scope platform diberi ID `F-L16` dan seterusnya, dengan lapisan, kebutuhan, komponen, dan aturan. Roadmap memuat jalur ekosistem; posisi F-L10 ditinjau untuk Terusan (A-07). Kriteria keberhasilan ekosistem (P-03) |
 | Deliverable — aturan dan arsitektur | Aturan `BR-xx` baru untuk penilaian deret waktu dan trust signal, masing-masing dengan kolom Verifikasi. `architecture.md`: komponen adapter, modul penilaian baru, dan kontrak hasil penilaian berversi (AC-10). `claims-register.md` dikelompokkan per modul (A-10) |
 | Deliverable — desain | Revisi `ui-design.md` untuk layar platform (katalog dataset Terusan, hasil penilaian, trust signal) |
@@ -407,7 +414,7 @@ Sprint E tidak lagi ditutup oleh gerbang sendiri; G8 lama ("R1 stabil") dihapus 
 | Di luar scope | Implementasi; rule engine atau validasi saat ingest (ADR 0023 W-1); kualitas struktural yang sudah dinilai Terusan (AGENTS.md butir 13) |
 | Bergantung | Sprint E. Boleh berjalan sejajar dengan Sprint F karena hanya menyentuh dokumen |
 
-**Gerbang G9 — Discovery disetujui [T].** Persona ekosistem, ID fitur, aturan, kontrak hasil penilaian, dan desain layar platform disetujui pemilik repo. Isi Phase 18–20 di bawah disesuaikan dengan hasilnya.
+**Gerbang G9 — Discovery disetujui [T].** Persona ekosistem, ID fitur, aturan, kontrak hasil penilaian, dan desain layar platform disetujui pemilik repo. Isi Phase 18–20 dan Phase 24–26 di bawah disesuaikan dengan hasilnya.
 
 ### Phase 18 — Adapter Terusan (baca saja)
 
@@ -481,25 +488,66 @@ Sprint E tidak lagi ditutup oleh gerbang sendiri; G8 lama ("R1 stabil") dihapus 
 | Di luar scope | Multi-tenant (R3) |
 | Bergantung | Phase 22 |
 
-**Gerbang G11 — Control R2 [T].** F-L06–F-L09 berjalan di lingkungan lokal dengan uji BR lulus. Tinjauan Critic selesai. Pemilik repo menyetujui. Kriteria keluar R2 (gate dipakai di ≥ 2 pipeline nyata) diukur di Phase 27.
+**Gerbang G11 — Control R2 [T].** F-L06–F-L09 berjalan di lingkungan lokal dengan uji BR lulus. Tinjauan Critic selesai. Pemilik repo menyetujui. Kriteria keluar R2 (gate dipakai di ≥ 2 pipeline nyata) diukur di Phase 30.
 
 ---
 
-## Sprint I — Kesiapan produksi dan go-live **[K]**
+## Sprint I — Pemantapan fitur platform **[K]**
 
-**Tujuan sprint:** platform yang fiturnya lengkap dipasang, dioperasikan, dan diamankan di produksi. Isinya adalah Sprint F–H lama (07/12/2026) yang dipadatkan. Debt infrastruktur di register audit bagian 2.8 yang berstatus "ditunda ke Sprint I" diselesaikan di sini.
+**Tujuan sprint:** set fitur dan fungsionalitas platform dimantapkan sebelum kesiapan produksi ([ADR 0033](decisions/0033-sprint-pemantapan-fitur-sebelum-produksi.md)): pengguna memahami datanya, kondisi data dipantau tanpa scan manual, dan temuan ditindaklanjuti sampai selesai. Isi Phase 24–26 adalah calon dari daftar pemilik repo 08/12/2026. Hanya calon yang lolos discovery dan diberi ID di G9 yang dibangun (ADR 0025 K2, prinsip 8); sisanya dicatat sebagai R3+ di `product.md`.
 
-### Phase 24 — Paket deploy dan CI lengkap
+### Phase 24 — Pemahaman data: profil, penjelasan, katalog
 
 | | |
 | --- | --- |
-| Tujuan | `docker compose up` dari klon bersih menyajikan semua layanan Sprint F–H lewat TLS, dengan konfigurasi aman sebagai bawaan |
-| Scope | Infrastruktur yang diparkir (ADR 0030 K2): D-01, D-03, D-05–D-10, S-04, Q-02; semua env dan layanan baru di `CHANGELOG.md` "Belum dirilis" |
-| Deliverable | Digest base image diperbarui sampai Trivy bersih untuk `api`, `web`, dan `backup`. `.env.example` di repo. Layanan baru dari Sprint G–H (adapter Terusan, notifikasi) ditambahkan ke Compose. Job CI `image`, `integration`, dan `e2e-stack` dikembalikan. `self-host.md` diselaraskan |
-| Kriteria selesai | Dari klon bersih (`cp .env.example .env`, isi rahasia, `docker compose up -d`) semua layar dan `/v1` tersaji di `https://<domain>`. Start dengan rahasia pengembangan ditolak di mode produksi (diuji). Semua image lolos Trivy. Header keamanan diverifikasi otomatis, dan `e2e-stack` hijau. Kriteria Docker dari Phase 13 terpenuhi: header 65 karakter terhadap Postgres, satu migrasi per `up`, dan memori unggah 500 MB terukur |
-| Bergantung | G11 |
+| Tujuan | Pengguna tahu kondisi setiap kolom datasetnya, mengerti mengapa hasilnya seperti itu, dan menemukan dataset dengan cepat |
+| Scope | Calon ADR 0033: profil dataset yang terlihat, penjelasan hasil, katalog dataset dengan pencarian dan filter; ID dari G9 |
+| Deliverable | Statistik per kolom dari satu implementasi profil (AC-1, AGENTS.md butir 2); untuk data Terusan, kualitas struktural dibaca sebagai sinyal dan tidak dihitung ulang (AGENTS.md butir 13). Penjelasan hasil disusun dari field laporan dan hasil penilaian, bukan dihitung di UI; field baru di `ScanReport` hanya bertambah dengan `schema_version` naik (BR-60) dan disetujui pemilik repo. Katalog menyatukan daftar dataset unggahan (F-L03) dan katalog Terusan (Phase 20), dengan pemilik, sumber, dan kondisi terakhir. Revisi `ui-design.md` lebih dulu |
+| Kriteria selesai | Uji BR baru lulus persis; e2e katalog → dataset → profil → penjelasan; axe bersih; penjelasan memuat kalimat kondisi (BR-06) dan label eksperimental (BR-35); UI tidak menghitung status sendiri (uji statik) |
+| Di luar scope | Penjelasan kausal atau atribusi per baris; analisis tematik (Portal Terusan, ADR 0023 K5) |
+| Bergantung | G11; G9 untuk ID fitur |
 
-### Phase 25 — Rilis, staging, dan deploy
+### Phase 25 — Pemantauan berkala: jadwal, drift, PII
+
+| | |
+| --- | --- |
+| Tujuan | Kondisi data terpantau tanpa scan manual, perubahan sebaran terlihat, dan kolom sensitif ditandai |
+| Scope | Calon ADR 0033: penjadwalan scan berkala (harian atau saat ada versi baru), drift antar-versi, deteksi data sensitif (PII); ID dari G9 |
+| Deliverable | Penjadwal di dalam worker yang ada, tanpa layanan atau infrastruktur baru (prinsip 5); jadwal per dataset dengan seed dan hasil deterministik (BR-84, AC-12). Drift antar-versi membandingkan sebaran kolom antar-scan dataset yang sama, terpisah dari anomali deret waktu Phase 19. Deteksi PII menandai kolom (misalnya NIK, nama, alamat) tanpa menampilkan, menyimpan, atau mencatat nilai contohnya, dan tidak mengirim data keluar lingkungan pengguna. Aturan BR untuk drift dan PII dengan contoh perhitungan sebagai *fixture* |
+| Kriteria selesai | Uji BR baru lulus persis; uji determinisme jadwal; uji bahwa nilai PII tidak muncul di log, respons, atau ekspor; hasil scan modul dampak tidak berubah (AC-5, BR-16) |
+| Di luar scope | Masking atau penghapusan PII di data sumber (BR-70, AC-7); penjadwal eksternal (cron OS, layanan terkelola) |
+| Bergantung | Phase 24 (katalog dan profil yang menampilkan hasilnya) |
+
+### Phase 26 — Tindak lanjut temuan dan konsolidasi
+
+| | |
+| --- | --- |
+| Tujuan | Setiap temuan punya status dan penanggung jawab sampai selesai, kabar sampai ke kanal tim, dan set fitur diperiksa sebagai satu alur kerja |
+| Scope | Calon ADR 0033: siklus hidup temuan (status, penanggung jawab, catatan), notifikasi dan webhook di luar F-L06 (email, Slack, sistem tiket), aturan data buatan pengguna hanya bila G9 memisahkannya dari F-L13 dan ADR 0023 W-1 (ADR 0033 K3); konsolidasi set fitur |
+| Deliverable | Siklus hidup temuan mengikuti peran dan audit log Phase 23. Notifikasi memakai kanal Phase 22, dengan event baru (scan terjadwal selesai, drift, PII, temuan ditugaskan). Konsolidasi: setiap fitur Sprint F–I punya ID, BR dengan uji, layar di `ui-design.md`, dan baris di register klaim; alur katalog → dataset → scan → temuan → tindak lanjut ditinjau Product / Workflow Architect; daftar celah ditutup atau dicatat sebagai R3+ |
+| Kriteria selesai | Uji BR dan uji izin lulus; e2e alur tindak lanjut; webhook tanpa data mentah atau token (AC-6, NFR-5); daftar set fitur beku tercatat |
+| Di luar scope | Data multi-tabel atau relasional (ADR 0033 K4); F-L10–F-L15 |
+| Bergantung | Phase 25; Phase 22–23 |
+
+**Gerbang G12 — Set fitur lengkap [T].** Fitur Sprint I yang lolos G9 berjalan end-to-end di lingkungan lokal dengan uji BR lulus. Register klaim per modul diperbarui. Tinjauan alur kerja dan tinjauan Critic selesai. Set fitur dibekukan: setelah G12, Sprint J hanya berisi kesiapan produksi, perbaikan bug, dan temuan uji pengguna (ADR 0033 K5). Pemilik repo menyetujui.
+
+---
+
+## Sprint J — Kesiapan produksi dan go-live **[K]**
+
+**Tujuan sprint:** platform yang fiturnya lengkap dipasang, dioperasikan, dan diamankan di produksi. Isinya adalah Sprint F–H lama (07/12/2026) yang dipadatkan; bernama Sprint I sampai ADR 0033. Debt infrastruktur di register audit bagian 2.8 yang berstatus "ditunda ke Sprint I" diselesaikan di sini.
+
+### Phase 27 — Paket deploy dan CI lengkap
+
+| | |
+| --- | --- |
+| Tujuan | `docker compose up` dari klon bersih menyajikan semua layanan Sprint F–I lewat TLS, dengan konfigurasi aman sebagai bawaan |
+| Scope | Infrastruktur yang diparkir (ADR 0030 K2): D-01, D-03, D-05–D-10, S-04, Q-02; semua env dan layanan baru di `CHANGELOG.md` "Belum dirilis" |
+| Deliverable | Digest base image diperbarui sampai Trivy bersih untuk `api`, `web`, dan `backup`. `.env.example` di repo. Layanan baru dari Sprint G–I (adapter Terusan, notifikasi) ditambahkan ke Compose. Job CI `image`, `integration`, dan `e2e-stack` dikembalikan. `self-host.md` diselaraskan |
+| Kriteria selesai | Dari klon bersih (`cp .env.example .env`, isi rahasia, `docker compose up -d`) semua layar dan `/v1` tersaji di `https://<domain>`. Start dengan rahasia pengembangan ditolak di mode produksi (diuji). Semua image lolos Trivy. Header keamanan diverifikasi otomatis, dan `e2e-stack` hijau. Kriteria Docker dari Phase 13 terpenuhi: header 65 karakter terhadap Postgres, satu migrasi per `up`, dan memori unggah 500 MB terukur |
+| Bergantung | G12 |
+
+### Phase 28 — Rilis, staging, dan deploy
 
 | | |
 | --- | --- |
@@ -507,9 +555,9 @@ Sprint E tidak lagi ditutup oleh gerbang sendiri; G8 lama ("R1 stabil") dihapus 
 | Scope | D-02, D-14, S-06; KP-2 untuk staging |
 | Deliverable | `release.yml`, `deploy.yml`, dan Dependabot dipulihkan dari commit `261d9a4` lalu diperbarui. Staging di VM, secret environment, *secret scanning*, *branch protection*, dan *required reviewer* `production` |
 | Kriteria selesai | Tag rc menghasilkan image dan SBOM; staging terpasang dari image itu; rollback dilatih; `e2e-stack` lulus terhadap staging |
-| Bergantung | Phase 24; KP-2 |
+| Bergantung | Phase 27; KP-2 |
 
-### Phase 26 — Operasi, keamanan, dan beban
+### Phase 29 — Operasi, keamanan, dan beban
 
 | | |
 | --- | --- |
@@ -517,25 +565,25 @@ Sprint E tidak lagi ditutup oleh gerbang sendiri; G8 lama ("R1 stabil") dihapus 
 | Scope | D-04, D-12, U-7 (staging); DAST; NFR-1, NFR-2, NFR-3; threat model; kanal alert (KP-4) |
 | Deliverable | Kanal alert dan setiap alert dipicu sekali; uji restore penuh dengan RPO dan RTO tercatat (KP-8); DAST dasar; uji beban Locust; threat model STRIDE di `security.md` |
 | Kriteria selesai | Setiap alert dipicu sekali di staging dan sampai ke kanalnya. Satu scan ditelusuri dari web sampai worker lewat satu `trace_id`. Restore penuh ke VM kosong berhasil dan durasinya dicatat terhadap RTO. NFR-1 (median ≤ 5 menit) dan NFR-2 (p95 ≤ 300 ms) diukur di staging; hasil negatif dilaporkan apa adanya beserta rencananya. Temuan DAST berseveritas tinggi ditutup |
-| Bergantung | Phase 25 |
+| Bergantung | Phase 28 |
 
-**Gerbang G12 — Production readiness review [T].** Daftar periksa ditandatangani pemilik repo:
+**Gerbang G13 — Production readiness review [T].** Daftar periksa ditandatangani pemilik repo:
 - semua P0 dan P1 di register audit tertutup atau berstatus *risk accepted* tertulis;
 - alert, cadangan, restore, dan rollback sudah dijalankan dan buktinya tercatat;
 - NFR-1 dan NFR-2 sudah diukur;
-- runbook, panduan rilis, panduan restore, dan dokumen keamanan selaras dengan layanan Sprint F–H;
-- tinjauan Critic atas Sprint I selesai.
+- runbook, panduan rilis, panduan restore, dan dokumen keamanan selaras dengan layanan Sprint F–I;
+- tinjauan Critic atas Sprint J selesai.
 
-### Phase 27 — Go-live dan uji pengguna
+### Phase 30 — Go-live dan uji pengguna
 
 | | |
 | --- | --- |
 | Tujuan | Instans produksi berjalan dari rilis `v1.0.0`, dan kriteria keluar rilis diukur pada pengguna nyata |
 | Scope | Provisioning VM produksi dengan disk terenkripsi (NFR-5); DNS dan sertifikat; rahasia di luar repo; akun admin pertama; artefak diterbitkan dari aset rilis dengan label eksperimental (BR-35); deploy `v1.0.0` lewat persetujuan manual. Masa stabil dengan triase insiden dan rilis patch. Uji 5 ML engineer (U-6); gate dipakai di ≥ 2 pipeline nyata (kriteria keluar R2); ukuran keberhasilan ekosistem dari P-03 |
 | Kriteria selesai | Uji asap produksi lulus; cadangan pertama dan restore uji berhasil; KPI dilaporkan apa adanya, termasuk tingkat OOD; label eksperimental tampil sesuai register klaim |
-| Bergantung | G12; KP-2. Uji pengguna menunggu epoch 1 ditutup, atau keputusan tertulis untuk memakai artefak `1.0.0` (ADR 0015 butir 3) |
+| Bergantung | G13; KP-2. Uji pengguna menunggu epoch 1 ditutup, atau keputusan tertulis untuk memakai artefak `1.0.0` (ADR 0015 butir 3) |
 
-**Gerbang G13 — Platform produksi [T].** Kriteria keluar R1 (`product.md` 5) dan R2 terpenuhi, dan ukuran keberhasilan ekosistem dari Phase 17 dilaporkan. Setelah G13, R3–R5 direncanakan sebagai revisi berikutnya dokumen ini.
+**Gerbang G14 — Platform produksi [T].** Kriteria keluar R1 (`product.md` 5) dan R2 terpenuhi, dan ukuran keberhasilan ekosistem dari Phase 17 dilaporkan. Setelah G14, R3–R5 direncanakan sebagai revisi berikutnya dokumen ini.
 
 ---
 
@@ -558,15 +606,17 @@ Sprint E tidak lagi ditutup oleh gerbang sendiri; G8 lama ("R1 stabil") dihapus 
 | Perilaku gate saat layanan mati (`fail_mode`) dan keputusan gate untuk scan ditolak (BR #8) | Phase 22 |
 | Tabel effort prioritizer (BR #9) | Phase 21 |
 | Persona ekosistem dan keputusan yang diambil (P-01), ukuran keberhasilan ekosistem (P-03), sisa katalog Terusan (P-08) | Phase 17 (G9) |
-| Kanal alert (KP-4), RPO dan RTO (KP-8) | Phase 26 |
-| **KP-1** Bentuk produksi: satu instans yang dioperasikan CSIS dengan Compose di VM plus VM staging, Kubernetes/Helm, atau hosted multi-tenant. Target NFR-3 mengikutinya | **Ditutup [K] 07/12/2026** (ADR 0029); dijalankan di Sprint I (ADR 0030) |
-| **KP-2** Domain, penyedia VM, lokasi data, operator; akses publik atau jaringan internal saja | Phase 25 untuk staging; paling lambat Phase 27 untuk produksi |
-| **KP-3** Pembatasan laju login dan CLI siklus hidup pengguna ditarik dari F-L09 (R2); RBAC dan audit log tetap R2 | **Ditutup [K] 07/12/2026** (ADR 0029); dijalankan di Sprint I (ADR 0030) |
-| **KP-4** Kedalaman observabilitas (minimum wajib vs *profile* Grafana) dan kanal alert | **Ditutup [K] 07/12/2026** (ADR 0029); dijalankan di Sprint I (ADR 0030) |
-| **KP-5** Distribusi artefak model ke produksi (aset rilis plus checksum vs dibundel di image) | **Ditutup [K] 07/12/2026** (ADR 0029); dijalankan di Sprint I (ADR 0030) |
-| **KP-6** `notebooks/` NB00–NB10: dibuat atau dihapus dari `architecture.md` 10 dan AGENTS.md 5 (domain riset, bersama pembimbing) | **Ditutup [K] 07/12/2026** (ADR 0029); dijalankan di Sprint I (ADR 0030) |
-| **KP-7** Dependensi baru: `prometheus-client` (Apache-2.0), `clsx` + `tailwind-merge` (MIT), restic (BSD-2-Clause, alat operasi), Locust (MIT, dev) | **Ditutup [K] 07/12/2026** (ADR 0029); dijalankan di Sprint I (ADR 0030) |
-| **KP-8** Retensi snapshot di instans produksi (N hari), tampilannya di layar unggah, serta target RPO dan RTO | **Ditutup [K] 07/12/2026** (ADR 0029); dijalankan di Sprint I (ADR 0030) |
+| Calon fitur Sprint I yang diberi ID; event notifikasi baru; kategori PII dan perlakuan nilai contohnya (ADR 0033 K2) | Phase 17 (G9) |
+| Aturan data buatan pengguna: dipisah dari F-L13 dan ADR 0023 W-1, atau tetap R4 (ADR 0033 K3) | Phase 17 (G9) |
+| Kanal alert (KP-4), RPO dan RTO (KP-8) | Phase 29 |
+| **KP-1** Bentuk produksi: satu instans yang dioperasikan CSIS dengan Compose di VM plus VM staging, Kubernetes/Helm, atau hosted multi-tenant. Target NFR-3 mengikutinya | **Ditutup [K] 07/12/2026** (ADR 0029); dijalankan di Sprint J (ADR 0030) |
+| **KP-2** Domain, penyedia VM, lokasi data, operator; akses publik atau jaringan internal saja | Phase 28 untuk staging; paling lambat Phase 30 untuk produksi |
+| **KP-3** Pembatasan laju login dan CLI siklus hidup pengguna ditarik dari F-L09 (R2); RBAC dan audit log tetap R2 | **Ditutup [K] 07/12/2026** (ADR 0029); dijalankan di Sprint J (ADR 0030) |
+| **KP-4** Kedalaman observabilitas (minimum wajib vs *profile* Grafana) dan kanal alert | **Ditutup [K] 07/12/2026** (ADR 0029); dijalankan di Sprint J (ADR 0030) |
+| **KP-5** Distribusi artefak model ke produksi (aset rilis plus checksum vs dibundel di image) | **Ditutup [K] 07/12/2026** (ADR 0029); dijalankan di Sprint J (ADR 0030) |
+| **KP-6** `notebooks/` NB00–NB10: dibuat atau dihapus dari `architecture.md` 10 dan AGENTS.md 5 (domain riset, bersama pembimbing) | **Ditutup [K] 07/12/2026** (ADR 0029); dijalankan di Sprint J (ADR 0030) |
+| **KP-7** Dependensi baru: `prometheus-client` (Apache-2.0), `clsx` + `tailwind-merge` (MIT), restic (BSD-2-Clause, alat operasi), Locust (MIT, dev) | **Ditutup [K] 07/12/2026** (ADR 0029); dijalankan di Sprint J (ADR 0030) |
+| **KP-8** Retensi snapshot di instans produksi (N hari), tampilannya di layar unggah, serta target RPO dan RTO | **Ditutup [K] 07/12/2026** (ADR 0029); dijalankan di Sprint J (ADR 0030) |
 
 Rekomendasi agent untuk KP-1–KP-8 beserta alasannya ada di [production-readiness-plan.md](production-readiness-plan.md) bagian 3.4.
 
@@ -576,28 +626,30 @@ Rekomendasi agent untuk KP-1–KP-8 beserta alasannya ada di [production-readine
 | --- | --- | --- |
 | H1 gagal | Sprint C–D berubah isi | Tinjauan H1 di akhir Phase 5; klaim diganti "indikasi risiko" |
 | Pasangan data kotor-bersih untuk E4 sulit didapat | G4 tertahan, menunda Sprint C | **Selesai:** E4 dijalankan berurutan pada pasangan CleanML sekunder, dan G4 disetujui 14/11/2026 ([ADR 0014](decisions/0014-phase-5-e4-dan-holdout.md)) |
-| Estimasi kebanyakan `tidak_yakin` karena OOD | Nilai modul dampak bagi pengguna rendah | Terbukti di epoch 0 (86% `tidak_yakin`; E4 seluruhnya OOD). Epoch 1 berjalan sejajar. Tingkat OOD diukur sebagai KPI di Phase 27. Klaim tetap mengikuti bukti (BR-64) |
-| Epoch 1 tertunda atau tidak menghasilkan artefak yang lebih baik | Uji pengguna dan G13 tertahan, atau memakai artefak `1.0.0` | Sprint F–H dan Phase 24–26 tidak bergantung padanya; keputusan memakai `1.0.0` dicatat (ADR 0015 butir 3) |
+| Estimasi kebanyakan `tidak_yakin` karena OOD | Nilai modul dampak bagi pengguna rendah | Terbukti di epoch 0 (86% `tidak_yakin`; E4 seluruhnya OOD). Epoch 1 berjalan sejajar. Tingkat OOD diukur sebagai KPI di Phase 30. Klaim tetap mengikuti bukti (BR-64) |
+| Epoch 1 tertunda atau tidak menghasilkan artefak yang lebih baik | Uji pengguna dan G14 tertahan, atau memakai artefak `1.0.0` | Sprint F–I dan Phase 27–29 tidak bergantung padanya; keputusan memakai `1.0.0` dicatat (ADR 0015 butir 3) |
 | Discovery ekosistem (Phase 17) tertahan karena P-01 atau P-03 belum terjawab | Sprint G tertahan | Phase 17 hanya dokumen dan bisa berjalan sejajar dengan Sprint F. Bila tetap tertahan, Sprint H boleh dimulai lebih dulu dengan persetujuan tertulis pemilik repo |
 | OpenAPI Terusan belum terbit (ADR 0023 K2) | Adapter Phase 18 tidak punya kontrak | Phase 17 memastikan ketersediaannya. Pemilik repo juga memutuskan untuk Terusan (P-10) |
-| Infrastruktur yang diparkir tertinggal dari kode | Phase 24 lebih besar dari perkiraan | Setiap env, layanan, atau migrasi baru dicatat di `CHANGELOG.md` "Belum dirilis" (bagian 3). Phase 24 dimulai dengan memeriksa catatan itu |
+| Infrastruktur yang diparkir tertinggal dari kode | Phase 27 lebih besar dari perkiraan | Setiap env, layanan, atau migrasi baru dicatat di `CHANGELOG.md` "Belum dirilis" (bagian 3). Phase 27 dimulai dengan memeriksa catatan itu |
 | Gate CI dengan H3 yang gagal | Pengguna mengharapkan gate yang memblokir | Gate hanya `warn` sampai klaim interval dibuka (BR-51, `product.md` 5.2); disebut eksplisit di UI dan dokumen gate |
 | Scope creep ke R3–R5 atau ke rule engine Terusan | Rencana melebar, produksi tertunda | Prinsip 2 dan 8; ADR 0023 W-1; F-L10–F-L15 di luar rencana kecuali dipindahkan discovery |
-| VM dan domain (KP-2) belum tersedia | Phase 25 dan G12 tertahan | Sprint F–H dan Phase 24 tidak membutuhkannya |
+| Sprint I melebar karena daftar usulan panjang | Kesiapan produksi tertunda | Hanya calon yang lolos G9 dibangun; sisanya dicatat sebagai R3+. G12 membekukan set fitur (ADR 0033 K5) |
+| Deteksi PII membocorkan nilai sensitif lewat log, respons, atau ekspor | Pelanggaran NFR-5 dan AC-6 | Nilai contoh tidak pernah disimpan atau ditampilkan; uji kebocoran wajib di Phase 25 |
+| VM dan domain (KP-2) belum tersedia | Phase 28 dan G13 tertahan | Sprint F–I dan Phase 27 tidak membutuhkannya |
 | Fitur baru mengubah hasil scan tanpa sengaja | Pelanggaran AC-5, AC-12, BR-16 | Uji determinisme, konsistensi jalur, dan contoh BR wajib tetap lulus di setiap PR (bagian 3) |
 
-## 6. Cakupan area kerja Sprint F–I
+## 6. Cakupan area kerja Sprint F–J
 
 Peta ini memastikan setiap area punya phase pemilik. Isi rinci ada di tabel phase.
 
-| Area | F (15–16) | G (17–20) | H (21–23) | I (24–27) |
-| --- | --- | --- | --- | --- |
-| Fitur dan fungsionalitas | Perbandingan antar-scan, token, hapus scan | Adapter Terusan, penilaian deret waktu, trust signal | Prioritizer, simulator, gate, RBAC, OIDC | Uji pengguna |
-| Arsitektur | Penambahan `/v1` bila perlu | Modul penilaian baru, kontrak hasil penilaian, adapter | Gate dan kebijakan, model peran | Topologi Compose untuk semua layanan |
-| UI/UX | Revisi `ui-design.md`, layar baru, pembaca layar | Layar platform | Layar prioritas, simulasi, gate, pengguna | — |
-| Kualitas | e2e, axe | Uji BR baru, uji kontrak Terusan, uji isolasi tulis | Uji BR-41–BR-54, uji izin | Trivy, integrasi, `e2e-stack`, DAST, beban |
-| Infrastruktur dan deploy | — | — | — | Compose, rilis, staging, operasi, produksi |
-| Dokumentasi | `ui-design.md`, backlog | `product.md`, `business-rules.md`, `architecture.md`, register klaim | `business-rules.md` (BR #8, BR #9, `fail_mode`) | `self-host.md`, `release.md`, `runbook.md`, `security.md` |
+| Area | F (15–16) | G (17–20) | H (21–23) | I (24–26) | J (27–30) |
+| --- | --- | --- | --- | --- | --- |
+| Fitur dan fungsionalitas | Perbandingan antar-scan, token, hapus scan | Adapter Terusan, penilaian deret waktu, trust signal | Prioritizer, simulator, gate, RBAC, OIDC | Profil, penjelasan, katalog, jadwal, drift, PII, siklus hidup temuan, notifikasi | Uji pengguna |
+| Arsitektur | Penambahan `/v1` bila perlu | Modul penilaian baru, kontrak hasil penilaian, adapter | Gate dan kebijakan, model peran | Penjadwal di worker, hasil drift dan PII berversi, model temuan | Topologi Compose untuk semua layanan |
+| UI/UX | Revisi `ui-design.md`, layar baru, pembaca layar | Layar platform | Layar prioritas, simulasi, gate, pengguna | Layar katalog, profil, temuan; tinjauan alur kerja | — |
+| Kualitas | e2e, axe | Uji BR baru, uji kontrak Terusan, uji isolasi tulis | Uji BR-41–BR-54, uji izin | Uji BR baru, uji kebocoran PII, uji izin temuan | Trivy, integrasi, `e2e-stack`, DAST, beban |
+| Infrastruktur dan deploy | — | — | — | — | Compose, rilis, staging, operasi, produksi |
+| Dokumentasi | `ui-design.md`, backlog | `product.md`, `business-rules.md`, `architecture.md`, register klaim | `business-rules.md` (BR #8, BR #9, `fail_mode`) | `product.md`, `business-rules.md`, `ui-design.md`, register klaim | `self-host.md`, `release.md`, `runbook.md`, `security.md` |
 
 ## 7. Penugasan track (WORKFLOW.md bagian 6) **[T]**
 
@@ -610,9 +662,12 @@ Peta ini memastikan setiap area punya phase pemilik. Isi rinci ada di tabel phas
 | 20 | Frontend Engineer | Backend Engineer (agregasi) | QA, Critic |
 | 21–22 | Backend Engineer | Frontend Engineer | QA, Critic |
 | 23 | Security / Safety Engineer | Backend Engineer, Frontend Engineer | Critic |
-| 24–25 | Release Captain | Performance / Reliability Engineer, Security | Lead Orchestrator |
-| 26 | Performance / Reliability Engineer | Security, Data / Storage Engineer | QA |
-| 27 | Release Captain | Semua | Pemilik repo |
+| 24 | Frontend Engineer | Product / Workflow Architect, Backend Engineer | QA (a11y), Critic |
+| 25 | Backend Engineer | Security / Safety Engineer (PII), Data / Storage Engineer | QA, Critic |
+| 26 | Product / Workflow Architect (konsolidasi) | Backend Engineer, Frontend Engineer | Critic, pemilik repo |
+| 27–28 | Release Captain | Performance / Reliability Engineer, Security | Lead Orchestrator |
+| 29 | Performance / Reliability Engineer | Security, Data / Storage Engineer | QA |
+| 30 | Release Captain | Semua | Pemilik repo |
 
 ## 8. Perubahan dokumen
 
@@ -625,3 +680,4 @@ Peta ini memastikan setiap area punya phase pemilik. Isi rinci ada di tabel phas
   - status penundaan di register audit bagian 2.8.
 
   Tanggal persetujuan tiap gerbang G8–G13 dicatat saat gerbang itu dicapai.
+- **[F] 08/12/2026 ([ADR 0033](decisions/0033-sprint-pemantapan-fitur-sebelum-produksi.md)):** Sprint I baru (Phase 24–26, G12) dan penomoran ulang kesiapan produksi menjadi Sprint J (Phase 27–30, G13–G14) di dokumen ini, `product.md` 5.3, glosarium, AGENTS.md bagian 1, register audit, dan catatan "diparkir" di dokumen operasi.

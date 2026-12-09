@@ -1,6 +1,6 @@
 # Runbook operasi
 
-> **Diparkir sampai Sprint I ([ADR 0030](decisions/0030-fitur-dulu-produksi-di-sprint-akhir.md)).** Selama fase fitur (Sprint F–H) stack Compose yang dioperasikan runbook ini tidak dijalankan, tidak diuji di CI, dan tidak dirawat. Pengembangan berjalan lokal tanpa Docker ([development.md](development.md)). Isi di bawah diselaraskan lagi di Phase 24–26.
+> **Diparkir sampai Sprint J ([ADR 0030](decisions/0030-fitur-dulu-produksi-di-sprint-akhir.md)).** Selama fase fitur (Sprint F–I) stack Compose yang dioperasikan runbook ini tidak dijalankan, tidak diuji di CI, dan tidak dirawat. Pengembangan berjalan lokal tanpa Docker ([development.md](development.md)). Isi di bawah diselaraskan lagi di Phase 27–29.
 
 Gejala → diagnosis → tindakan untuk instans Ceteris self-host (Docker Compose, [ADR 0029](decisions/0029-paket-keputusan-pra-produksi.md) KP-1). Cara menjalankan stack ada di [self-host.md](self-host.md); cadangan dan restore di [backup-restore.md](backup-restore.md); rilis dan rollback di [release.md](release.md).
 
