@@ -14,9 +14,14 @@ Semua perubahan yang terlihat oleh operator atau pengguna dicatat di sini. Forma
 - CLI `ceteris deret-waktu periksa <berkas…>` memeriksa berkas ekspor sebelum diunggah. Titik masuk `ceteris` pindah ke `ceteris.cli`; perintah `ceteris scan` tidak berubah.
 - Migrasi `0005`: tabel `assessment`.
 - Penilaian deret waktu (F-L17–F-L19, Phase 19): lonjakan, pergeseran level, pencilan antarwilayah, kesegaran, dan tingkat trust signal (`perlu_ditinjau`, `tanpa_temuan`, `tidak_dinilai`) beserta alasannya. Hasil berupa kontrak `AssessmentReport` 1.0 di `GET /v1/assessments/{id}/report`, berlabel eksperimental. Parameter masih nilai usulan G9.
+- Layar deret waktu di web (F-L16–F-L19, Phase 20): katalog dataset yang sudah dinilai (`/deret-waktu`), penilaian satu dataset dengan alasan per seri (`/deret-waktu/{id}`), dan unggah data seri dengan pratinjau seri sebelum dikirim (`/deret-waktu/unggah`). Semua berlabel eksperimental. Sidebar dikelompokkan menjadi "Scan" dan "Deret waktu"; Token API pindah ke menu akun.
+- `/v1`: `POST /v1/assessments/preview` (pratinjau tanpa menyimpan), `GET /v1/source-datasets`, dan `GET /v1/source-datasets/{dataset_id}`; isian opsional `dataset_name` pada `POST /v1/assessments`. Variabel `CETERIS_SOURCE_DATASET_URL` untuk tautan "Buka di sumber".
+- Migrasi `0006`: kolom `assessment.source_dataset_name`.
+- Dependensi web `react-day-picker` dan `date-fns` (MIT) untuk pemilih tanggal shadcn/ui.
 
 ### Diubah
 
+- `release_lag_days` pada `POST /v1/assessments` menjadi opsional, dan `source.release_lag_days` di respons boleh `null` (Phase 20, sesuai `ui-design.md` 4.12). Tanpa jeda rilis, kesegaran tampil `tidak_dinilai`.
 - Urutan kerja: fitur dulu, kesiapan produksi di sprint terakhir ([ADR 0030](docs/decisions/0030-fitur-dulu-produksi-di-sprint-akhir.md)). Pengembangan berjalan lokal tanpa Docker ([docs/development.md](docs/development.md)).
 - CI hanya menjalankan `test`, `security`, dan `web`. Job pemindaian image dan uji integrasi Compose, workflow rilis dan deploy, serta Dependabot dikeluarkan sampai Sprint J. Docker Compose dan image tetap di repo, tetapi tidak dirawat selama fase fitur.
 

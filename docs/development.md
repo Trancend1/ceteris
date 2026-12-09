@@ -12,6 +12,7 @@ Tanpa variabel `CETERIS_*`, server berjalan dalam mode pengembangan (`settings.p
 | Object store (snapshot dan registry artefak) | Folder `runs/server/objects` | `CETERIS_OBJECT_STORE` |
 | Antrian | Sinkron di dalam proses API: unggahan menunggu scan selesai | `CETERIS_REDIS_URL` (kosong) |
 | Cache artefak | `runs/server/artifact-cache` | `CETERIS_ARTIFACT_CACHE` |
+| Tautan "Buka di sumber" di layar 08 | Kosong: tautan tidak tampil | `CETERIS_SOURCE_DATASET_URL`, templat dengan `{dataset_id}` |
 
 `runs/` diabaikan git. Menghapus `runs/server/` mengembalikan instans ke keadaan kosong.
 
