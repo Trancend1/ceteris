@@ -199,6 +199,23 @@ def icon(f: Frame, kind: str, x: float, y: float, s: float = 16, c: str = INK):
     elif kind == "search-x":
         f.circle(x + 7 * k, y + 7 * k, 5 * k, stroke=c)
         P(f"M{x+10.6*k} {y+10.6*k} L{x+14*k} {y+14*k} M{x+5.3*k} {y+5.3*k} L{x+8.7*k} {y+8.7*k} M{x+8.7*k} {y+5.3*k} L{x+5.3*k} {y+8.7*k}")
+    elif kind == "flag":
+        P(f"M{x+3*k} {y+15*k} V{y+2*k} M{x+3*k} {y+2.5*k} H{x+13*k} L{x+10.5*k} {y+6*k} L{x+13*k} {y+9.5*k} H{x+3*k}")
+    elif kind == "circle-minus":
+        f.circle(x + 8 * k, y + 8 * k, 6.8 * k, stroke=c)
+        P(f"M{x+5*k} {y+8*k} H{x+11*k}")
+    elif kind == "circle-dashed":
+        f.circle(x + 8 * k, y + 8 * k, 6.8 * k, stroke=c, dash="2 2")
+    elif kind == "search":
+        f.circle(x + 7 * k, y + 7 * k, 5 * k, stroke=c)
+        P(f"M{x+10.6*k} {y+10.6*k} L{x+14*k} {y+14*k}")
+    elif kind == "external":
+        P(f"M{x+9*k} {y+2*k} H{x+14*k} V{y+7*k} M{x+14*k} {y+2*k} L{x+7*k} {y+9*k} M{x+12*k} {y+10*k} V{y+14*k} H{x+2*k} V{y+4*k} H{x+6*k}")
+    elif kind == "box":
+        f.rect(x + 2 * k, y + 2 * k, 12 * k, 12 * k, r=3, fill="none", stroke=c, sw=1.5)
+    elif kind == "box-check":
+        f.rect(x + 2 * k, y + 2 * k, 12 * k, 12 * k, r=3, fill=c, stroke=c, sw=1.5)
+        f.path(f"M{x+5*k} {y+8*k} L{x+7*k} {y+10*k} L{x+11*k} {y+5.5*k}", stroke="#fff", sw=1.5)
     elif kind == "database":
         f.el.append(f'<ellipse cx="{x+8*k:.1f}" cy="{y+3.5*k:.1f}" rx="{6*k:.1f}" ry="{2*k:.1f}" fill="none" stroke="{c}" stroke-width="1.5"/>')
         P(f"M{x+2*k} {y+3.5*k} V{y+12.5*k} Q{x+8*k} {y+16*k} {x+14*k} {y+12.5*k} V{y+3.5*k} M{x+2*k} {y+8*k} Q{x+8*k} {y+11.5*k} {x+14*k} {y+8*k}")
@@ -1204,6 +1221,399 @@ def ekspor(width: int) -> Frame:
 
 
 # ============================================================================
+# Draf Phase 17 (ADR 0034, 0035): grouped sidebar, 07 katalog, 08 penilaian, 09 unggah data seri.
+# UI text names no source system (ADR 0035 K5).
+# ============================================================================
+ECO_RIBBON = "Eksperimental: penilaian deret waktu belum dibuka sebagai klaim (KT-01–KT-04)."
+TRUST = {
+    "perlu_ditinjau": ("outline-strong", "flag", "Perlu ditinjau"),
+    "tanpa_temuan": ("secondary", "circle-minus", "Tanpa temuan"),
+    "tidak_dinilai": ("outline-dashed", "circle-dashed", "Tidak dinilai"),
+}
+FRESH = {"segar": ("secondary", "check", "Segar"), "terlambat": ("outline-strong", "clock", "Terlambat"),
+         "tidak_dinilai": ("outline-dashed", "circle-dashed", "Tidak dinilai")}
+
+
+def trust_badge(f, x, y, value, table_=TRUST, anchor="start"):
+    v, ic, lab = table_[value]
+    if v == "outline-strong":
+        size, h = 12, 22
+        w = tw(lab, size, 600) + 32
+        if anchor == "end":
+            x -= w
+        f.rect(x, y, w, h, r=11, fill="#fff", stroke=INK, sw=1.5)
+        icon(f, ic, x + 7, y + 4, 14)
+        f.text(x + 24, y + 15, lab, size, 600)
+        return w
+    return badge(f, x, y, lab, v, ic, anchor)
+
+
+def eco_shell(f: Frame, active: str, title: str, actions=()):
+    """dashboard-01 with two SidebarGroup (ui-design 4.9): Scan and Deret waktu."""
+    px, pw = 256, f.w - 264
+
+    def background():
+        f.rect(0, 0, f.w, f.h, r=0, fill=SUBTLE, stroke=SUBTLE)
+        f.line(16, f.h - 84, 240, f.h - 84)
+        f.circle(36, f.h - 50, 16, fill=SKEL, stroke=BORDER, sw=1)
+        f.text(36, f.h - 45, "A", 11, 600, INK, "middle")
+        f.text(60, f.h - 45, "analis@contoh.id", 13, 500)
+        icon(f, "dots", 216, f.h - 58)
+        f.note(16, f.h - 90, "NavUser: menu Token API, Tema, Keluar (4.9)")
+        f.rect(px, 8, pw, f.h - 16, r=12, fill="#fff", stroke=BORDER)
+
+    f.pre.append(background)
+    f.note(16, 14, "Sidebar inset · dua SidebarGroup (4.9) · netral sumber")
+    brand(f, 16, 24)
+    groups = [("Scan", [("Scan baru", "plus", "scan-baru"), ("Daftar scan", "list", "daftar")]),
+              ("Deret waktu", [("Katalog dataset", "database", "katalog"),
+                               ("Unggah data seri", "upload", "unggah-ekspor")])]
+    yy = 76
+    for label, items in groups:
+        f.text(24, yy + 12, label, 12, 500, MUTED)
+        yy += 24
+        for lab, ic, key in items:
+            if key == active:
+                f.rect(12, yy - 4, 232, 32, r=6, fill="#e4e4e7", stroke="#e4e4e7")
+            icon(f, ic, 24, yy + 4)
+            f.text(48, yy + 17, lab, 14, 500 if key == active else 400)
+            yy += 36
+        yy += 12
+    f.note(16, yy + 4, "SidebarGroupLabel: Scan · Deret waktu")
+    icon(f, "menu", px + 20, 28)
+    f.line(px + 48, 24, px + 48, 48)
+    f.text(px + 62, 42, title, 16, 600)
+    ax = px + pw - 20
+    for lab, var, ic in reversed(actions):
+        bw = tw(lab, 13, 500) + 32 + (22 if ic else 0)
+        ax -= bw
+        button(f, ax, 18, lab, var, w=bw, icon_kind=ic, h=32, size=13)
+        ax -= 8
+    f.line(px, 64, px + pw, 64)
+    return px + 24, 88, pw - 48
+
+
+def eco_ribbon(f, x, y, w):
+    return alert(f, x, y, w, "Eksperimental", [ECO_RIBBON.replace("Eksperimental: ", "")], "default", "info",
+                 note="Alert · register klaim 1A")
+
+
+# 07 -------------------------------------------------------------------------
+CATALOG = [  # name, n_series, perlu, tanpa, tidak, assessed, data_as_of
+    ("Indikator makro kuartalan", 42, 6, 31, 5, "09/12/2026", "07/12/2026"),
+    ("Harga pangan bulanan", 118, 14, 90, 14, "08/12/2026", "01/12/2026"),
+    ("Statistik kependudukan tahunan", 12, 0, 9, 3, "02/12/2026", "30/11/2026"),
+]
+
+
+def katalog(state: str, width: int) -> Frame:
+    desk = width == W_D
+    slug = "07-katalog-dataset" + ("" if state == "terisi" and desk else f"--{state if desk else '390'}")
+    f = Frame(slug, "07 Katalog dataset", state, width)
+    f.h = 900 if desk else 1150
+    if desk:
+        cx, cy, cw = eco_shell(f, "katalog", "Katalog dataset",
+                               actions=[("Unggah data seri", "default", "upload")])
+    else:
+        cx, cy, cw = mobile_shell(f, "Katalog dataset", action_icon="upload")
+    yy = cy + (10 if desk else 0)
+    yy += eco_ribbon(f, cx, yy, cw) + 16
+    if state == "kosong":
+        card(f, cx, yy, cw, 300, note="Empty · belum ada AssessmentReport")
+        empty(f, cx, yy + 40, cw, "database", "Belum ada dataset yang dinilai",
+              "Unggah berkas data seri untuk memulai penilaian.", action="Unggah data seri")
+        f.para(cx + 24, yy + 236, "Katalog hanya berisi dataset yang pernah diunggah.", cw - 48, 12)
+        f.h = max(f.h, yy + 360)
+        return f
+    # search + filters
+    sw_ = cw * (0.5 if desk else 1)
+    f.rect(cx, yy, sw_, 36, r=6, fill="#fff", stroke=BORDER)
+    icon(f, "search", cx + 12, yy + 10)
+    f.text(cx + 36, yy + 23, "Cari nama dataset", 14, 400, "#a1a1aa")
+    f.note(cx, yy - 4, "InputGroup + ikon search")
+    if desk:
+        fx = cx + sw_ + 12
+        for lab in ("Tingkat: semua", "Kesegaran: semua"):
+            w_ = tw(lab, 13, 500) + 44
+            f.rect(fx, yy, w_, 36, r=6, fill="#fff", stroke=BORDER)
+            f.text(fx + 12, yy + 23, lab, 13, 500)
+            icon(f, "chev-down", fx + w_ - 24, yy + 10)
+            fx += w_ + 8
+        f.note(cx + cw, yy - 4, "Select filter · nilai dari API, UI tidak menghitung", anchor="end")
+        yy += 56
+    else:
+        yy += 44
+        for i, lab in enumerate(("Tingkat: semua", "Kesegaran: semua")):
+            w_ = (cw - 8) / 2
+            f.rect(cx + i * (w_ + 8), yy, w_, 44, r=6, fill="#fff", stroke=BORDER)
+            f.text(cx + i * (w_ + 8) + 12, yy + 27, lab, 13, 500)
+        yy += 60
+    if desk:
+        def counts(p, t, n):
+            def r(f_, x, ry, w, rh):
+                xx = x
+                for val, key in ((p, "perlu_ditinjau"), (t, "tanpa_temuan"), (n, "tidak_dinilai")):
+                    _, ic, _ = TRUST[key]
+                    icon(f_, ic, xx, ry + rh / 2 - 8, 14)
+                    f_.text(xx + 18, ry + rh / 2 + 5, str(val), 13, 600 if key == "perlu_ditinjau" else 400)
+                    xx += 48
+            return r
+
+        def link(f_, x, ry, w, rh):
+            f_.text(x, ry + rh / 2 + 5, "Lihat penilaian", 13, 500)
+            icon(f_, "chev-right", x + tw("Lihat penilaian", 13, 500) + 4, ry + rh / 2 - 8)
+
+        rows = [[n, str(s), counts(p, t, d), a, da, link] for n, s, p, t, d, a, da in CATALOG]
+        h = table(f, cx, yy, cw, [("Dataset", 0.27), ("Seri", 0.07), ("Perlu · Tanpa · Tidak", 0.2),
+                                  ("Dinilai", 0.12), ("Tanggal data", 0.14), ("", 0.2)], rows, row_h=52,
+                  note="Table · urutan dari API · jumlah per tingkat dari API (BR-95) · ikon + angka, legenda di kepala kolom")
+        yy += h + 28
+        f.text(cx, yy + 4, "Halaman 1 dari 1", 13, 400, MUTED)
+        for i, ic in enumerate(["chev-left", "chev-right"]):
+            f.rect(cx + cw - 80 + i * 40, yy - 16, 32, 32, r=6, fill="#fff", stroke=BORDER)
+            icon(f, ic, cx + cw - 72 + i * 40, yy - 8)
+        f.note(cx + cw, yy + 34, "Pagination · ukuran halaman dari API", anchor="end")
+        yy += 40
+    else:
+        f.note(cx, yy - 6, "ul > kartu < 768 px")
+        for n, s, p, t, d, a, da in CATALOG:
+            card(f, cx, yy, cw, 192)
+            f.text(cx + 16, yy + 28, n, 14, 600)
+            f.text(cx + 16, yy + 50, f"{s} seri · data {da} · dinilai {a}", 12, 400, MUTED)
+            for j, (val, key) in enumerate(((p, "perlu_ditinjau"), (t, "tanpa_temuan"), (d, "tidak_dinilai"))):
+                _, ic, lab = TRUST[key]
+                icon(f, ic, cx + 16, yy + 62 + j * 22, 14)
+                f.text(cx + 36, yy + 75 + j * 22, f"{val} {lab.lower()}", 13, 400)
+            button(f, cx + 16, yy + 134, "Lihat penilaian", "outline", w=cw - 32, h=44, size=13)
+            yy += 204
+    f.h = max(f.h, yy + 80)
+    return f
+
+
+# 08 -------------------------------------------------------------------------
+SERIES = [  # indicator, geo, unit, freq, trust, fresh, n_findings
+    ("Cadangan devisa", "Indonesia", "Juta USD", "bulanan", "perlu_ditinjau", "segar", 1),
+    ("Rekening finansial, neto", "Indonesia", "USD", "kuartalan", "perlu_ditinjau", "terlambat", 0),
+    ("Indeks ketidakpastian", "Indonesia", "Indeks", "kuartalan", "tanpa_temuan", "segar", 0),
+    ("Jumlah penduduk", "Indonesia", "Ribu", "tahunan", "tidak_dinilai", "tidak_dinilai", 0),
+]
+
+
+def penilaian(state: str, width: int) -> Frame:
+    desk = width == W_D
+    slug = "08-penilaian-dataset" + ("" if state == "terisi" and desk else f"--{state if desk else '390'}")
+    f = Frame(slug, "08 Penilaian dataset", state, width)
+    f.h = 1000 if desk else 1200
+    if desk:
+        cx, cy, cw = eco_shell(f, "katalog", "Indikator makro kuartalan",
+                               actions=[("Buka di sumber", "outline", "external"),
+                                        ("Unggah data seri", "default", "upload")])
+        f.note(256 + 1176 - 20, 62, "Buka di sumber: tautan dari source (nama sumber tidak ditampilkan)", anchor="end")
+    else:
+        cx, cy, cw = mobile_shell(f, "Indikator makro", action_icon="external")
+    yy = cy + (10 if desk else 0)
+    meta = "Data per 07/12/2026 · dinilai 09/12/2026 · aturan ts-0.1 · 3 unggahan"
+    yy = f.para(cx, yy + 12, meta, cw, 13) + 4
+    if desk:
+        f.note(cx, yy + 6, "source.data_as_of · uploaded_at · rule_version · penilaian terbaru per seri dari semua unggahan (ADR 0035 K4)")
+    yy += 18
+    yy += eco_ribbon(f, cx, yy, cw) + 16
+    # SectionCards
+    cards = [("Perlu ditinjau", "2", "flag"), ("Tanpa temuan", "1", "circle-minus"),
+             ("Tidak dinilai", "1", "circle-dashed"), ("Terlambat", "1", "clock")]
+    n = 4 if desk else 2
+    gw = (cw - (n - 1) * 12) / n
+    for i, (lab, val, ic) in enumerate(cards):
+        x = cx + (i % n) * (gw + 12)
+        y = yy + (i // n) * 108
+        card(f, x, y, gw, 96)
+        icon(f, ic, x + 16, y + 16)
+        f.text(x + 40, y + 29, lab, 13, 500, MUTED)
+        f.text(x + 16, y + 72, val, 28, 600)
+    f.note(cx, yy - 6, "SectionCards · jumlah seri per tingkat dan terlambat dari API")
+    yy += (108 if desk else 216) + 12
+    f.para(cx, yy + 12, "Lonjakan ditandai bila menyimpang lebih dari 3,5 kali sebaran robust dari median "
+                        "4 periode sebelumnya.", cw, 13, INK)
+    f.note(cx + cw if desk else cx, yy + 2, "kalimat dari parameters, bukan diketik di UI", anchor="end" if desk else "start")
+    yy += 40 if desk else 60
+    if desk:
+        cols = [("Seri", 0.26), ("Satuan", 0.1), ("Frekuensi", 0.1), ("Trust signal", 0.18),
+                ("Kesegaran", 0.16), ("Temuan", 0.08), ("", 0.12)]
+        xs, acc = [], cx
+        for _, fr in cols:
+            xs.append(acc)
+            acc += cw * fr
+        hh, rh = 40, 52
+        exp_h = 150
+        total = hh + rh * len(SERIES) + exp_h
+        f.rect(cx, yy, cw, total, r=10, fill="#fff", stroke=BORDER)
+        f.rect(cx + 1, yy + 1, cw - 2, hh - 1, r=9, fill=PANEL, stroke=PANEL)
+        for (hd, _), x in zip(cols, xs):
+            f.text(x + 14, yy + 25, hd, 12, 600, MUTED)
+        ry = yy + hh
+        for i, (ind, geo, unit, fq, tr, fr_, nf) in enumerate(SERIES):
+            f.line(cx, ry, cx + cw, ry)
+            f.text(xs[0] + 14, ry + 22, ind, 13, 500)
+            f.text(xs[0] + 14, ry + 40, geo, 12, 400, MUTED)
+            f.text(xs[1] + 14, ry + 31, unit, 13)
+            f.text(xs[2] + 14, ry + 31, fq, 13)
+            trust_badge(f, xs[3] + 14, ry + 15, tr)
+            trust_badge(f, xs[4] + 14, ry + 15, fr_, FRESH)
+            f.text(xs[5] + 14, ry + 31, str(nf), 13)
+            icon(f, "chev-down" if i == 0 else "chev-right", xs[6] + 14, ry + 18)
+            ry += rh
+            if i == 0:
+                f.rect(cx + 1, ry, cw - 2, exp_h, r=0, fill=PANEL, stroke=PANEL)
+                f.text(cx + 24, ry + 26, "Alasan", 13, 600)
+                f.text(cx + 24, ry + 52, "Lonjakan · periode 2025-09 · skor 9,44 · sumber Ceteris", 13)
+                f.text(cx + 24, ry + 76, "Sinyal sumber · 22 observasi tanpa angka (missing) · dari sumber data", 13)
+                f.text(cx + 24, ry + 100, "Kesegaran · periode terakhir 2026-10 · jeda rilis 1 bulan", 13)
+                f.text(cx + 24, ry + 128, "Data per periode tidak disimpan Ceteris; buka seri di sumbernya untuk melihatnya.",
+                       12, 400, MUTED)
+                f.note(cx + cw - 16, ry + 20, "AccordionContent · reasons[] (BR-96) · sinyal sumber apa adanya (G9-38)",
+                       anchor="end")
+                ry += exp_h
+        f.note(cx + 2, yy - 6, "Table + Accordion per baris · aria-expanded · tanpa grafik seri (AC-6)")
+        yy += total + 24
+    else:
+        f.note(cx, yy - 6, "ul > kartu < 768 px · Accordion per kartu")
+        for i, (ind, geo, unit, fq, tr, fr_, nf) in enumerate(SERIES):
+            h = 280 if i == 0 else 132
+            card(f, cx, yy, cw, h)
+            f.text(cx + 16, yy + 28, ind, 14, 600)
+            f.text(cx + 16, yy + 48, f"{geo} · {unit} · {fq}", 12, 400, MUTED)
+            w1 = trust_badge(f, cx + 16, yy + 62, tr)
+            trust_badge(f, cx + 24 + w1, yy + 62, fr_, FRESH)
+            f.rect(cx + 16, yy + 96, cw - 32, 28 if i else 28, r=6, fill="#fff", stroke=BORDER)
+            f.text(cx + 28, yy + 115, f"Alasan ({nf} temuan)", 13, 500)
+            icon(f, "chev-down" if i == 0 else "chev-right", cx + cw - 40, yy + 102)
+            if i == 0:
+                yb = f.para(cx + 28, yy + 148, "Lonjakan · 2025-09 · skor 9,44 · Ceteris", cw - 56, 13, INK)
+                yb = f.para(cx + 28, yb + 6, "Sinyal sumber · 22 observasi tanpa angka · sumber data", cw - 56, 13, INK)
+                f.para(cx + 28, yb + 6, "Data per periode tidak disimpan Ceteris; buka seri di sumbernya.", cw - 56, 12)
+            yy += h + 12
+    f.h = max(f.h, yy + 60)
+    return f
+
+
+# 09 -------------------------------------------------------------------------
+UPLOAD_FILES = [("observasi-1.csv", "50 baris"), ("observasi-2.csv", "50 baris"),
+                ("observasi-3.csv", "18 baris")]
+PREVIEW = [  # indicator, geo, unit, freq (None = not recognised), range, n_obs, n_missing
+    ("Cadangan devisa", "IDN", "Juta USD", "bulanan", "1950-12 – 2026-10", 60, 22),
+    ("Rekening finansial, neto", "IDN", "USD", "kuartalan", "1948-Q1 – 1952-Q4", 20, 0),
+    ("Indikator X (ilustrasi)", "IDN", "Indeks", None, "2001-W01 – 2001-W12", 12, 0),
+]
+
+
+def unggah_ekspor(state: str, width: int) -> Frame:
+    desk = width == W_D
+    slug = "09-unggah-data-seri" + ("" if state == "pratinjau" and desk else f"--{state if desk else '390'}")
+    f = Frame(slug, "09 Unggah data seri", state, width)
+    f.h = 1100 if desk else 1200
+    if desk:
+        cx, cy, cw = eco_shell(f, "unggah-ekspor", "Unggah data seri")
+    else:
+        cx, cy, cw = mobile_shell(f, "Unggah data seri")
+    yy = cy + (10 if desk else 0)
+    fw = min(cw, 720)
+    yy = f.para(cx, yy + 14, "Unggah observasi deret waktu dalam CSV. Bila ekspor sumber terbagi per halaman, pilih "
+                             "semua halamannya sekaligus. Satu unggahan memuat seri dari satu dataset.", fw, 13) + 8
+    f.note(cx, yy + 4, "teks bantuan netral sumber · tautan \"Format berkas\" ke kolom wajib (ADR 0035 K3.2, K5)")
+    yy += 16
+    # file drop with list
+    f.text(cx, yy + 14, "Berkas observasi", 14, 500)
+    f.rect(cx, yy + 24, fw, 64, r=8, fill=PANEL, stroke=BORDER, dash="5 4")
+    icon(f, "upload", cx + 16, yy + 48)
+    f.text(cx + 42, yy + 61, "Pilih berkas CSV (boleh beberapa)", 14, 500)
+    f.note(cx + fw, yy + 12, "Field + Input type=file multiple", anchor="end")
+    yy += 100
+    for name, rows in UPLOAD_FILES:
+        icon(f, "file", cx + 4, yy)
+        f.text(cx + 28, yy + 13, name, 13, 500)
+        f.text(cx + fw, yy + 13, rows, 12, 400, MUTED, "end")
+        yy += 26
+    yy += 10
+    if state == "galat-kolom":
+        yy += alert(f, cx, yy, fw, "observasi-2.csv ditolak",
+                    ["Kolom wajib tidak ditemukan. Unggahan tidak dinilai sebagian; perbaiki atau buang berkas ini."],
+                    "destructive", "alert", mono_lines=["status", "period_end"],
+                    note="Alert destructive · daftar kolom hilang (ADR 0035 K3.2)") + 20
+    # fields
+    if desk:
+        half = (fw - 16) / 2
+        field(f, cx, yy, half, "ID dataset di sumber", "ds_01h7k2",
+              helper="Seperti tercantum di sumber data", note="Field + Input")
+        f.text(cx + half + 16, yy + 14, "Tanggal data", 14, 500)
+        f.rect(cx + half + 16, yy + 24, half, 36, r=6, fill="#fff", stroke=BORDER)
+        f.text(cx + half + 28, yy + 47, "07/12/2026", 14)
+        icon(f, "clock", cx + fw - 28, yy + 34)
+        f.text(cx + half + 16, yy + 78, "Tanggal pembaruan terakhir di sumber", 12, 400, MUTED)
+        f.note(cx + fw, yy + 12, "Calendar + Popover (belum terpasang)", anchor="end")
+        yy += 100
+        field(f, cx, yy, half, "Jeda rilis (opsional)", "1 bulan", helper="Tanpa jeda rilis, kesegaran tidak dinilai")
+        yy += 100
+    else:
+        yy += field(f, cx, yy, fw, "ID dataset di sumber", "ds_01h7k2", helper="Seperti tercantum di sumber data")
+        yy += field(f, cx, yy, fw, "Tanggal data", "07/12/2026", helper="Tanggal pembaruan terakhir di sumber")
+        yy += field(f, cx, yy, fw, "Jeda rilis (opsional)", "1 bulan", helper="Tanpa ini, kesegaran tidak dinilai")
+    if not desk:
+        yy += 14
+    icon(f, "box-check" if state != "galat-kolom" else "box", cx, yy)
+    yy2 = f.para(cx + 26, yy + 13, "Unggahan ini memuat observasi terbaru setiap seri", fw - 26, 14, INK)
+    f.para(cx + 26, yy2 + 2, "Tanpa centang, kesegaran tampil Tidak dinilai (coverage_unconfirmed).", fw - 26, 12)
+    f.note(cx + fw if desk else cx, yy - 4, "Checkbox (belum terpasang) · ADR 0035 K3.8", anchor="end" if desk else "start")
+    yy = yy2 + 30
+    f.text(cx, yy + 14, "Berkas sinyal kualitas dari sumber (opsional)", 14, 500)
+    f.rect(cx, yy + 24, fw, 36, r=6, fill="#fff", stroke=BORDER)
+    f.text(cx + 12, yy + 47, "Pilih berkas", 14, 400, "#a1a1aa")
+    yy += 80
+    if state != "galat-kolom":
+        f.text(cx, yy + 16, "Seri yang terdeteksi", 16, 600)
+        yp = f.para(cx, yy + 40, "Ringkasan dari server, bukan nilai observasi. 118 baris, 4 observasi ganda "
+                                 "antarhalaman dihitung sekali.", cw, 13)
+        if desk:
+            f.note(cx + cw, yy + 10, "pratinjau: source.duplicates_dropped · tanpa nilai (AC-6)", anchor="end")
+        yy = yp + 12
+
+        def freq_cell(v):
+            def r(f_, x, ry, w, rh):
+                if v:
+                    f_.text(x, ry + rh / 2 + 5, v, 13)
+                else:
+                    f_.rect(x, ry + 10, min(w, 150), 32, r=6, fill="#fff", stroke=INK)
+                    f_.text(x + 10, ry + 31, "Pilih frekuensi", 13, 500)
+                    icon(f_, "chev-down", x + min(w, 150) - 24, ry + 18)
+            return r
+
+        if desk:
+            rows = [[ind, geo, unit, freq_cell(fq), rg, str(n), str(m)] for ind, geo, unit, fq, rg, n, m in PREVIEW]
+            yy += table(f, cx, yy, cw, [("Indikator", 0.24), ("Wilayah", 0.08), ("Satuan", 0.1), ("Frekuensi", 0.16),
+                                        ("Rentang periode", 0.2), ("Observasi", 0.1), ("Missing", 0.12)], rows, row_h=52,
+                        note="Table · Select di baris frekuensi tak dikenali (BR-94)") + 24
+        else:
+            for ind, geo, unit, fq, rg, n, m in PREVIEW:
+                card(f, cx, yy, cw, 112 if fq else 150)
+                f.text(cx + 16, yy + 28, ind, 14, 600)
+                f.text(cx + 16, yy + 50, f"{geo} · {unit} · {rg}", 12, 400, MUTED)
+                f.text(cx + 16, yy + 74, f"{n} observasi · {m} missing", 12, 400, MUTED)
+                if fq:
+                    f.text(cx + 16, yy + 98, f"Frekuensi: {fq}", 13)
+                    yy += 124
+                else:
+                    f.rect(cx + 16, yy + 92, cw - 32, 44, r=6, fill="#fff", stroke=INK)
+                    f.text(cx + 28, yy + 119, "Pilih frekuensi", 13, 500)
+                    yy += 162
+        f.para(cx, yy + 8, "Satu seri belum punya frekuensi; tanpa itu kesegarannya tidak dinilai.", cw, 13, INK)
+        yy += 30
+    button(f, cx, yy + 4, "Nilai unggahan", "default", disabled=state == "galat-kolom",
+           w=fw if not desk else None, icon_kind="upload")
+    f.note(cx, yy + 60, "Button · nonaktif selama ada berkas ditolak · setelah kirim → 08 (seperti 01 → 02)")
+    f.h = max(f.h, yy + 100)
+    return f
+
+
+# ============================================================================
 FRAMES = {
     "00-masuk": [masuk(s, W_D) for s in ["awal", "memuat", "galat-kredensial", "layanan-tidak-tersedia", "sesi-habis"]]
                 + [masuk("awal", W_M)],
@@ -1219,6 +1629,10 @@ FRAMES = {
     "04-daftar-scan": [daftar(s, W_D) for s in ["terisi", "pemilih-terbuka", "belum-ada-dataset", "memuat"]]
                       + [daftar("terisi", W_M)],
     "05-ekspor-html": [ekspor(W_D), ekspor(W_M)],
+    "07-katalog-dataset": [katalog(s, W_D) for s in ["terisi", "kosong"]] + [katalog("terisi", W_M)],
+    "08-penilaian-dataset": [penilaian("terisi", W_D), penilaian("terisi", W_M)],
+    "09-unggah-data-seri": [unggah_ekspor(s, W_D) for s in ["pratinjau", "galat-kolom"]]
+                                + [unggah_ekspor("pratinjau", W_M)],
 }
 
 

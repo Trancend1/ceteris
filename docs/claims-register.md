@@ -37,7 +37,7 @@ Modul ini menilai seri Terusan (anomali nilai, kesegaran) dan menggabungkannya m
 | --- | --- | --- | --- | --- |
 | KT-01 | "Periode ini menyimpang dari pola seri" untuk satu temuan anomali, dengan metode dan parameter deteksinya | Aturan BR-91–BR-93 disetujui; uji Verifikasi lulus | G10 | **Belum boleh tampil**; temuan tampil dengan label eksperimental |
 | KT-02 | Ketepatan temuan anomali ("X% temuan dinilai benar oleh pengguna") | Ukuran A2.3 ADR 0034 dari uji coba G10 dengan target yang sudah ditetapkan | Setelah G10 | **Belum boleh tampil** |
-| KT-03 | "Seri ini terlambat N periode dari jadwalnya" (kesegaran) | BR-94 disetujui; metadata frekuensi Terusan terverifikasi (ADR 0034 A3.4) | G10 | **Belum boleh tampil** |
+| KT-03 | "Seri ini terlambat N periode dari jadwalnya" (kesegaran) | BR-94 disetujui; frekuensi dari bentuk `period` dan jeda rilis dari pengunggah terverifikasi pada ekspor nyata (ADR 0035 K3.3) | G10 | **Belum boleh tampil** |
 | KT-04 | Tingkat trust signal per seri, dengan alasan penyusunnya | BR-95–BR-96 disetujui; alasan tampil bersama tingkat | G10 | **Belum boleh tampil** |
 
 ## 2. Kalimat yang tidak pernah boleh tampil
