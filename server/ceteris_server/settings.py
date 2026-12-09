@@ -69,6 +69,9 @@ class Settings:
     )
     # Umur token API dalam hari (S-03); 0 berarti berlaku sampai dicabut (perilaku R1).
     api_token_ttl_days: int = field(default_factory=lambda: int(_env("API_TOKEN_TTL_DAYS", "0")))
+    # Templat alamat halaman dataset di sumber, dengan `{dataset_id}` (Phase 20, layar 08 "Buka di
+    # sumber"). Kosong berarti tautan tidak ditampilkan.
+    source_dataset_url: str = field(default_factory=lambda: _env("SOURCE_DATASET_URL", ""))
 
     @property
     def production(self) -> bool:

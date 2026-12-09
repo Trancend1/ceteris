@@ -29,6 +29,7 @@ from collections.abc import Awaitable, Callable
 from datetime import date, datetime
 from pathlib import PurePosixPath
 from typing import Annotated, Any, Literal
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, FastAPI, File, Form, Query, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
@@ -38,8 +39,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from ceteris.scan import SCHEMA_VERSION, ScanReport
-from ceteris.timeseries import AssessmentReport
-from ceteris_server import assessments, services
+from ceteris.timeseries import AssessmentReport, Parameters, SeriesResult
+from ceteris_server import assessments, catalog, services
 from ceteris_server.auth import AuthError, authenticate, issue_token, resolve_token
 from ceteris_server.db import ApiToken, Assessment, Dataset, User, now
 from ceteris_server.history import DatasetHistory, dataset_history
@@ -175,7 +176,7 @@ class AssessmentSourceOut(BaseModel):
     ingest: Literal["manual_upload"] = "manual_upload"
     dataset_id: str
     data_as_of: date
-    release_lag_days: int
+    release_lag_days: int | None = Field(description="kosong bila tidak diisi pengunggah")
     coverage_confirmed: bool
     uploaded_at: datetime
     files: list[AssessmentFileOut]
@@ -213,6 +214,59 @@ class AssessmentOut(BaseModel):
     created_at: datetime
     started_at: datetime | None
     finished_at: datetime | None
+
+
+class AssessmentPreviewFileOut(BaseModel):
+    name: str
+    sha256: str
+    rows: int
+
+
+class AssessmentPreviewOut(BaseModel):
+    """Pratinjau layar 09: ringkasan seri tanpa nilai; tidak ada yang disimpan (AC-6)."""
+
+    files: list[AssessmentPreviewFileOut]
+    duplicates_dropped: int
+    series: list[SeriesSummaryOut]
+
+
+class TrustCounts(BaseModel):
+    """Jumlah seri per tingkat trust signal; tidak ada tingkat gabungan per dataset (BR-95)."""
+
+    perlu_ditinjau: int
+    tidak_dinilai: int
+    tanpa_temuan: int
+
+
+class SourceDatasetOut(BaseModel):
+    """Satu baris katalog layar 07: penilaian terbaru per seri dari semua unggahan (K4)."""
+
+    dataset_id: str
+    name: str | None = Field(description="isian pengunggah terbaru; kosong bila tidak pernah diisi")
+    source_url: str | None = Field(description="halaman dataset di sumber; kosong bila tak diatur")
+    n_uploads: int = Field(description="unggahan selesai yang digabung")
+    n_series: int
+    levels: TrustCounts
+    n_terlambat: int
+    last_assessed_at: datetime | None
+    data_as_of: date | None = Field(description="tanggal data unggahan selesai terbaru")
+
+
+class DatasetSeriesOut(SeriesResult):
+    """Hasil satu seri (`AssessmentReport` 1.0) beserta unggahan asalnya."""
+
+    assessment_id: str
+    data_as_of: date
+    assessed_at: datetime
+
+
+class SourceDatasetDetailOut(SourceDatasetOut):
+    """Layar 08; `rule_version` dan `parameters` dari unggahan selesai terbaru."""
+
+    rule_version: str | None
+    parameters: Parameters | None
+    experimental: bool
+    series: list[DatasetSeriesOut]
 
 
 class Health(BaseModel):
@@ -560,25 +614,79 @@ def create_app(
         data_as_of: Annotated[
             date, Form(description="tanggal data menurut halaman dataset sumber")
         ],
-        release_lag_days: Annotated[int, Form(ge=0, le=3650, description="jeda rilis (hari)")],
         coverage_confirmed: Annotated[
             bool, Form(description="unggahan memuat observasi terbaru setiap seri (K3.8)")
         ],
+        release_lag_days: Annotated[
+            int | None,
+            Form(ge=0, le=3650, description="jeda rilis (hari); tanpa itu kesegaran tidak dinilai"),
+        ] = None,
         frequency: Annotated[
             Literal["annual", "quarterly", "monthly", "daily"] | None,
             Form(description="hanya untuk seri yang frekuensinya tidak terbaca dari `period`"),
+        ] = None,
+        dataset_name: Annotated[
+            str | None,
+            Form(max_length=200, description="nama dataset di sumber (opsional, layar 07 dan 08)"),
         ] = None,
         me: Principal = Depends(current_user),
     ) -> AssessmentOut:
         """F-L16: unggah ekspor deret waktu. Route sinkron; I/O berjalan di threadpool (B-03)."""
         meta = assessments.UploadMeta(
-            dataset_id, data_as_of, release_lag_days, coverage_confirmed, frequency
+            dataset_id,
+            data_as_of,
+            release_lag_days,
+            coverage_confirmed,
+            frequency,
+            (dataset_name or "").strip() or None,
         )
         uploads = [assessments.UploadFile(f.filename or "", f.file) for f in files]
         trace_id = str(request.state.trace_id)
         assessment_id = assessments.create_assessment(ctx, uploads, meta, trace_id, me.user_id)
         with ctx.db.session() as session:
             return _assessment_out(assessments.live_assessment(session, assessment_id))
+
+    @v1.post("/assessments/preview", response_model=AssessmentPreviewOut)
+    def preview_assessment(
+        files: Annotated[list[UploadFile], File(description="Berkas yang akan diunggah")],
+        frequency: Annotated[
+            Literal["annual", "quarterly", "monthly", "daily"] | None, Form()
+        ] = None,
+    ) -> dict[str, Any]:
+        """Layar 09: baca berkas tanpa menyimpan apa pun dan kembalikan seri yang terdeteksi."""
+        uploads = [assessments.UploadFile(f.filename or "", f.file) for f in files]
+        return assessments.preview_upload(ctx, uploads, frequency)
+
+    @v1.get("/source-datasets", response_model=list[SourceDatasetOut])
+    def list_source_datasets(
+        q: Annotated[str | None, Query(max_length=200, description="ID atau nama dataset")] = None,
+        level: Annotated[
+            Literal["perlu_ditinjau", "tidak_dinilai", "tanpa_temuan"] | None, Query()
+        ] = None,
+        freshness: Annotated[Literal["segar", "terlambat", "tidak_dinilai"] | None, Query()] = None,
+        limit: Limit = None,
+        offset: Offset = 0,
+    ) -> list[SourceDatasetOut]:
+        """Layar 07: dataset yang sudah dinilai, terbaru dinilai dulu (ADR 0035 K4)."""
+        with ctx.db.session() as session:
+            views = catalog.catalog(
+                session, q=q, level=level, freshness=freshness, limit=limit, offset=offset
+            )
+            return [_source_dataset_out(view) for view in views]
+
+    @v1.get("/source-datasets/{dataset_id}", response_model=SourceDatasetDetailOut)
+    def get_source_dataset(dataset_id: str) -> SourceDatasetDetailOut:
+        """Layar 08: penilaian terbaru per seri dari semua unggahan selesai (ADR 0035 K4)."""
+        with ctx.db.session() as session:
+            view = catalog.dataset_view(session, dataset_id)
+            base = _source_dataset_out(view)
+            return SourceDatasetDetailOut(
+                **base.model_dump(),
+                rule_version=view.rule_version,
+                parameters=Parameters(**view.parameters) if view.parameters else None,
+                experimental=view.experimental,
+                series=[DatasetSeriesOut(**item) for item in view.series],
+            )
 
     @v1.get("/assessments/{assessment_id}", response_model=AssessmentOut)
     def get_assessment(assessment_id: str) -> AssessmentOut:
@@ -606,6 +714,23 @@ def create_app(
         with ctx.db.session() as session:
             rows = assessments.assessments_for(session, dataset_id, limit, offset)
             return [_assessment_out(row) for row in rows]
+
+    def _source_dataset_out(view: catalog.DatasetView) -> SourceDatasetOut:
+        template = ctx.settings.source_dataset_url
+        url = (
+            template.replace("{dataset_id}", quote(view.dataset_id, safe="")) if template else None
+        )
+        return SourceDatasetOut(
+            dataset_id=view.dataset_id,
+            name=view.name,
+            source_url=url,
+            n_uploads=view.n_uploads,
+            n_series=len(view.series),
+            levels=TrustCounts(**view.levels),
+            n_terlambat=view.n_terlambat,
+            last_assessed_at=view.last_assessed_at,
+            data_as_of=view.data_as_of,
+        )
 
     app.include_router(v1)
     return app

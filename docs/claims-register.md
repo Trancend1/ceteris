@@ -31,7 +31,7 @@ Daftar klaim yang boleh ditampilkan produk, buktinya, dan gerbang setelah klaim 
 
 ## 1A. Klaim modul penilaian deret waktu (**[K]** sejak G9 09/12/2026)
 
-Modul ini menilai seri Terusan (anomali nilai, kesegaran) dan menggabungkannya menjadi trust signal. Aturannya di `business-rules.md` bagian 9A (draf). Belum ada klaim yang boleh tampil.
+Modul ini menilai seri Terusan (anomali nilai, kesegaran) dan menggabungkannya menjadi trust signal. Aturannya di `business-rules.md` bagian 9A. Belum ada klaim yang boleh tampil. Sejak Phase 20 temuan, kesegaran, dan tingkat tampil di layar 07–09 Web UI, selalu di bawah pita "Eksperimental: temuan dan tingkat belum dibuka sebagai klaim", dengan alasan per seri dan kalimat metode yang dibentuk dari `parameters` laporan.
 
 | ID | Klaim yang boleh tampil | Bukti yang dibutuhkan | Gerbang | Status per 09/12/2026 |
 | --- | --- | --- | --- | --- |
@@ -57,5 +57,6 @@ Kalimat di bawah dilarang apa pun hasil eksperimennya. Daftar lengkap istilah ya
 | 14/11/2026 | Status diperbarui setelah G3 disetujui (ADR 0012) |
 | 09/12/2026 | Draf Phase 17: klaim dikelompokkan per modul; bagian 1A untuk modul penilaian deret waktu (ADR 0034 D-4), **[T]** sampai G9 |
 | 09/12/2026 | G9 disetujui: bagian 1A dan KT-01–KT-04 menjadi **[K]**; semua klaim KT tetap tertutup sampai gerbangnya ([g9-paket.md](design/reviews/g9-paket.md) G9-30–G9-32) |
+| 10/12/2026 | Phase 20: layar 07–09 menampilkan hasil modul deret waktu dengan pita eksperimental; KT-01–KT-04 tetap belum boleh tampil sampai G10 |
 | 14/11/2026 | KL-02: X1 dipindah ke epoch 1 dengan validasi holdout (ADR 0013) |
 | 14/11/2026 | KL-10 ditolak di epoch 0 setelah E4 (ADR 0014) |

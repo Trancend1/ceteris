@@ -52,9 +52,10 @@ class UploadMeta:
 
     dataset_id: str
     data_as_of: date
-    release_lag_days: int
+    release_lag_days: int | None
     coverage_confirmed: bool
     frequency: Frequency | None
+    dataset_name: str | None = None  # opsional, tidak ada di berkas (Phase 20)
 
 
 @dataclass(frozen=True)
@@ -84,17 +85,7 @@ def assessments_for(
     return list(session.scalars(query))
 
 
-def create_assessment(
-    ctx: ServerContext,
-    files: list[UploadFile],
-    meta: UploadMeta,
-    trace_id: str,
-    user_id: str | None = None,
-) -> str:
-    """Simpan berkas, buat baris, lalu antrekan job, dengan kompensasi seperti `create_scan` (B-04).
-
-    Batas ukuran berlaku untuk jumlah seluruh berkas satu unggahan (ADR 0016 K5).
-    """
+def _check_files(files: list[UploadFile]) -> None:
     if not files:
         raise ServiceError(422, "input_contract", "BR-90 no_files: unggahan tidak berisi berkas")
     if len(files) > MAX_FILES:
@@ -107,6 +98,49 @@ def create_assessment(
             raise ServiceError(
                 415, "input_contract", "BR-90 format_unsupported", [item.name[:MAX_NAME]]
             )
+
+
+def preview_upload(
+    ctx: ServerContext, files: list[UploadFile], frequency: Frequency | None
+) -> dict[str, Any]:
+    """Pratinjau layar 09: baca berkas dan kembalikan ringkasan seri tanpa nilai (AC-6).
+
+    Tidak ada yang disimpan: berkas ditulis ke folder sementara proses ini untuk membatasi ukuran,
+    dibaca, lalu folder dihapus. Ringkasan sama dengan CLI `deret-waktu periksa` dan worker.
+    """
+    _check_files(files)
+    contents: list[tuple[str, bytes]] = []
+    remaining = ctx.settings.max_upload_bytes
+    with tempfile.TemporaryDirectory(prefix="ceteris-preview-") as tmp:
+        for index, item in enumerate(files):
+            local = Path(tmp) / f"{index:03d}.csv"
+            _copy_limited(item.content, local, remaining)
+            remaining -= local.stat().st_size
+            contents.append((item.name[:MAX_NAME], local.read_bytes()))
+    try:
+        upload = read_export(contents)
+    except ExportRejected as err:
+        raise ServiceError(422, "input_contract", str(err), list(err.reasons)) from err
+    if frequency is not None:
+        upload = apply_uploader_frequency(upload, frequency)
+    return {
+        "files": [{"name": f.name, "sha256": f.sha256, "rows": f.rows} for f in upload.files],
+        **summarize(upload),
+    }
+
+
+def create_assessment(
+    ctx: ServerContext,
+    files: list[UploadFile],
+    meta: UploadMeta,
+    trace_id: str,
+    user_id: str | None = None,
+) -> str:
+    """Simpan berkas, buat baris, lalu antrekan job, dengan kompensasi seperti `create_scan` (B-04).
+
+    Batas ukuran berlaku untuk jumlah seluruh berkas satu unggahan (ADR 0016 K5).
+    """
+    _check_files(files)
     assessment_id = new_id("asm")
     stored: list[dict[str, Any]] = []
     remaining = ctx.settings.max_upload_bytes
@@ -125,6 +159,7 @@ def create_assessment(
                     id=assessment_id,
                     source_system=SOURCE_SYSTEM,
                     source_dataset_id=meta.dataset_id,
+                    source_dataset_name=meta.dataset_name,
                     data_as_of=meta.data_as_of,
                     release_lag_days=meta.release_lag_days,
                     coverage_confirmed=meta.coverage_confirmed,

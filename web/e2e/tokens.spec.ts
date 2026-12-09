@@ -125,9 +125,10 @@ test("focus returns to the opening button and the revoke status follows the dial
   await expect(page.getByTestId("status-token")).toHaveText("Token fokus dicabut.");
 });
 
-test("the sidebar links to the token screen", async ({ page }) => {
+test("the account menu links to the token screen (ui-design.md 4.9)", async ({ page }) => {
   await login(page);
   await page.goto("/");
-  await page.getByRole("link", { name: "Token API" }).click();
+  await page.getByRole("button", { name: /menu akun/ }).click();
+  await page.getByRole("menuitem", { name: "Token API" }).click();
   await expect(page).toHaveURL(/\/token$/);
 });

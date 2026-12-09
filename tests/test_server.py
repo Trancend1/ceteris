@@ -306,6 +306,9 @@ def test_report_contract_matches_the_frozen_schema(small_pilot: SmallPilot, tmp_
         "/v1/assessments",  # Phase 18, ADR 0035 K3, penambahan non-merusak
         "/v1/assessments/{assessment_id}",
         "/v1/assessments/{assessment_id}/report",  # Phase 19
+        "/v1/assessments/preview",  # Phase 20
+        "/v1/source-datasets",
+        "/v1/source-datasets/{dataset_id}",
         "/v1/source-datasets/{dataset_id}/assessments",
     }
 

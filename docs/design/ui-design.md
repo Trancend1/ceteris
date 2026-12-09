@@ -435,10 +435,10 @@ Untuk E1 dan E2 yang mencari seri pengganti: daftar dataset yang **sudah dinilai
 
 | Komponen shadcn/ui | Dipakai untuk | Alasan |
 | --- | --- | --- |
-| `InputGroup` (**belum terpasang**; `npx shadcn@latest add input-group` saat layarnya dibangun) | Pencarian dengan ikon `search` | Ikon dan input satu kesatuan dengan label yang benar |
+| `InputGroup` (terpasang Phase 20) | Pencarian dengan ikon `search` | Ikon dan input satu kesatuan dengan label yang benar |
 | `Select` (sudah terpasang) | Filter tingkat dan kesegaran | Pola pemilih yang sama dengan layar 04 |
 | `Table` (sudah terpasang); kartu `<ul>` di bawah 768 px | Daftar dataset | Pola tabel dan kartu seluler W5-A9 |
-| `Pagination` (**belum terpasang**; `npx shadcn@latest add pagination` saat layarnya dibangun) | Halaman daftar | Katalog bisa ratusan dataset; ukuran halaman dari API |
+| `Pagination` (terpasang Phase 20) | Halaman daftar | Katalog bisa ratusan dataset; ukuran halaman dari API |
 | `Badge` dengan ikon (sudah terpasang) | Tingkat trust signal | Ikon dan teks bersama, seperti status scan (ADR 0003 pedoman 6) |
 | `Empty`, `Alert`, `Skeleton` (sudah terpasang) | Keadaan kosong, galat, memuat | Keadaan lintas layar (3.2) |
 
@@ -451,6 +451,8 @@ Label tingkat trust signal (BR-95, BR-96). Kata "terpercaya", "valid", atau "ben
 | `tidak_dinilai` | Tidak dinilai | `circle-dashed` | `outline`, garis putus-putus |
 
 Warna merah (`destructive`) tidak dipakai di layar ekosistem agar tidak tertukar dengan status `material` modul dampak.
+
+**Status Phase 20 [F]:** dibangun di `web/src/app/(app)/deret-waktu/` dengan `GET /v1/source-datasets`. Pencarian mencocokkan nama atau ID dataset; filter tingkat dan kesegaran menyaring dataset yang punya minimal satu seri dengan nilai itu. Ukuran halaman 25; UI meminta satu baris lebih untuk mengetahui ada halaman berikutnya. Kolom tambahan: jumlah seri `terlambat`. Pencarian, filter, dan halaman disimpan di URL (`q`, `tingkat`, `kesegaran`, `halaman`).
 
 ### 4.11 `08-penilaian-dataset` (Phase 17, [K])
 
@@ -466,10 +468,12 @@ Hasil penilaian satu dataset: penilaian terbaru per seri dari semua `AssessmentR
 | --- | --- | --- |
 | `Card` (`SectionCards`, sudah terpasang) | Ringkasan per tingkat | Pola ringkasan layar 03 |
 | `Table` (sudah terpasang) | Daftar seri | Header kolom semantik untuk pembaca layar |
-| `Accordion` (**belum terpasang**; `npx shadcn@latest add accordion` saat layarnya dibangun) | Membuka alasan per seri | Rincian bertingkat yang bisa dibuka papan ketik, dengan `aria-expanded` bawaan |
+| `Accordion` (terpasang Phase 20) | Membuka alasan per seri | Rincian bertingkat yang bisa dibuka papan ketik, dengan `aria-expanded` bawaan |
 | `Badge` dengan ikon (sudah terpasang) | Tingkat, kesegaran, jenis temuan | Ikon dan teks bersama |
 | `Tooltip` (sudah terpasang) | Penjelasan singkat jenis temuan | Istilah `spike`, `level_shift` diterjemahkan ke bahasa awam |
 | `Alert` (sudah terpasang) | Laporan `experimental` dan galat | Pola pita eksperimental yang sama |
+
+**Status Phase 20 [F]:** dibangun dengan `GET /v1/source-datasets/{dataset_id}` dan daftar unggahan terbaru. Selama ada unggahan `queued` atau `running`, layar menampilkan status penilaian dan memuat ulang data setelah selesai; unggahan yang ditolak tampil dengan alasannya dari katalog galat. Tautan "Buka di sumber" hanya tampil bila `CETERIS_SOURCE_DATASET_URL` diisi. Tambahan: tombol "Unggah" ke layar 09 dengan ID dataset terisi, dan rincian per seri (jumlah observasi dan observasi kosong, unggahan asal). Sinyal kualitas dari sumber tampil "Tidak ada" sampai berkasnya didukung (K3.4).
 
 ### 4.12 `09-unggah-data-seri` (Phase 17, [K])
 
@@ -489,11 +493,19 @@ Jalur masuk data deret waktu sejak [ADR 0035](../decisions/0035-terusan-terpisah
 | Komponen shadcn/ui | Dipakai untuk | Alasan |
 | --- | --- | --- |
 | `Field`, `Input` (sudah terpasang) | Berkas (`multiple`), ID dataset, jeda rilis | Pola formulir layar 00 dan 01 dengan label dan `FieldError` |
-| `Checkbox` (**belum terpasang**; `npx shadcn@latest add checkbox` saat layarnya dibangun) | Pernyataan cakupan | Pilihan ya/tidak yang harus disengaja, dengan label yang bisa diklik |
+| `Checkbox` (terpasang Phase 20) | Pernyataan cakupan | Pilihan ya/tidak yang harus disengaja, dengan label yang bisa diklik |
 | `Table` (sudah terpasang) | Pratinjau seri terdeteksi | Data tabular per seri, sama dengan pola layar 04 dan 06 |
 | `Select` (sudah terpasang) | Frekuensi untuk seri yang tak dikenali (harian, mingguan, bulanan, kuartalan, tahunan) | Nilai tertutup; tidak ada teks bebas |
-| `Calendar` dengan `Popover` (**`calendar` belum terpasang**; `npx shadcn@latest add calendar` saat layarnya dibangun) | Tanggal data | Pola pemilih tanggal shadcn; tanggal tampil DD/MM/YYYY (K-2) |
+| `Calendar` dengan `Popover` (`calendar` terpasang Phase 20) | Tanggal data | Pola pemilih tanggal shadcn; tanggal tampil DD/MM/YYYY (K-2) |
 | `Progress`, `Alert`, `Button` (sudah terpasang) | Kemajuan unggah, galat, kirim | Sama dengan layar 01 |
+
+**Status Phase 20 [F], dengan penyimpangan:**
+
+- Pratinjau memakai `POST /v1/assessments/preview`, yang membaca berkas di proses API tanpa menyimpannya.
+- **Frekuensi:** API menerima satu frekuensi pengunggah per unggahan dan menerapkannya ke semua seri yang frekuensinya tidak terbaca dari `period` (K3.3). Jadi layar memakai satu `Select` di bawah tabel pratinjau, bukan satu per baris, dan pratinjau dijalankan ulang setelah dipilih. Pilihan mengikuti nilai yang diterima pembaca: tahunan, kuartalan, bulanan, harian (tanpa mingguan). Frekuensi per seri **[T]** menunggu kebutuhan dari uji coba.
+- **Nama dataset** (opsional) ditambahkan atas keputusan pemilik repo 10/12/2026; katalog memakai ID dataset bila nama kosong.
+- Tautan "Format berkas" diganti keterangan kolom wajib di bawah isian berkas.
+- **Berkas sinyal kualitas dari sumber belum dibuat** (*carry-forward*, K3.4: kolom ekspornya belum diketahui).
 
 ## 5. Spesifikasi grafik (ECharts lewat `<CeterisChart>`)
 

@@ -138,6 +138,59 @@
         "title": "AssessmentOut",
         "type": "object"
       },
+      "AssessmentPreviewFileOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "integer"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "sha256",
+          "rows"
+        ],
+        "title": "AssessmentPreviewFileOut",
+        "type": "object"
+      },
+      "AssessmentPreviewOut": {
+        "description": "Pratinjau layar 09: ringkasan seri tanpa nilai; tidak ada yang disimpan (AC-6).",
+        "properties": {
+          "duplicates_dropped": {
+            "title": "Duplicates Dropped",
+            "type": "integer"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/AssessmentPreviewFileOut"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/SeriesSummaryOut"
+            },
+            "title": "Series",
+            "type": "array"
+          }
+        },
+        "required": [
+          "files",
+          "duplicates_dropped",
+          "series"
+        ],
+        "title": "AssessmentPreviewOut",
+        "type": "object"
+      },
       "AssessmentReport": {
         "additionalProperties": false,
         "properties": {
@@ -225,8 +278,16 @@
             "type": "string"
           },
           "release_lag_days": {
-            "title": "Release Lag Days",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "kosong bila tidak diisi pengunggah",
+            "title": "Release Lag Days"
           },
           "system": {
             "title": "System",
@@ -271,6 +332,19 @@
             "title": "Dataset Id",
             "type": "string"
           },
+          "dataset_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "nama dataset di sumber (opsional, layar 07 dan 08)",
+            "title": "Dataset Name"
+          },
           "files": {
             "description": "Berkas halaman ekspor CSV dari satu dataset sumber (ADR 0035 K3.2)",
             "items": {
@@ -299,18 +373,24 @@
             "title": "Frequency"
           },
           "release_lag_days": {
-            "description": "jeda rilis (hari)",
-            "maximum": 3650.0,
-            "minimum": 0.0,
-            "title": "Release Lag Days",
-            "type": "integer"
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "jeda rilis (hari); tanpa itu kesegaran tidak dinilai",
+            "title": "Release Lag Days"
           }
         },
         "required": [
           "files",
           "dataset_id",
           "data_as_of",
-          "release_lag_days",
           "coverage_confirmed"
         ],
         "title": "Body_create_assessment_v1_assessments_post",
@@ -336,6 +416,41 @@
           "file"
         ],
         "title": "Body_create_scan_v1_scans_post",
+        "type": "object"
+      },
+      "Body_preview_assessment_v1_assessments_preview_post": {
+        "properties": {
+          "files": {
+            "description": "Berkas yang akan diunggah",
+            "items": {
+              "contentMediaType": "application/octet-stream",
+              "type": "string"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "frequency": {
+            "anyOf": [
+              {
+                "enum": [
+                  "annual",
+                  "quarterly",
+                  "monthly",
+                  "daily"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frequency"
+          }
+        },
+        "required": [
+          "files"
+        ],
+        "title": "Body_preview_assessment_v1_assessments_preview_post",
         "type": "object"
       },
       "Comparison": {
@@ -495,6 +610,107 @@
           "created_at"
         ],
         "title": "DatasetOut",
+        "type": "object"
+      },
+      "DatasetSeriesOut": {
+        "additionalProperties": false,
+        "description": "Hasil satu seri (`AssessmentReport` 1.0) beserta unggahan asalnya.",
+        "properties": {
+          "assessed_at": {
+            "format": "date-time",
+            "title": "Assessed At",
+            "type": "string"
+          },
+          "assessment_id": {
+            "title": "Assessment Id",
+            "type": "string"
+          },
+          "data_as_of": {
+            "format": "date",
+            "title": "Data As Of",
+            "type": "string"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/FindingOut"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "frequency": {
+            "anyOf": [
+              {
+                "enum": [
+                  "annual",
+                  "quarterly",
+                  "monthly",
+                  "daily"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frequency"
+          },
+          "frequency_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "period",
+                  "uploader"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frequency Source"
+          },
+          "freshness": {
+            "$ref": "#/components/schemas/Freshness"
+          },
+          "n_missing": {
+            "minimum": 0.0,
+            "title": "N Missing",
+            "type": "integer"
+          },
+          "n_obs": {
+            "minimum": 0.0,
+            "title": "N Obs",
+            "type": "integer"
+          },
+          "series_key": {
+            "$ref": "#/components/schemas/ReportSeriesKey"
+          },
+          "source_signals": {
+            "items": {
+              "$ref": "#/components/schemas/SourceSignal"
+            },
+            "title": "Source Signals",
+            "type": "array"
+          },
+          "trust": {
+            "$ref": "#/components/schemas/Trust"
+          }
+        },
+        "required": [
+          "series_key",
+          "frequency",
+          "frequency_source",
+          "n_obs",
+          "n_missing",
+          "freshness",
+          "findings",
+          "trust",
+          "source_signals",
+          "assessment_id",
+          "data_as_of",
+          "assessed_at"
+        ],
+        "title": "DatasetSeriesOut",
         "type": "object"
       },
       "DatasetSummary": {
@@ -1667,6 +1883,216 @@
         "title": "SeriesSummaryOut",
         "type": "object"
       },
+      "SourceDatasetDetailOut": {
+        "description": "Layar 08; `rule_version` dan `parameters` dari unggahan selesai terbaru.",
+        "properties": {
+          "data_as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "tanggal data unggahan selesai terbaru",
+            "title": "Data As Of"
+          },
+          "dataset_id": {
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "experimental": {
+            "title": "Experimental",
+            "type": "boolean"
+          },
+          "last_assessed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Assessed At"
+          },
+          "levels": {
+            "$ref": "#/components/schemas/TrustCounts"
+          },
+          "n_series": {
+            "title": "N Series",
+            "type": "integer"
+          },
+          "n_terlambat": {
+            "title": "N Terlambat",
+            "type": "integer"
+          },
+          "n_uploads": {
+            "description": "unggahan selesai yang digabung",
+            "title": "N Uploads",
+            "type": "integer"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "isian pengunggah terbaru; kosong bila tidak pernah diisi",
+            "title": "Name"
+          },
+          "parameters": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Parameters"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rule_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule Version"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/DatasetSeriesOut"
+            },
+            "title": "Series",
+            "type": "array"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "halaman dataset di sumber; kosong bila tak diatur",
+            "title": "Source Url"
+          }
+        },
+        "required": [
+          "dataset_id",
+          "name",
+          "source_url",
+          "n_uploads",
+          "n_series",
+          "levels",
+          "n_terlambat",
+          "last_assessed_at",
+          "data_as_of",
+          "rule_version",
+          "parameters",
+          "experimental",
+          "series"
+        ],
+        "title": "SourceDatasetDetailOut",
+        "type": "object"
+      },
+      "SourceDatasetOut": {
+        "description": "Satu baris katalog layar 07: penilaian terbaru per seri dari semua unggahan (K4).",
+        "properties": {
+          "data_as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "tanggal data unggahan selesai terbaru",
+            "title": "Data As Of"
+          },
+          "dataset_id": {
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "last_assessed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Assessed At"
+          },
+          "levels": {
+            "$ref": "#/components/schemas/TrustCounts"
+          },
+          "n_series": {
+            "title": "N Series",
+            "type": "integer"
+          },
+          "n_terlambat": {
+            "title": "N Terlambat",
+            "type": "integer"
+          },
+          "n_uploads": {
+            "description": "unggahan selesai yang digabung",
+            "title": "N Uploads",
+            "type": "integer"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "isian pengunggah terbaru; kosong bila tidak pernah diisi",
+            "title": "Name"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "halaman dataset di sumber; kosong bila tak diatur",
+            "title": "Source Url"
+          }
+        },
+        "required": [
+          "dataset_id",
+          "name",
+          "source_url",
+          "n_uploads",
+          "n_series",
+          "levels",
+          "n_terlambat",
+          "last_assessed_at",
+          "data_as_of"
+        ],
+        "title": "SourceDatasetOut",
+        "type": "object"
+      },
       "SourceSignal": {
         "additionalProperties": false,
         "properties": {
@@ -1830,6 +2256,30 @@
         ],
         "title": "Trust",
         "type": "object"
+      },
+      "TrustCounts": {
+        "description": "Jumlah seri per tingkat trust signal; tidak ada tingkat gabungan per dataset (BR-95).",
+        "properties": {
+          "perlu_ditinjau": {
+            "title": "Perlu Ditinjau",
+            "type": "integer"
+          },
+          "tanpa_temuan": {
+            "title": "Tanpa Temuan",
+            "type": "integer"
+          },
+          "tidak_dinilai": {
+            "title": "Tidak Dinilai",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "perlu_ditinjau",
+          "tidak_dinilai",
+          "tanpa_temuan"
+        ],
+        "title": "TrustCounts",
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -1979,6 +2429,140 @@
           }
         ],
         "summary": "Create Assessment"
+      }
+    },
+    "/v1/assessments/preview": {
+      "post": {
+        "description": "Layar 09: baca berkas tanpa menyimpan apa pun dan kembalikan seri yang terdeteksi.",
+        "operationId": "preview_assessment_v1_assessments_preview_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_preview_assessment_v1_assessments_preview_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentPreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview Assessment"
       }
     },
     "/v1/assessments/{assessment_id}": {
@@ -4089,6 +4673,365 @@
           }
         ],
         "summary": "Get Report"
+      }
+    },
+    "/v1/source-datasets": {
+      "get": {
+        "description": "Layar 07: dataset yang sudah dinilai, terbaru dinilai dulu (ADR 0035 K4).",
+        "operationId": "list_source_datasets_v1_source_datasets_get",
+        "parameters": [
+          {
+            "description": "ID atau nama dataset",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ID atau nama dataset",
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "level",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "perlu_ditinjau",
+                    "tidak_dinilai",
+                    "tanpa_temuan"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Level"
+            }
+          },
+          {
+            "in": "query",
+            "name": "freshness",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "segar",
+                    "terlambat",
+                    "tidak_dinilai"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Freshness"
+            }
+          },
+          {
+            "description": "jumlah maksimum butir",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 500,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "jumlah maksimum butir",
+              "title": "Limit"
+            }
+          },
+          {
+            "description": "lewati sejumlah butir pertama",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "description": "lewati sejumlah butir pertama",
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SourceDatasetOut"
+                  },
+                  "title": "Response List Source Datasets V1 Source Datasets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Source Datasets"
+      }
+    },
+    "/v1/source-datasets/{dataset_id}": {
+      "get": {
+        "description": "Layar 08: penilaian terbaru per seri dari semua unggahan selesai (ADR 0035 K4).",
+        "operationId": "get_source_dataset_v1_source_datasets__dataset_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dataset_id",
+            "required": true,
+            "schema": {
+              "title": "Dataset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceDatasetDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Source Dataset"
       }
     },
     "/v1/source-datasets/{dataset_id}/assessments": {
