@@ -63,7 +63,7 @@ Sprint F  Pematangan R1
   Phase 16 Kelola data dan akses di web           ──► G8   R1 lengkap
 Sprint G  Platform data intelligence
   Phase 17 Discovery ekosistem (dokumen saja)     ──► G9   Discovery disetujui
-  Phase 18 Adapter Terusan (baca saja)
+  Phase 18 Impor ekspor Terusan (manual)
   Phase 19 Penilaian deret waktu      ┐ sejajar
   Phase 20 Trust signal dan tampilan  ┘           ──► G10  Platform data intelligence
 Sprint H  Control modul dampak (R2)
@@ -86,7 +86,7 @@ Gerbang G1–G4 didefinisikan di [product.md](product.md) bagian 5.1, dan G5–G
 **Alasan urutan Sprint F–J** (ADR 0030 K1):
 - **F lebih dulu:** R1 sudah dipakai sebagai fondasi semua modul berikutnya. Celah yang diketahui (perbandingan antar-scan, layar kelola token, hapus scan, uji pembaca layar) ditutup sebelum lapisan baru ditambahkan.
 - **G sebelum H:** pemilik repo memilih kapabilitas platform data intelligence sebelum Control modul dampak. Phase 17 hanya berisi dokumen, sehingga discovery tidak menahan perbaikan kecil di Sprint F.
-- **Phase 18 sebelum 19–20:** penilaian deret waktu dan trust signal membaca data dan sinyal Terusan lewat adapter.
+- **Phase 18 sebelum 19–20:** penilaian deret waktu dan trust signal membaca data dan sinyal Terusan dari berkas ekspor yang diimpor di Phase 18. *Revisi 09/12/2026 ([ADR 0035](decisions/0035-terusan-terpisah-impor-manual.md)): sebelumnya lewat adapter API.*
 - **Phase 19 dan 20 sejajar:** modul penilaian baru dan lapisan agregasi beserta UI menyentuh berkas yang terpisah. Titik temunya kontrak hasil penilaian yang ditetapkan di Phase 17.
 - **H setelah G:** Control memakai estimasi dampak yang sudah ada dan tidak bergantung pada Sprint G. Bila discovery tertahan, H boleh dimulai lebih dulu dengan persetujuan tertulis pemilik repo (bagian 5).
 - **I setelah H (ADR 0033 K1):** usulan pemantapan fitur bergantung pada hasil Sprint G (katalog Terusan, kontrak hasil penilaian) dan Sprint H (gate, notifikasi, RBAC, audit log). Siklus hidup temuan, misalnya, butuh peran dan jejak aktivitas.
@@ -408,25 +408,27 @@ Sprint E tidak lagi ditutup oleh gerbang sendiri; G8 lama ("R1 stabil") dihapus 
 | Tujuan | Persona, keputusan, dan ukuran keberhasilan platform di luar modul dampak ditetapkan, sehingga fitur bisa diberi ID |
 | Scope | ADR 0025 tahap 2 (P-01, P-03, sisa P-08) dan tahap 3 (A-01, A-05, A-07, A-10). Calon tambahan A-05 dari daftar pemilik repo 08/12/2026 untuk Sprint I ([ADR 0033](decisions/0033-sprint-pemantapan-fitur-sebelum-produksi.md) K2): profil dataset yang terlihat, penjelasan hasil, katalog dengan pencarian dan filter, penjadwalan scan berkala, drift antar-versi, deteksi PII, siklus hidup temuan, notifikasi dan webhook di luar F-L06, serta aturan data buatan pengguna (dinilai saja, ADR 0033 K3) |
 | Deliverable — produk | `product.md` 1–2: visi dan persona ekosistem yang terverifikasi (A-01). Feature index: calon A-05 yang lolos aturan scope platform diberi ID `F-L16` dan seterusnya, dengan lapisan, kebutuhan, komponen, dan aturan. Roadmap memuat jalur ekosistem; posisi F-L10 ditinjau untuk Terusan (A-07). Kriteria keberhasilan ekosistem (P-03) |
-| Deliverable — aturan dan arsitektur | Aturan `BR-xx` baru untuk penilaian deret waktu dan trust signal, masing-masing dengan kolom Verifikasi. `architecture.md`: komponen adapter, modul penilaian baru, dan kontrak hasil penilaian berversi (AC-10). `claims-register.md` dikelompokkan per modul (A-10) |
+| Deliverable — aturan dan arsitektur | Aturan `BR-xx` baru untuk penilaian deret waktu dan trust signal, masing-masing dengan kolom Verifikasi. `architecture.md`: komponen impor ekspor Terusan, modul penilaian baru, dan kontrak hasil penilaian berversi (AC-10). `claims-register.md` dikelompokkan per modul (A-10) |
 | Deliverable — desain | Revisi `ui-design.md` untuk layar platform (katalog dataset Terusan, hasil penilaian, trust signal) |
 | Kriteria selesai | Semua butir di atas disetujui tertulis pemilik repo. Tidak ada kode |
 | Di luar scope | Implementasi; rule engine atau validasi saat ingest (ADR 0023 W-1); kualitas struktural yang sudah dinilai Terusan (AGENTS.md butir 13) |
 | Bergantung | Sprint E. Boleh berjalan sejajar dengan Sprint F karena hanya menyentuh dokumen |
-| Status | **Dimulai 09/12/2026, sejajar dengan G8.** Draf kerja [ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md): pertanyaan tahap 2 untuk pemilik repo (P-01, P-03, sisa P-08), penyaringan calon fitur terhadap aturan scope, usulan ID `F-L16`–`F-L27`, dan daftar keputusan arsitektur. Bagian A dijawab pemilik repo 09/12/2026: tiga persona ekosistem (hipotesis, belum diverifikasi), keputusan "cari seri pengganti atau sesuaikan metode", tiga ukuran keberhasilan dengan target setelah uji coba. Sisa P-08 (katalog dan OpenAPI Terusan) belum diperiksa. Draf D-1–D-6 ditulis 09/12/2026 di `product.md`, `architecture.md` 6.6, `business-rules.md` 9A (BR-90–BR-97), `claims-register.md` 1A, glosarium, dan `ui-design.md` 4.9–4.11 (ADR 0034 D.1). Semua isinya **[T]** sampai G9 disetujui |
+| Status | **Dimulai 09/12/2026, sejajar dengan G8.** Draf kerja [ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md): pertanyaan tahap 2 untuk pemilik repo (P-01, P-03, sisa P-08), penyaringan calon fitur terhadap aturan scope, usulan ID `F-L16`–`F-L27`, dan daftar keputusan arsitektur. Bagian A dijawab pemilik repo 09/12/2026: tiga persona ekosistem (hipotesis, belum diverifikasi), keputusan "cari seri pengganti atau sesuaikan metode", tiga ukuran keberhasilan dengan target setelah uji coba. Sisa P-08 (katalog dan OpenAPI Terusan) belum diperiksa. Sejak 09/12/2026 Ceteris dan Terusan tidak terhubung lewat API; dataset dipindahkan manual ([ADR 0035](decisions/0035-terusan-terpisah-impor-manual.md)). Draf D-1–D-6 ditulis 09/12/2026 di `product.md`, `architecture.md` 6.6, `business-rules.md` 9A (BR-90–BR-97), `claims-register.md` 1A, glosarium, dan `ui-design.md` 4.9–4.11 (ADR 0034 D.1). Semua isinya **[T]** sampai G9 disetujui |
 
 **Gerbang G9 — Discovery disetujui [T].** Persona ekosistem, ID fitur, aturan, kontrak hasil penilaian, dan desain layar platform disetujui pemilik repo. Isi Phase 18–20 dan Phase 24–26 di bawah disesuaikan dengan hasilnya.
 
-### Phase 18 — Adapter Terusan (baca saja)
+### Phase 18 — Impor ekspor Terusan (manual)
+
+*Revisi 09/12/2026 ([ADR 0035](decisions/0035-terusan-terpisah-impor-manual.md)):* Ceteris dan Terusan tidak terhubung lewat API dulu; dataset dipindahkan manual. Isi sebelumnya (adapter `/v1` dengan akun layanan) ditunda ke ADR baru setelah API Terusan terbit.
 
 | | |
 | --- | --- |
-| Tujuan | Ceteris membaca dataset dan sinyal kualitas Terusan tanpa menulis ke sana |
-| Scope | Calon A-05 "adapter Terusan", dengan ID dari G9; ADR 0023 K1, K2, W-2 |
-| Deliverable | Adapter `/v1` Terusan dengan token akun layanan read-only sebagai secret server (P-06). Satu penilaian = satu dataset, dibaca seri demi seri (P-04). Sinyal Data Governance Terusan dibaca sebagai sinyal, tidak dihitung ulang (AGENTS.md butir 13). Hasil hanya disimpan di Ceteris (P-05). Uji kontrak terhadap OpenAPI Terusan dan uji isolasi bahwa adapter tidak punya jalur tulis (BR-70, AC-7) |
-| Kriteria selesai | Satu dataset Terusan terbaca end-to-end di lingkungan lokal; uji tanpa jaringan memakai rekaman respons; token tidak pernah masuk log |
-| Di luar scope | Parquet langsung atau DuckDB ke lake, kecuali lewat ADR baru (P-04); jalur balik ke Terusan |
-| Bergantung | G9; OpenAPI Terusan tersedia (risiko di bagian 5) |
+| Tujuan | Pengguna memindahkan dataset Terusan ke Ceteris lewat berkas ekspor, tanpa hubungan jaringan antara keduanya |
+| Scope | F-L16 usulan (impor ekspor Terusan), dengan ID dari G9; ADR 0023 K1, W-2; ADR 0035 K1, K3 |
+| Deliverable | Pembaca CSV ekspor Data Explorer untuk satu dataset: beberapa berkas halaman per unggahan, digabung dan dideduplikasi per `observation_id`, dipecah menjadi seri (BR-90); kolom wajib divalidasi (ADR 0035 K3.2), berkas tak dikenal ditolak tanpa penilaian parsial. Frekuensi diturunkan dari `period`; ID dataset, tanggal data, jeda rilis, dan pernyataan cakupan diisi pengunggah (ADR 0035 K3.3, K3.8). Ekspor Data Quality opsional dibaca sebagai sinyal, tidak dihitung ulang (AGENTS.md butir 13). Unggah lewat API dan CLI; berkas diperlakukan seperti snapshot scan dan dihapus setelah dinilai (AC-6). Asal data dicatat: `manual_upload`, hash berkas, ID dataset Terusan, tanggal data |
+| Kriteria selesai | Unggahan ekspor Terusan nyata (beberapa halaman) terbaca end-to-end di lingkungan lokal; uji tanpa jaringan dengan berkas contoh sebagai *fixture*; uji bahwa berkas dengan kolom wajib hilang, atau `observation_id` sama dengan nilai berbeda, ditolak dengan pesan jelas |
+| Di luar scope | Klien API Terusan, token Terusan, Parquet atau DuckDB langsung ke lake (ADR 0035 K2); jalur balik ke Terusan; penjadwalan (ditunda) |
+| Bergantung | G9. Contoh berkas diperiksa dan jalur ekspor per seri diputuskan 09/12/2026 (ADR 0035 K4) |
 
 ### Phase 19 — Penilaian deret waktu
 
@@ -446,11 +448,11 @@ Sprint E tidak lagi ditutup oleh gerbang sendiri; G8 lama ("R1 stabil") dihapus 
 | Tujuan | Pengguna melihat satu penilaian yang bisa ditindaklanjuti per dataset atau seri, dengan alasan dan tingkat keyakinannya |
 | Scope | Calon A-05 "trust signal per dataset atau seri", dengan ID dari G9; layar platform dari revisi `ui-design.md` Phase 17 |
 | Deliverable | Agregasi trust signal dari modul dampak, modul deret waktu, dan sinyal Terusan, mengikuti aturan BR Phase 17. UI hanya menampilkan hasil dan tidak menghitung status sendiri (AGENTS.md butir 12). Insight bertumpu pada penilaian Ceteris sendiri (ADR 0023 K5) |
-| Kriteria selesai | Alur katalog → penilaian → trust signal lulus e2e terhadap API tiruan dan lokal; axe bersih; register klaim per modul diperbarui |
+| Kriteria selesai | Alur unggah ekspor → katalog → penilaian → trust signal lulus e2e terhadap API tiruan dan lokal; axe bersih; register klaim per modul diperbarui |
 | Di luar scope | Health score dan data contract F-L13 (R4), kecuali G9 menggabungkannya |
 | Bergantung | Phase 18; berjalan sejajar dengan Phase 19 setelah kontrak hasil penilaian ditetapkan |
 
-**Gerbang G10 — Platform data intelligence [T].** Fitur yang lolos G9 berjalan end-to-end di lingkungan lokal: data Terusan dibaca, dinilai, lalu ditampilkan. Klaim tiap modul sesuai register. Tinjauan Critic selesai. Pemilik repo menyetujui.
+**Gerbang G10 — Platform data intelligence [T].** Fitur yang lolos G9 berjalan end-to-end di lingkungan lokal: ekspor Terusan diunggah, dinilai, lalu ditampilkan (ADR 0035). Klaim tiap modul sesuai register. Tinjauan Critic selesai. Pemilik repo menyetujui.
 
 ---
 
@@ -513,9 +515,9 @@ Sprint E tidak lagi ditutup oleh gerbang sendiri; G8 lama ("R1 stabil") dihapus 
 | | |
 | --- | --- |
 | Tujuan | Kondisi data terpantau tanpa scan manual, perubahan sebaran terlihat, dan kolom sensitif ditandai |
-| Scope | Calon ADR 0033: penjadwalan scan berkala (harian atau saat ada versi baru), drift antar-versi, deteksi data sensitif (PII); ID dari G9 |
-| Deliverable | Penjadwal di dalam worker yang ada, tanpa layanan atau infrastruktur baru (prinsip 5); jadwal per dataset dengan seed dan hasil deterministik (BR-84, AC-12). Drift antar-versi membandingkan sebaran kolom antar-scan dataset yang sama, terpisah dari anomali deret waktu Phase 19. Deteksi PII menandai kolom (misalnya NIK, nama, alamat) tanpa menampilkan, menyimpan, atau mencatat nilai contohnya, dan tidak mengirim data keluar lingkungan pengguna. Aturan BR untuk drift dan PII dengan contoh perhitungan sebagai *fixture* |
-| Kriteria selesai | Uji BR baru lulus persis; uji determinisme jadwal; uji bahwa nilai PII tidak muncul di log, respons, atau ekspor; hasil scan modul dampak tidak berubah (AC-5, BR-16) |
+| Scope | Calon ADR 0033: drift antar-versi dan deteksi data sensitif (PII); ID dari G9. **Penjadwalan scan berkala (F-L23 usulan) ditunda** bersama adapter API Terusan, karena jalur manual tidak punya sumber yang bisa dibaca ulang ([ADR 0035](decisions/0035-terusan-terpisah-impor-manual.md) K3.6) |
+| Deliverable | *(Ditunda, ADR 0035 K3.6:* penjadwal di dalam worker yang ada, tanpa layanan atau infrastruktur baru (prinsip 5); jadwal per dataset dengan seed dan hasil deterministik (BR-84, AC-12).*)* Drift antar-versi membandingkan sebaran kolom antar-scan dataset yang sama, terpisah dari anomali deret waktu Phase 19. Deteksi PII menandai kolom (misalnya NIK, nama, alamat) tanpa menampilkan, menyimpan, atau mencatat nilai contohnya, dan tidak mengirim data keluar lingkungan pengguna. Aturan BR untuk drift dan PII dengan contoh perhitungan sebagai *fixture* |
+| Kriteria selesai | Uji BR baru lulus persis; uji bahwa nilai PII tidak muncul di log, respons, atau ekspor; hasil scan modul dampak tidak berubah (AC-5, BR-16) |
 | Di luar scope | Masking atau penghapusan PII di data sumber (BR-70, AC-7); penjadwal eksternal (cron OS, layanan terkelola) |
 | Bergantung | Phase 24 (katalog dan profil yang menampilkan hasilnya) |
 
@@ -544,7 +546,7 @@ Sprint E tidak lagi ditutup oleh gerbang sendiri; G8 lama ("R1 stabil") dihapus 
 | --- | --- |
 | Tujuan | `docker compose up` dari klon bersih menyajikan semua layanan Sprint F–I lewat TLS, dengan konfigurasi aman sebagai bawaan |
 | Scope | Infrastruktur yang diparkir (ADR 0030 K2): D-01, D-03, D-05–D-10, S-04, Q-02; semua env dan layanan baru di `CHANGELOG.md` "Belum dirilis" |
-| Deliverable | Digest base image diperbarui sampai Trivy bersih untuk `api`, `web`, dan `backup`. `.env.example` di repo. Layanan baru dari Sprint G–I (adapter Terusan, notifikasi) ditambahkan ke Compose. Job CI `image`, `integration`, dan `e2e-stack` dikembalikan. `self-host.md` diselaraskan |
+| Deliverable | Digest base image diperbarui sampai Trivy bersih untuk `api`, `web`, dan `backup`. `.env.example` di repo. Layanan baru dari Sprint G–I (impor ekspor Terusan, notifikasi) ditambahkan ke Compose. Job CI `image`, `integration`, dan `e2e-stack` dikembalikan. `self-host.md` diselaraskan |
 | Kriteria selesai | Dari klon bersih (`cp .env.example .env`, isi rahasia, `docker compose up -d`) semua layar dan `/v1` tersaji di `https://<domain>`. Start dengan rahasia pengembangan ditolak di mode produksi (diuji). Semua image lolos Trivy. Header keamanan diverifikasi otomatis, dan `e2e-stack` hijau. Kriteria Docker dari Phase 13 terpenuhi: header 65 karakter terhadap Postgres, satu migrasi per `up`, dan memori unggah 500 MB terukur |
 | Bergantung | G12 |
 
@@ -630,7 +632,7 @@ Rekomendasi agent untuk KP-1–KP-8 beserta alasannya ada di [production-readine
 | Estimasi kebanyakan `tidak_yakin` karena OOD | Nilai modul dampak bagi pengguna rendah | Terbukti di epoch 0 (86% `tidak_yakin`; E4 seluruhnya OOD). Epoch 1 berjalan sejajar. Tingkat OOD diukur sebagai KPI di Phase 30. Klaim tetap mengikuti bukti (BR-64) |
 | Epoch 1 tertunda atau tidak menghasilkan artefak yang lebih baik | Uji pengguna dan G14 tertahan, atau memakai artefak `1.0.0` | Sprint F–I dan Phase 27–29 tidak bergantung padanya; keputusan memakai `1.0.0` dicatat (ADR 0015 butir 3) |
 | Discovery ekosistem (Phase 17) tertahan karena P-01 atau P-03 belum terjawab | Sprint G tertahan | Phase 17 hanya dokumen dan bisa berjalan sejajar dengan Sprint F. Bila tetap tertahan, Sprint H boleh dimulai lebih dulu dengan persetujuan tertulis pemilik repo |
-| OpenAPI Terusan belum terbit (ADR 0023 K2) | Adapter Phase 18 tidak punya kontrak | Phase 17 memastikan ketersediaannya. Pemilik repo juga memutuskan untuk Terusan (P-10) |
+| Format ekspor Terusan berubah tanpa pemberitahuan ([ADR 0035](decisions/0035-terusan-terpisah-impor-manual.md)) | Impor Phase 18 menolak berkas, atau salah membaca kolom | Kolom wajib divalidasi; berkas tak dikenal ditolak tanpa penilaian parsial; contoh ekspor disimpan sebagai *fixture* uji. Risiko "OpenAPI Terusan belum terbit" ditutup: jalur API ditunda (ADR 0035 K2) |
 | Infrastruktur yang diparkir tertinggal dari kode | Phase 27 lebih besar dari perkiraan | Setiap env, layanan, atau migrasi baru dicatat di `CHANGELOG.md` "Belum dirilis" (bagian 3). Phase 27 dimulai dengan memeriksa catatan itu |
 | Gate CI dengan H3 yang gagal | Pengguna mengharapkan gate yang memblokir | Gate hanya `warn` sampai klaim interval dibuka (BR-51, `product.md` 5.2); disebut eksplisit di UI dan dokumen gate |
 | Scope creep ke R3–R5 atau ke rule engine Terusan | Rencana melebar, produksi tertunda | Prinsip 2 dan 8; ADR 0023 W-1; F-L10–F-L15 di luar rencana kecuali dipindahkan discovery |
@@ -645,8 +647,8 @@ Peta ini memastikan setiap area punya phase pemilik. Isi rinci ada di tabel phas
 
 | Area | F (15–16) | G (17–20) | H (21–23) | I (24–26) | J (27–30) |
 | --- | --- | --- | --- | --- | --- |
-| Fitur dan fungsionalitas | Perbandingan antar-scan, token, hapus scan | Adapter Terusan, penilaian deret waktu, trust signal | Prioritizer, simulator, gate, RBAC, OIDC | Profil, penjelasan, katalog, jadwal, drift, PII, siklus hidup temuan, notifikasi | Uji pengguna |
-| Arsitektur | Penambahan `/v1` bila perlu | Modul penilaian baru, kontrak hasil penilaian, adapter | Gate dan kebijakan, model peran | Penjadwal di worker, hasil drift dan PII berversi, model temuan | Topologi Compose untuk semua layanan |
+| Fitur dan fungsionalitas | Perbandingan antar-scan, token, hapus scan | Impor ekspor Terusan, penilaian deret waktu, trust signal | Prioritizer, simulator, gate, RBAC, OIDC | Profil, penjelasan, katalog, jadwal, drift, PII, siklus hidup temuan, notifikasi | Uji pengguna |
+| Arsitektur | Penambahan `/v1` bila perlu | Modul penilaian baru, kontrak hasil penilaian, impor ekspor Terusan | Gate dan kebijakan, model peran | Hasil drift dan PII berversi, model temuan | Topologi Compose untuk semua layanan |
 | UI/UX | Revisi `ui-design.md`, layar baru, pembaca layar | Layar platform | Layar prioritas, simulasi, gate, pengguna | Layar katalog, profil, temuan; tinjauan alur kerja | — |
 | Kualitas | e2e, axe | Uji BR baru, uji kontrak Terusan, uji isolasi tulis | Uji BR-41–BR-54, uji izin | Uji BR baru, uji kebocoran PII, uji izin temuan | Trivy, integrasi, `e2e-stack`, DAST, beban |
 | Infrastruktur dan deploy | — | — | — | — | Compose, rilis, staging, operasi, produksi |

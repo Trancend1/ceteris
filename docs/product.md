@@ -148,14 +148,14 @@ ID di bawah **usulan** ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.m
 
 | ID | Fitur | Lapisan | Kebutuhan | Komponen | Aturan | Sprint |
 | --- | --- | --- | --- | --- | --- | --- |
-| F-L16 | Adapter Terusan (baca saja), dipisah dari F-L10 | Scan | E1–E3 (prasyarat) | `ceteris.terusan` | BR-70, AC-6, AC-7 | G |
+| F-L16 | Impor ekspor Terusan: berkas ekspor satu dataset diunggah pengguna, tanpa hubungan API ([ADR 0035](decisions/0035-terusan-terpisah-impor-manual.md)) | Scan | E1–E3 (prasyarat) | `ceteris.terusan`, API, Web UI | BR-70, BR-97, AC-6, AC-7 | G |
 | F-L17 | Anomali nilai deret waktu: lonjakan, pergeseran level, pencilan antarwilayah | Penilaian deret waktu | E1, E2, E3; M4 | `ceteris.timeseries` | BR-90–BR-93, BR-97 | G |
 | F-L18 | Kesegaran terhadap frekuensi seri | Penilaian deret waktu | E1–E3; M4 | `ceteris.timeseries` | BR-94 | G |
 | F-L19 | Trust signal per seri, dengan alasan | Trust | E1, E2 | `ceteris.timeseries`, API | BR-95, BR-96 | G |
 | F-L20 | Profil dataset yang terlihat (ringkasan per kolom berversi, dari `dqprofile`) | Scan | P1 | `ceteris.dqprofile`, Web UI | AC-1, AC-6 | I |
 | F-L21 | Penjelasan hasil deterministik (tanpa LLM) | Impact Engine, Penilaian deret waktu | P1, E1–E3 | API, Web UI | BR-06, BR-96 | I |
 | F-L22 | Katalog dataset berisi hasil penilaian, dengan pencarian dan filter | Platform | E1, E2 | API, Web UI | BR-95 | I |
-| F-L23 | Penjadwalan penilaian berkala untuk sumber adapter | Platform | E3 | Antrian, worker | BR-97 | I |
+| F-L23 | Penjadwalan penilaian berkala untuk sumber yang bisa dibaca ulang. **Ditunda** bersama adapter API (ADR 0035 K3.6) | Platform | E3 | Antrian, worker | BR-97 | Ditunda |
 | F-L24 | Drift antar-versi dari profil agregat tersimpan | Scan | P1 | `ceteris.dqprofile`, metadata store | AC-6 | I |
 | F-L25 | Deteksi kolom sensitif (PII), tanpa menyimpan nilainya | Scan | P1 | Worker | BR-71, BR-73 | I |
 | F-L26 | Siklus hidup temuan (status, penanggung jawab, catatan) | Control | E1–E3; ukuran 6.3 | API, metadata store | — (BR baru di Sprint I) | I |
@@ -178,7 +178,7 @@ Roadmap **tidak memakai tanggal**. Sebuah rilis selesai ketika kriteria keluarny
 | **Later** | R4 Trust dan exact | Dampak per tabel dan per metrik bisnis | F-L12–F-L14 | Mode exact divalidasi bersama design partner; dashboard akurasi lapangan aktif |
 | **Later** | R5 Translate | Dampak dalam rupiah | F-L15 | Cost model dipakai ≥ 1 tim |
 
-**Draf Phase 17 [T]** ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) D-5, ADR 0025 A-07): **jalur ekosistem** berjalan di samping rilis R1–R5. Ia tidak punya nomor rilis sendiri dan mengikuti gerbang G9 (discovery), G10 (platform data intelligence: F-L16–F-L19 end-to-end; verifikasi persona diusulkan sebagai kriteria tambahan, ADR 0034 A4.1), dan G12 (fitur pemantapan F-L20–F-L27 yang lolos). Adapter Terusan dipisah dari F-L10 menjadi F-L16 di Sprint G; F-L10 tetap di R3 untuk konektor warehouse dan lake generik serta impor temuan Soda/GX.
+**Draf Phase 17 [T]** ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) D-5, ADR 0025 A-07): **jalur ekosistem** berjalan di samping rilis R1–R5. Ia tidak punya nomor rilis sendiri dan mengikuti gerbang G9 (discovery), G10 (platform data intelligence: F-L16–F-L19 end-to-end; verifikasi persona diusulkan sebagai kriteria tambahan, ADR 0034 A4.1), dan G12 (fitur pemantapan F-L20–F-L27 yang lolos). Sejak 09/12/2026 Ceteris dan Terusan tidak terhubung lewat API; dataset Terusan masuk lewat impor ekspor manual (F-L16, [ADR 0035](decisions/0035-terusan-terpisah-impor-manual.md)). Adapter API Terusan ditunda ke ADR baru setelah API Terusan terbit; F-L10 tetap di R3 untuk konektor warehouse dan lake generik serta impor temuan Soda/GX.
 
 ### 5.1 Urutan kerja di dalam Now
 
@@ -208,7 +208,7 @@ Jika hipotesis coverage (H3) gagal, interval dan status tetap tampil dengan labe
 | **G7** | Web UI R1 (F-L02) selesai dan tervalidasi | Stabilisasi dan pematangan R1 boleh dimulai |
 | **G8** | R1 lengkap: semua user story R1 terpenuhi lewat web atau API, uji pembaca layar selesai | Lapisan platform boleh dibangun di atas R1 |
 | **G9** | Discovery ekosistem disetujui: persona, ukuran keberhasilan, ID fitur platform `F-L16`+, aturan, dan desain layar | Fitur platform di luar modul dampak boleh diimplementasikan |
-| **G10** | Platform data intelligence: fitur yang lolos G9 berjalan end-to-end (data Terusan dibaca, dinilai, ditampilkan) | Control modul dampak dimulai |
+| **G10** | Platform data intelligence: fitur yang lolos G9 berjalan end-to-end (ekspor Terusan diunggah, dinilai, ditampilkan; ADR 0035) | Control modul dampak dimulai |
 | **G11** | Control R2: F-L06–F-L09 berjalan dan lulus uji BR | Pemantapan fitur platform boleh dimulai |
 | **G12** | Set fitur lengkap: fitur pemantapan yang lolos G9 berjalan end-to-end, tinjauan alur kerja selesai, set fitur dibekukan | Kesiapan produksi boleh dimulai; fitur baru menunggu revisi rencana setelah G14 |
 | **G13** | *Production readiness review* ditandatangani pemilik repo | Go-live produksi boleh dilakukan |

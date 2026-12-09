@@ -26,7 +26,7 @@ Empat prinsip menurunkan semua keputusan di bawah:
 | Identity provider | Login pengguna (OIDC). R1 memakai akun lokal dan token API ([ADR 0016](decisions/0016-paket-keputusan-pra-r1.md) K4) | R2 |
 | Data engineer (P2) | Mendaftarkan koneksi, mengatur promotion gate | R3 |
 | Warehouse/lake (BigQuery, Snowflake, Postgres, S3/Parquet) | Sumber data yang dipindai, **read-only** | R3 |
-| Terusan (data lake ekosistem CSIS) | Sumber data dan **sinyal kualitas struktural** (menu Data Governance), dibaca **read-only** lewat API `/v1` dengan akun layanan; Ceteris tidak menulis ke Terusan dan hasil penilaian tetap di Ceteris. Batas tanggung jawab di [ADR 0023](decisions/0023-batas-terusan-dan-ceteris.md) | Belum ditetapkan ([ADR 0025](decisions/0025-register-penyesuaian-dan-pertanyaan-terbuka.md) A-07) |
+| Terusan (data lake ekosistem CSIS) | Sumber data dan **sinyal kualitas struktural** (menu Data Governance). Sejak 09/12/2026 **tanpa hubungan API**: pengguna mengekspor dataset dan ekspor Data Quality dari portal Terusan lalu mengunggahnya ke Ceteris ([ADR 0035](decisions/0035-terusan-terpisah-impor-manual.md)). Ceteris tidak menulis ke Terusan dan hasil penilaian tetap di Ceteris. Batas tanggung jawab di [ADR 0023](decisions/0023-batas-terusan-dan-ceteris.md) | Belum ditetapkan ([ADR 0025](decisions/0025-register-penyesuaian-dan-pertanyaan-terbuka.md) A-07) |
 | Tools kualitas data (Soda, Great Expectations) | Sumber temuan yang diimpor | R3 |
 | Head of data (P3), konsumen data (P4) | Health score, trust signal API | R4 |
 
@@ -76,10 +76,10 @@ Komponen yang ditambahkan di worker sesudah R0: **adapter** (membaca CSV, Parque
 
 | Modul | Fitur usulan | Tanggung jawab | Dipakai jalur | Tidak boleh |
 | --- | --- | --- | --- | --- |
-| `ceteris.terusan` | F-L16 | Klien API `/v1` Terusan: katalog, seri, metadata frekuensi, dan sinyal Data Governance; paginasi dan pembacaan seri demi seri; token dari secret server | Worker (penilaian Terusan) | Menulis ke Terusan; menyimpan seri ke object store atau metadata store (AC-6, AC-7); mencatat token |
+| `ceteris.terusan` | F-L16 | Pembaca **berkas ekspor** Terusan ([ADR 0035](decisions/0035-terusan-terpisah-impor-manual.md)): satu atau beberapa berkas CSV ekspor Data Explorer dari satu dataset digabung dan dideduplikasi per `observation_id`, lalu dipecah menjadi seri per (`indicator_id`, `geo_id`, `commodity_id`, `unit`). Frekuensi diturunkan dari bentuk `period`; ID dataset, tanggal data, dan jeda rilis dari isian pengunggah. Ekspor Data Quality opsional dibaca sebagai sinyal. Validasi kolom wajib; berkas tak dikenal atau observasi ganda dengan nilai berbeda ditolak tanpa penilaian parsial | Worker (penilaian Terusan) | Membuka koneksi jaringan ke Terusan; menyimpan seri ke object store atau metadata store di luar snapshot unggahan yang dihapus (AC-6, AC-7) |
 | `ceteris.timeseries` | F-L17–F-L19 | Lonjakan, pergeseran level, pencilan antarwilayah, kesegaran, dan tingkat trust signal (BR-90–BR-97); menyusun `AssessmentReport` | Worker | Mengimpor modul dampak atau kode eksperimen (AC-13); menghitung ulang kualitas struktural Terusan (AGENTS.md butir 13) |
 
-Rincian `ceteris.terusan` (endpoint, paginasi, batas laju) menunggu OpenAPI Terusan (ADR 0034 A3.3).
+Kolom berkas ekspor Data Explorer **[F]** (contoh 09/12/2026): `observation_id`, `indicator_id`, `indicator_name`, `period`, `period_start`, `period_end`, `value`, `unit`, `status`, `geo_id`, `geo_name`, `commodity_id`, `commodity_name`, `source_id`, `source_url`. Kolom wajib usulan ada di ADR 0035 K3.2. Klien API Terusan ditunda ke ADR baru (ADR 0035 K2).
 
 ### 4.1 Tanggung jawab per lapisan
 
@@ -248,21 +248,23 @@ Kolom "Tanpa temuan" adalah nilai struktural untuk potensi pemulihan (ADR 0006);
 
 ### 6.6 `AssessmentReport` (draf Phase 17)
 
-**Draf [T]** ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) D-1), dibekukan sebagai versi "1.0" saat G9 disetujui. Kontrak hasil modul penilaian deret waktu, **terpisah** dari `ScanReport` agar kontrak modul dampak tidak berubah (AC-10). Satu laporan untuk satu penilaian satu dataset Terusan (ADR 0023 K2); seri di dalamnya dinilai satu per satu.
+**Draf [T]** ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) D-1), dibekukan sebagai versi "1.0" saat G9 disetujui. Kontrak hasil modul penilaian deret waktu, **terpisah** dari `ScanReport` agar kontrak modul dampak tidak berubah (AC-10). Satu laporan untuk satu unggahan ekspor satu dataset Terusan ([ADR 0035](decisions/0035-terusan-terpisah-impor-manual.md) K3.2); unggahan boleh terdiri dari beberapa berkas halaman, dan seri di dalamnya dinilai satu per satu.
 
 ```json
 {
   "schema_version": "0.1",
   "assessment_id": "asm_01H...",
-  "source": {"system": "terusan", "dataset_id": "...", "data_as_of": "2026-12-01",
-             "read_at": "2026-12-09T03:00:00Z"},
+  "source": {"system": "terusan", "ingest": "manual_upload", "dataset_id": "swzg1g8k",
+             "files": [{"sha256": "...", "rows": 50}], "duplicates_dropped": 0,
+             "coverage_confirmed": false, "data_as_of": "2026-12-07",
+             "uploaded_at": "2026-12-09T03:00:00Z"},
   "rule_version": "ts-0.1",
   "parameters": {"min_obs": 8, "spike_window": 4, "z_threshold": 3.5,
                  "min_segment": 4, "min_regions": 5, "recent_periods": 8},
   "experimental": true,
   "series": [
-    {"series_key": {"indicator": "...", "region": "...", "unit": "..."},
-     "frequency": "quarterly", "n_obs": 10,
+    {"series_key": {"indicator_id": "...", "geo_id": "IDN", "commodity_id": null, "unit": "..."},
+     "frequency": "quarterly", "frequency_source": "period", "n_obs": 10, "n_missing": 0,
      "freshness": {"value": "segar", "lag_periods": 0, "source": "ceteris"},
      "findings": [{"kind": "spike", "period": "2025-Q3", "score": 9.44}],
      "trust": {"level": "perlu_ditinjau",
@@ -277,11 +279,13 @@ Angka di atas adalah ilustrasi (Contoh 6 `business-rules.md`). Ketentuan draf:
 - **`findings[].kind`:** `spike` (BR-91), `level_shift` (BR-92, dengan `shift` = selisih median), `cross_region_outlier` (BR-93, dengan `region`).
 - **`freshness.value`:** `segar`, `terlambat`, `tidak_dinilai`; `source` = `terusan` bila nilai Terusan yang dipakai (BR-94).
 - **`trust.level`:** `perlu_ditinjau`, `tanpa_temuan`, `tidak_dinilai`; `reasons` wajib untuk dua yang pertama dan ketiga (BR-95, BR-96).
-- **`terusan_signals`:** sinyal Data Governance apa adanya, tidak dihitung ulang (AGENTS.md butir 13). Bentuknya menunggu OpenAPI Terusan.
+- **`terusan_signals`:** sinyal Data Quality Terusan apa adanya dari ekspor yang ikut diunggah (opsional), tidak dihitung ulang (AGENTS.md butir 13). Kosong bila berkas itu tidak diunggah.
+- **`source`:** `ingest` = `manual_upload`; `dataset_id` dan `data_as_of` diisi pengunggah karena tidak ada di berkas ekspor; `files[].sha256` menautkan hasil ke setiap berkas yang dinilai; `duplicates_dropped` = observasi dengan `observation_id` sama di beberapa berkas; `coverage_confirmed` = pernyataan pengunggah bahwa unggahan memuat observasi terbaru setiap seri (ADR 0035 K3.7, K3.8).
+- **`series_key`:** kolom berkas ekspor apa adanya (BR-90). `frequency_source` = `period` bila diturunkan dari bentuk periode, `uploader` bila diisi pengunggah (BR-94). `n_missing` = observasi berstatus `missing` dari Terusan, ditampilkan sebagai sinyal dan tidak dihitung ulang.
 - **`experimental`:** `true` sampai klaim KT-01–KT-04 dibuka (register klaim bagian 1A).
 - **Tidak ada nilai seri lengkap** di laporan atau di penyimpanan (BR-97, AC-6). Apakah nilai titik yang ditandai ikut disimpan masih terbuka (`business-rules.md` bagian 11 butir 15).
 - **Field tak dikenal:** ditolak. Snapshot skema disimpan di `tests/contracts/assessment_report_<versi>.schema.json`, seperti `ScanReport`.
-- **API:** penambahan `/v1` untuk penilaian (membuat, membaca, daftar per dataset) diajukan bersama revisi OpenAPI di Phase 18–20 dan butuh persetujuan pemilik repo (AC-10, AGENTS.md bagian 8).
+- **API:** penambahan `/v1` untuk penilaian (unggah ekspor, membaca, daftar per dataset) diajukan bersama revisi OpenAPI di Phase 18–20 dan butuh persetujuan pemilik repo (AC-10, AGENTS.md bagian 8).
 
 ## 7. Architectural constraints
 
@@ -332,7 +336,7 @@ Untuk R0 berlaku tambahan **reprodusibilitas**: seed turunan ([BR-84](business-r
 | Slack / email | Keluar | Webhook, SMTP | Hanya keputusan dan tautan; tanpa data mentah | R2 |
 | Identity provider | Masuk | OIDC | — | R2 |
 | Warehouse/lake | Keluar | Driver resmi per vendor; S3 API | Read-only (AC-7); kredensial terenkripsi | R3 |
-| Terusan | Keluar | API `/v1` (JSON), `Authorization: Bearer` dengan token akun layanan read-only; kontrak OpenAPI diterbitkan Terusan | Read-only (AC-7); satu penilaian membaca satu dataset seri demi seri, tanpa salinan permanen (AC-6); token sebagai secret server, 90 hari, dirotasi manual, tidak pernah masuk log atau `ScanReport` (NFR-5); 401 menggagalkan penilaian dengan pesan jelas. OData dan baca langsung Parquet tidak dipakai ([ADR 0023](decisions/0023-batas-terusan-dan-ceteris.md) K2, K3) | Belum ditetapkan (ADR 0025 A-07) |
+| Terusan | — | **Tidak ada hubungan API sejak 09/12/2026** ([ADR 0035](decisions/0035-terusan-terpisah-impor-manual.md) K1): dataset masuk sebagai berkas ekspor yang diunggah pengguna lewat Web UI, API, atau CLI Ceteris. Jalur API `/v1` dengan akun layanan (ADR 0023 K2) ditunda ke ADR baru | Tidak ada token Terusan di Ceteris; berkas unggahan diperlakukan seperti snapshot scan dan dihapus setelah dinilai (AC-6); tidak ada jalur tulis ke Terusan (AC-7) | Belum ditetapkan (ADR 0025 A-07) |
 | Soda / Great Expectations | Masuk | Unggah JSON hasil check | Dipetakan ke `finding` dengan `source` = `soda` atau `gx` | R3 |
 
 ## 10. Deployment, stack, dan struktur repository
@@ -391,5 +395,5 @@ AGENTS.md, CLAUDE.md, CHANGELOG.md
 | 5 | **Ditutup [K]**: batas tetap BR-10, data di luar rentang korpus diterima dengan peringatan `outside_corpus_range`, unggahan web ≤ 500 MB per berkas ([ADR 0016](decisions/0016-paket-keputusan-pra-r1.md) K5) | 5.1, NFR-1 | — |
 | 6 | **Ditutup [K]**: alias draf awal tidak dipertahankan ([ADR 0016](decisions/0016-paket-keputusan-pra-r1.md) K6) | 6.4 | — |
 | 7 | **Ditutup [K]**: mesin lokal 4 inti dengan runner yang bisa dilanjutkan; proyeksi pilot ≈ 68 jam CPU. Pindah ke VM awan bila waktu nyata lebih dari 2× proyeksi ([ADR 0011](decisions/0011-phase-3-dan-gate-g2.md) G2-6) | 5.1 | — |
-| 8 | Draf Phase 17: bentuk `terusan_signals` dan rincian `ceteris.terusan` menunggu OpenAPI Terusan ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) A3.3) | 4, 6.6 | Masuk Phase 18 |
-| 9 | Draf Phase 17: penilaian Terusan dipicu manual, terjadwal per rilis, atau interval tetap (B-08 ADR 0034) | 3 (antrian), 6.6 | G9 |
+| 8 | Draf Phase 17: bentuk `terusan_signals` dari ekspor Data Quality, dan penggabungan penilaian per seri dari beberapa unggahan satu dataset ([ADR 0035](decisions/0035-terusan-terpisah-impor-manual.md) K3.4, K4) | 4, 6.6 | Masuk Phase 18 |
+| 9 | **Ditutup [K] (ADR 0035):** penilaian Terusan dipicu oleh unggahan; penjadwalan ditunda bersama adapter API | 3 (antrian), 6.6 | — |

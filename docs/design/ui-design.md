@@ -5,7 +5,7 @@
 - **Scope:** F-L02 (unggah lewat web dan laporan HTML; US1.2, US1.3), ditambah layar masuk (F-L05, US8.1) dan daftar scan sederhana (bagian dari F-L03, keputusan K-3 di bawah).
 - **Revisi Phase 15 (08/12/2026, disetujui pemilik repo):** layar 04 menjadi histori dataset dengan perbandingan dua scan dan tren ΔAUC (US2.1 penuh, F-L03; `execution-plan.md` Phase 15). Bagian yang berubah: 1 (K-3, K-12, K-16 sampai K-18), 3.1, 4.5, 5 (G3), 6.1, 8, dan 9.1. Keputusan dan alasannya: [ADR 0031](../decisions/0031-histori-dan-perbandingan-di-web.md).
 - **Revisi Phase 16 (08/12/2026, disetujui pemilik repo):** layar 06 token API, aksi hapus scan, dan dataset tanpa scan (US8.1 butir 2, U-1; `execution-plan.md` Phase 16). Bagian yang berubah: 1 (K-8, K-19 sampai K-21), 3, 4.7, 4.8, 6.1, 8, dan 9.2. Keputusan dan alasannya: [ADR 0032](../decisions/0032-kelola-token-dan-hapus-scan-di-web.md).
-- **Revisi Phase 17 (draf 09/12/2026, [T] sampai G9):** grup sidebar "Scan" dan "Ekosistem", layar 07 katalog dataset Terusan dan layar 08 hasil penilaian dataset ([ADR 0034](../decisions/0034-discovery-ekosistem-phase-17.md) D-6, F-L19 dan F-L22 usulan). Bagian yang berubah: 3 dan 4.9–4.11. Belum boleh dikodekan sebelum G9 (prinsip 3 `execution-plan.md`).
+- **Revisi Phase 17 (draf 09/12/2026, [T] sampai G9):** grup sidebar "Scan" dan "Ekosistem", layar 07 katalog dataset Terusan, layar 08 hasil penilaian dataset, dan layar 09 unggah ekspor Terusan ([ADR 0034](../decisions/0034-discovery-ekosistem-phase-17.md) D-6, F-L16, F-L19, dan F-L22 usulan; jalur manual [ADR 0035](../decisions/0035-terusan-terpisah-impor-manual.md)). Bagian yang berubah: 3 dan 4.9–4.12. Belum boleh dikodekan sebelum G9 (prinsip 3 `execution-plan.md`).
 - **Rujukan:** [execution-plan.md](../execution-plan.md) Phase 9; [backlog/r1.md](../backlog/r1.md); [ADR 0003](../decisions/0003-web-ui-shadcn.md); [ADR 0021](../decisions/0021-figma-manual-menggantikan-figcraft.md); kontrak `tests/contracts/scan_report_1.0.schema.json` dan `tests/contracts/openapi_v1.json`.
 
 Dokumen ini adalah sumber kebenaran desain UI. Wireframe di `exports/` hanya lampiran. Aturan angka dan status tetap di `business-rules.md`; dokumen ini hanya mengatur cara menampilkannya.
@@ -76,7 +76,8 @@ Status tidak pernah dibedakan hanya dengan warna: ikon dan teks selalu tampil be
 | `/scan/{scan_id}/ekspor` | 05 Ekspor HTML (unduhan berkas, bukan layar) | `GET /v1/scans/{id}/report`, `GET /v1/datasets/{id}` |
 | `/token` (revisi Phase 16) | 06 Token API | `GET`/`POST /v1/tokens`, `DELETE /v1/tokens/{id}` |
 | `/ekosistem` (draf Phase 17) | 07 Katalog dataset Terusan dengan trust signal | Endpoint penilaian `/v1` baru (usulan, butuh persetujuan; `architecture.md` 6.6) |
-| `/ekosistem/{dataset_id}` (draf Phase 17) | 08 Hasil penilaian dataset | `AssessmentReport` terbaru dataset itu |
+| `/ekosistem/{dataset_id}` (draf Phase 17) | 08 Hasil penilaian dataset | Penilaian terbaru per seri dari semua `AssessmentReport` dataset itu (ADR 0035 K4) |
+| `/ekosistem/unggah` (draf Phase 17) | 09 Unggah ekspor Terusan | Endpoint unggah penilaian `/v1` baru (usulan, butuh persetujuan; `architecture.md` 6.6) |
 
 Lebar minimum 390 px; di bawah 768 px sidebar menjadi `Sheet` (perilaku bawaan komponen `sidebar`) dan tabel berubah menjadi kartu bertumpuk.
 
@@ -415,7 +416,7 @@ Pengguna menghapus scan dari web lewat `DELETE /v1/scans/{id}` yang sudah ada (U
 
 Jawaban pemilik repo 09/12/2026 ([ADR 0034](../decisions/0034-discovery-ekosistem-phase-17.md) A1.6): satu aplikasi dengan sidebar dikelompokkan, dan halaman awal mengikuti peran pengguna. Beranda ekosistem menjadi utama hanya bila data pemakaian menunjukkan persona ekosistem dominan.
 
-- **Sidebar:** `NavMain` dipecah menjadi dua `SidebarGroup` dengan `SidebarGroupLabel`: **Scan** ("Scan baru", "Daftar scan") dan **Ekosistem** ("Katalog Terusan"). "Token API" pindah ke menu `NavUser` karena berlaku untuk kedua grup.
+- **Sidebar:** `NavMain` dipecah menjadi dua `SidebarGroup` dengan `SidebarGroupLabel`: **Scan** ("Scan baru", "Daftar scan") dan **Ekosistem** ("Katalog Terusan", "Unggah ekspor Terusan"). "Token API" pindah ke menu `NavUser` karena berlaku untuk kedua grup.
 - **Halaman awal:** sampai RBAC (Phase 23) tidak ada peran per pengguna, jadi halaman awal tetap 01 Unggah dan grup Ekosistem tampil untuk semua akun ([ADR 0034](../decisions/0034-discovery-ekosistem-phase-17.md) A4.3). Setelah RBAC, peran ekosistem diarahkan ke 07.
 
 | Komponen shadcn/ui | Dipakai untuk | Alasan |
@@ -429,7 +430,7 @@ Untuk E1 dan E2 yang mencari seri pengganti: daftar dataset Terusan yang **sudah
 
 - **Isi:** pita eksperimental (register klaim bagian 1A); kolom pencarian nama dataset; filter tingkat trust signal dan kesegaran; tabel dengan kolom nama dataset, jumlah seri, jumlah seri per tingkat (`perlu_ditinjau`, `tanpa_temuan`, `tidak_dinilai`), tanggal penilaian terakhir, tanggal data Terusan, dan tautan "Lihat penilaian".
 - **Urutan:** dari API. UI tidak menghitung tingkat atau jumlah sendiri (AGENTS.md butir 12).
-- **Keadaan:** belum ada dataset dinilai → `Empty` "Belum ada dataset Terusan yang dinilai"; adapter tidak bisa membaca Terusan (misalnya token kedaluwarsa) → `Alert` dengan pesan katalog galat, tanpa menampilkan token.
+- **Keadaan:** belum ada dataset dinilai → `Empty` "Belum ada dataset Terusan yang dinilai"; belum ada dataset dinilai juga menampilkan tombol "Unggah ekspor Terusan" ke layar 09. Ceteris tidak terhubung ke Terusan ([ADR 0035](../decisions/0035-terusan-terpisah-impor-manual.md)), jadi katalog hanya berisi dataset yang pernah diunggah, dengan tanggal data dari unggahan terakhirnya.
 
 | Komponen shadcn/ui | Dipakai untuk | Alasan |
 | --- | --- | --- |
@@ -468,6 +469,30 @@ Hasil penilaian satu dataset Terusan dari `AssessmentReport` terbaru (`architect
 | `Badge` dengan ikon (sudah terpasang) | Tingkat, kesegaran, jenis temuan | Ikon dan teks bersama |
 | `Tooltip` (sudah terpasang) | Penjelasan singkat jenis temuan | Istilah `spike`, `level_shift` diterjemahkan ke bahasa awam |
 | `Alert` (sudah terpasang) | Laporan `experimental` dan galat | Pola pita eksperimental yang sama |
+
+### 4.12 `09-unggah-ekspor-terusan` (draf Phase 17, [T])
+
+Jalur masuk dataset Terusan sejak [ADR 0035](../decisions/0035-terusan-terpisah-impor-manual.md): pengguna mengekspor dari portal Terusan, lalu mengunggahnya di sini. Pola dan perilakunya mengikuti layar 01 Unggah (4.2), termasuk aksesibilitas W5-A8.
+
+- **Isi formulir:**
+  - **Berkas ekspor observasi** (wajib, boleh lebih dari satu): CSV "Export page" Data Explorer dari satu dataset. Satu halaman ekspor hanya 50 baris, jadi semua halaman dipilih sekaligus. Teks bantuan menjelaskan langkahnya di Terusan: "Data Explorer → filter Indicator → Export page", ulangi untuk setiap halaman indikator itu ([ADR 0035](../decisions/0035-terusan-terpisah-impor-manual.md) K4, ekspor per seri).
+  - **ID dataset Terusan** (wajib): disalin dari menu "Dataset actions → Copy dataset id" di Terusan, karena tidak ada di berkas; dipakai untuk tautan "Buka di Terusan" di layar 08.
+  - **Tanggal data** (wajib): "Last updated" di halaman dataset Terusan (BR-97).
+  - **Jeda rilis** (opsional): satu nilai untuk unggahan ini, dari halaman dataset Terusan. Tanpa itu kesegaran tampil `tidak_dinilai` (BR-94).
+  - **Pernyataan cakupan** (kotak centang): "Unggahan ini memuat observasi terbaru setiap seri". Tanpa centang, kesegaran tampil `tidak_dinilai` dengan alasan `coverage_unconfirmed` (ADR 0035 K3.8).
+  - **Berkas ekspor Data Quality** (opsional): sinyal Terusan yang ditampilkan apa adanya di layar 08.
+- **Pratinjau sebelum dikirim:** setelah berkas dipilih, server membaca kolom dan menampilkan tabel seri yang terdeteksi: indikator, wilayah, satuan, frekuensi turunan dari `period`, rentang periode, jumlah observasi, dan jumlah `missing`. Seri dengan frekuensi tak dikenali mendapat `Select` frekuensi di barisnya. Jumlah observasi ganda yang digabung (`observation_id` sama) ditampilkan. Pratinjau hanya menampilkan ringkasan, bukan nilai observasi (AC-6).
+- **Setelah unggah:** pindah ke layar 08 dengan status penilaian, seperti layar 02 untuk scan.
+- **Galat:** berkas tanpa kolom wajib ditolak dengan daftar kolom yang hilang; berkas dari dataset berbeda, atau `observation_id` sama dengan nilai berbeda, ditolak dengan nama berkasnya; tidak ada penilaian parsial. Pesannya masuk katalog galat (bagian 6.1) saat kodenya ditetapkan.
+
+| Komponen shadcn/ui | Dipakai untuk | Alasan |
+| --- | --- | --- |
+| `Field`, `Input` (sudah terpasang) | Berkas (`multiple`), ID dataset, jeda rilis | Pola formulir layar 00 dan 01 dengan label dan `FieldError` |
+| `Checkbox` (**belum terpasang**; `npx shadcn@latest add checkbox` saat Phase 18) | Pernyataan cakupan | Pilihan ya/tidak yang harus disengaja, dengan label yang bisa diklik |
+| `Table` (sudah terpasang) | Pratinjau seri terdeteksi | Data tabular per seri, sama dengan pola layar 04 dan 06 |
+| `Select` (sudah terpasang) | Frekuensi untuk seri yang tak dikenali (harian, mingguan, bulanan, kuartalan, tahunan) | Nilai tertutup; tidak ada teks bebas |
+| `Calendar` dengan `Popover` (**`calendar` belum terpasang**; `npx shadcn@latest add calendar` saat Phase 18) | Tanggal data | Pola pemilih tanggal shadcn; tanggal tampil DD/MM/YYYY (K-2) |
+| `Progress`, `Alert`, `Button` (sudah terpasang) | Kemajuan unggah, galat, kirim | Sama dengan layar 01 |
 
 ## 5. Spesifikasi grafik (ECharts lewat `<CeterisChart>`)
 
