@@ -38,6 +38,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from ceteris.scan import SCHEMA_VERSION, ScanReport
+from ceteris.timeseries import AssessmentReport
 from ceteris_server import assessments, services
 from ceteris_server.auth import AuthError, authenticate, issue_token, resolve_token
 from ceteris_server.db import ApiToken, Assessment, Dataset, User, now
@@ -583,6 +584,19 @@ def create_app(
     def get_assessment(assessment_id: str) -> AssessmentOut:
         with ctx.db.session() as session:
             return _assessment_out(assessments.live_assessment(session, assessment_id))
+
+    @v1.get(
+        "/assessments/{assessment_id}/report",
+        response_model=AssessmentReport,
+        responses={409: {"model": ErrorResponse, "description": "penilaian belum selesai"}},
+    )
+    def get_assessment_report(assessment_id: str) -> dict[str, Any]:
+        """`AssessmentReport` 1.0 (architecture.md 6.6); berlabel eksperimental (KT-01–KT-04)."""
+        with ctx.db.session() as session:
+            row = assessments.live_assessment(session, assessment_id)
+            if row.status != "done" or row.report is None:
+                raise ApiError(409, "not_ready", f"penilaian berstatus {row.status}")
+            return dict(row.report)
 
     @v1.get("/source-datasets/{dataset_id}/assessments", response_model=list[AssessmentOut])
     def list_assessments(

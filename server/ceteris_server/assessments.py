@@ -17,7 +17,7 @@ from __future__ import annotations
 import logging
 import tempfile
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path, PurePosixPath
 from typing import IO, Any, cast
 
@@ -31,6 +31,7 @@ from ceteris.terusan import (
     read_export,
     summarize,
 )
+from ceteris.timeseries import assess
 from ceteris_server.db import Assessment, new_id, now
 from ceteris_server.objects import ObjectStoreError
 from ceteris_server.services import ServiceError, _copy_limited
@@ -182,7 +183,11 @@ def _transition(
 
 
 def run_assessment(assessment_id: str, trace_id: str = "") -> str:
-    """Job antrian: baca unggahan, simpan jejak dan ringkasan, lalu hapus berkas."""
+    """Job antrian: baca unggahan, nilai seri, simpan jejak dan laporan, lalu hapus berkas.
+
+    Laporan `AssessmentReport` 1.0 (BR-90–BR-97) disusun dari seri di memori; nilai seri tidak
+    disimpan (AC-6).
+    """
     context = get_context()
     extra = {"assessment_id": assessment_id, "trace_id": trace_id}
     with context.db.session() as session:
@@ -194,13 +199,36 @@ def run_assessment(assessment_id: str, trace_id: str = "") -> str:
             return str(row.status)
         entries = [dict(entry) for entry in row.files]
         frequency = cast("Frequency | None", row.frequency)
+        meta = _ReportMeta(
+            dataset_id=row.source_dataset_id,
+            data_as_of=row.data_as_of,
+            uploaded_at=_aware(row.created_at),
+            release_lag_days=row.release_lag_days,
+            coverage_confirmed=row.coverage_confirmed,
+        )
         if not _transition(session, assessment_id, ACTIVE, status="running", started_at=now()):
             return "skipped"
     try:
-        status = _read_and_store(context, assessment_id, entries, frequency, extra)
+        status = _read_and_store(context, assessment_id, entries, frequency, meta, extra)
     finally:
         purge_files(context, assessment_id)
     return status
+
+
+@dataclass(frozen=True)
+class _ReportMeta:
+    """Isian pengunggah yang dibutuhkan laporan (ADR 0035 K3.3, K3.8; BR-94, BR-97)."""
+
+    dataset_id: str
+    data_as_of: date
+    uploaded_at: datetime
+    release_lag_days: int | None
+    coverage_confirmed: bool
+
+
+def _aware(moment: datetime) -> datetime:
+    # SQLite mengembalikan waktu tanpa zona; nilai yang disimpan selalu UTC (`db.now`).
+    return moment if moment.tzinfo is not None else moment.replace(tzinfo=UTC)
 
 
 def _read_and_store(
@@ -208,6 +236,7 @@ def _read_and_store(
     assessment_id: str,
     entries: list[dict[str, Any]],
     frequency: Frequency | None,
+    meta: _ReportMeta,
     extra: dict[str, str],
 ) -> str:
     try:
@@ -223,6 +252,19 @@ def _read_and_store(
         return _fail(context, assessment_id, "internal", type(err).__name__, [], extra)
     if frequency is not None:
         upload = apply_uploader_frequency(upload, frequency)
+    try:
+        report = assess(
+            upload,
+            assessment_id=assessment_id,
+            dataset_id=meta.dataset_id,
+            data_as_of=meta.data_as_of,
+            uploaded_at=meta.uploaded_at,
+            release_lag_days=meta.release_lag_days,
+            coverage_confirmed=meta.coverage_confirmed,
+        )
+    except Exception as err:  # galat tak terduga tetap tercatat, tanpa isi sel (AC-6)
+        log.exception("penilaian seri gagal", extra=extra)
+        return _fail(context, assessment_id, "internal", type(err).__name__, [], extra)
     files = [
         {**entry, "sha256": record.sha256, "rows": record.rows}
         for entry, record in zip(entries, upload.files, strict=True)
@@ -236,6 +278,7 @@ def _read_and_store(
             finished_at=now(),
             files=files,
             summary=summarize(upload),
+            report=report.model_dump(mode="json"),
             error=None,
         )
     if not written:

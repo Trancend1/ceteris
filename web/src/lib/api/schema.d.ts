@@ -41,6 +41,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/assessments/{assessment_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Assessment Report
+         * @description `AssessmentReport` 1.0 (architecture.md 6.6); berlabel eksperimental (KT-01–KT-04).
+         */
+        get: operations["get_assessment_report_v1_assessments__assessment_id__report_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/login": {
         parameters: {
             query?: never;
@@ -374,6 +394,31 @@ export interface components {
              */
             status: "queued" | "running" | "done" | "failed";
         };
+        /** AssessmentReport */
+        AssessmentReport: {
+            /** Assessment Id */
+            assessment_id: string;
+            /**
+             * Experimental
+             * @default true
+             */
+            experimental: boolean;
+            parameters: components["schemas"]["Parameters"];
+            /**
+             * Rule Version
+             * @default ts-0.1
+             */
+            rule_version: string;
+            /**
+             * Schema Version
+             * @default 1.0
+             * @constant
+             */
+            schema_version: "1.0";
+            /** Series */
+            series: components["schemas"]["SeriesResult"][];
+            source: components["schemas"]["ReportSource"];
+        };
         /**
          * AssessmentSourceOut
          * @description Asal data yang dinilai (ADR 0035 K3.7, K3.8), sebentuk `AssessmentReport.source`.
@@ -591,6 +636,37 @@ export interface components {
             /** Rows Affected Pct */
             rows_affected_pct: number;
         };
+        /** FindingOut */
+        FindingOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "spike" | "level_shift" | "cross_region_outlier";
+            /** Period */
+            period: string;
+            /** Region */
+            region?: string | null;
+            /** Score */
+            score: number | null;
+            /** Shift */
+            shift?: number | null;
+        };
+        /** Freshness */
+        Freshness: {
+            /** Lag Periods */
+            lag_periods: number | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "ceteris" | "terusan";
+            /**
+             * Value
+             * @enum {string}
+             */
+            value: "segar" | "terlambat" | "tidak_dinilai";
+        };
         /** Health */
         Health: {
             /** Report Schema Version */
@@ -643,6 +719,39 @@ export interface components {
             /** Version */
             version: string;
         };
+        /** Parameters */
+        Parameters: {
+            /**
+             * Min Obs
+             * @default 8
+             */
+            min_obs: number;
+            /**
+             * Min Regions
+             * @default 5
+             */
+            min_regions: number;
+            /**
+             * Min Segment
+             * @default 4
+             */
+            min_segment: number;
+            /**
+             * Recent Periods
+             * @default 8
+             */
+            recent_periods: number;
+            /**
+             * Spike Window
+             * @default 4
+             */
+            spike_window: number;
+            /**
+             * Z Threshold
+             * @default 3.5
+             */
+            z_threshold: number;
+        };
         /**
          * Readiness
          * @description D-05: setiap dependensi bernilai `ok` atau nama galatnya.
@@ -657,6 +766,69 @@ export interface components {
              * @enum {string}
              */
             status: "ready" | "not_ready";
+        };
+        /** Reason */
+        Reason: {
+            /** Code */
+            code: string;
+            /** Period */
+            period: string | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "ceteris" | "terusan";
+        };
+        /** ReportFile */
+        ReportFile: {
+            /** Rows */
+            rows: number;
+            /** Sha256 */
+            sha256: string;
+        };
+        /** ReportSeriesKey */
+        ReportSeriesKey: {
+            /** Commodity Id */
+            commodity_id: string | null;
+            /** Geo Id */
+            geo_id: string;
+            /** Indicator Id */
+            indicator_id: string;
+            /** Unit */
+            unit: string;
+        };
+        /** ReportSource */
+        ReportSource: {
+            /** Coverage Confirmed */
+            coverage_confirmed: boolean;
+            /**
+             * Data As Of
+             * Format: date
+             */
+            data_as_of: string;
+            /** Dataset Id */
+            dataset_id: string;
+            /** Duplicates Dropped */
+            duplicates_dropped: number;
+            /** Files */
+            files: components["schemas"]["ReportFile"][];
+            /**
+             * Ingest
+             * @default manual_upload
+             * @constant
+             */
+            ingest: "manual_upload";
+            /**
+             * System
+             * @default terusan
+             * @constant
+             */
+            system: "terusan";
+            /**
+             * Uploaded At
+             * Format: date-time
+             */
+            uploaded_at: string;
         };
         /** ScanOut */
         ScanOut: {
@@ -778,6 +950,24 @@ export interface components {
             /** Unit */
             unit: string;
         };
+        /** SeriesResult */
+        SeriesResult: {
+            /** Findings */
+            findings: components["schemas"]["FindingOut"][];
+            /** Frequency */
+            frequency: ("annual" | "quarterly" | "monthly" | "daily") | null;
+            /** Frequency Source */
+            frequency_source: ("period" | "uploader") | null;
+            freshness: components["schemas"]["Freshness"];
+            /** N Missing */
+            n_missing: number;
+            /** N Obs */
+            n_obs: number;
+            series_key: components["schemas"]["ReportSeriesKey"];
+            /** Source Signals */
+            source_signals: components["schemas"]["SourceSignal"][];
+            trust: components["schemas"]["Trust"];
+        };
         /**
          * SeriesSummaryOut
          * @description Ringkasan satu seri tanpa nilai (BR-90, BR-97).
@@ -799,6 +989,13 @@ export interface components {
             /** N Obs */
             n_obs: number;
             series_key: components["schemas"]["SeriesKeyOut"];
+        };
+        /** SourceSignal */
+        SourceSignal: {
+            /** Code */
+            code: string;
+            /** Detail */
+            detail: string;
         };
         /** Status */
         Status: {
@@ -841,6 +1038,16 @@ export interface components {
             name: string;
             /** Prefix */
             prefix: string;
+        };
+        /** Trust */
+        Trust: {
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "perlu_ditinjau" | "tanpa_temuan" | "tidak_dinilai";
+            /** Reasons */
+            reasons: components["schemas"]["Reason"][];
         };
     };
     responses: never;
@@ -1013,6 +1220,118 @@ export interface operations {
                 };
             };
             /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_assessment_report_v1_assessments__assessment_id__report_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assessment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessmentReport"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description penilaian belum selesai */
             409: {
                 headers: {
                     [name: string]: unknown;

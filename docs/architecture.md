@@ -209,7 +209,7 @@ Semua endpoint di bawah `/v1` memakai bearer token (sesi login atau token API; `
 | `GET /health` · `GET /health/ready` | Liveness dan readiness (basis data, object store, antrian) | — | R1 |
 | `POST /auth/login` · `POST /auth/logout` · `GET /me` | Login akun lokal (token sesi 12 jam) dan identitas pemanggil | F-L05 | R1 |
 | `POST /tokens` · `GET /tokens` · `DELETE /tokens/{id}` | Token API pribadi (SDK, CI) | F-L05 | R1 |
-| `POST /assessments` · `GET /assessments/{id}` · `GET /source-datasets/{dataset_id}/assessments` | Unggah berkas halaman ekspor deret waktu satu dataset sumber beserta isian pengunggah (202), membaca status, jejak, dan ringkasan seri, serta daftar unggahan per ID dataset sumber, terbaru dulu ([ADR 0035](decisions/0035-terusan-terpisah-impor-manual.md) K3, K4). Disetujui pemilik repo 10/12/2026. `GET /assessments/{id}/report` (`AssessmentReport`) menyusul di Phase 19 | F-L16 | Sprint G |
+| `POST /assessments` · `GET /assessments/{id}` · `GET /source-datasets/{dataset_id}/assessments` | Unggah berkas halaman ekspor deret waktu satu dataset sumber beserta isian pengunggah (202), membaca status, jejak, dan ringkasan seri, serta daftar unggahan per ID dataset sumber, terbaru dulu ([ADR 0035](decisions/0035-terusan-terpisah-impor-manual.md) K3, K4). Disetujui pemilik repo 10/12/2026. `GET /assessments/{id}/report` menyajikan `AssessmentReport` 1.0 (6.6) setelah penilaian selesai, `409 not_ready` sebelumnya (Phase 19) | F-L16–F-L19 | Sprint G |
 | `POST /scans/{id}/simulate` | Simulasi what-if | F-L07 | R2 |
 | `POST /gate/check` · `GET /gate/{gate_run_id}` | Meminta dan membaca keputusan gate | F-L06 | R2 |
 | `POST /findings/import` · `POST /sources` | Impor temuan Soda/GX; mendaftarkan koneksi | F-L10 | R3 |
@@ -286,7 +286,7 @@ Angka di atas adalah ilustrasi (Contoh 6 `business-rules.md`). Ketentuan:
 - **`experimental`:** `true` sampai klaim KT-01–KT-04 dibuka (register klaim bagian 1A).
 - **Tidak ada nilai seri lengkap** di laporan atau di penyimpanan (BR-97, AC-6). Apakah nilai titik yang ditandai ikut disimpan masih terbuka (`business-rules.md` bagian 11 butir 15).
 - **Field tak dikenal:** ditolak. Snapshot skema disimpan di `tests/contracts/assessment_report_<versi>.schema.json`, seperti `ScanReport`.
-- **API:** **[K] (pemilik repo 10/12/2026)** unggah, baca, dan daftar per dataset sumber ada di tabel 6.4 (Phase 18, penambahan non-merusak, AC-10). Laporan ini disajikan lewat `GET /v1/assessments/{id}/report` mulai Phase 19. CLI `ceteris deret-waktu periksa` memeriksa berkas secara lokal sebelum diunggah, dengan ringkasan seri yang sama dengan worker.
+- **API:** **[K] (pemilik repo 10/12/2026)** unggah, baca, dan daftar per dataset sumber ada di tabel 6.4 (Phase 18, penambahan non-merusak, AC-10). Laporan ini disajikan lewat `GET /v1/assessments/{id}/report` sejak Phase 19. **[K] (Phase 19, 10/12/2026), dalam versi 1.0:** `findings[].score` boleh `null` untuk `level_shift` pada seri bertangga datar (BR-92); `freshness.lag_periods` `null` bila `tidak_dinilai`; `trust.reasons[].period` berisi periode yang diharapkan untuk `stale` dan `null` untuk kode penilaian yang tidak berjalan (BR-96); `region` pada `cross_region_outlier` adalah `geo_id` seri itu sendiri. Model Pydantic ada di `ceteris.timeseries`. CLI `ceteris deret-waktu periksa` memeriksa berkas secara lokal sebelum diunggah, dengan ringkasan seri yang sama dengan worker.
 
 ## 7. Architectural constraints
 
@@ -370,7 +370,7 @@ Struktur repository (**[F]** per 07/12/2026):
 ceteris/            paket Python: corpus, corrupt, train, dqprofile, store,
                     metamodel, artifact, uncertainty, evaluate, recovery,
                     scan, seeding, experiment, validation, hashing,
-                    terusan (Phase 18), cli (titik masuk `ceteris`)
+                    terusan (Phase 18), timeseries (Phase 19), cli (titik masuk `ceteris`)
 configs/            experiment.yaml, learner.yaml, corruption.yaml, e0.yaml, e1.yaml,
                     registry/ (laporan akurasi artefak)
 tests/              unit, properti, determinisme, kontrak, konsistensi jalur, server;
