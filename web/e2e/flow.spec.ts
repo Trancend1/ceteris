@@ -198,5 +198,9 @@ test.describe("390 px", () => {
     expect(box?.height).toBeGreaterThanOrEqual(44);
     await trigger.click();
     await expect(page.getByRole("dialog").getByRole("link", { name: "Daftar scan" })).toBeVisible();
+    // Esc closes the sheet and focus returns to the trigger (G8 X-7).
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(trigger).toBeFocused();
   });
 });

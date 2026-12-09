@@ -57,10 +57,12 @@ function CreateDialog({
   open,
   onOpenChange,
   onCreated,
+  onCloseAutoFocus,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreated: () => void;
+  onCloseAutoFocus: (event: Event) => void;
 }) {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -121,7 +123,7 @@ function CreateDialog({
 
   return (
     <Dialog open={open} onOpenChange={change}>
-      <DialogContent showCloseButton={!busy} data-testid="dialog-token">
+      <DialogContent showCloseButton={!busy} onCloseAutoFocus={onCloseAutoFocus} data-testid="dialog-token">
         {issued ? (
           <>
             <DialogHeader>
@@ -206,6 +208,41 @@ export function TokenManager({ initial }: { initial: Token[] | null }) {
   const [revokeBusy, setRevokeBusy] = useState(false);
   const [revokeFailure, setRevokeFailure] = useState<ApiFailure | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  // Both dialogs are opened from ordinary buttons, not Radix triggers, so Radix would send focus to
+  // <body> on close. Focus goes back to the button that opened the dialog, or to the header "Buat
+  // token" button when that one is gone (the revoked row). The status message is set only after the
+  // dialog has closed: while it is open the rest of the page is aria-hidden and a live region there is
+  // not announced (G8 06-6, 06-8).
+  const returnFocus = useRef<HTMLElement | null>(null);
+  const headerCreate = useRef<HTMLButtonElement>(null);
+  const pendingMessage = useRef<string | null>(null);
+
+  function rememberFocus() {
+    returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  }
+
+  function restoreFocus(event: Event) {
+    event.preventDefault();
+    const target = returnFocus.current?.isConnected ? returnFocus.current : headerCreate.current;
+    target?.focus();
+    returnFocus.current = null;
+    const pending = pendingMessage.current;
+    if (pending) {
+      pendingMessage.current = null;
+      setMessage(null);
+      window.setTimeout(() => setMessage(pending), 150);
+    }
+  }
+
+  function openCreate() {
+    rememberFocus();
+    setCreating(true);
+  }
+
+  function openRevoke(token: Token) {
+    rememberFocus();
+    setRevoking(token);
+  }
 
   async function reload() {
     const result = await call(browserApi().GET("/v1/tokens"));
@@ -229,24 +266,31 @@ export function TokenManager({ initial }: { initial: Token[] | null }) {
     setRevokeBusy(false);
     const gone = !result.ok && result.failure.kind === "http" && result.failure.status === 404;
     if (result.ok || gone) {
+      pendingMessage.current = result.ok ? `Token ${target.name} dicabut.` : "Token sudah tidak aktif.";
       setRevoking(null);
-      setMessage(result.ok ? `Token ${target.name} dicabut.` : "Token sudah tidak aktif.");
       await reload();
     } else {
       setRevokeFailure(result.failure);
     }
   }
 
-  const createButton = (
-    <Button size="sm" onClick={() => setCreating(true)} className="max-md:min-h-11">
+  const createLabel = (
+    <>
       <Plus aria-hidden />
       Buat token
-    </Button>
+    </>
   );
 
   return (
     <>
-      <SiteHeader title="Token API" actions={createButton} />
+      <SiteHeader
+        title="Token API"
+        actions={
+          <Button ref={headerCreate} size="sm" onClick={openCreate} className="max-md:min-h-11">
+            {createLabel}
+          </Button>
+        }
+      />
       <div className="flex flex-1 flex-col gap-6 p-4 lg:p-6">
         <p className="text-sm text-muted-foreground">{FIXED_TEXT.tokenIntro}</p>
         <p role="status" className="text-sm" data-testid="status-token">
@@ -263,7 +307,11 @@ export function TokenManager({ initial }: { initial: Token[] | null }) {
               <EmptyTitle>Belum ada token API</EmptyTitle>
               <EmptyDescription>Buat token untuk memakai SDK, CLI, atau CI.</EmptyDescription>
             </EmptyHeader>
-            <EmptyContent>{createButton}</EmptyContent>
+            <EmptyContent>
+              <Button size="sm" onClick={openCreate} className="max-md:min-h-11">
+                {createLabel}
+              </Button>
+            </EmptyContent>
           </Empty>
         ) : null}
 
@@ -294,7 +342,7 @@ export function TokenManager({ initial }: { initial: Token[] | null }) {
                       </TableCell>
                       <TableCell className="tabular-nums">{expires(t)}</TableCell>
                       <TableCell className="text-right">
-                        <Button variant="outline" size="sm" onClick={() => setRevoking(t)} aria-label={`Cabut token ${t.name}`}>
+                        <Button variant="outline" size="sm" onClick={() => openRevoke(t)} aria-label={`Cabut token ${t.name}`}>
                           Cabut
                         </Button>
                       </TableCell>
@@ -322,7 +370,7 @@ export function TokenManager({ initial }: { initial: Token[] | null }) {
                   <Button
                     variant="outline"
                     className="mt-3 min-h-11"
-                    onClick={() => setRevoking(t)}
+                    onClick={() => openRevoke(t)}
                     aria-label={`Cabut token ${t.name}`}
                   >
                     Cabut
@@ -338,9 +386,10 @@ export function TokenManager({ initial }: { initial: Token[] | null }) {
         open={creating}
         onOpenChange={setCreating}
         onCreated={() => {
-          setMessage("Token dibuat.");
+          pendingMessage.current = "Token dibuat.";
           void reload();
         }}
+        onCloseAutoFocus={restoreFocus}
       />
 
       <AlertDialog
@@ -352,7 +401,7 @@ export function TokenManager({ initial }: { initial: Token[] | null }) {
           }
         }}
       >
-        <AlertDialogContent data-testid="dialog-cabut">
+        <AlertDialogContent onCloseAutoFocus={restoreFocus} data-testid="dialog-cabut">
           <AlertDialogHeader>
             <AlertDialogTitle>Cabut token {revoking?.name}?</AlertDialogTitle>
             <AlertDialogDescription>{FIXED_TEXT.tokenRevoke}</AlertDialogDescription>

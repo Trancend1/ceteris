@@ -247,7 +247,9 @@ export function ReportView({ scan, report, announce }: ReportViewProps) {
           <TabsContent value="peringatan" className="flex flex-col gap-3">
             {warnings.length ? (
               warnings.map((w) => (
-                <Alert key={w.raw}>
+                // Static notes, not alerts: role="alert" made NVDA read all of them again each time the
+                // tab was opened (G8 03-5).
+                <Alert key={w.raw} role="note">
                   <FileWarning aria-hidden />
                   <AlertTitle>{w.text ?? <code className="font-mono">{w.raw}</code>}</AlertTitle>
                   {w.text ? (

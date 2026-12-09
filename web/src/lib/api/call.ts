@@ -51,9 +51,23 @@ export function fieldErrors<F extends string>(details: unknown[] | undefined, kn
   const errors: Partial<Record<F, string>> = {};
   for (const detail of (details ?? []) as { loc?: unknown[]; msg?: unknown }[]) {
     const field = detail?.loc?.at(-1);
-    if (known.includes(field as F) && typeof detail.msg === "string") errors[field as F] = detail.msg;
+    if (known.includes(field as F) && typeof detail.msg === "string") errors[field as F] = fieldMessage(detail.msg);
   }
   return errors;
+}
+
+/**
+ * The API passes Pydantic's English validation text through; the common cases are shown in
+ * Indonesian (G8 00-2, 06-3). Anything else is shown as received.
+ */
+export function fieldMessage(msg: string): string {
+  if (msg === "Field required") return "Wajib diisi.";
+  const atLeast = /^String should have at least (\d+) characters?$/.exec(msg);
+  if (atLeast) return atLeast[1] === "1" ? "Wajib diisi." : `Minimal ${atLeast[1]} karakter.`;
+  const atMost = /^String should have at most (\d+) characters?$/.exec(msg);
+  if (atMost) return `Maksimal ${atMost[1]} karakter.`;
+  if (msg.startsWith("value is not a valid email address")) return "Alamat email tidak sah.";
+  return msg;
 }
 
 /** Wrap an `openapi-fetch` call. */
