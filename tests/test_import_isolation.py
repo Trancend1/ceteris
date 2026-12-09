@@ -81,7 +81,7 @@ def test_ac3_server_runtime_does_not_load_experiment_modules() -> None:
 
 
 # AC-13 (ADR 0034 D-2): modul platform deret waktu terpisah dari modul dampak, dua arah.
-PLATFORM = ["terusan"]
+PLATFORM = ["terusan", "timeseries"]
 IMPACT = ["dqprofile", "metamodel", "artifact", "uncertainty", "recovery", "scan"]
 
 

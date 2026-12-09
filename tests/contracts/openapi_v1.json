@@ -138,6 +138,52 @@
         "title": "AssessmentOut",
         "type": "object"
       },
+      "AssessmentReport": {
+        "additionalProperties": false,
+        "properties": {
+          "assessment_id": {
+            "title": "Assessment Id",
+            "type": "string"
+          },
+          "experimental": {
+            "default": true,
+            "title": "Experimental",
+            "type": "boolean"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/Parameters"
+          },
+          "rule_version": {
+            "default": "ts-0.1",
+            "title": "Rule Version",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "1.0",
+            "default": "1.0",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/SeriesResult"
+            },
+            "title": "Series",
+            "type": "array"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ReportSource"
+          }
+        },
+        "required": [
+          "assessment_id",
+          "source",
+          "parameters",
+          "series"
+        ],
+        "title": "AssessmentReport",
+        "type": "object"
+      },
       "AssessmentSourceOut": {
         "description": "Asal data yang dinilai (ADR 0035 K3.7, K3.8), sebentuk `AssessmentReport.source`.",
         "properties": {
@@ -669,6 +715,104 @@
         "title": "Finding",
         "type": "object"
       },
+      "FindingOut": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "spike",
+              "level_shift",
+              "cross_region_outlier"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "period": {
+            "title": "Period",
+            "type": "string"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "shift": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shift"
+          }
+        },
+        "required": [
+          "kind",
+          "period",
+          "score"
+        ],
+        "title": "FindingOut",
+        "type": "object"
+      },
+      "Freshness": {
+        "additionalProperties": false,
+        "properties": {
+          "lag_periods": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lag Periods"
+          },
+          "source": {
+            "enum": [
+              "ceteris",
+              "terusan"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "value": {
+            "enum": [
+              "segar",
+              "terlambat",
+              "tidak_dinilai"
+            ],
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "lag_periods",
+          "source"
+        ],
+        "title": "Freshness",
+        "type": "object"
+      },
       "Health": {
         "properties": {
           "report_schema_version": {
@@ -799,6 +943,43 @@
         "title": "ModelInfo",
         "type": "object"
       },
+      "Parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "min_obs": {
+            "default": 8,
+            "title": "Min Obs",
+            "type": "integer"
+          },
+          "min_regions": {
+            "default": 5,
+            "title": "Min Regions",
+            "type": "integer"
+          },
+          "min_segment": {
+            "default": 4,
+            "title": "Min Segment",
+            "type": "integer"
+          },
+          "recent_periods": {
+            "default": 8,
+            "title": "Recent Periods",
+            "type": "integer"
+          },
+          "spike_window": {
+            "default": 4,
+            "title": "Spike Window",
+            "type": "integer"
+          },
+          "z_threshold": {
+            "default": 3.5,
+            "title": "Z Threshold",
+            "type": "number"
+          }
+        },
+        "title": "Parameters",
+        "type": "object"
+      },
       "Readiness": {
         "description": "D-05: setiap dependensi bernilai `ok` atau nama galatnya.",
         "properties": {
@@ -823,6 +1004,155 @@
           "checks"
         ],
         "title": "Readiness",
+        "type": "object"
+      },
+      "Reason": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "period": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period"
+          },
+          "source": {
+            "enum": [
+              "ceteris",
+              "terusan"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "source",
+          "period"
+        ],
+        "title": "Reason",
+        "type": "object"
+      },
+      "ReportFile": {
+        "additionalProperties": false,
+        "properties": {
+          "rows": {
+            "minimum": 0.0,
+            "title": "Rows",
+            "type": "integer"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sha256",
+          "rows"
+        ],
+        "title": "ReportFile",
+        "type": "object"
+      },
+      "ReportSeriesKey": {
+        "additionalProperties": false,
+        "properties": {
+          "commodity_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commodity Id"
+          },
+          "geo_id": {
+            "title": "Geo Id",
+            "type": "string"
+          },
+          "indicator_id": {
+            "title": "Indicator Id",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "indicator_id",
+          "geo_id",
+          "commodity_id",
+          "unit"
+        ],
+        "title": "ReportSeriesKey",
+        "type": "object"
+      },
+      "ReportSource": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage_confirmed": {
+            "title": "Coverage Confirmed",
+            "type": "boolean"
+          },
+          "data_as_of": {
+            "format": "date",
+            "title": "Data As Of",
+            "type": "string"
+          },
+          "dataset_id": {
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "duplicates_dropped": {
+            "minimum": 0.0,
+            "title": "Duplicates Dropped",
+            "type": "integer"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/ReportFile"
+            },
+            "minItems": 1,
+            "title": "Files",
+            "type": "array"
+          },
+          "ingest": {
+            "const": "manual_upload",
+            "default": "manual_upload",
+            "title": "Ingest",
+            "type": "string"
+          },
+          "system": {
+            "const": "terusan",
+            "default": "terusan",
+            "title": "System",
+            "type": "string"
+          },
+          "uploaded_at": {
+            "format": "date-time",
+            "title": "Uploaded At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dataset_id",
+          "files",
+          "duplicates_dropped",
+          "coverage_confirmed",
+          "data_as_of",
+          "uploaded_at"
+        ],
+        "title": "ReportSource",
         "type": "object"
       },
       "ScanOut": {
@@ -1186,6 +1516,89 @@
         "title": "SeriesKeyOut",
         "type": "object"
       },
+      "SeriesResult": {
+        "additionalProperties": false,
+        "properties": {
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/FindingOut"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "frequency": {
+            "anyOf": [
+              {
+                "enum": [
+                  "annual",
+                  "quarterly",
+                  "monthly",
+                  "daily"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frequency"
+          },
+          "frequency_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "period",
+                  "uploader"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frequency Source"
+          },
+          "freshness": {
+            "$ref": "#/components/schemas/Freshness"
+          },
+          "n_missing": {
+            "minimum": 0.0,
+            "title": "N Missing",
+            "type": "integer"
+          },
+          "n_obs": {
+            "minimum": 0.0,
+            "title": "N Obs",
+            "type": "integer"
+          },
+          "series_key": {
+            "$ref": "#/components/schemas/ReportSeriesKey"
+          },
+          "source_signals": {
+            "items": {
+              "$ref": "#/components/schemas/SourceSignal"
+            },
+            "title": "Source Signals",
+            "type": "array"
+          },
+          "trust": {
+            "$ref": "#/components/schemas/Trust"
+          }
+        },
+        "required": [
+          "series_key",
+          "frequency",
+          "frequency_source",
+          "n_obs",
+          "n_missing",
+          "freshness",
+          "findings",
+          "trust",
+          "source_signals"
+        ],
+        "title": "SeriesResult",
+        "type": "object"
+      },
       "SeriesSummaryOut": {
         "description": "Ringkasan satu seri tanpa nilai (BR-90, BR-97).",
         "properties": {
@@ -1252,6 +1665,25 @@
           "last_period"
         ],
         "title": "SeriesSummaryOut",
+        "type": "object"
+      },
+      "SourceSignal": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "detail"
+        ],
+        "title": "SourceSignal",
         "type": "object"
       },
       "Status": {
@@ -1370,6 +1802,33 @@
           "last_used_at"
         ],
         "title": "TokenOut",
+        "type": "object"
+      },
+      "Trust": {
+        "additionalProperties": false,
+        "properties": {
+          "level": {
+            "enum": [
+              "perlu_ditinjau",
+              "tanpa_temuan",
+              "tidak_dinilai"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/Reason"
+            },
+            "title": "Reasons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "level",
+          "reasons"
+        ],
+        "title": "Trust",
         "type": "object"
       }
     },
@@ -1654,6 +2113,141 @@
           }
         ],
         "summary": "Get Assessment"
+      }
+    },
+    "/v1/assessments/{assessment_id}/report": {
+      "get": {
+        "description": "`AssessmentReport` 1.0 (architecture.md 6.6); berlabel eksperimental (KT-01–KT-04).",
+        "operationId": "get_assessment_report_v1_assessments__assessment_id__report_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assessment_id",
+            "required": true,
+            "schema": {
+              "title": "Assessment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "penilaian belum selesai"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Assessment Report"
       }
     },
     "/v1/auth/login": {
