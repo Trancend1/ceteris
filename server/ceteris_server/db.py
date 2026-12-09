@@ -208,8 +208,11 @@ class Assessment(Base):
     id: Mapped[str] = mapped_column(String(40), primary_key=True)
     source_system: Mapped[str] = mapped_column(String(32))
     source_dataset_id: Mapped[str] = mapped_column(String(64), index=True)
+    # Nama dataset isian pengunggah (opsional, Phase 20): tidak ada di berkas ekspor.
+    source_dataset_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
     data_as_of: Mapped[date] = mapped_column(Date)
-    release_lag_days: Mapped[int] = mapped_column(Integer)
+    # Opsional sejak Phase 20 (ui-design 4.12); kosong berarti kesegaran `release_lag_unknown`.
+    release_lag_days: Mapped[int | None] = mapped_column(Integer, nullable=True)
     coverage_confirmed: Mapped[bool] = mapped_column(Boolean)
     frequency: Mapped[str | None] = mapped_column(String(16), nullable=True)
     status: Mapped[str] = mapped_column(String(16), default="queued")
