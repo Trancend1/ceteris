@@ -90,7 +90,7 @@ Kolom "Fase" merujuk roadmap di bagian 4.
 | U-2 | Carry-forward G7 P-3: pengalihan login dibangun dari `request.url` di belakang proxy, belum diuji | g7-paket.md baris 42 | P1 | 14 |
 | U-3 | Carry-forward G7 D-1: ekspor memanggil tiga endpoint, sehingga nama dataset bisa berbeda dari saat scan | g7-paket.md baris 43 | P3 | 13 |
 | U-4 | Carry-forward W5-K4: CSV tak terbaca berakhir sebagai `internal`, bukan kode `unreadable` | ui-design.md baris 436 | P2 | 13 |
-| U-5 | Uji pembaca layar manual belum dilakukan | g7-paket.md risiko 2 | P2 | 19 |
+| U-5 | **Ditutup 09/12/2026** (branch `fix/g8-screen-reader`): uji pembaca layar manual dengan NVDA, temuan P2 ditutup, P3 dibawa ke depan | g7-paket.md risiko 2; [g8-uji-pembaca-layar.md](design/reviews/g8-uji-pembaca-layar.md) | P2 | 19 |
 | U-6 | Uji 5 ML engineer (kriteria keluar R1) menunggu epoch 1 | ADR 0015; analysis-plan-epoch-1.md baris 3 | P2 | 21 |
 | U-7 | Pengukuran KPI R1 (`product.md` 6.2: aktivasi, pemakaian berulang, tingkat OOD, penolakan input, north star) belum punya alat. Data umpan balik sudah tersimpan di `scan_feedback` | Tidak ada laporan atau kueri KPI di repo | P2 | 17 |
 
@@ -247,7 +247,7 @@ Dikerjakan di working tree branch `chore/sprint-e-production-debt`, belum di-com
 | S-06 | Action dipin SHA, CODEOWNERS | Dependabot dikeluarkan sampai Phase 28. *Secret scanning*, *branch protection*, dan *required reviewer* environment `production` diatur pemilik repo di GitHub (Phase 28) |
 | — | `.env.example` disiapkan | Belum ada di repo, karena penulisannya ditolak aturan izin agent. Ditambahkan pemilik repo di Phase 27 |
 
-**[T] Butuh orang atau staging.** U-5 (uji pembaca layar, Phase 16), U-6 (uji 5 ML engineer, menunggu epoch 1; Phase 30), DAST terhadap staging (Phase 29), dan keputusan KP-2 (domain dan VM; Phase 28).
+**[T] Butuh orang atau staging.** U-6 (uji 5 ML engineer, menunggu epoch 1; Phase 30), DAST terhadap staging (Phase 29), dan keputusan KP-2 (domain dan VM; Phase 28).
 
 **Pemetaan ke rencana 08/12/2026.** Semua butir "Ditulis, lalu diparkir" dan "Sebagian" di atas dikerjakan di Sprint J: D-01, D-03 (`.env.example`), D-06–D-10, S-04, dan Q-02 di Phase 27; D-02, D-14 (rilis), dan S-06 di Phase 28; D-04, D-12, serta DAST dan beban di Phase 29.
 
