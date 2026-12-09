@@ -5,7 +5,7 @@
 - **Scope:** F-L02 (unggah lewat web dan laporan HTML; US1.2, US1.3), ditambah layar masuk (F-L05, US8.1) dan daftar scan sederhana (bagian dari F-L03, keputusan K-3 di bawah).
 - **Revisi Phase 15 (08/12/2026, disetujui pemilik repo):** layar 04 menjadi histori dataset dengan perbandingan dua scan dan tren ΔAUC (US2.1 penuh, F-L03; `execution-plan.md` Phase 15). Bagian yang berubah: 1 (K-3, K-12, K-16 sampai K-18), 3.1, 4.5, 5 (G3), 6.1, 8, dan 9.1. Keputusan dan alasannya: [ADR 0031](../decisions/0031-histori-dan-perbandingan-di-web.md).
 - **Revisi Phase 16 (08/12/2026, disetujui pemilik repo):** layar 06 token API, aksi hapus scan, dan dataset tanpa scan (US8.1 butir 2, U-1; `execution-plan.md` Phase 16). Bagian yang berubah: 1 (K-8, K-19 sampai K-21), 3, 4.7, 4.8, 6.1, 8, dan 9.2. Keputusan dan alasannya: [ADR 0032](../decisions/0032-kelola-token-dan-hapus-scan-di-web.md).
-- **Revisi Phase 17 (draf 09/12/2026, [T] sampai G9):** grup sidebar "Scan" dan "Deret waktu", layar 07 katalog dataset, layar 08 hasil penilaian dataset, dan layar 09 unggah data seri. Teks UI tidak menyebut nama sistem sumber (ADR 0035 K5) ([ADR 0034](../decisions/0034-discovery-ekosistem-phase-17.md) D-6, F-L16, F-L19, dan F-L22 usulan; jalur manual [ADR 0035](../decisions/0035-terusan-terpisah-impor-manual.md)). Bagian yang berubah: 3 dan 4.9–4.12. Belum boleh dikodekan sebelum G9 (prinsip 3 `execution-plan.md`).
+- **Revisi Phase 17 (09/12/2026, [K] sejak G9 09/12/2026):** grup sidebar "Scan" dan "Deret waktu", layar 07 katalog dataset, layar 08 hasil penilaian dataset, dan layar 09 unggah data seri. Teks UI tidak menyebut nama sistem sumber (ADR 0035 K5) ([ADR 0034](../decisions/0034-discovery-ekosistem-phase-17.md) D-6, F-L16, F-L19, dan F-L22; jalur manual [ADR 0035](../decisions/0035-terusan-terpisah-impor-manual.md)). Bagian yang berubah: 3 dan 4.9–4.12. Disetujui di G9 ([g9-paket.md](reviews/g9-paket.md) G9-33–G9-37) dan boleh dikodekan sesuai urutan Phase 18–20.
 - **Rujukan:** [execution-plan.md](../execution-plan.md) Phase 9; [backlog/r1.md](../backlog/r1.md); [ADR 0003](../decisions/0003-web-ui-shadcn.md); [ADR 0021](../decisions/0021-figma-manual-menggantikan-figcraft.md); kontrak `tests/contracts/scan_report_1.0.schema.json` dan `tests/contracts/openapi_v1.json`.
 
 Dokumen ini adalah sumber kebenaran desain UI. Wireframe di `exports/` hanya lampiran. Aturan angka dan status tetap di `business-rules.md`; dokumen ini hanya mengatur cara menampilkannya.
@@ -75,9 +75,9 @@ Status tidak pernah dibedakan hanya dengan warna: ikon dan teks selalu tampil be
 | `/dataset/{dataset_id}` | 04 Daftar scan | `GET /v1/datasets/{id}` (K-4), `GET /v1/datasets/{id}/scans` |
 | `/scan/{scan_id}/ekspor` | 05 Ekspor HTML (unduhan berkas, bukan layar) | `GET /v1/scans/{id}/report`, `GET /v1/datasets/{id}` |
 | `/token` (revisi Phase 16) | 06 Token API | `GET`/`POST /v1/tokens`, `DELETE /v1/tokens/{id}` |
-| `/deret-waktu` (draf Phase 17) | 07 Katalog dataset dengan trust signal | Endpoint penilaian `/v1` baru (usulan, butuh persetujuan; `architecture.md` 6.6) |
-| `/deret-waktu/{dataset_id}` (draf Phase 17) | 08 Hasil penilaian dataset | Penilaian terbaru per seri dari semua `AssessmentReport` dataset itu (ADR 0035 K4) |
-| `/deret-waktu/unggah` (draf Phase 17) | 09 Unggah data seri | Endpoint unggah penilaian `/v1` baru (usulan, butuh persetujuan; `architecture.md` 6.6) |
+| `/deret-waktu` (Phase 17) | 07 Katalog dataset dengan trust signal | Endpoint penilaian `/v1` baru (dirancang di Phase 18–20; `architecture.md` 6.6) |
+| `/deret-waktu/{dataset_id}` (Phase 17) | 08 Hasil penilaian dataset | Penilaian terbaru per seri dari semua `AssessmentReport` dataset itu (ADR 0035 K4) |
+| `/deret-waktu/unggah` (Phase 17) | 09 Unggah data seri | Endpoint unggah penilaian `/v1` baru (dirancang di Phase 18; `architecture.md` 6.6) |
 
 Lebar minimum 390 px; di bawah 768 px sidebar menjadi `Sheet` (perilaku bawaan komponen `sidebar`) dan tabel berubah menjadi kartu bertumpuk.
 
@@ -412,7 +412,7 @@ Pengguna menghapus scan dari web lewat `DELETE /v1/scans/{id}` yang sudah ada (U
 
 **Dataset tanpa scan.** `/dataset/{id}` untuk dataset yang ada tetapi tidak punya scan aktif (belum pernah, atau semua sudah dihapus) menampilkan nama dataset di judul dan `Empty` "Belum ada scan untuk dataset ini" dengan tombol "Scan baru untuk dataset ini" **[F]** (`GET /v1/datasets/{id}` mengembalikan dataset dengan `last_scan_at` kosong). Dataset ini tidak muncul di pemilih dataset (K-15), sehingga pemilih menambahkannya sebagai pilihan pertama selama halaman itu terbuka.
 
-### 4.9 Grup sidebar dan halaman awal (draf Phase 17, [T])
+### 4.9 Grup sidebar dan halaman awal (Phase 17, [K])
 
 Jawaban pemilik repo 09/12/2026 ([ADR 0034](../decisions/0034-discovery-ekosistem-phase-17.md) A1.6): satu aplikasi dengan sidebar dikelompokkan, dan halaman awal mengikuti peran pengguna. Beranda ekosistem menjadi utama hanya bila data pemakaian menunjukkan persona ekosistem dominan.
 
@@ -425,7 +425,7 @@ Jawaban pemilik repo 09/12/2026 ([ADR 0034](../decisions/0034-discovery-ekosiste
 | `SidebarGroup`, `SidebarGroupLabel` (bagian `sidebar`, sudah terpasang) | Dua grup navigasi | Pengelompokan bawaan block `dashboard-01`; tidak perlu komponen baru |
 | `DropdownMenu` (sudah terpasang) | Butir "Token API" di `NavUser` | Menu akun yang sudah ada |
 
-### 4.10 `07-katalog-dataset` (draf Phase 17, [T])
+### 4.10 `07-katalog-dataset` (Phase 17, [K])
 
 Untuk E1 dan E2 yang mencari seri pengganti: daftar dataset yang **sudah dinilai Ceteris**, dengan tingkat trust signal terkini. Bukan salinan katalog sumber (ADR 0023 K5): metadata sumber hanya nama dataset, tautan ke sumber, dan tanggal data.
 
@@ -452,7 +452,7 @@ Label tingkat trust signal (BR-95, BR-96). Kata "terpercaya", "valid", atau "ben
 
 Warna merah (`destructive`) tidak dipakai di layar ekosistem agar tidak tertukar dengan status `material` modul dampak.
 
-### 4.11 `08-penilaian-dataset` (draf Phase 17, [T])
+### 4.11 `08-penilaian-dataset` (Phase 17, [K])
 
 Hasil penilaian satu dataset: penilaian terbaru per seri dari semua `AssessmentReport` dataset itu (`architecture.md` 6.6, [ADR 0035](../decisions/0035-terusan-terpisah-impor-manual.md) K4). Kepala menyebut jumlah unggahan yang digabung.
 
@@ -471,7 +471,7 @@ Hasil penilaian satu dataset: penilaian terbaru per seri dari semua `AssessmentR
 | `Tooltip` (sudah terpasang) | Penjelasan singkat jenis temuan | Istilah `spike`, `level_shift` diterjemahkan ke bahasa awam |
 | `Alert` (sudah terpasang) | Laporan `experimental` dan galat | Pola pita eksperimental yang sama |
 
-### 4.12 `09-unggah-data-seri` (draf Phase 17, [T])
+### 4.12 `09-unggah-data-seri` (Phase 17, [K])
 
 Jalur masuk data deret waktu sejak [ADR 0035](../decisions/0035-terusan-terpisah-impor-manual.md): pengguna mengekspor observasi dari sumbernya, lalu mengunggahnya di sini. Sumber pertama adalah Terusan, tetapi layar ini tidak menyebutnya (K5). Pola dan perilakunya mengikuti layar 01 Unggah (4.2), termasuk aksesibilitas W5-A8.
 
@@ -757,9 +757,9 @@ Wireframe digambar agent sebagai SVG low-fi ([ADR 0027](../decisions/0027-wirefr
 | 03 Laporan | [03-laporan](exports/03-laporan.png) (`material`, pertanyaan satu klik belum dijawab) | `tidak-material`, `tidak-yakin-ood`, `kebocoran-target`, `tab-peringatan`, `tab-keterangan`, `tanpa-temuan`, `memuat`, `galat`, `satu-klik-terjawab`, `390` |
 | 04 Daftar scan | [04-daftar-scan](exports/04-daftar-scan.png) (terisi, dua versi model dan kelompok "Tanpa hasil") | `pemilih-terbuka`, `belum-ada-dataset`, `memuat`, `390` |
 | 05 Ekspor HTML | [05-ekspor-html](exports/05-ekspor-html.png) | `390` |
-| 07 Katalog dataset (draf Phase 17) | [07-katalog-dataset](exports/07-katalog-dataset.png) (terisi) | `kosong`, `390` |
-| 08 Penilaian dataset (draf Phase 17) | [08-penilaian-dataset](exports/08-penilaian-dataset.png) (satu baris dibuka) | `390` |
-| 09 Unggah data seri (draf Phase 17) | [09-unggah-data-seri](exports/09-unggah-data-seri.png) (pratinjau seri) | `galat-kolom`, `390` |
+| 07 Katalog dataset (Phase 17) | [07-katalog-dataset](exports/07-katalog-dataset.png) (terisi) | `kosong`, `390` |
+| 08 Penilaian dataset (Phase 17) | [08-penilaian-dataset](exports/08-penilaian-dataset.png) (satu baris dibuka) | `390` |
+| 09 Unggah data seri (Phase 17) | [09-unggah-data-seri](exports/09-unggah-data-seri.png) (pratinjau seri) | `galat-kolom`, `390` |
 
 - Semua angka, nama dataset, email, dan kode galat di wireframe adalah **ilustrasi**, bukan hasil eksperimen.
 - Struktur mengikuti block di bagian 3.1: `login-03` untuk layar 00 dan `dashboard-01` untuk layar 01–04. Nama komponen mengikuti shadcn/ui dan kit Obra shadcn/ui Community (CC BY 4.0, atribusi di [README.md](README.md)).

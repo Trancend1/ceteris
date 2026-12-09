@@ -72,7 +72,7 @@ Paket `ceteris` adalah isi worker dan CLI. Draft memakai nama kerja `dqimpact`; 
 
 Komponen yang ditambahkan di worker sesudah R0: **adapter** (membaca CSV, Parquet, atau tabel warehouse ke format standar; F-L10), **reporter** (laporan HTML; F-L02), dan **exact engine** (hitung ulang metrik dengan dan tanpa temuan; F-L12).
 
-**Draf Phase 17 [T]** ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) D-2; berlaku setelah G9). Dua modul baru di samping modul yang ada, tanpa mengubahnya (prinsip 6 `execution-plan.md`):
+**Phase 17, [K] sejak G9 09/12/2026** ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) D-2; [g9-paket.md](design/reviews/g9-paket.md)). Dua modul baru di samping modul yang ada, tanpa mengubahnya (prinsip 6 `execution-plan.md`):
 
 | Modul | Fitur usulan | Tanggung jawab | Dipakai jalur | Tidak boleh |
 | --- | --- | --- | --- | --- |
@@ -246,13 +246,13 @@ Skema profil yang dihitung `ceteris.dqprofile` dari data kotor saja (BR-20), dip
 
 Kolom "Tanpa temuan" adalah nilai struktural untuk potensi pemulihan (ADR 0006); "—" berarti fitur tidak dinormalkan. Model berbasis probe (importance, probe out-of-fold, confident learning, Isolation Forest, probe kebocoran BR-15) memakai sampel ≤ 100.000 baris (BR-12); statistik terobservasi lain dihitung pada seluruh baris. Selain fitur, profil mencatat jumlah baris masukan, ukuran sampel, kolom yang dikeluarkan beserta alasannya, peringatan kontrak input, dan hasil probe kebocoran. Skor OOD (BR-24) dan noise floor estimasi (BR-04) tidak termasuk fitur profil.
 
-### 6.6 `AssessmentReport` (draf Phase 17)
+### 6.6 `AssessmentReport` 1.0
 
-**Draf [T]** ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) D-1), dibekukan sebagai versi "1.0" saat G9 disetujui. Kontrak hasil modul penilaian deret waktu, **terpisah** dari `ScanReport` agar kontrak modul dampak tidak berubah (AC-10). Satu laporan untuk satu unggahan ekspor satu dataset Terusan ([ADR 0035](decisions/0035-terusan-terpisah-impor-manual.md) K3.2); unggahan boleh terdiri dari beberapa berkas halaman, dan seri di dalamnya dinilai satu per satu.
+**[K], dibekukan sebagai versi "1.0" saat G9 disetujui 09/12/2026** ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) D-1; [g9-paket.md](design/reviews/g9-paket.md) G9-27–G9-29, G9-38). Perubahan field berikutnya menaikkan `schema_version` (AC-10). Kontrak hasil modul penilaian deret waktu, **terpisah** dari `ScanReport` agar kontrak modul dampak tidak berubah (AC-10). Satu laporan untuk satu unggahan ekspor satu dataset Terusan ([ADR 0035](decisions/0035-terusan-terpisah-impor-manual.md) K3.2); unggahan boleh terdiri dari beberapa berkas halaman, dan seri di dalamnya dinilai satu per satu.
 
 ```json
 {
-  "schema_version": "0.1",
+  "schema_version": "1.0",
   "assessment_id": "asm_01H...",
   "source": {"system": "terusan", "ingest": "manual_upload", "dataset_id": "swzg1g8k",
              "files": [{"sha256": "...", "rows": 50}], "duplicates_dropped": 0,
@@ -269,17 +269,17 @@ Kolom "Tanpa temuan" adalah nilai struktural untuk potensi pemulihan (ADR 0006);
      "findings": [{"kind": "spike", "period": "2025-Q3", "score": 9.44}],
      "trust": {"level": "perlu_ditinjau",
                "reasons": [{"code": "spike", "source": "ceteris", "period": "2025-Q3"}]},
-     "terusan_signals": [{"code": "...", "detail": "..."}]}
+     "source_signals": [{"code": "...", "detail": "..."}]}
   ]
 }
 ```
 
-Angka di atas adalah ilustrasi (Contoh 6 `business-rules.md`). Ketentuan draf:
+Angka di atas adalah ilustrasi (Contoh 6 `business-rules.md`). Ketentuan:
 
 - **`findings[].kind`:** `spike` (BR-91), `level_shift` (BR-92, dengan `shift` = selisih median), `cross_region_outlier` (BR-93, dengan `region`).
 - **`freshness.value`:** `segar`, `terlambat`, `tidak_dinilai`; `source` = `terusan` bila nilai Terusan yang dipakai (BR-94).
 - **`trust.level`:** `perlu_ditinjau`, `tanpa_temuan`, `tidak_dinilai`; `reasons` wajib untuk dua yang pertama dan ketiga (BR-95, BR-96).
-- **`terusan_signals`:** sinyal Data Quality Terusan apa adanya dari ekspor yang ikut diunggah (opsional), tidak dihitung ulang (AGENTS.md butir 13). Kosong bila berkas itu tidak diunggah.
+- **`source_signals`:** sinyal kualitas dari sumber (untuk Terusan: Data Quality) apa adanya dari ekspor yang ikut diunggah (opsional), tidak dihitung ulang (AGENTS.md butir 13). Kosong bila berkas itu tidak diunggah. Nama field netral sumber (ADR 0035 K5, G9-38).
 - **`source`:** `ingest` = `manual_upload`; `dataset_id` dan `data_as_of` diisi pengunggah karena tidak ada di berkas ekspor; `files[].sha256` menautkan hasil ke setiap berkas yang dinilai; `duplicates_dropped` = observasi dengan `observation_id` sama di beberapa berkas; `coverage_confirmed` = pernyataan pengunggah bahwa unggahan memuat observasi terbaru setiap seri (ADR 0035 K3.7, K3.8).
 - **`series_key`:** kolom berkas ekspor apa adanya (BR-90). `frequency_source` = `period` bila diturunkan dari bentuk periode, `uploader` bila diisi pengunggah (BR-94). `n_missing` = observasi berstatus `missing` dari Terusan, ditampilkan sebagai sinyal dan tidak dihitung ulang.
 - **`experimental`:** `true` sampai klaim KT-01–KT-04 dibuka (register klaim bagian 1A).
@@ -305,7 +305,7 @@ Batasan ini mengikat setiap perubahan kode. Melanggarnya memerlukan perubahan do
 | AC-10 | Kontrak (`ScanReport`, API) berversi; perubahan yang merusak hanya di versi mayor. | Laporan lama tetap terbaca (BR-60) | Contract test |
 | AC-11 | Store offline (Parquet/DuckDB) dan store online (Postgres) terpisah; skema `corruption_run` tidak dipecah. | Data riset tetap bisa dipakai retrain | Tinjauan skema |
 | AC-12 | Scan deterministik: sampel dan probe memakai seed tetap. | Dua scan pada data yang sama memberi hasil yang sama (BR-12) | Uji determinisme |
-| AC-13 | **Draf [T] (ADR 0034 D-2).** `ceteris.timeseries` tidak mengimpor modul dampak (`dqprofile`, `metamodel`, `artifact`, `uncertainty`, `recovery`, `scan`) atau kode eksperimen, dan modul dampak tidak mengimpor `ceteris.timeseries` atau `ceteris.terusan`. | Bukti dan klaim modul terpisah (ADR 0024 K4) | Uji impor di CI, seperti AC-3 |
+| AC-13 | **[K] (ADR 0034 D-2, G9).** `ceteris.timeseries` tidak mengimpor modul dampak (`dqprofile`, `metamodel`, `artifact`, `uncertainty`, `recovery`, `scan`) atau kode eksperimen, dan modul dampak tidak mengimpor `ceteris.timeseries` atau `ceteris.terusan`. | Bukti dan klaim modul terpisah (ADR 0024 K4) | Uji impor di CI, seperti AC-3 |
 
 ## 8. Kebutuhan non-fungsional
 
@@ -395,5 +395,5 @@ AGENTS.md, CLAUDE.md, CHANGELOG.md
 | 5 | **Ditutup [K]**: batas tetap BR-10, data di luar rentang korpus diterima dengan peringatan `outside_corpus_range`, unggahan web ≤ 500 MB per berkas ([ADR 0016](decisions/0016-paket-keputusan-pra-r1.md) K5) | 5.1, NFR-1 | — |
 | 6 | **Ditutup [K]**: alias draf awal tidak dipertahankan ([ADR 0016](decisions/0016-paket-keputusan-pra-r1.md) K6) | 6.4 | — |
 | 7 | **Ditutup [K]**: mesin lokal 4 inti dengan runner yang bisa dilanjutkan; proyeksi pilot ≈ 68 jam CPU. Pindah ke VM awan bila waktu nyata lebih dari 2× proyeksi ([ADR 0011](decisions/0011-phase-3-dan-gate-g2.md) G2-6) | 5.1 | — |
-| 8 | Draf Phase 17: bentuk `terusan_signals` dari ekspor Data Quality, dan penggabungan penilaian per seri dari beberapa unggahan satu dataset ([ADR 0035](decisions/0035-terusan-terpisah-impor-manual.md) K3.4, K4) | 4, 6.6 | Masuk Phase 18 |
+| 8 | Bentuk `source_signals` dari berkas sinyal kualitas sumber, dan penyimpanan penilaian per seri lintas unggahan satu dataset (dasar disetujui di G9: [ADR 0035](decisions/0035-terusan-terpisah-impor-manual.md) K3.4, K4) | 4, 6.6 | Dirancang di Phase 18 |
 | 9 | **Ditutup [K] (ADR 0035):** penilaian Terusan dipicu oleh unggahan; penjadwalan ditunda bersama adapter API | 3 (antrian), 6.6 | — |

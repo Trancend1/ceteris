@@ -9,7 +9,7 @@ Daftar klaim yang boleh ditampilkan produk, buktinya, dan gerbang setelah klaim 
   - Bukti merujuk ke laporan yang dihasilkan dari run store, bukan ke angka yang diketik.
   - Klaim yang hipotesisnya gagal tetap dicatat dengan status "ditolak" beserta penggantinya.
 
-**Klaim dikelompokkan per modul** ([ADR 0024](decisions/0024-batasan-riset-sebagai-batasan-modul.md) K4; ADR 0025 A-10; draf Phase 17, [ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) D-4, **[T]** sampai G9). Setiap bagian di bawah berlaku hanya untuk modulnya:
+**Klaim dikelompokkan per modul** ([ADR 0024](decisions/0024-batasan-riset-sebagai-batasan-modul.md) K4; ADR 0025 A-10; [ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) D-4, **[K]** sejak G9 09/12/2026). Setiap bagian di bawah berlaku hanya untuk modulnya:
 
 - Bukti satu modul tidak membuka klaim modul lain. Klaim mode *learned* (bagian 1) tidak berlaku untuk modul penilaian deret waktu, untuk trust signal, atau untuk data Terusan, termasuk bila hasilnya tampil di layar yang sama.
 - Modul baru menambah bagian sendiri dengan awalan ID-nya. Sebelum buktinya ada, hasil modul itu tampil sebagai temuan dengan label eksperimental, tanpa kata "akurat", "terbukti", atau persentase ketepatan.
@@ -29,7 +29,7 @@ Daftar klaim yang boleh ditampilkan produk, buktinya, dan gerbang setelah klaim 
 | KL-09 | Pernyataan tentang dampak per jenis korupsi (misalnya "label noise paling merusak pada proporsi baris yang sama") | H2 lolos (`h2`) | G3 | **Ditolak** (H2 gagal: dampak terendah outlier, bukan MCAR). Pengganti: tidak ada klaim urutan per jenis |
 | KL-10 | Klaim akurasi pada data kotor asli | Galat ≤ 2× MAE LODO pada pasangan nyata (E4) | G4 | **Ditolak di epoch 0**: E4 tidak memenuhi kriteria galat (median 0,0186 > 0,0070), dan tidak ada pasangan ground truth ([ADR 0014](decisions/0014-phase-5-e4-dan-holdout.md), `runs/e4/e4_report.json`) |
 
-## 1A. Klaim modul penilaian deret waktu (draf Phase 17, **[T]** sampai G9)
+## 1A. Klaim modul penilaian deret waktu (**[K]** sejak G9 09/12/2026)
 
 Modul ini menilai seri Terusan (anomali nilai, kesegaran) dan menggabungkannya menjadi trust signal. Aturannya di `business-rules.md` bagian 9A (draf). Belum ada klaim yang boleh tampil.
 
@@ -56,5 +56,6 @@ Kalimat di bawah dilarang apa pun hasil eksperimennya. Daftar lengkap istilah ya
 | 13/11/2026 | Draf pertama Phase 4; semua klaim belum boleh tampil sampai G3 |
 | 14/11/2026 | Status diperbarui setelah G3 disetujui (ADR 0012) |
 | 09/12/2026 | Draf Phase 17: klaim dikelompokkan per modul; bagian 1A untuk modul penilaian deret waktu (ADR 0034 D-4), **[T]** sampai G9 |
+| 09/12/2026 | G9 disetujui: bagian 1A dan KT-01–KT-04 menjadi **[K]**; semua klaim KT tetap tertutup sampai gerbangnya ([g9-paket.md](design/reviews/g9-paket.md) G9-30–G9-32) |
 | 14/11/2026 | KL-02: X1 dipindah ke epoch 1 dengan validasi holdout (ADR 0013) |
 | 14/11/2026 | KL-10 ditolak di epoch 0 setelah E4 (ADR 0014) |

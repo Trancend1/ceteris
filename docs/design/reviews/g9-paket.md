@@ -1,7 +1,7 @@
 # Paket tinjauan G9: discovery ekosistem (Phase 17)
 
 - **Tanggal:** 09/12/2026
-- **Status:** **Semua butir diputuskan pemilik repo 09/12/2026**: semua usulan agent disetujui, termasuk pilihan G9-21, G9-26, dan G9-38. Jawaban diberikan dalam sesi kerja dan dicatat agent di tabel di bawah. Penerapan ke dokumen tujuan (penanda **[T]** menjadi **[K]**) belum dikerjakan.
+- **Status:** **Semua butir diputuskan pemilik repo 09/12/2026**: semua usulan agent disetujui, termasuk pilihan G9-21, G9-26, dan G9-38. Jawaban diberikan dalam sesi kerja dan dicatat agent di tabel di bawah. Keputusan sudah diterapkan ke dokumen tujuannya 09/12/2026: ADR 0034 dan 0035 diterima, `AssessmentReport` dibekukan sebagai 1.0 dengan `source_signals`, BR-90–BR-97 dan KT-01–KT-04 menjadi **[K]**, serta `business-rules.md` bagian 11 butir 13 dan 15 ditutup. Persona E1–E3 tetap hipotesis sampai G10.
 - **Gerbang:** G9, "Persona ekosistem, ID fitur, aturan, kontrak hasil penilaian, dan desain layar platform disetujui pemilik repo" ([execution-plan.md](../../execution-plan.md) G9).
 - **Sumber:** [ADR 0034](../../decisions/0034-discovery-ekosistem-phase-17.md), [ADR 0035](../../decisions/0035-terusan-terpisah-impor-manual.md), dan draf di dokumen tujuannya (ADR 0034 D.1).
 
@@ -116,4 +116,4 @@ Wireframe low-fi, angka ilustrasi, digambar dengan `docs/design/wireframes/build
 | --- | --- |
 | Keputusan G9 | **Disetujui**: semua butir G9-01–G9-38 disetujui sesuai usulan agent |
 | Tanggal | 09/12/2026 |
-| Catatan | Pilihan eksplisit: BR-92 satu titik (G9-21); nilai titik tidak disimpan (G9-26); `terusan_signals` diganti `source_signals` (G9-38). Butir yang boleh ditunda (G9-08, G9-09) ikut disetujui. Langkah berikutnya: menerapkan keputusan ke dokumen tujuan, lalu Phase 18 boleh dimulai |
+| Catatan | Pilihan eksplisit: BR-92 satu titik (G9-21); nilai titik tidak disimpan (G9-26); `terusan_signals` diganti `source_signals` (G9-38). Butir yang boleh ditunda (G9-08, G9-09) ikut disetujui. Keputusan sudah diterapkan ke dokumen tujuan; Phase 18 boleh dimulai |

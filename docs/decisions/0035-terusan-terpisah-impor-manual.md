@@ -1,6 +1,6 @@
 # ADR 0035: Ceteris dan Terusan terpisah dulu; dataset dipindahkan manual
 
-- **Status:** K1, K2, K4, dan K5 **diterima [K]** oleh pemilik repo 09/12/2026. K3 adalah **usulan agent [T]** yang berlaku setelah disetujui di G9 bersama draf Phase 17 ([ADR 0034](0034-discovery-ekosistem-phase-17.md)).
+- **Status:** **Diterima [K].** K1, K2, K4, dan K5 diputuskan pemilik repo 09/12/2026; K3 dan usulan di K4 disetujui pemilik repo di G9 09/12/2026 ([g9-paket.md](../design/reviews/g9-paket.md) G9-12–G9-18).
 - **Tanggal:** 09/12/2026
 - **Rilis terdampak:** Sprint G (Phase 18–20) dan Sprint I (Phase 25). R0, epoch 1, Sprint F, dan modul dampak tidak berubah.
 - **Mengubah:** [ADR 0023](0023-batas-terusan-dan-ceteris.md) K2 (jalur baca API `/v1` dan akun layanan) **ditunda**, tidak dibatalkan. Bagian lain ADR 0023 tetap berlaku. Draf ADR 0034 bagian B–D disesuaikan.
@@ -38,7 +38,7 @@
 - Adapter API dibuka lagi lewat **ADR baru** setelah API Terusan terbit untuk pengguna. Sampai itu tidak ada kode klien API Terusan di repository ini.
 - Usulan F-L16 di ADR 0034 berubah arti menjadi **impor ekspor Terusan** (K3). Adapter API tidak punya ID sampai ADR baru itu.
 
-### K3. Bentuk jalur manual **(usulan agent [T], disetujui di G9)**
+### K3. Bentuk jalur manual **[K, disetujui di G9 09/12/2026]**
 
 | # | Usulan | Alasan |
 | --- | --- | --- |
@@ -56,14 +56,14 @@
 Data Explorer mengekspor 50 baris per halaman, sehingga ekspor seluruh dataset tidak praktis (FRED: sekitar 6.136 halaman). Untuk sekarang dipakai **ekspor per seri**:
 
 - Pengguna memfilter Data Explorer per indikator dalam satu dataset, lalu mengunggah semua halaman indikator itu sekaligus (K3.2). Satu indikator boleh mencakup banyak wilayah, sehingga pencilan antarwilayah (BR-93) tetap bisa dinilai.
-- Satu dataset bisa dinilai lewat beberapa unggahan. **Usulan agent [T]:** layar 07 dan 08 menampilkan penilaian terbaru per seri dari semua unggahan dengan ID dataset yang sama, beserta tanggal data unggahannya.
+- Satu dataset bisa dinilai lewat beberapa unggahan. **[K] (G9-18):** layar 07 dan 08 menampilkan penilaian terbaru per seri dari semua unggahan dengan ID dataset yang sama, beserta tanggal data unggahannya.
 - Pilihan lain ditunda dan bisa dibuka lagi bila ekspor per seri terlalu lambat dalam uji coba G10: (b) pengguna menarik "Excel (OData) feed URL" di Excel lalu mengunggah hasilnya sebagai CSV, dengan kolom yang perlu diperiksa lebih dulu; (c) meminta tim Terusan menambah ekspor CSV seluruh dataset atau pengaturan jumlah baris per halaman.
 
 ### K5. Website netral sumber **[K, pemilik repo 09/12/2026]**
 
 Teks yang tampil di Web UI Ceteris tidak menyebut Terusan atau sistem sumber lain. Tujuan akhir Ceteris tidak hanya untuk Terusan, sehingga layar penilaian deret waktu memakai istilah umum: grup sidebar "Deret waktu", layar "Katalog dataset", "Penilaian dataset", dan "Unggah data seri", serta tautan "Buka di sumber". Rute memakai `/deret-waktu`.
 
-Nama Terusan tetap dipakai di dokumen internal, ADR, aturan, dan kontrak (misalnya `source.system`, `terusan_signals`), karena Terusan adalah sumber pertama dan batas tanggung jawabnya diatur ADR 0023. Apakah nama field kontrak ikut dinetralkan diputuskan saat `AssessmentReport` dibekukan di G9 ([g9-paket.md](../design/reviews/g9-paket.md) G9-38).
+Nama Terusan tetap dipakai di dokumen internal, ADR, dan aturan, karena Terusan adalah sumber pertama dan batas tanggung jawabnya diatur ADR 0023. Di kontrak, field sinyal sumber bernama `source_signals` (bukan `terusan_signals`, G9-38); `source.system` tetap berisi identitas sumber karena tidak tampil di UI.
 
 ## Konsekuensi
 

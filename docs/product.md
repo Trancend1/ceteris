@@ -18,7 +18,7 @@ Tiga hal membentuk produk:
 2. **Kejujuran sebagai fitur.** Setiap estimasi membawa interval dan bisa berstatus *tidak yakin*. Ceteris lebih baik menjawab "tidak yakin" daripada memberi angka yang tidak didukung bukti ([BR-33](business-rules.md#4-status-hasil-scan), [BR-34](business-rules.md#4-status-hasil-scan)).
 3. **Source-faithful advisory.** Ceteris menandai, mengukur, dan mengarantina. Ceteris tidak mengimputasi atau memperbaiki data secara diam-diam ([BR-70](business-rules.md#8-data-dan-privasi)).
 
-**Draf Phase 17 [T]** ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) D-5, ADR 0025 A-01; berlaku setelah G9). Visi di atas adalah visi modul dampak. Untuk platform, Ceteris adalah lapisan *data intelligence* di ekosistem data CSIS (ADR 0022 K1, K4): membaca data dari sumbernya, termasuk Terusan, tanpa mengubahnya, lalu menilai kondisinya, kejanggalannya, seberapa penting, dan seberapa yakin penilaian itu. Terusan menyimpan dan menilai kualitas struktural; Ceteris menilai nilai dan kesegaran seri di atas sinyal Terusan, dan hasilnya tinggal di Ceteris (ADR 0023 K1, K5, W-2). Estimasi dampak tetap salah satu jenis penilaian, bukan satu-satunya.
+**Phase 17, [K] sejak G9 09/12/2026** ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) D-5, ADR 0025 A-01). Visi di atas adalah visi modul dampak. Untuk platform, Ceteris adalah lapisan *data intelligence* di ekosistem data CSIS (ADR 0022 K1, K4): membaca data dari sumbernya, termasuk Terusan, tanpa mengubahnya, lalu menilai kondisinya, kejanggalannya, seberapa penting, dan seberapa yakin penilaian itu. Terusan menyimpan dan menilai kualitas struktural; Ceteris menilai nilai dan kesegaran seri di atas sinyal Terusan, dan hasilnya tinggal di Ceteris (ADR 0023 K1, K5, W-2). Estimasi dampak tetap salah satu jenis penilaian, bukan satu-satunya.
 
 ## 2. Masalah dan pengguna
 
@@ -43,9 +43,9 @@ Pengguna pertama (*wedge*) adalah **P1, ML engineer**. Persona lain dilayani set
 
 Pada R0 ada dua peran tambahan yang bukan persona pasar: **peneliti** (menjalankan eksperimen) dan **penguji** (pembimbing, penguji sidang, pengguna uji coba yang menjalankan `ceteris scan`).
 
-#### Persona ekosistem (draf Phase 17, **hipotesis [T]**)
+#### Persona ekosistem (Phase 17, **hipotesis [T]**)
 
-Dari jawaban pemilik repo 09/12/2026 ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) bagian A). Belum diverifikasi dengan pengguna nyata: verifikasi dengan 2–5 pengguna diusulkan menjadi kriteria G10 (ADR 0034 A4.1). Sampai itu persona ini tidak dipakai sebagai fakta.
+Dari jawaban pemilik repo 09/12/2026 ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) bagian A). Disetujui di G9 sebagai hipotesis kerja. Belum diverifikasi dengan pengguna nyata: verifikasi dengan 2–5 pengguna menjadi kriteria G10 (ADR 0034 A4.1). Sampai itu persona ini tidak dipakai sebagai fakta.
 
 | Persona | Pekerjaan | Yang dipakai sekarang | Keputusan dari penilaian Ceteris | Ritme |
 | --- | --- | --- | --- | --- |
@@ -78,7 +78,7 @@ Fitur platform di luar modul dampak baru diberi ID setelah lolos discovery ([ADR
 
 **[K]** Lapisan di atas adalah lapisan modul dampak. Kapabilitas penilaian di luar dampak, misalnya anomali nilai dan kesegaran deret waktu untuk data Terusan, belum punya lapisan sendiri. Lapisannya ditetapkan bersama ID fiturnya setelah discovery (ADR 0025 A-05). Trust signal di lapisan **Trust** boleh menggabungkan hasil modul lain dan sinyal kualitas Terusan.
 
-**Draf Phase 17 [T]** ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) bagian C): lapisan baru **Penilaian deret waktu** (anomali nilai dan kesegaran seri, BR-90–BR-94) di samping Impact Engine, sebagai modul kedua. Hasilnya dikonsumsi lapisan Trust (trust signal, BR-95–BR-96) dan Control (siklus hidup temuan, notifikasi).
+**[K] sejak G9** ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) bagian C): lapisan baru **Penilaian deret waktu** (anomali nilai dan kesegaran seri, BR-90–BR-94) di samping Impact Engine, sebagai modul kedua. Hasilnya dikonsumsi lapisan Trust (trust signal, BR-95–BR-96) dan Control (siklus hidup temuan, notifikasi).
 
 ### 3.3 Yang dibuktikan dan yang belum
 
@@ -142,9 +142,9 @@ Setiap fitur dipetakan ke kebutuhan (persona, RQ, atau user story), ke komponen 
 | F-L14 | Umpan balik akurasi lapangan | Trust | US6.2 | API, metadata store | BR-64, BR-73 | R4 |
 | F-L15 | Mode cost (rupiah) | Translate | P3 · US7.2 | Cost model | BR-64 | R5 |
 
-### 4.3 Fitur platform usulan (draf Phase 17, **[T]** sampai G9)
+### 4.3 Fitur platform (Phase 17, **[K]** sejak G9)
 
-ID di bawah **usulan** ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) bagian B–C) dan baru berlaku setelah disetujui di G9; sebelum itu tidak ada kode yang boleh merujuknya. Persona E1–E3 masih hipotesis (bagian 2.2).
+ID di bawah disetujui pemilik repo di G9 09/12/2026 ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) bagian B–C; [g9-paket.md](design/reviews/g9-paket.md) G9-05–G9-11) dan boleh dirujuk kode. Fitur Sprint I yang hanya melayani P1 dipangkas lebih dulu bila Sprint I terlalu besar (G9-08). Persona E1–E3 masih hipotesis (bagian 2.2).
 
 | ID | Fitur | Lapisan | Kebutuhan | Komponen | Aturan | Sprint |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -178,7 +178,7 @@ Roadmap **tidak memakai tanggal**. Sebuah rilis selesai ketika kriteria keluarny
 | **Later** | R4 Trust dan exact | Dampak per tabel dan per metrik bisnis | F-L12–F-L14 | Mode exact divalidasi bersama design partner; dashboard akurasi lapangan aktif |
 | **Later** | R5 Translate | Dampak dalam rupiah | F-L15 | Cost model dipakai ≥ 1 tim |
 
-**Draf Phase 17 [T]** ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) D-5, ADR 0025 A-07): **jalur ekosistem** berjalan di samping rilis R1–R5. Ia tidak punya nomor rilis sendiri dan mengikuti gerbang G9 (discovery), G10 (platform data intelligence: F-L16–F-L19 end-to-end; verifikasi persona diusulkan sebagai kriteria tambahan, ADR 0034 A4.1), dan G12 (fitur pemantapan F-L20–F-L27 yang lolos). Sejak 09/12/2026 Ceteris dan Terusan tidak terhubung lewat API; dataset Terusan masuk lewat impor ekspor manual (F-L16, [ADR 0035](decisions/0035-terusan-terpisah-impor-manual.md)). Adapter API Terusan ditunda ke ADR baru setelah API Terusan terbit; F-L10 tetap di R3 untuk konektor warehouse dan lake generik serta impor temuan Soda/GX.
+**[K] sejak G9** ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) D-5, ADR 0025 A-07): **jalur ekosistem** berjalan di samping rilis R1–R5. Ia tidak punya nomor rilis sendiri dan mengikuti gerbang G9 (discovery), G10 (platform data intelligence: F-L16–F-L19 end-to-end; verifikasi persona sebagai kriteria tambahan, ADR 0034 A4.1), dan G12 (fitur pemantapan F-L20–F-L27 yang lolos). Sejak 09/12/2026 Ceteris dan Terusan tidak terhubung lewat API; dataset Terusan masuk lewat impor ekspor manual (F-L16, [ADR 0035](decisions/0035-terusan-terpisah-impor-manual.md)). Adapter API Terusan ditunda ke ADR baru setelah API Terusan terbit; F-L10 tetap di R3 untuk konektor warehouse dan lake generik serta impor temuan Soda/GX.
 
 ### 5.1 Urutan kerja di dalam Now
 
@@ -248,7 +248,7 @@ Target di bawah adalah kriteria hipotesis skripsi; rinciannya ada di rencana ana
 
 Tingkat OOD adalah KPI yang paling menentukan nilai produk: bila sebagian besar scan nyata berstatus tidak yakin, estimasi yang jujur tetap tidak berguna. Karena itu ia diukur sejak R1 dan menentukan apakah korpus perlu diperluas.
 
-### 6.3 Ukuran keberhasilan ekosistem (draf Phase 17, **[T]**)
+### 6.3 Ukuran keberhasilan ekosistem (Phase 17, **[K]**; target **[T]** sampai setelah G10)
 
 Dipilih pemilik repo 09/12/2026 ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) A.2, ADR 0025 P-03). Target ditetapkan dari data uji coba setelah G10; sampai itu ukuran hanya dilaporkan, tanpa ambang lulus.
 
