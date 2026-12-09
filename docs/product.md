@@ -18,6 +18,8 @@ Tiga hal membentuk produk:
 2. **Kejujuran sebagai fitur.** Setiap estimasi membawa interval dan bisa berstatus *tidak yakin*. Ceteris lebih baik menjawab "tidak yakin" daripada memberi angka yang tidak didukung bukti ([BR-33](business-rules.md#4-status-hasil-scan), [BR-34](business-rules.md#4-status-hasil-scan)).
 3. **Source-faithful advisory.** Ceteris menandai, mengukur, dan mengarantina. Ceteris tidak mengimputasi atau memperbaiki data secara diam-diam ([BR-70](business-rules.md#8-data-dan-privasi)).
 
+**Draf Phase 17 [T]** ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) D-5, ADR 0025 A-01; berlaku setelah G9). Visi di atas adalah visi modul dampak. Untuk platform, Ceteris adalah lapisan *data intelligence* di ekosistem data CSIS (ADR 0022 K1, K4): membaca data dari sumbernya, termasuk Terusan, tanpa mengubahnya, lalu menilai kondisinya, kejanggalannya, seberapa penting, dan seberapa yakin penilaian itu. Terusan menyimpan dan menilai kualitas struktural; Ceteris menilai nilai dan kesegaran seri di atas sinyal Terusan, dan hasilnya tinggal di Ceteris (ADR 0023 K1, K5, W-2). Estimasi dampak tetap salah satu jenis penilaian, bukan satu-satunya.
+
 ## 2. Masalah dan pengguna
 
 ### 2.1 Masalah
@@ -41,6 +43,18 @@ Pengguna pertama (*wedge*) adalah **P1, ML engineer**. Persona lain dilayani set
 
 Pada R0 ada dua peran tambahan yang bukan persona pasar: **peneliti** (menjalankan eksperimen) dan **penguji** (pembimbing, penguji sidang, pengguna uji coba yang menjalankan `ceteris scan`).
 
+#### Persona ekosistem (draf Phase 17, **hipotesis [T]**)
+
+Dari jawaban pemilik repo 09/12/2026 ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) bagian A). Belum diverifikasi dengan pengguna nyata: verifikasi dengan 2–5 pengguna diusulkan menjadi kriteria G10 (ADR 0034 A4.1). Sampai itu persona ini tidak dipakai sebagai fakta.
+
+| Persona | Pekerjaan | Yang dipakai sekarang | Keputusan dari penilaian Ceteris | Ritme |
+| --- | --- | --- | --- | --- |
+| **E1** Peneliti kebijakan CSIS | Memakai seri Terusan untuk analisis dan laporan kebijakan | Pemeriksaan manual | Mencari seri pengganti atau menyesuaikan metode: pindah sumber, memotong periode bermasalah, menangani *structural break* | Per proyek analisis |
+| **E2** Analis Portal/dashboard | Menyusun dashboard dan analisis tematik dari seri Terusan | Pemeriksaan manual | Sama dengan E1, untuk seri yang tampil di dashboard | Per proyek analisis |
+| **E3** Pengelola data Terusan | Menjaga isi data lake Terusan | Pemeriksaan manual | Meninjau seri yang ditandai janggal di Terusan sendiri; Ceteris tidak menulis balik | Per rilis data |
+
+Masalah yang dilayani: **M4** — peneliti dan analis memakai seri agregat tanpa cara sistematis untuk tahu periode mana yang janggal atau seri mana yang tertinggal, sehingga *structural break* dan seri usang baru terlihat setelah analisis selesai (hipotesis, sama statusnya dengan persona).
+
 ## 3. Scope
 
 ### 3.1 Aturan scope
@@ -63,6 +77,8 @@ Fitur platform di luar modul dampak baru diberi ID setelah lolos discovery ([ADR
 | **Translate** | Konsumen | Dampak dalam rupiah untuk percakapan dengan bisnis |
 
 **[K]** Lapisan di atas adalah lapisan modul dampak. Kapabilitas penilaian di luar dampak, misalnya anomali nilai dan kesegaran deret waktu untuk data Terusan, belum punya lapisan sendiri. Lapisannya ditetapkan bersama ID fiturnya setelah discovery (ADR 0025 A-05). Trust signal di lapisan **Trust** boleh menggabungkan hasil modul lain dan sinyal kualitas Terusan.
+
+**Draf Phase 17 [T]** ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) bagian C): lapisan baru **Penilaian deret waktu** (anomali nilai dan kesegaran seri, BR-90–BR-94) di samping Impact Engine, sebagai modul kedua. Hasilnya dikonsumsi lapisan Trust (trust signal, BR-95–BR-96) dan Control (siklus hidup temuan, notifikasi).
 
 ### 3.3 Yang dibuktikan dan yang belum
 
@@ -126,6 +142,27 @@ Setiap fitur dipetakan ke kebutuhan (persona, RQ, atau user story), ke komponen 
 | F-L14 | Umpan balik akurasi lapangan | Trust | US6.2 | API, metadata store | BR-64, BR-73 | R4 |
 | F-L15 | Mode cost (rupiah) | Translate | P3 · US7.2 | Cost model | BR-64 | R5 |
 
+### 4.3 Fitur platform usulan (draf Phase 17, **[T]** sampai G9)
+
+ID di bawah **usulan** ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) bagian B–C) dan baru berlaku setelah disetujui di G9; sebelum itu tidak ada kode yang boleh merujuknya. Persona E1–E3 masih hipotesis (bagian 2.2).
+
+| ID | Fitur | Lapisan | Kebutuhan | Komponen | Aturan | Sprint |
+| --- | --- | --- | --- | --- | --- | --- |
+| F-L16 | Adapter Terusan (baca saja), dipisah dari F-L10 | Scan | E1–E3 (prasyarat) | `ceteris.terusan` | BR-70, AC-6, AC-7 | G |
+| F-L17 | Anomali nilai deret waktu: lonjakan, pergeseran level, pencilan antarwilayah | Penilaian deret waktu | E1, E2, E3; M4 | `ceteris.timeseries` | BR-90–BR-93, BR-97 | G |
+| F-L18 | Kesegaran terhadap frekuensi seri | Penilaian deret waktu | E1–E3; M4 | `ceteris.timeseries` | BR-94 | G |
+| F-L19 | Trust signal per seri, dengan alasan | Trust | E1, E2 | `ceteris.timeseries`, API | BR-95, BR-96 | G |
+| F-L20 | Profil dataset yang terlihat (ringkasan per kolom berversi, dari `dqprofile`) | Scan | P1 | `ceteris.dqprofile`, Web UI | AC-1, AC-6 | I |
+| F-L21 | Penjelasan hasil deterministik (tanpa LLM) | Impact Engine, Penilaian deret waktu | P1, E1–E3 | API, Web UI | BR-06, BR-96 | I |
+| F-L22 | Katalog dataset berisi hasil penilaian, dengan pencarian dan filter | Platform | E1, E2 | API, Web UI | BR-95 | I |
+| F-L23 | Penjadwalan penilaian berkala untuk sumber adapter | Platform | E3 | Antrian, worker | BR-97 | I |
+| F-L24 | Drift antar-versi dari profil agregat tersimpan | Scan | P1 | `ceteris.dqprofile`, metadata store | AC-6 | I |
+| F-L25 | Deteksi kolom sensitif (PII), tanpa menyimpan nilainya | Scan | P1 | Worker | BR-71, BR-73 | I |
+| F-L26 | Siklus hidup temuan (status, penanggung jawab, catatan) | Control | E1–E3; ukuran 6.3 | API, metadata store | — (BR baru di Sprint I) | I |
+| F-L27 | Notifikasi dan webhook di luar F-L06 | Control | E3 | Worker | BR-70, BR-71 | I |
+
+F-L20, F-L24, dan F-L25 hanya bertumpu pada P1 dan menjadi yang pertama ditinjau bila Sprint I perlu dipangkas (ADR 0034 bagian B). Aturan atau kontrak data buatan pengguna tetap di F-L13 (ADR 0033 K3, usulan ADR 0034 B-13).
+
 User story `US x.y` dan acceptance criteria-nya dipindahkan ke backlog saat rilis terkait dimulai. Backlog R1 ada di [backlog/r1.md](backlog/r1.md); isinya direkonstruksi dari dokumen repository karena draf Long-MVP tidak tersedia ([ADR 0016](decisions/0016-paket-keputusan-pra-r1.md) K7).
 
 ## 5. Prioritas: Now / Next / Later
@@ -140,6 +177,8 @@ Roadmap **tidak memakai tanggal**. Sebuah rilis selesai ketika kriteria keluarny
 | **Later** | R3 Kontrol | Data engineer terlayani | F-L10, F-L11, multi-tenant | 1 design partner warehouse memakai promotion gate |
 | **Later** | R4 Trust dan exact | Dampak per tabel dan per metrik bisnis | F-L12–F-L14 | Mode exact divalidasi bersama design partner; dashboard akurasi lapangan aktif |
 | **Later** | R5 Translate | Dampak dalam rupiah | F-L15 | Cost model dipakai ≥ 1 tim |
+
+**Draf Phase 17 [T]** ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) D-5, ADR 0025 A-07): **jalur ekosistem** berjalan di samping rilis R1–R5. Ia tidak punya nomor rilis sendiri dan mengikuti gerbang G9 (discovery), G10 (platform data intelligence: F-L16–F-L19 end-to-end; verifikasi persona diusulkan sebagai kriteria tambahan, ADR 0034 A4.1), dan G12 (fitur pemantapan F-L20–F-L27 yang lolos). Adapter Terusan dipisah dari F-L10 menjadi F-L16 di Sprint G; F-L10 tetap di R3 untuk konektor warehouse dan lake generik serta impor temuan Soda/GX.
 
 ### 5.1 Urutan kerja di dalam Now
 
@@ -208,6 +247,16 @@ Target di bawah adalah kriteria hipotesis skripsi; rinciannya ada di rencana ana
 | Akurasi lapangan | Selisih prediksi dengan hasil aktual yang dilaporkan | Sebanding dengan MAE LODO | R4 |
 
 Tingkat OOD adalah KPI yang paling menentukan nilai produk: bila sebagian besar scan nyata berstatus tidak yakin, estimasi yang jujur tetap tidak berguna. Karena itu ia diukur sejak R1 dan menentukan apakah korpus perlu diperluas.
+
+### 6.3 Ukuran keberhasilan ekosistem (draf Phase 17, **[T]**)
+
+Dipilih pemilik repo 09/12/2026 ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) A.2, ADR 0025 P-03). Target ditetapkan dari data uji coba setelah G10; sampai itu ukuran hanya dilaporkan, tanpa ambang lulus.
+
+| Ukuran | Definisi | Target | Mulai diukur |
+| --- | --- | --- | --- |
+| Cakupan penilaian | % dataset Terusan yang punya penilaian Ceteris terbaru | Setelah uji coba | G10 |
+| Penilaian yang ditindaklanjuti | % temuan anomali atau kesegaran yang diberi tindak lanjut (dilaporkan, diterima, ditolak) oleh pengguna | Setelah uji coba | G10; otomatis setelah F-L26 |
+| Ketepatan temuan | % temuan yang menurut pengguna benar, bukan alarm palsu | Setelah uji coba | G10; otomatis setelah F-L26 |
 
 ## 7. Risiko dan hal terbuka
 

@@ -72,6 +72,15 @@ Paket `ceteris` adalah isi worker dan CLI. Draft memakai nama kerja `dqimpact`; 
 
 Komponen yang ditambahkan di worker sesudah R0: **adapter** (membaca CSV, Parquet, atau tabel warehouse ke format standar; F-L10), **reporter** (laporan HTML; F-L02), dan **exact engine** (hitung ulang metrik dengan dan tanpa temuan; F-L12).
 
+**Draf Phase 17 [T]** ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) D-2; berlaku setelah G9). Dua modul baru di samping modul yang ada, tanpa mengubahnya (prinsip 6 `execution-plan.md`):
+
+| Modul | Fitur usulan | Tanggung jawab | Dipakai jalur | Tidak boleh |
+| --- | --- | --- | --- | --- |
+| `ceteris.terusan` | F-L16 | Klien API `/v1` Terusan: katalog, seri, metadata frekuensi, dan sinyal Data Governance; paginasi dan pembacaan seri demi seri; token dari secret server | Worker (penilaian Terusan) | Menulis ke Terusan; menyimpan seri ke object store atau metadata store (AC-6, AC-7); mencatat token |
+| `ceteris.timeseries` | F-L17–F-L19 | Lonjakan, pergeseran level, pencilan antarwilayah, kesegaran, dan tingkat trust signal (BR-90–BR-97); menyusun `AssessmentReport` | Worker | Mengimpor modul dampak atau kode eksperimen (AC-13); menghitung ulang kualitas struktural Terusan (AGENTS.md butir 13) |
+
+Rincian `ceteris.terusan` (endpoint, paginasi, batas laju) menunggu OpenAPI Terusan (ADR 0034 A3.3).
+
 ### 4.1 Tanggung jawab per lapisan
 
 | Lapisan produk | Komponen | Menerima | Menghasilkan | Bergantung pada |
@@ -237,6 +246,43 @@ Skema profil yang dihitung `ceteris.dqprofile` dari data kotor saja (BR-20), dip
 
 Kolom "Tanpa temuan" adalah nilai struktural untuk potensi pemulihan (ADR 0006); "—" berarti fitur tidak dinormalkan. Model berbasis probe (importance, probe out-of-fold, confident learning, Isolation Forest, probe kebocoran BR-15) memakai sampel ≤ 100.000 baris (BR-12); statistik terobservasi lain dihitung pada seluruh baris. Selain fitur, profil mencatat jumlah baris masukan, ukuran sampel, kolom yang dikeluarkan beserta alasannya, peringatan kontrak input, dan hasil probe kebocoran. Skor OOD (BR-24) dan noise floor estimasi (BR-04) tidak termasuk fitur profil.
 
+### 6.6 `AssessmentReport` (draf Phase 17)
+
+**Draf [T]** ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) D-1), dibekukan sebagai versi "1.0" saat G9 disetujui. Kontrak hasil modul penilaian deret waktu, **terpisah** dari `ScanReport` agar kontrak modul dampak tidak berubah (AC-10). Satu laporan untuk satu penilaian satu dataset Terusan (ADR 0023 K2); seri di dalamnya dinilai satu per satu.
+
+```json
+{
+  "schema_version": "0.1",
+  "assessment_id": "asm_01H...",
+  "source": {"system": "terusan", "dataset_id": "...", "data_as_of": "2026-12-01",
+             "read_at": "2026-12-09T03:00:00Z"},
+  "rule_version": "ts-0.1",
+  "parameters": {"min_obs": 8, "spike_window": 4, "z_threshold": 3.5,
+                 "min_segment": 4, "min_regions": 5, "recent_periods": 8},
+  "experimental": true,
+  "series": [
+    {"series_key": {"indicator": "...", "region": "...", "unit": "..."},
+     "frequency": "quarterly", "n_obs": 10,
+     "freshness": {"value": "segar", "lag_periods": 0, "source": "ceteris"},
+     "findings": [{"kind": "spike", "period": "2025-Q3", "score": 9.44}],
+     "trust": {"level": "perlu_ditinjau",
+               "reasons": [{"code": "spike", "source": "ceteris", "period": "2025-Q3"}]},
+     "terusan_signals": [{"code": "...", "detail": "..."}]}
+  ]
+}
+```
+
+Angka di atas adalah ilustrasi (Contoh 6 `business-rules.md`). Ketentuan draf:
+
+- **`findings[].kind`:** `spike` (BR-91), `level_shift` (BR-92, dengan `shift` = selisih median), `cross_region_outlier` (BR-93, dengan `region`).
+- **`freshness.value`:** `segar`, `terlambat`, `tidak_dinilai`; `source` = `terusan` bila nilai Terusan yang dipakai (BR-94).
+- **`trust.level`:** `perlu_ditinjau`, `tanpa_temuan`, `tidak_dinilai`; `reasons` wajib untuk dua yang pertama dan ketiga (BR-95, BR-96).
+- **`terusan_signals`:** sinyal Data Governance apa adanya, tidak dihitung ulang (AGENTS.md butir 13). Bentuknya menunggu OpenAPI Terusan.
+- **`experimental`:** `true` sampai klaim KT-01–KT-04 dibuka (register klaim bagian 1A).
+- **Tidak ada nilai seri lengkap** di laporan atau di penyimpanan (BR-97, AC-6). Apakah nilai titik yang ditandai ikut disimpan masih terbuka (`business-rules.md` bagian 11 butir 15).
+- **Field tak dikenal:** ditolak. Snapshot skema disimpan di `tests/contracts/assessment_report_<versi>.schema.json`, seperti `ScanReport`.
+- **API:** penambahan `/v1` untuk penilaian (membuat, membaca, daftar per dataset) diajukan bersama revisi OpenAPI di Phase 18–20 dan butuh persetujuan pemilik repo (AC-10, AGENTS.md bagian 8).
+
 ## 7. Architectural constraints
 
 Batasan ini mengikat setiap perubahan kode. Melanggarnya memerlukan perubahan dokumen ini lebih dulu.
@@ -255,6 +301,7 @@ Batasan ini mengikat setiap perubahan kode. Melanggarnya memerlukan perubahan do
 | AC-10 | Kontrak (`ScanReport`, API) berversi; perubahan yang merusak hanya di versi mayor. | Laporan lama tetap terbaca (BR-60) | Contract test |
 | AC-11 | Store offline (Parquet/DuckDB) dan store online (Postgres) terpisah; skema `corruption_run` tidak dipecah. | Data riset tetap bisa dipakai retrain | Tinjauan skema |
 | AC-12 | Scan deterministik: sampel dan probe memakai seed tetap. | Dua scan pada data yang sama memberi hasil yang sama (BR-12) | Uji determinisme |
+| AC-13 | **Draf [T] (ADR 0034 D-2).** `ceteris.timeseries` tidak mengimpor modul dampak (`dqprofile`, `metamodel`, `artifact`, `uncertainty`, `recovery`, `scan`) atau kode eksperimen, dan modul dampak tidak mengimpor `ceteris.timeseries` atau `ceteris.terusan`. | Bukti dan klaim modul terpisah (ADR 0024 K4) | Uji impor di CI, seperti AC-3 |
 
 ## 8. Kebutuhan non-fungsional
 
@@ -344,3 +391,5 @@ AGENTS.md, CLAUDE.md, CHANGELOG.md
 | 5 | **Ditutup [K]**: batas tetap BR-10, data di luar rentang korpus diterima dengan peringatan `outside_corpus_range`, unggahan web ≤ 500 MB per berkas ([ADR 0016](decisions/0016-paket-keputusan-pra-r1.md) K5) | 5.1, NFR-1 | — |
 | 6 | **Ditutup [K]**: alias draf awal tidak dipertahankan ([ADR 0016](decisions/0016-paket-keputusan-pra-r1.md) K6) | 6.4 | — |
 | 7 | **Ditutup [K]**: mesin lokal 4 inti dengan runner yang bisa dilanjutkan; proyeksi pilot ≈ 68 jam CPU. Pindah ke VM awan bila waktu nyata lebih dari 2× proyeksi ([ADR 0011](decisions/0011-phase-3-dan-gate-g2.md) G2-6) | 5.1 | — |
+| 8 | Draf Phase 17: bentuk `terusan_signals` dan rincian `ceteris.terusan` menunggu OpenAPI Terusan ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) A3.3) | 4, 6.6 | Masuk Phase 18 |
+| 9 | Draf Phase 17: penilaian Terusan dipicu manual, terjadwal per rilis, atau interval tetap (B-08 ADR 0034) | 3 (antrian), 6.6 | G9 |
