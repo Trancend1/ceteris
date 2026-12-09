@@ -72,7 +72,7 @@ Struktur repository (rincian di `docs/architecture.md` bagian 10):
 ```text
 ceteris/     corpus, corrupt, train, dqprofile, store, metamodel, artifact,
              uncertainty, evaluate, recovery, scan, seeding, experiment,
-             validation, hashing, terusan, cli
+             validation, hashing, terusan, timeseries, cli
 server/      ceteris_server: API, services, assessments, worker, registry, auth, migrasi
 web/         Web UI Next.js
 configs/     experiment.yaml, learner.yaml, corruption.yaml, e0.yaml, e1.yaml

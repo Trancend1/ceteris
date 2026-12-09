@@ -441,6 +441,7 @@ Sprint E tidak lagi ditutup oleh gerbang sendiri; G8 lama ("R1 stabil") dihapus 
 | Kriteria selesai | Uji BR baru lulus persis; uji determinisme; uji impor bahwa modul baru tidak mengimpor kode eksperimen modul dampak |
 | Di luar scope | Celah periode, revisi, dan kualitas struktural (milik Terusan); data teks |
 | Bergantung | Phase 18 |
+| Status | **Kode selesai 10/12/2026.** `ceteris.timeseries`: lonjakan (BR-91), pergeseran level satu titik (BR-92), pencilan antarwilayah (BR-93), kesegaran (BR-94), dan tingkat trust signal dengan alasan (BR-95, BR-96, tafsir pemilik repo 10/12/2026), dengan parameter usulan G9 apa adanya. Kontrak `AssessmentReport` 1.0 dengan snapshot `tests/contracts/assessment_report_1.0.schema.json`. Worker Phase 18 menyusun laporan; `GET /v1/assessments/{id}/report` (penambahan non-merusak, AC-10). Uji: Contoh 6 dan 7 lulus persis, uji properti BR-91, determinisme BR-97, uji impor AC-13 (`tests/test_timeseries.py`, `tests/test_server_phase19.py`). *Carry-forward:* peninjauan parameter usulan dengan data uji coba (bagian 11 butir 14, G10); nilai kesegaran dari sumber bila ekspor Data Quality tersedia (BR-94, K3.4); uji dengan ekspor nyata (Phase 18) |
 
 ### Phase 20 — Trust signal dan tampilan platform
 

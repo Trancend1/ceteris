@@ -13,6 +13,7 @@ Semua perubahan yang terlihat oleh operator atau pengguna dicatat di sini. Forma
 - Impor ekspor deret waktu (F-L16, Phase 18, [ADR 0035](docs/decisions/0035-terusan-terpisah-impor-manual.md)): `POST /v1/assessments` menerima berkas halaman ekspor CSV satu dataset sumber beserta ID dataset, tanggal data, jeda rilis, pernyataan cakupan, dan frekuensi opsional; `GET /v1/assessments/{id}` dan `GET /v1/source-datasets/{dataset_id}/assessments` menampilkan jejak berkas (hash, jumlah baris) dan ringkasan seri tanpa nilai. Unggahan yang tak dikenali ditolak utuh dengan alasannya, dan berkas dihapus setelah dibaca. Penilaian seri menyusul di Phase 19.
 - CLI `ceteris deret-waktu periksa <berkas…>` memeriksa berkas ekspor sebelum diunggah. Titik masuk `ceteris` pindah ke `ceteris.cli`; perintah `ceteris scan` tidak berubah.
 - Migrasi `0005`: tabel `assessment`.
+- Penilaian deret waktu (F-L17–F-L19, Phase 19): lonjakan, pergeseran level, pencilan antarwilayah, kesegaran, dan tingkat trust signal (`perlu_ditinjau`, `tanpa_temuan`, `tidak_dinilai`) beserta alasannya. Hasil berupa kontrak `AssessmentReport` 1.0 di `GET /v1/assessments/{id}/report`, berlabel eksperimental. Parameter masih nilai usulan G9.
 
 ### Diubah
 
