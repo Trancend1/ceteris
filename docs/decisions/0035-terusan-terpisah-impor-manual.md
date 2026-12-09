@@ -1,6 +1,6 @@
 # ADR 0035: Ceteris dan Terusan terpisah dulu; dataset dipindahkan manual
 
-- **Status:** K1 dan K2 **diterima [K]** oleh pemilik repo 09/12/2026. K3 adalah **usulan agent [T]** yang berlaku setelah disetujui di G9 bersama draf Phase 17 ([ADR 0034](0034-discovery-ekosistem-phase-17.md)).
+- **Status:** K1, K2, dan K4 **diterima [K]** oleh pemilik repo 09/12/2026. K3 adalah **usulan agent [T]** yang berlaku setelah disetujui di G9 bersama draf Phase 17 ([ADR 0034](0034-discovery-ekosistem-phase-17.md)).
 - **Tanggal:** 09/12/2026
 - **Rilis terdampak:** Sprint G (Phase 18–20) dan Sprint I (Phase 25). R0, epoch 1, Sprint F, dan modul dampak tidak berubah.
 - **Mengubah:** [ADR 0023](0023-batas-terusan-dan-ceteris.md) K2 (jalur baca API `/v1` dan akun layanan) **ditunda**, tidak dibatalkan. Bagian lain ADR 0023 tetap berlaku. Draf ADR 0034 bagian B–D disesuaikan.
@@ -51,16 +51,18 @@
 | K3.7 | **Tanggal dan asal data dicatat** di laporan: `source.ingest = manual_upload`, hash setiap berkas, ID dataset Terusan, dan tanggal data yang dinyatakan pengunggah | Jejak tetap bisa dilacak tanpa API; pengguna tahu penilaian berlaku untuk data per tanggal berapa |
 | K3.8 | **Cakupan unggahan dinyatakan, tidak diandaikan.** Ceteris tidak bisa tahu apakah halaman yang diunggah memuat seluruh dataset. Pengunggah menyatakan apakah unggahannya memuat observasi terbaru setiap seri; tanpa pernyataan itu kesegaran tidak dinilai (`coverage_unconfirmed`, BR-94). Laporan menampilkan rentang periode yang benar-benar diunggah per seri | Unggahan terpotong tidak boleh terbaca sebagai seri yang terlambat; status tidak dibulatkan (AGENTS.md butir 5, prinsip yang sama) |
 
-## Hal terbuka
+### K4. Ekspor per seri dulu **[K, pemilik repo 09/12/2026]**
 
-| # | Hal **[T]** | Pilihan | Yang dibutuhkan |
-| --- | --- | --- | --- |
-| T-1 | **Jalur ekspor seluruh dataset.** Ekspor 50 baris per halaman tidak praktis untuk dataset besar (FRED: sekitar 6.136 halaman) | (a) Mengunggah per seri: Data Explorer difilter per indikator, lalu semua halamannya diunggah sekaligus (K3.2); jalan sekarang, tetapi lambat untuk banyak seri. (b) Pengguna menarik "Excel (OData) feed URL" di Excel, lalu menyimpan hasilnya sebagai CSV dan mengunggahnya; Ceteris tetap tidak terhubung ke Terusan (K1), tetapi kolom hasil feed belum diperiksa. (c) Meminta tim Terusan menambah ekspor CSV seluruh dataset atau pengaturan jumlah baris | Keputusan pemilik repo; untuk (b), satu contoh hasil feed; untuk (c), kesediaan tim Terusan |
+Data Explorer mengekspor 50 baris per halaman, sehingga ekspor seluruh dataset tidak praktis (FRED: sekitar 6.136 halaman). Untuk sekarang dipakai **ekspor per seri**:
+
+- Pengguna memfilter Data Explorer per indikator dalam satu dataset, lalu mengunggah semua halaman indikator itu sekaligus (K3.2). Satu indikator boleh mencakup banyak wilayah, sehingga pencilan antarwilayah (BR-93) tetap bisa dinilai.
+- Satu dataset bisa dinilai lewat beberapa unggahan. **Usulan agent [T]:** layar 07 dan 08 menampilkan penilaian terbaru per seri dari semua unggahan dengan ID dataset yang sama, beserta tanggal data unggahannya.
+- Pilihan lain ditunda dan bisa dibuka lagi bila ekspor per seri terlalu lambat dalam uji coba G10: (b) pengguna menarik "Excel (OData) feed URL" di Excel lalu mengunggah hasilnya sebagai CSV, dengan kolom yang perlu diperiksa lebih dulu; (c) meminta tim Terusan menambah ekspor CSV seluruh dataset atau pengaturan jumlah baris per halaman.
 
 ## Konsekuensi
 
 - **Sprint G tidak lagi terhalang OpenAPI Terusan.** Phase 18 menjadi impor ekspor Terusan; risiko "OpenAPI belum terbit" di `execution-plan.md` bagian 5 pindah ke ADR baru di masa depan.
-- **Risiko baru:** unggahan dataset besar lambat selama T-1 belum diputuskan, dan format ekspor Terusan bisa berubah tanpa pemberitahuan. Mitigasinya, impor memvalidasi kolom wajib dan menolak berkas yang tidak dikenali dengan pesan jelas, tanpa penilaian parsial (pola kontrak input BR-10).
+- **Risiko baru:** menilai dataset besar butuh banyak unggahan per seri (K4), dan format ekspor Terusan bisa berubah tanpa pemberitahuan. Mitigasinya, impor memvalidasi kolom wajib dan menolak berkas yang tidak dikenali dengan pesan jelas, tanpa penilaian parsial (pola kontrak input BR-10).
 - **Ukuran keberhasilan A2.1 (cakupan penilaian)** bergantung pada seberapa sering pengguna mengunggah, bukan pada jadwal otomatis. Ini dicatat saat target ditetapkan setelah G10.
 - **E3 (pengelola data Terusan)** kehilangan penilaian otomatis per rilis sampai adapter API ada; ia tetap bisa mengunggah ekspor sendiri.
 - Draf yang disesuaikan: ADR 0034 bagian A.4, B, C, D; `product.md` 4.3 dan 5; `architecture.md` 2, 4, 6.6, 9, 11; `business-rules.md` BR-90, BR-94, BR-97; `ui-design.md` 4.10–4.12; glosarium; `execution-plan.md` Phase 18–20, 25, dan bagian 5.

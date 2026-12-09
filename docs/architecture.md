@@ -395,5 +395,5 @@ AGENTS.md, CLAUDE.md, CHANGELOG.md
 | 5 | **Ditutup [K]**: batas tetap BR-10, data di luar rentang korpus diterima dengan peringatan `outside_corpus_range`, unggahan web ≤ 500 MB per berkas ([ADR 0016](decisions/0016-paket-keputusan-pra-r1.md) K5) | 5.1, NFR-1 | — |
 | 6 | **Ditutup [K]**: alias draf awal tidak dipertahankan ([ADR 0016](decisions/0016-paket-keputusan-pra-r1.md) K6) | 6.4 | — |
 | 7 | **Ditutup [K]**: mesin lokal 4 inti dengan runner yang bisa dilanjutkan; proyeksi pilot ≈ 68 jam CPU. Pindah ke VM awan bila waktu nyata lebih dari 2× proyeksi ([ADR 0011](decisions/0011-phase-3-dan-gate-g2.md) G2-6) | 5.1 | — |
-| 8 | Draf Phase 17: jalur ekspor seluruh dataset (Data Explorer hanya 50 baris per halaman) dan bentuk `terusan_signals` dari ekspor Data Quality ([ADR 0035](decisions/0035-terusan-terpisah-impor-manual.md) K3.4, hal terbuka T-1) | 4, 6.6 | Masuk Phase 18 |
+| 8 | Draf Phase 17: bentuk `terusan_signals` dari ekspor Data Quality, dan penggabungan penilaian per seri dari beberapa unggahan satu dataset ([ADR 0035](decisions/0035-terusan-terpisah-impor-manual.md) K3.4, K4) | 4, 6.6 | Masuk Phase 18 |
 | 9 | **Ditutup [K] (ADR 0035):** penilaian Terusan dipicu oleh unggahan; penjadwalan ditunda bersama adapter API | 3 (antrian), 6.6 | — |

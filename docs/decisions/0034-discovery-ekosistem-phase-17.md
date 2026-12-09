@@ -66,7 +66,7 @@ Dijawab 09/12/2026: belum ada yang diperiksa. Diperiksa sebagian oleh agent di p
 | # | Hal **[T]** | Akibatnya | Usulan agent |
 | --- | --- | --- | --- |
 | A4.1 | Persona belum diverifikasi (A1.5) | A-01 mensyaratkan verifikasi sebelum persona tercatat sebagai **[F]** | G9 menyetujui E1–E3 sebagai **hipotesis**; verifikasi dengan 2–5 pengguna menjadi kriteria G10, dan ukuran A2 dikumpulkan di uji coba yang sama |
-| A4.2 | ~~API Terusan belum diperiksa~~ **Diganti ADR 0035:** jalur manual. Format berkas sudah diperiksa 09/12/2026 dan kolom wajib diusulkan (ADR 0035 K3.2). Yang tersisa: ekspor seluruh dataset | Data Explorer mengekspor 50 baris per halaman | Pemilik repo memilih jalur di ADR 0035 T-1 sebelum Phase 18 dimulai |
+| A4.2 | ~~API Terusan belum diperiksa~~ **Diganti ADR 0035:** jalur manual. Format berkas diperiksa 09/12/2026 dan kolom wajib diusulkan (ADR 0035 K3.2); ekspor per seri diputuskan pemilik repo 09/12/2026 (ADR 0035 K4) | Tidak ada lagi yang menahan Phase 18 selain G9 | — |
 | A4.3 | Halaman awal mengikuti peran (A1.6) | Peran per pengguna baru ada di RBAC (Phase 23, Sprint H), sedangkan layar ekosistem dibangun di Sprint G | Sampai Phase 23, halaman awal tetap Unggah (01) dan grup "Ekosistem" tampil di sidebar untuk semua akun; pengalihan per peran dibangun bersama RBAC |
 | A4.4 | "Pindah ke sumber lain" (A1.2) | Konsistensi antar-sumber milik Terusan (P-02, ADR 0023 K1) | Ceteris hanya menampilkan penilaiannya sendiri per seri, sehingga analis bisa membandingkan kondisi seri calon pengganti; Ceteris tidak menilai konsistensi antar-sumber |
 
@@ -76,7 +76,7 @@ Setiap calon A-05 (ADR 0025) dan calon tambahan ADR 0033 K2 diuji terhadap atura
 
 | # | Calon | Lolos scope? | Melayani | Catatan batasan | Bergantung pada | Sprint usulan | Masih butuh |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| B-01 | **Impor ekspor Terusan** (revisi ADR 0035; sebelumnya adapter API): berkas ekspor observasi satu dataset, metadata seri, dan ekspor Data Quality opsional, diunggah pengguna | Ya, sebagai fondasi: tidak menilai sendiri, tetapi semua penilaian Terusan butuh ini | E1–E3 (prasyarat) | Tanpa jaringan ke Terusan (ADR 0035 K1); berkas diperlakukan seperti snapshot scan dan dihapus setelah dinilai (AC-6); kolom wajib divalidasi, berkas tak dikenal ditolak tanpa penilaian parsial. Adapter API ditunda ke ADR baru (ADR 0035 K2) | — | G (Phase 18) | Jalur ekspor seluruh dataset (A4.2, ADR 0035 T-1) |
+| B-01 | **Impor ekspor Terusan** (revisi ADR 0035; sebelumnya adapter API): berkas ekspor observasi satu dataset, metadata seri, dan ekspor Data Quality opsional, diunggah pengguna | Ya, sebagai fondasi: tidak menilai sendiri, tetapi semua penilaian Terusan butuh ini | E1–E3 (prasyarat) | Tanpa jaringan ke Terusan (ADR 0035 K1); berkas diperlakukan seperti snapshot scan dan dihapus setelah dinilai (AC-6); kolom wajib divalidasi, berkas tak dikenal ditolak tanpa penilaian parsial. Adapter API ditunda ke ADR baru (ADR 0035 K2) | — | G (Phase 18) | — |
 | B-02 | **Anomali nilai deret waktu** (lonjakan, pergeseran level atau *structural break*, pencilan antarwilayah) | **Ya, inti jawaban A1.2** | E1, E2: memotong periode, menangani *structural break*; E3: meninjau seri di sumbernya | Tidak menghitung celah periode, revisi, atau kualitas struktural (AGENTS.md butir 13); butuh BR baru dengan kolom Verifikasi dan contoh angka berlabel ilustrasi; klaim terpisah dari modul dampak (A-10). Temuan menunjuk periode yang janggal, bukan memotongnya | B-01 | G (Phase 19) | D-3 |
 | B-03 | **Kesegaran terhadap frekuensi seri** | Ya | E1, E2: mencari seri pengganti bila seri tertinggal; E3: saat mengunggah rilis baru | Frekuensi dan jeda rilis dari berkas atau diisi pengunggah (ADR 0035 K3.3); bila Terusan sudah menilai keterlambatan rilis, dibaca sebagai sinyal, tidak dihitung ulang | B-01 | G (Phase 19) | — |
 | B-04 | **Trust signal per dataset atau seri** | Ya | E1, E2: memilih antara seri calon (A4.4) | Menggabungkan hasil B-02, B-03, dan sinyal Terusan; bentuk dan bobotnya BR baru; tidak boleh terbaca sebagai klaim akurasi (BR-64). Beririsan dengan F-L13 (R4): perlu dipisah tertulis seperti ADR 0033 K3 | B-01–B-03 | G (Phase 20) | D-3; pemisahan dari F-L13 |
@@ -133,7 +133,7 @@ Semua draf ditulis di dokumen tujuannya dengan penanda **[T]** dan label "draf P
 | # | Tempat draf | Yang masih terbuka |
 | --- | --- | --- |
 | D-1 | [architecture.md](../architecture.md) 6.6 `AssessmentReport` 0.1 | Bentuk `terusan_signals` dari ekspor Data Quality; penambahan `/v1` diajukan di Phase 18–20 |
-| D-2 | [architecture.md](../architecture.md) 4 (`ceteris.terusan` sebagai pembaca berkas ekspor, `ceteris.timeseries`), AC-13, bagian 11 butir 8–9 | Jalur ekspor seluruh dataset (ADR 0035 T-1) |
+| D-2 | [architecture.md](../architecture.md) 4 (`ceteris.terusan` sebagai pembaca berkas ekspor, `ceteris.timeseries`), AC-13, bagian 11 butir 8–9 | Penggabungan penilaian per seri dari beberapa unggahan (ADR 0035 K4) |
 | D-3 | [business-rules.md](../business-rules.md) 9A (BR-90–BR-97), Contoh 6–7, bagian 11 butir 13–15 | Metode pergeseran level; nilai parameter usulan; penyimpanan nilai titik |
 | D-4 | [claims-register.md](../claims-register.md) kepala dan bagian 1A (KT-01–KT-04) | — |
 | D-5 | [product.md](../product.md) 1, 2.2 (E1–E3, M4), 3.2, 4.3 (F-L16–F-L27), 5, 6.3; [glossary.md](../domain/glossary.md) | Verifikasi persona (A4.1) |
@@ -145,7 +145,7 @@ Belum ada. ADR ini diterima per bagian: bagian A setelah dijawab, lalu bagian B�
 
 ## Konsekuensi
 
-- Phase 17 berjalan tanpa menunggu G8, sesuai rencana. D-1–D-6 sudah disusun sebagai draf (bagian D.1). Sejak ADR 0035, yang tersisa sebelum Phase 18 hanya pilihan jalur ekspor seluruh dataset (ADR 0035 T-1).
+- Phase 17 berjalan tanpa menunggu G8, sesuai rencana. D-1–D-6 sudah disusun sebagai draf (bagian D.1). Sejak ADR 0035 K4 (ekspor per seri), Phase 18 hanya menunggu G9.
 - Phase 18–20 dan 24–26 tetap tanpa kode sampai G9 disetujui (prinsip 8).
 - Jawaban A1.2 (mencari seri pengganti, memotong periode, menangani *structural break*) dilayani langsung oleh anomali nilai, kesegaran, dan trust signal, sehingga Sprint G tidak menyusut.
 - Risiko utama Sprint G: persona belum diverifikasi (A4.1) dan format ekspor Terusan bisa berubah tanpa pemberitahuan (ADR 0035 Konsekuensi). Ketergantungan pada OpenAPI Terusan hilang karena jalur manual (ADR 0035).

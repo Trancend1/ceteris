@@ -76,7 +76,7 @@ Status tidak pernah dibedakan hanya dengan warna: ikon dan teks selalu tampil be
 | `/scan/{scan_id}/ekspor` | 05 Ekspor HTML (unduhan berkas, bukan layar) | `GET /v1/scans/{id}/report`, `GET /v1/datasets/{id}` |
 | `/token` (revisi Phase 16) | 06 Token API | `GET`/`POST /v1/tokens`, `DELETE /v1/tokens/{id}` |
 | `/ekosistem` (draf Phase 17) | 07 Katalog dataset Terusan dengan trust signal | Endpoint penilaian `/v1` baru (usulan, butuh persetujuan; `architecture.md` 6.6) |
-| `/ekosistem/{dataset_id}` (draf Phase 17) | 08 Hasil penilaian dataset | `AssessmentReport` terbaru dataset itu |
+| `/ekosistem/{dataset_id}` (draf Phase 17) | 08 Hasil penilaian dataset | Penilaian terbaru per seri dari semua `AssessmentReport` dataset itu (ADR 0035 K4) |
 | `/ekosistem/unggah` (draf Phase 17) | 09 Unggah ekspor Terusan | Endpoint unggah penilaian `/v1` baru (usulan, butuh persetujuan; `architecture.md` 6.6) |
 
 Lebar minimum 390 px; di bawah 768 px sidebar menjadi `Sheet` (perilaku bawaan komponen `sidebar`) dan tabel berubah menjadi kartu bertumpuk.
@@ -475,7 +475,7 @@ Hasil penilaian satu dataset Terusan dari `AssessmentReport` terbaru (`architect
 Jalur masuk dataset Terusan sejak [ADR 0035](../decisions/0035-terusan-terpisah-impor-manual.md): pengguna mengekspor dari portal Terusan, lalu mengunggahnya di sini. Pola dan perilakunya mengikuti layar 01 Unggah (4.2), termasuk aksesibilitas W5-A8.
 
 - **Isi formulir:**
-  - **Berkas ekspor observasi** (wajib, boleh lebih dari satu): CSV "Export page" Data Explorer dari satu dataset. Satu halaman ekspor hanya 50 baris, jadi semua halaman dipilih sekaligus. Teks bantuan menjelaskan langkahnya di Terusan ("Data Explorer → filter → Export page", ulangi per halaman). Jalur ekspor seluruh dataset masih terbuka ([ADR 0035](../decisions/0035-terusan-terpisah-impor-manual.md) T-1).
+  - **Berkas ekspor observasi** (wajib, boleh lebih dari satu): CSV "Export page" Data Explorer dari satu dataset. Satu halaman ekspor hanya 50 baris, jadi semua halaman dipilih sekaligus. Teks bantuan menjelaskan langkahnya di Terusan: "Data Explorer → filter Indicator → Export page", ulangi untuk setiap halaman indikator itu ([ADR 0035](../decisions/0035-terusan-terpisah-impor-manual.md) K4, ekspor per seri).
   - **ID dataset Terusan** (wajib): disalin dari menu "Dataset actions → Copy dataset id" di Terusan, karena tidak ada di berkas; dipakai untuk tautan "Buka di Terusan" di layar 08.
   - **Tanggal data** (wajib): "Last updated" di halaman dataset Terusan (BR-97).
   - **Jeda rilis** (opsional): satu nilai untuk unggahan ini, dari halaman dataset Terusan. Tanpa itu kesegaran tampil `tidak_dinilai` (BR-94).

@@ -428,7 +428,7 @@ Sprint E tidak lagi ditutup oleh gerbang sendiri; G8 lama ("R1 stabil") dihapus 
 | Deliverable | Pembaca CSV ekspor Data Explorer untuk satu dataset: beberapa berkas halaman per unggahan, digabung dan dideduplikasi per `observation_id`, dipecah menjadi seri (BR-90); kolom wajib divalidasi (ADR 0035 K3.2), berkas tak dikenal ditolak tanpa penilaian parsial. Frekuensi diturunkan dari `period`; ID dataset, tanggal data, jeda rilis, dan pernyataan cakupan diisi pengunggah (ADR 0035 K3.3, K3.8). Ekspor Data Quality opsional dibaca sebagai sinyal, tidak dihitung ulang (AGENTS.md butir 13). Unggah lewat API dan CLI; berkas diperlakukan seperti snapshot scan dan dihapus setelah dinilai (AC-6). Asal data dicatat: `manual_upload`, hash berkas, ID dataset Terusan, tanggal data |
 | Kriteria selesai | Unggahan ekspor Terusan nyata (beberapa halaman) terbaca end-to-end di lingkungan lokal; uji tanpa jaringan dengan berkas contoh sebagai *fixture*; uji bahwa berkas dengan kolom wajib hilang, atau `observation_id` sama dengan nilai berbeda, ditolak dengan pesan jelas |
 | Di luar scope | Klien API Terusan, token Terusan, Parquet atau DuckDB langsung ke lake (ADR 0035 K2); jalur balik ke Terusan; penjadwalan (ditunda) |
-| Bergantung | G9; pilihan jalur ekspor seluruh dataset (ADR 0035 T-1). Contoh berkas sudah diperiksa 09/12/2026 |
+| Bergantung | G9. Contoh berkas diperiksa dan jalur ekspor per seri diputuskan 09/12/2026 (ADR 0035 K4) |
 
 ### Phase 19 — Penilaian deret waktu
 
