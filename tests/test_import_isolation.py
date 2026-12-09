@@ -78,3 +78,36 @@ def test_ac3_server_runtime_does_not_load_experiment_modules() -> None:
         [sys.executable, "-c", code], capture_output=True, text=True, check=True
     )
     assert result.stdout.strip() == "", f"modul eksperimen termuat: {result.stdout.strip()}"
+
+
+# AC-13 (ADR 0034 D-2): modul platform deret waktu terpisah dari modul dampak, dua arah.
+PLATFORM = ["terusan"]
+IMPACT = ["dqprofile", "metamodel", "artifact", "uncertainty", "recovery", "scan"]
+
+
+def test_ac13_platform_modules_do_not_import_impact_or_experiment_code() -> None:
+    forbidden = {f"ceteris.{name}" for name in IMPACT + EXPERIMENT}
+    for module in PLATFORM:
+        found = _imported_names(PACKAGE_DIR / f"{module}.py") & forbidden
+        assert not found, f"ceteris.{module} mengimpor modul dampak: {sorted(found)}"
+
+
+def test_ac13_impact_modules_do_not_import_platform_modules() -> None:
+    forbidden = {f"ceteris.{name}" for name in PLATFORM}
+    for module in IMPACT + EXPERIMENT:
+        found = _imported_names(PACKAGE_DIR / f"{module}.py") & forbidden
+        assert not found, f"ceteris.{module} mengimpor modul platform: {sorted(found)}"
+
+
+def test_ac13_platform_runtime_loads_no_impact_modules() -> None:
+    code = (
+        "import sys\n"
+        f"for m in {PLATFORM!r}:\n"
+        "    __import__(f'ceteris.{m}')\n"
+        f"loaded = [m for m in {IMPACT + EXPERIMENT!r} if f'ceteris.{{m}}' in sys.modules]\n"
+        "print(','.join(loaded))\n"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, check=True
+    )
+    assert result.stdout.strip() == "", f"modul dampak termuat: {result.stdout.strip()}"
