@@ -148,10 +148,15 @@ export function ScanList({
   deleted?: boolean;
 }) {
   const router = useRouter();
-  // Shown once: the flag is kept in state and dropped from the URL without a new request.
-  const [showDeleted] = useState(deleted);
+  // Shown once: the flag is dropped from the URL without a new request. The note is put into an
+  // already-mounted status region after the page appears, because a live region that already holds
+  // its text when it mounts is not announced by screen readers (G8 04-8).
+  const [showDeleted, setShowDeleted] = useState(false);
   useEffect(() => {
-    if (deleted) window.history.replaceState(null, "", window.location.pathname);
+    if (!deleted) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    const timer = window.setTimeout(() => setShowDeleted(true), 150);
+    return () => window.clearTimeout(timer);
   }, [deleted]);
   const table = useTable({
     features,
@@ -180,12 +185,14 @@ export function ScanList({
       />
       <div className="flex flex-1 flex-col gap-6 p-4 lg:p-6">
         <Band />
-        {showDeleted ? (
-          <Alert role="status" data-testid="scan-dihapus">
-            <CircleCheck aria-hidden />
-            <AlertTitle>{FIXED_TEXT.scanDeleted}</AlertTitle>
-          </Alert>
-        ) : null}
+        <div role="status">
+          {showDeleted ? (
+            <Alert role="none" data-testid="scan-dihapus">
+              <CircleCheck aria-hidden />
+              <AlertTitle>{FIXED_TEXT.scanDeleted}</AlertTitle>
+            </Alert>
+          ) : null}
+        </div>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <Label htmlFor="pemilih-dataset">Dataset</Label>
           <Select

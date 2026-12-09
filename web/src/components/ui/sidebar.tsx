@@ -193,10 +193,19 @@ function Sidebar({
             } as React.CSSProperties
           }
           side={side}
+          onCloseAutoFocus={(event) => {
+            // The sheet is opened by SidebarTrigger, not a SheetTrigger, so Radix has no trigger to
+            // return focus to; send it back to the visible trigger (G8 X-7).
+            const trigger = document.querySelector<HTMLElement>('[data-sidebar="trigger"]')
+            if (trigger) {
+              event.preventDefault()
+              trigger.focus()
+            }
+          }}
         >
           <SheetHeader className="sr-only">
-            <SheetTitle>Sidebar</SheetTitle>
-            <SheetDescription>Displays the mobile sidebar.</SheetDescription>
+            <SheetTitle>Navigasi</SheetTitle>
+            <SheetDescription>Menu navigasi Ceteris.</SheetDescription>
           </SheetHeader>
           <div className="flex h-full w-full flex-col">{children}</div>
         </SheetContent>
@@ -271,7 +280,7 @@ function SidebarTrigger({
       {...props}
     >
       <PanelLeftIcon />
-      <span className="sr-only">Toggle Sidebar</span>
+      <span className="sr-only">Buka atau tutup sidebar</span>
     </Button>
   )
 }

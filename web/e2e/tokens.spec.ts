@@ -58,7 +58,7 @@ test("an empty name is refused by the API per field", async ({ page }) => {
     route.request().method() === "POST" ? route.continue({ postData: JSON.stringify({ name: "" }) }) : route.continue(),
   );
   await dialog.getByRole("button", { name: "Buat" }).click();
-  await expect(dialog.getByText("String should have at least 1 character")).toBeVisible();
+  await expect(dialog.getByText("Wajib diisi.")).toBeVisible();
   await expect(dialog.getByLabel("Nama token")).toHaveAttribute("aria-invalid", "true");
 });
 
@@ -94,6 +94,35 @@ test("revoking a token already revoked elsewhere reloads the list", async ({ pag
   await page.getByTestId("dialog-cabut").getByRole("button", { name: "Cabut token" }).click();
   await expect(page.getByTestId("status-token")).toHaveText("Token sudah tidak aktif.");
   await expect(page.getByText("Belum ada token API")).toBeVisible();
+});
+
+test("focus returns to the opening button and the revoke status follows the dialog (G8 06-2, 06-8)", async ({
+  page,
+  request,
+}) => {
+  const headers = { authorization: "Bearer ctr_mock-session-token" };
+  await request.post(`${MOCK_API}/v1/auth/login`, { data: { email: "uji@example.com", password: "kata-sandi-uji-12" } });
+  await request.post(`${MOCK_API}/v1/tokens`, { headers, data: { name: "fokus" } });
+  await login(page);
+  await page.goto("/token");
+
+  const create = page.getByRole("button", { name: "Buat token" }).first();
+  await create.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("dialog-token")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(create).toBeFocused();
+
+  const revoke = page.getByRole("button", { name: "Cabut token fokus" }).first();
+  await revoke.click();
+  await page.getByTestId("dialog-cabut").getByRole("button", { name: "Batal" }).click();
+  await expect(revoke).toBeFocused();
+
+  await revoke.click();
+  await page.getByTestId("dialog-cabut").getByRole("button", { name: "Cabut token" }).click();
+  // The row is gone, so focus lands on the header "Buat token" button instead of <body>.
+  await expect(create).toBeFocused();
+  await expect(page.getByTestId("status-token")).toHaveText("Token fokus dicabut.");
 });
 
 test("the sidebar links to the token screen", async ({ page }) => {
