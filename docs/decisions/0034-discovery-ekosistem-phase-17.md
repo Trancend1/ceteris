@@ -1,6 +1,6 @@
 # ADR 0034: Discovery ekosistem (Phase 17)
 
-- **Status:** **Diusulkan, draf kerja.** Disusun agent 09/12/2026 untuk memulai Phase 17, bersamaan dengan Sprint F yang menunggu G8. Bagian A dijawab pemilik repo 09/12/2026; sisa P-08 belum diperiksa. Draf D-1–D-6 ditulis di dokumen tujuannya 09/12/2026 (bagian D.1). **Revisi 09/12/2026 ([ADR 0035](0035-terusan-terpisah-impor-manual.md)):** Ceteris dan Terusan tidak terhubung lewat API dulu; dataset dipindahkan manual. B-01, B-08, B-12, A.3, A.4, C, dan D disesuaikan. Label grup sidebar "Ekosistem" (A1.6) menjadi "Deret waktu" agar website netral sumber (ADR 0035 K5). Belum ada isi yang berstatus **[K]**: jawaban bagian A menjadi **[K]**, dan bagian B–D (**usulan agent [T]**) berlaku, setelah disetujui tertulis di G9.
+- **Status:** **Diterima [K], 09/12/2026.** Bagian A dijawab pemilik repo 09/12/2026; bagian B–D disetujui pemilik repo di G9 09/12/2026 tanpa perubahan atas usulan agent ([g9-paket.md](../design/reviews/g9-paket.md)). Revisi selama Phase 17: jalur API diganti impor manual dan website netral sumber ([ADR 0035](0035-terusan-terpisah-impor-manual.md) K1–K5); label grup sidebar "Ekosistem" (A1.6) menjadi "Deret waktu". Persona E1–E3 disetujui sebagai **hipotesis** dan tetap **[T]** sampai diverifikasi di G10 (A4.1).
 - **Tanggal:** 09/12/2026 (draf)
 - **Rilis terdampak:** Sprint G (Phase 18–20) dan Sprint I (Phase 24–26). R0, epoch 1, analisis yang dibekukan, dan Sprint F tidak berubah.
 - **Rujukan:** [execution-plan.md](../execution-plan.md) Phase 17 dan G9; [product.md](../product.md) 2, 3.1, 3.4, 4; [architecture.md](../architecture.md) AC-1–AC-12 dan tabel integrasi; ADR [0022](0022-identitas-platform-dan-empat-domain.md) K4; ADR [0023](0023-batas-terusan-dan-ceteris.md) K1, K2, K5, W-1, W-2; ADR [0024](0024-batasan-riset-sebagai-batasan-modul.md) K2–K4; ADR [0025](0025-register-penyesuaian-dan-pertanyaan-terbuka.md) tahap 2–3; ADR [0033](0033-sprint-pemantapan-fitur-sebelum-produksi.md) K2–K4
@@ -15,7 +15,7 @@
 
 ## Bagian A. Jawaban pemilik repo (tahap 2)
 
-Dijawab pemilik repo 09/12/2026. Jawaban menjadi **[K]** saat ADR ini diterima di G9. Persona tetap **[T]** sampai diverifikasi dengan pengguna nyata (A-01), karena belum ada narasumber (A1.5).
+Dijawab pemilik repo 09/12/2026 dan menjadi **[K]** saat ADR ini diterima di G9 (09/12/2026). Persona tetap **[T]** sampai diverifikasi dengan pengguna nyata (A-01), karena belum ada narasumber (A1.5).
 
 ### A.1 P-01: pengguna ekosistem dan keputusannya
 
@@ -70,7 +70,7 @@ Dijawab 09/12/2026: belum ada yang diperiksa. Diperiksa sebagian oleh agent di p
 | A4.3 | Halaman awal mengikuti peran (A1.6) | Peran per pengguna baru ada di RBAC (Phase 23, Sprint H), sedangkan layar ekosistem dibangun di Sprint G | Sampai Phase 23, halaman awal tetap Unggah (01) dan grup "Ekosistem" tampil di sidebar untuk semua akun; pengalihan per peran dibangun bersama RBAC |
 | A4.4 | "Pindah ke sumber lain" (A1.2) | Konsistensi antar-sumber milik Terusan (P-02, ADR 0023 K1) | Ceteris hanya menampilkan penilaiannya sendiri per seri, sehingga analis bisa membandingkan kondisi seri calon pengganti; Ceteris tidak menilai konsistensi antar-sumber |
 
-## Bagian B. Penyaringan calon fitur (usulan agent **[T]**)
+## Bagian B. Penyaringan calon fitur (**[K]**, disetujui di G9)
 
 Setiap calon A-05 (ADR 0025) dan calon tambahan ADR 0033 K2 diuji terhadap aturan scope platform (`product.md` 3.1), batasan platform (AGENTS.md butir 7, 9, 12, 13), AC-1–AC-12, dan jawaban bagian A (revisi 09/12/2026). Kolom "Melayani" menunjuk persona dan keputusan A1.2 yang dilayani; kolom "Masih butuh" menunjuk hal terbuka sebelum calon bisa dibangun.
 
@@ -96,7 +96,7 @@ B-08 ditunda bersama adapter API (ADR 0035 K3.6).
 
 Di luar penyaringan: data multi-tabel atau relasional (ADR 0033 K4), F-L10–F-L15, dan adapter API Terusan (ADR 0035 K2).
 
-## Bagian C. Usulan penomoran ID (berlaku hanya setelah G9)
+## Bagian C. Penomoran ID (**[K]**, berlaku sejak G9 09/12/2026)
 
 Penomoran mengikuti urutan sprint agar ID dan rencana mudah dicocokkan. Calon yang gugur di G9 tidak diberi ID, dan nomor berikutnya tidak digeser setelah disetujui.
 
@@ -128,25 +128,25 @@ Penomoran mengikuti urutan sprint agar ID dan rencana mudah dicocokkan. Calon ya
 
 ### D.1 Keadaan draf (09/12/2026)
 
-Semua draf ditulis di dokumen tujuannya dengan penanda **[T]** dan label "draf Phase 17", sehingga G9 menyetujui isi yang akan berlaku, bukan ringkasan. Sebelum G9 tidak ada kode yang boleh merujuknya.
+Semua draf ditulis di dokumen tujuannya dengan penanda **[T]** dan label "draf Phase 17", sehingga G9 menyetujui isi yang akan berlaku, bukan ringkasan. Setelah G9 disetujui (09/12/2026), penanda itu diubah menjadi **[K]** di dokumen tujuannya; yang masih terbuka tercatat di kolom kanan tabel ini.
 
 | # | Tempat draf | Yang masih terbuka |
 | --- | --- | --- |
-| D-1 | [architecture.md](../architecture.md) 6.6 `AssessmentReport` 0.1 | Bentuk `terusan_signals` dari ekspor Data Quality; penambahan `/v1` diajukan di Phase 18–20 |
-| D-2 | [architecture.md](../architecture.md) 4 (`ceteris.terusan` sebagai pembaca berkas ekspor, `ceteris.timeseries`), AC-13, bagian 11 butir 8–9 | Penggabungan penilaian per seri dari beberapa unggahan (ADR 0035 K4) |
-| D-3 | [business-rules.md](../business-rules.md) 9A (BR-90–BR-97), Contoh 6–7, bagian 11 butir 13–15 | Metode pergeseran level; nilai parameter usulan; penyimpanan nilai titik |
+| D-1 | [architecture.md](../architecture.md) 6.6 `AssessmentReport` 1.0 | Bentuk `source_signals` dari ekspor Data Quality; penambahan `/v1` diajukan di Phase 18–20 |
+| D-2 | [architecture.md](../architecture.md) 4 (`ceteris.terusan` sebagai pembaca berkas ekspor, `ceteris.timeseries`), AC-13, bagian 11 butir 8–9 | Bentuk penyimpanan penilaian per seri lintas unggahan, dirancang di Phase 18–20 |
+| D-3 | [business-rules.md](../business-rules.md) 9A (BR-90–BR-97), Contoh 6–7, bagian 11 butir 13–15 | Nilai parameter ditinjau dengan data uji coba G10 (butir 14). Butir 13 dan 15 ditutup di G9 |
 | D-4 | [claims-register.md](../claims-register.md) kepala dan bagian 1A (KT-01–KT-04) | — |
 | D-5 | [product.md](../product.md) 1, 2.2 (E1–E3, M4), 3.2, 4.3 (F-L16–F-L27), 5, 6.3; [glossary.md](../domain/glossary.md) | Verifikasi persona (A4.1) |
-| D-6 | [ui-design.md](../design/ui-design.md) 3, 4.9–4.12 (layar 07, 08, dan 09 unggah ekspor) | Grafik seri di layar 08; wireframe layar 07–09 belum digambar |
+| D-6 | [ui-design.md](../design/ui-design.md) 3, 4.9–4.12 (layar 07, 08, dan 09 unggah data seri); wireframe di `design/exports/` | Grafik seri di layar 08 tidak dibuat di versi pertama (G9-35) |
 
 ## Keputusan
 
-Belum ada. ADR ini diterima per bagian: bagian A setelah dijawab, lalu bagian B–D setelah disetujui tertulis pemilik repo di G9. Butir yang ditolak dicatat di "Alternatif yang ditolak" beserta alasannya.
+G9 disetujui pemilik repo 09/12/2026 ([g9-paket.md](../design/reviews/g9-paket.md)): ke-38 butir disetujui sesuai usulan agent. Pilihan eksplisit: BR-92 satu titik per seri (G9-21); nilai titik yang ditandai tidak disimpan (G9-26); field kontrak `terusan_signals` diganti `source_signals` (G9-38). Tidak ada butir yang ditolak.
 
 ## Konsekuensi
 
-- Phase 17 berjalan tanpa menunggu G8, sesuai rencana. D-1–D-6 sudah disusun sebagai draf (bagian D.1). Sejak ADR 0035 K4 (ekspor per seri), Phase 18 hanya menunggu G9.
-- Phase 18–20 dan 24–26 tetap tanpa kode sampai G9 disetujui (prinsip 8).
+- Phase 17 selesai tanpa menunggu G8, sesuai rencana; G9 disetujui 09/12/2026.
+- Phase 18 boleh dimulai. Phase 24–26 mengikuti urutan sprint.
 - Jawaban A1.2 (mencari seri pengganti, memotong periode, menangani *structural break*) dilayani langsung oleh anomali nilai, kesegaran, dan trust signal, sehingga Sprint G tidak menyusut.
 - Risiko utama Sprint G: persona belum diverifikasi (A4.1) dan format ekspor Terusan bisa berubah tanpa pemberitahuan (ADR 0035 Konsekuensi). Ketergantungan pada OpenAPI Terusan hilang karena jalur manual (ADR 0035).
 
