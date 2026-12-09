@@ -39,6 +39,9 @@ function reset() {
     reestimateScenario: null,
     // API tokens of the test user (Phase 16, screen 06); the session token is listed too, as the API does.
     tokens: [],
+    // Phase 20 time-series uploads (screens 07–09); each read of a dataset's upload list moves
+    // queued uploads one step (queued → running → done or failed).
+    assessments: new Map(),
   };
 }
 reset();
@@ -195,6 +198,169 @@ function comparison(done) {
   };
 }
 
+// --- Phase 20: time-series uploads, catalogue and dataset view (illustrative, Contoh 6) ---
+
+const PREVIEW_SERIES = [
+  { series_key: { indicator_id: "sint-ekspor", geo_id: "IDN", commodity_id: null, unit: "juta USD" }, frequency: "quarterly", frequency_source: "period", n_obs: 10, n_missing: 0, first_period: "2022-Q1", last_period: "2024-Q2" },
+  { series_key: { indicator_id: "sint-harga", geo_id: "ID-JB", commodity_id: "beras-medium", unit: "rupiah/kg" }, frequency: "monthly", frequency_source: "period", n_obs: 7, n_missing: 0, first_period: "2026-02", last_period: "2026-08" },
+  { series_key: { indicator_id: "sint-pdb", geo_id: "IDN", commodity_id: null, unit: "persen" }, frequency: null, frequency_source: null, n_obs: 12, n_missing: 1, first_period: "2010-S1", last_period: "2015-S2" },
+];
+
+const PARAMETERS = { min_obs: 8, spike_window: 4, z_threshold: 3.5, min_segment: 4, min_regions: 5, recent_periods: 8 };
+
+function assessedSeries(a) {
+  const base = { source_signals: [], assessment_id: a.id, data_as_of: a.data_as_of, assessed_at: a.finished_at };
+  return [
+    { ...base, series_key: PREVIEW_SERIES[0].series_key, frequency: "quarterly", frequency_source: "period", n_obs: 10, n_missing: 0,
+      freshness: { value: "segar", lag_periods: 0, source: "ceteris" },
+      findings: [{ kind: "spike", period: "2024-Q3", score: 9.44, shift: null, region: null }],
+      trust: { level: "perlu_ditinjau", reasons: [{ code: "spike", source: "ceteris", period: "2024-Q3" }] } },
+    { ...base, series_key: PREVIEW_SERIES[1].series_key, frequency: "monthly", frequency_source: "period", n_obs: 7, n_missing: 0,
+      freshness: { value: "terlambat", lag_periods: 2, source: "ceteris" }, findings: [],
+      trust: { level: "perlu_ditinjau", reasons: [{ code: "stale", source: "ceteris", period: "2026-10" }, { code: "too_short", source: "ceteris", period: null }] } },
+    { ...base, series_key: PREVIEW_SERIES[2].series_key, frequency: a.frequency, frequency_source: a.frequency ? "uploader" : null, n_obs: 12, n_missing: 1,
+      freshness: a.frequency ? { value: "segar", lag_periods: 0, source: "ceteris" } : { value: "tidak_dinilai", lag_periods: null, source: "ceteris" }, findings: [],
+      trust: a.frequency ? { level: "tanpa_temuan", reasons: [] } : { level: "tidak_dinilai", reasons: [{ code: "frequency_unknown", source: "ceteris", period: null }] } },
+  ];
+}
+
+function formField(text, name) {
+  return new RegExp(`name="${name}"\r\n\r\n([^\r\n]*)`).exec(text)?.[1];
+}
+function fileNames(text) {
+  return [...text.matchAll(/name="files"; filename="([^"]*)"/g)].map((m) => m[1]);
+}
+function rejectFiles(names) {
+  if (names.length === 0) return [422, err("input_contract", "BR-90 no_files: unggahan tidak berisi berkas")];
+  const bad = names.find((n) => !n.toLowerCase().endsWith(".csv"));
+  if (bad) return [415, err("input_contract", "BR-90 format_unsupported", [bad])];
+  const rejected = names.find((n) => n.includes("tolak"));
+  if (rejected) {
+    const reason = `BR-90 missing_columns: ${rejected}: observation_id, period, value`;
+    return [422, err("input_contract", reason, [reason])];
+  }
+  return null;
+}
+
+function assessmentOut(a) {
+  const done = a.status === "done";
+  return {
+    id: a.id,
+    status: a.status,
+    source: {
+      system: "terusan", ingest: "manual_upload", dataset_id: a.dataset_id, data_as_of: a.data_as_of,
+      release_lag_days: a.release_lag_days, coverage_confirmed: a.coverage_confirmed, uploaded_at: a.created_at,
+      files: a.files.map((name) => ({ name, sha256: done ? "0".repeat(64) : null, rows: done ? 25 : null })),
+      duplicates_dropped: done ? 3 : null,
+    },
+    frequency: a.frequency,
+    series: done ? PREVIEW_SERIES : [],
+    error: a.status === "failed" ? err("input_contract", "BR-90 duplicate_period", ["BR-90 duplicate_period: sint-harga/ID-JB 2026-05: o1, o2"]).error : null,
+    created_at: a.created_at, started_at: a.started_at, finished_at: a.finished_at,
+  };
+}
+
+function advanceAssessment(a) {
+  if (a.status === "queued") Object.assign(a, { status: "running", started_at: iso() });
+  else if (a.status === "running") Object.assign(a, { status: a.files.some((n) => n.includes("ganda")) ? "failed" : "done", finished_at: iso() });
+}
+
+function datasetView(datasetId) {
+  const rows = [...state.assessments.values()].filter((a) => a.dataset_id === datasetId).sort((x, y) => y.created_at.localeCompare(x.created_at) || y.id.localeCompare(x.id));
+  if (rows.length === 0) return null;
+  const done = rows.filter((a) => a.status === "done");
+  const latest = done[0];
+  const seen = new Map();
+  for (const a of done) for (const s of assessedSeries(a)) {
+    const key = JSON.stringify(s.series_key);
+    if (!seen.has(key)) seen.set(key, s);
+  }
+  const order = ["perlu_ditinjau", "tidak_dinilai", "tanpa_temuan"];
+  const series = [...seen.values()].sort((x, y) => order.indexOf(x.trust.level) - order.indexOf(y.trust.level));
+  const levels = Object.fromEntries(order.map((l) => [l, series.filter((s) => s.trust.level === l).length]));
+  return {
+    dataset_id: datasetId,
+    name: rows.find((a) => a.dataset_name)?.dataset_name ?? null,
+    source_url: `https://sumber.contoh/dataset/${encodeURIComponent(datasetId)}`,
+    n_uploads: done.length,
+    n_series: series.length,
+    levels,
+    n_terlambat: series.filter((s) => s.freshness.value === "terlambat").length,
+    last_assessed_at: latest?.finished_at ?? null,
+    data_as_of: latest?.data_as_of ?? null,
+    rule_version: latest ? "ts-0.1" : null,
+    parameters: latest ? PARAMETERS : null,
+    experimental: true,
+    series,
+  };
+}
+
+function handleTimeSeries(req, res, text, path, url) {
+  if (req.method === "POST" && path === "/v1/assessments/preview") {
+    const names = fileNames(text);
+    const rejected = rejectFiles(names);
+    if (rejected) return send(res, ...rejected);
+    const frequency = formField(text, "frequency") || null;
+    const series = PREVIEW_SERIES.map((s) => (s.frequency || !frequency ? s : { ...s, frequency, frequency_source: "uploader" }));
+    return send(res, 200, { files: names.map((name) => ({ name, sha256: "0".repeat(64), rows: 25 })), duplicates_dropped: 3, series });
+  }
+  if (req.method === "POST" && path === "/v1/assessments") {
+    const names = fileNames(text);
+    const rejected = rejectFiles(names);
+    if (rejected) return send(res, ...rejected);
+    const datasetId = formField(text, "dataset_id");
+    const asOf = formField(text, "data_as_of");
+    if (!datasetId || !/^[A-Za-z0-9._-]+$/.test(datasetId) || !asOf) {
+      return send(res, 422, err("validation", "permintaan tidak sah", [{ loc: ["body", datasetId ? "data_as_of" : "dataset_id"], msg: "Field required" }]));
+    }
+    const lag = formField(text, "release_lag_days");
+    const a = {
+      id: id("asm"), dataset_id: datasetId, dataset_name: formField(text, "dataset_name") || null, data_as_of: asOf,
+      release_lag_days: lag ? Number(lag) : null, coverage_confirmed: formField(text, "coverage_confirmed") === "true",
+      frequency: formField(text, "frequency") || null, files: names, status: "queued",
+      created_at: iso(), started_at: null, finished_at: null,
+    };
+    state.assessments.set(a.id, a);
+    return send(res, 202, assessmentOut(a));
+  }
+  let m = /^\/v1\/assessments\/([^/]+)$/.exec(path);
+  if (req.method === "GET" && m) {
+    const a = state.assessments.get(decodeURIComponent(m[1]));
+    return a ? send(res, 200, assessmentOut(a)) : send(res, 404, err("not_found", "penilaian tidak ada"));
+  }
+  if (req.method === "GET" && path === "/v1/source-datasets") {
+    const q = (url.searchParams.get("q") ?? "").toLowerCase();
+    const level = url.searchParams.get("level");
+    const freshness = url.searchParams.get("freshness");
+    const ids = [...new Set([...state.assessments.values()].filter((a) => a.status === "done").map((a) => a.dataset_id))];
+    let rows = ids.map(datasetView).filter(Boolean);
+    if (q) rows = rows.filter((r) => r.dataset_id.toLowerCase().includes(q) || (r.name ?? "").toLowerCase().includes(q));
+    if (level) rows = rows.filter((r) => r.series.some((s) => s.trust.level === level));
+    if (freshness) rows = rows.filter((r) => r.series.some((s) => s.freshness.value === freshness));
+    rows.sort((x, y) => (y.last_assessed_at ?? "").localeCompare(x.last_assessed_at ?? ""));
+    const offset = Number(url.searchParams.get("offset") ?? 0);
+    const limit = Number(url.searchParams.get("limit") ?? rows.length);
+    return send(res, 200, rows.slice(offset, offset + limit).map((r) => {
+      const row = { ...r };
+      for (const key of ["rule_version", "parameters", "experimental", "series"]) delete row[key];
+      return row;
+    }));
+  }
+  m = /^\/v1\/source-datasets\/([^/]+)(\/assessments)?$/.exec(path);
+  if (req.method === "GET" && m) {
+    const datasetId = decodeURIComponent(m[1]);
+    if (m[2]) {
+      const rows = [...state.assessments.values()].filter((a) => a.dataset_id === datasetId).sort((x, y) => y.created_at.localeCompare(x.created_at) || y.id.localeCompare(x.id));
+      const out = rows.map(assessmentOut);
+      rows.forEach(advanceAssessment);
+      return send(res, 200, out.slice(0, Number(url.searchParams.get("limit") ?? out.length)));
+    }
+    const view = datasetView(datasetId);
+    return view ? send(res, 200, view) : send(res, 404, err("not_found", "dataset sumber belum pernah diunggah"));
+  }
+  return false;
+}
+
 function handle(req, res, raw) {
   const text = raw.toString("latin1");
   const auth = req.headers.authorization ?? "";
@@ -270,6 +436,10 @@ function handle(req, res, raw) {
     if (state.tokens.length === before) return send(res, 404, err("not_found", "token tidak ada"));
     res.writeHead(204);
     return res.end();
+  }
+  if (path.startsWith("/v1/assessments") || path.startsWith("/v1/source-datasets")) {
+    if (handleTimeSeries(req, res, text, path, url) !== false) return;
+    return send(res, 404, err("not_found", "tidak ada"));
   }
   if (req.method === "GET" && path === "/v1/datasets") {
     const rows = [...state.datasets.values()]

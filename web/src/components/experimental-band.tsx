@@ -7,11 +7,12 @@ import { FlaskConical } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { FIXED_TEXT } from "@/lib/catalog";
 
-export function ExperimentalBand({ children }: { children: React.ReactNode }) {
+/** `title` defaults to the impact-module text; the time-series screens pass their own (KT-01–KT-04). */
+export function ExperimentalBand({ children, title }: { children: React.ReactNode; title?: string }) {
   return (
     <Alert data-testid="pita-eksperimental">
       <FlaskConical aria-hidden />
-      <AlertTitle>{FIXED_TEXT.experimental}</AlertTitle>
+      <AlertTitle>{title ?? FIXED_TEXT.experimental}</AlertTitle>
       <AlertDescription>{children}</AlertDescription>
     </Alert>
   );

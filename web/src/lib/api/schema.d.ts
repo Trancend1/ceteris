@@ -24,6 +24,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/assessments/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Assessment
+         * @description Layar 09: baca berkas tanpa menyimpan apa pun dan kembalikan seri yang terdeteksi.
+         */
+        post: operations["preview_assessment_v1_assessments_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/assessments/{assessment_id}": {
         parameters: {
             query?: never;
@@ -292,6 +312,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/source-datasets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Source Datasets
+         * @description Layar 07: dataset yang sudah dinilai, terbaru dinilai dulu (ADR 0035 K4).
+         */
+        get: operations["list_source_datasets_v1_source_datasets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/source-datasets/{dataset_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Source Dataset
+         * @description Layar 08: penilaian terbaru per seri dari semua unggahan selesai (ADR 0035 K4).
+         */
+        get: operations["get_source_dataset_v1_source_datasets__dataset_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/source-datasets/{dataset_id}/assessments": {
         parameters: {
             query?: never;
@@ -394,6 +454,27 @@ export interface components {
              */
             status: "queued" | "running" | "done" | "failed";
         };
+        /** AssessmentPreviewFileOut */
+        AssessmentPreviewFileOut: {
+            /** Name */
+            name: string;
+            /** Rows */
+            rows: number;
+            /** Sha256 */
+            sha256: string;
+        };
+        /**
+         * AssessmentPreviewOut
+         * @description Pratinjau layar 09: ringkasan seri tanpa nilai; tidak ada yang disimpan (AC-6).
+         */
+        AssessmentPreviewOut: {
+            /** Duplicates Dropped */
+            duplicates_dropped: number;
+            /** Files */
+            files: components["schemas"]["AssessmentPreviewFileOut"][];
+            /** Series */
+            series: components["schemas"]["SeriesSummaryOut"][];
+        };
         /** AssessmentReport */
         AssessmentReport: {
             /** Assessment Id */
@@ -443,8 +524,11 @@ export interface components {
              * @constant
              */
             ingest: "manual_upload";
-            /** Release Lag Days */
-            release_lag_days: number;
+            /**
+             * Release Lag Days
+             * @description kosong bila tidak diisi pengunggah
+             */
+            release_lag_days: number | null;
             /** System */
             system: string;
             /**
@@ -469,6 +553,11 @@ export interface components {
             /** Dataset Id */
             dataset_id: string;
             /**
+             * Dataset Name
+             * @description nama dataset di sumber (opsional, layar 07 dan 08)
+             */
+            dataset_name?: string | null;
+            /**
              * Files
              * @description Berkas halaman ekspor CSV dari satu dataset sumber (ADR 0035 K3.2)
              */
@@ -480,9 +569,9 @@ export interface components {
             frequency?: ("annual" | "quarterly" | "monthly" | "daily") | null;
             /**
              * Release Lag Days
-             * @description jeda rilis (hari)
+             * @description jeda rilis (hari); tanpa itu kesegaran tidak dinilai
              */
-            release_lag_days: number;
+            release_lag_days?: number | null;
         };
         /** Body_create_scan_v1_scans_post */
         Body_create_scan_v1_scans_post: {
@@ -493,6 +582,16 @@ export interface components {
              * @description CSV atau Parquet (BR-10), ≤ 500 MB
              */
             file: string;
+        };
+        /** Body_preview_assessment_v1_assessments_preview_post */
+        Body_preview_assessment_v1_assessments_preview_post: {
+            /**
+             * Files
+             * @description Berkas yang akan diunggah
+             */
+            files: string[];
+            /** Frequency */
+            frequency?: ("annual" | "quarterly" | "monthly" | "daily") | null;
         };
         /**
          * Comparison
@@ -543,6 +642,39 @@ export interface components {
             name: string;
             /** Target */
             target: string;
+        };
+        /**
+         * DatasetSeriesOut
+         * @description Hasil satu seri (`AssessmentReport` 1.0) beserta unggahan asalnya.
+         */
+        DatasetSeriesOut: {
+            /**
+             * Assessed At
+             * Format: date-time
+             */
+            assessed_at: string;
+            /** Assessment Id */
+            assessment_id: string;
+            /**
+             * Data As Of
+             * Format: date
+             */
+            data_as_of: string;
+            /** Findings */
+            findings: components["schemas"]["FindingOut"][];
+            /** Frequency */
+            frequency: ("annual" | "quarterly" | "monthly" | "daily") | null;
+            /** Frequency Source */
+            frequency_source: ("period" | "uploader") | null;
+            freshness: components["schemas"]["Freshness"];
+            /** N Missing */
+            n_missing: number;
+            /** N Obs */
+            n_obs: number;
+            series_key: components["schemas"]["ReportSeriesKey"];
+            /** Source Signals */
+            source_signals: components["schemas"]["SourceSignal"][];
+            trust: components["schemas"]["Trust"];
         };
         /**
          * DatasetSummary
@@ -990,6 +1122,83 @@ export interface components {
             n_obs: number;
             series_key: components["schemas"]["SeriesKeyOut"];
         };
+        /**
+         * SourceDatasetDetailOut
+         * @description Layar 08; `rule_version` dan `parameters` dari unggahan selesai terbaru.
+         */
+        SourceDatasetDetailOut: {
+            /**
+             * Data As Of
+             * @description tanggal data unggahan selesai terbaru
+             */
+            data_as_of: string | null;
+            /** Dataset Id */
+            dataset_id: string;
+            /** Experimental */
+            experimental: boolean;
+            /** Last Assessed At */
+            last_assessed_at: string | null;
+            levels: components["schemas"]["TrustCounts"];
+            /** N Series */
+            n_series: number;
+            /** N Terlambat */
+            n_terlambat: number;
+            /**
+             * N Uploads
+             * @description unggahan selesai yang digabung
+             */
+            n_uploads: number;
+            /**
+             * Name
+             * @description isian pengunggah terbaru; kosong bila tidak pernah diisi
+             */
+            name: string | null;
+            parameters: components["schemas"]["Parameters"] | null;
+            /** Rule Version */
+            rule_version: string | null;
+            /** Series */
+            series: components["schemas"]["DatasetSeriesOut"][];
+            /**
+             * Source Url
+             * @description halaman dataset di sumber; kosong bila tak diatur
+             */
+            source_url: string | null;
+        };
+        /**
+         * SourceDatasetOut
+         * @description Satu baris katalog layar 07: penilaian terbaru per seri dari semua unggahan (K4).
+         */
+        SourceDatasetOut: {
+            /**
+             * Data As Of
+             * @description tanggal data unggahan selesai terbaru
+             */
+            data_as_of: string | null;
+            /** Dataset Id */
+            dataset_id: string;
+            /** Last Assessed At */
+            last_assessed_at: string | null;
+            levels: components["schemas"]["TrustCounts"];
+            /** N Series */
+            n_series: number;
+            /** N Terlambat */
+            n_terlambat: number;
+            /**
+             * N Uploads
+             * @description unggahan selesai yang digabung
+             */
+            n_uploads: number;
+            /**
+             * Name
+             * @description isian pengunggah terbaru; kosong bila tidak pernah diisi
+             */
+            name: string | null;
+            /**
+             * Source Url
+             * @description halaman dataset di sumber; kosong bila tak diatur
+             */
+            source_url: string | null;
+        };
         /** SourceSignal */
         SourceSignal: {
             /** Code */
@@ -1049,6 +1258,18 @@ export interface components {
             /** Reasons */
             reasons: components["schemas"]["Reason"][];
         };
+        /**
+         * TrustCounts
+         * @description Jumlah seri per tingkat trust signal; tidak ada tingkat gabungan per dataset (BR-95).
+         */
+        TrustCounts: {
+            /** Perlu Ditinjau */
+            perlu_ditinjau: number;
+            /** Tanpa Temuan */
+            tanpa_temuan: number;
+            /** Tidak Dinilai */
+            tidak_dinilai: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -1078,6 +1299,120 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AssessmentOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    preview_assessment_v1_assessments_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_preview_assessment_v1_assessments_preview_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessmentPreviewOut"];
                 };
             };
             /** @description Bad Request */
@@ -2858,6 +3193,237 @@ export interface operations {
                 };
             };
             /** @description scan belum selesai */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_source_datasets_v1_source_datasets_get: {
+        parameters: {
+            query?: {
+                /** @description ID atau nama dataset */
+                q?: string | null;
+                level?: ("perlu_ditinjau" | "tidak_dinilai" | "tanpa_temuan") | null;
+                freshness?: ("segar" | "terlambat" | "tidak_dinilai") | null;
+                /** @description jumlah maksimum butir */
+                limit?: number | null;
+                /** @description lewati sejumlah butir pertama */
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceDatasetOut"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_source_dataset_v1_source_datasets__dataset_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceDatasetDetailOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
             409: {
                 headers: {
                     [name: string]: unknown;

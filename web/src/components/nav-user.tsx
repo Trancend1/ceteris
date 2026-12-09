@@ -2,10 +2,12 @@
 
 /**
  * `NavUser` (ui-design.md 3.1, 3.3): email from `GET /v1/me` (`MeOut` has no name), a "Tema"
- * radio group (Terang, Gelap, Sistem) and "Keluar". Logout goes through the Next.js route, which
+ * radio group (Terang, Gelap, Sistem), "Token API" (moved here in Phase 20, ui-design.md 4.9) and
+ * "Keluar". Logout goes through the Next.js route, which
  * revokes the token and clears the cookie even when the API call fails (3.2).
  */
-import { EllipsisVertical, LogOut, Monitor, Moon, Sun } from "lucide-react";
+import { EllipsisVertical, KeyRound, LogOut, Monitor, Moon, Sun } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -97,6 +99,11 @@ export function NavUser({ email }: { email: string | null }) {
               </DropdownMenuRadioGroup>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link href="/token">
+                <KeyRound aria-hidden /> Token API
+              </Link>
+            </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => void logout()}>
               <LogOut aria-hidden /> Keluar
             </DropdownMenuItem>

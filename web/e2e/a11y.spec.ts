@@ -106,6 +106,27 @@ for (const dark of [false, true]) {
     expect(await axe(page)).toEqual([]);
   });
 
+  test(`07–09 deret waktu (${mode})`, async ({ page }) => {
+    // Phase 20 (ui-design.md 4.10–4.12): upload form with preview, assessment, catalogue.
+    await login(page);
+    await page.goto("/deret-waktu/unggah");
+    await setDark(page, dark);
+    await page.getByLabel("Berkas observasi").setInputFiles({ name: "observations-page-1.csv", mimeType: "text/csv", buffer: Buffer.from("x\n") });
+    await expect(page.getByTestId("pratinjau-seri")).toBeVisible();
+    expect(await axe(page)).toEqual([]);
+    await page.getByLabel("ID dataset di sumber").fill("swzg1g8k");
+    await page.getByRole("button", { name: "Tanggal data Pilih tanggal" }).click();
+    expect(await axe(page)).toEqual([]);
+    await page.getByRole("grid").getByRole("button").filter({ hasText: /^1$/ }).first().click();
+    await page.getByRole("button", { name: "Unggah dan nilai" }).click();
+    await expect(page.getByTestId("tabel-seri")).toBeVisible({ timeout: 20_000 });
+    await page.getByRole("button", { name: /sint-ekspor/ }).click();
+    expect(await axe(page)).toEqual([]);
+    await page.goto("/deret-waktu");
+    await expect(page.getByTestId("tabel-katalog")).toBeVisible();
+    expect(await axe(page)).toEqual([]);
+  });
+
   test(`03 dialog hapus scan (${mode})`, async ({ page, request }) => {
     const { scanId } = await seedScan(request, "churn");
     await finishScan(request, scanId);

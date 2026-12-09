@@ -1,11 +1,13 @@
 "use client";
 
 /**
- * App sidebar from the `dashboard-01` block (ui-design.md 3.1): brand, "Scan baru" as the main
- * action, "Daftar scan", "Token API" (Phase 16, K-19), "Dokumentasi", and `NavUser` in the footer. shadcn/ui `Sidebar` is used
- * whole so collapse and mobile `Sheet` behaviour is not rebuilt.
+ * App sidebar from the `dashboard-01` block (ui-design.md 3.1, 4.9): brand, two labelled groups
+ * "Scan" ("Scan baru", "Daftar scan") and "Deret waktu" ("Katalog dataset", "Unggah data seri"),
+ * "Dokumentasi", and `NavUser` in the footer, which now holds "Token API" because it serves both
+ * groups. shadcn/ui `Sidebar`, `SidebarGroup` and `SidebarGroupLabel` are used whole so collapse
+ * and mobile `Sheet` behaviour is not rebuilt. Labels never name a source system (ADR 0035 K5).
  */
-import { BookOpen, CirclePlus, KeyRound, List, ScanSearch } from "lucide-react";
+import { BookOpen, CirclePlus, FileUp, LibraryBig, List, ScanSearch, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -16,6 +18,7 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -24,8 +27,22 @@ import {
 
 const DOCS_URL = "https://github.com/Trancend1/ceteris/blob/main/docs/self-host.md";
 
+function NavLink({ href, label, icon: Icon, active }: { href: string; label: string; icon: LucideIcon; active: boolean }) {
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton asChild tooltip={label} isActive={active} className="max-md:min-h-11">
+        <Link href={href}>
+          <Icon aria-hidden />
+          <span>{label}</span>
+        </Link>
+      </SidebarMenuButton>
+    </SidebarMenuItem>
+  );
+}
+
 export function AppSidebar({ email, ...props }: { email: string | null } & React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname();
+  const upload = pathname === "/deret-waktu/unggah";
   return (
     <Sidebar collapsible="offcanvas" variant="inset" {...props}>
       <SidebarHeader>
@@ -42,6 +59,7 @@ export function AppSidebar({ email, ...props }: { email: string | null } & React
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
+          <SidebarGroupLabel>Scan</SidebarGroupLabel>
           <SidebarGroupContent className="flex flex-col gap-2">
             <SidebarMenu>
               <SidebarMenuItem>
@@ -58,33 +76,27 @@ export function AppSidebar({ email, ...props }: { email: string | null } & React
               </SidebarMenuItem>
             </SidebarMenu>
             <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  asChild
-                  tooltip="Daftar scan"
-                  isActive={pathname.startsWith("/dataset")}
-                  className="max-md:min-h-11"
-                >
-                  <Link href="/dataset">
-                    <List aria-hidden />
-                    <span>Daftar scan</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+              <NavLink href="/dataset" label="Daftar scan" icon={List} active={pathname.startsWith("/dataset")} />
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+        <SidebarGroup>
+          <SidebarGroupLabel>Deret waktu</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <NavLink
+                href="/deret-waktu"
+                label="Katalog dataset"
+                icon={LibraryBig}
+                active={pathname.startsWith("/deret-waktu") && !upload}
+              />
+              <NavLink href="/deret-waktu/unggah" label="Unggah data seri" icon={FileUp} active={upload} />
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup className="mt-auto">
           <SidebarGroupContent>
             <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={pathname.startsWith("/token")} className="max-md:min-h-11">
-                  <Link href="/token">
-                    <KeyRound aria-hidden />
-                    <span>Token API</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild className="max-md:min-h-11">
                   <a href={DOCS_URL} target="_blank" rel="noreferrer">
