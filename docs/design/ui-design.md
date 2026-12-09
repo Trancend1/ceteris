@@ -5,6 +5,7 @@
 - **Scope:** F-L02 (unggah lewat web dan laporan HTML; US1.2, US1.3), ditambah layar masuk (F-L05, US8.1) dan daftar scan sederhana (bagian dari F-L03, keputusan K-3 di bawah).
 - **Revisi Phase 15 (08/12/2026, disetujui pemilik repo):** layar 04 menjadi histori dataset dengan perbandingan dua scan dan tren ΔAUC (US2.1 penuh, F-L03; `execution-plan.md` Phase 15). Bagian yang berubah: 1 (K-3, K-12, K-16 sampai K-18), 3.1, 4.5, 5 (G3), 6.1, 8, dan 9.1. Keputusan dan alasannya: [ADR 0031](../decisions/0031-histori-dan-perbandingan-di-web.md).
 - **Revisi Phase 16 (08/12/2026, disetujui pemilik repo):** layar 06 token API, aksi hapus scan, dan dataset tanpa scan (US8.1 butir 2, U-1; `execution-plan.md` Phase 16). Bagian yang berubah: 1 (K-8, K-19 sampai K-21), 3, 4.7, 4.8, 6.1, 8, dan 9.2. Keputusan dan alasannya: [ADR 0032](../decisions/0032-kelola-token-dan-hapus-scan-di-web.md).
+- **Revisi Phase 17 (draf 09/12/2026, [T] sampai G9):** grup sidebar "Scan" dan "Ekosistem", layar 07 katalog dataset Terusan dan layar 08 hasil penilaian dataset ([ADR 0034](../decisions/0034-discovery-ekosistem-phase-17.md) D-6, F-L19 dan F-L22 usulan). Bagian yang berubah: 3 dan 4.9–4.11. Belum boleh dikodekan sebelum G9 (prinsip 3 `execution-plan.md`).
 - **Rujukan:** [execution-plan.md](../execution-plan.md) Phase 9; [backlog/r1.md](../backlog/r1.md); [ADR 0003](../decisions/0003-web-ui-shadcn.md); [ADR 0021](../decisions/0021-figma-manual-menggantikan-figcraft.md); kontrak `tests/contracts/scan_report_1.0.schema.json` dan `tests/contracts/openapi_v1.json`.
 
 Dokumen ini adalah sumber kebenaran desain UI. Wireframe di `exports/` hanya lampiran. Aturan angka dan status tetap di `business-rules.md`; dokumen ini hanya mengatur cara menampilkannya.
@@ -74,6 +75,8 @@ Status tidak pernah dibedakan hanya dengan warna: ikon dan teks selalu tampil be
 | `/dataset/{dataset_id}` | 04 Daftar scan | `GET /v1/datasets/{id}` (K-4), `GET /v1/datasets/{id}/scans` |
 | `/scan/{scan_id}/ekspor` | 05 Ekspor HTML (unduhan berkas, bukan layar) | `GET /v1/scans/{id}/report`, `GET /v1/datasets/{id}` |
 | `/token` (revisi Phase 16) | 06 Token API | `GET`/`POST /v1/tokens`, `DELETE /v1/tokens/{id}` |
+| `/ekosistem` (draf Phase 17) | 07 Katalog dataset Terusan dengan trust signal | Endpoint penilaian `/v1` baru (usulan, butuh persetujuan; `architecture.md` 6.6) |
+| `/ekosistem/{dataset_id}` (draf Phase 17) | 08 Hasil penilaian dataset | `AssessmentReport` terbaru dataset itu |
 
 Lebar minimum 390 px; di bawah 768 px sidebar menjadi `Sheet` (perilaku bawaan komponen `sidebar`) dan tabel berubah menjadi kartu bertumpuk.
 
@@ -407,6 +410,64 @@ Pengguna menghapus scan dari web lewat `DELETE /v1/scans/{id}` yang sudah ada (U
 | `Alert` (`role="status"`) | "Scan dihapus." di layar 04 | Umpan balik setelah pindah halaman |
 
 **Dataset tanpa scan.** `/dataset/{id}` untuk dataset yang ada tetapi tidak punya scan aktif (belum pernah, atau semua sudah dihapus) menampilkan nama dataset di judul dan `Empty` "Belum ada scan untuk dataset ini" dengan tombol "Scan baru untuk dataset ini" **[F]** (`GET /v1/datasets/{id}` mengembalikan dataset dengan `last_scan_at` kosong). Dataset ini tidak muncul di pemilih dataset (K-15), sehingga pemilih menambahkannya sebagai pilihan pertama selama halaman itu terbuka.
+
+### 4.9 Grup sidebar dan halaman awal (draf Phase 17, [T])
+
+Jawaban pemilik repo 09/12/2026 ([ADR 0034](../decisions/0034-discovery-ekosistem-phase-17.md) A1.6): satu aplikasi dengan sidebar dikelompokkan, dan halaman awal mengikuti peran pengguna. Beranda ekosistem menjadi utama hanya bila data pemakaian menunjukkan persona ekosistem dominan.
+
+- **Sidebar:** `NavMain` dipecah menjadi dua `SidebarGroup` dengan `SidebarGroupLabel`: **Scan** ("Scan baru", "Daftar scan") dan **Ekosistem** ("Katalog Terusan"). "Token API" pindah ke menu `NavUser` karena berlaku untuk kedua grup.
+- **Halaman awal:** sampai RBAC (Phase 23) tidak ada peran per pengguna, jadi halaman awal tetap 01 Unggah dan grup Ekosistem tampil untuk semua akun ([ADR 0034](../decisions/0034-discovery-ekosistem-phase-17.md) A4.3). Setelah RBAC, peran ekosistem diarahkan ke 07.
+
+| Komponen shadcn/ui | Dipakai untuk | Alasan |
+| --- | --- | --- |
+| `SidebarGroup`, `SidebarGroupLabel` (bagian `sidebar`, sudah terpasang) | Dua grup navigasi | Pengelompokan bawaan block `dashboard-01`; tidak perlu komponen baru |
+| `DropdownMenu` (sudah terpasang) | Butir "Token API" di `NavUser` | Menu akun yang sudah ada |
+
+### 4.10 `07-katalog-ekosistem` (draf Phase 17, [T])
+
+Untuk E1 dan E2 yang mencari seri pengganti: daftar dataset Terusan yang **sudah dinilai Ceteris**, dengan tingkat trust signal terkini. Bukan salinan katalog atau Portal Terusan (ADR 0023 K5): metadata Terusan hanya nama, tautan ke Terusan, dan tanggal data.
+
+- **Isi:** pita eksperimental (register klaim bagian 1A); kolom pencarian nama dataset; filter tingkat trust signal dan kesegaran; tabel dengan kolom nama dataset, jumlah seri, jumlah seri per tingkat (`perlu_ditinjau`, `tanpa_temuan`, `tidak_dinilai`), tanggal penilaian terakhir, tanggal data Terusan, dan tautan "Lihat penilaian".
+- **Urutan:** dari API. UI tidak menghitung tingkat atau jumlah sendiri (AGENTS.md butir 12).
+- **Keadaan:** belum ada dataset dinilai → `Empty` "Belum ada dataset Terusan yang dinilai"; adapter tidak bisa membaca Terusan (misalnya token kedaluwarsa) → `Alert` dengan pesan katalog galat, tanpa menampilkan token.
+
+| Komponen shadcn/ui | Dipakai untuk | Alasan |
+| --- | --- | --- |
+| `InputGroup` (**baru dipasang**, `@shadcn/input-group`) | Pencarian dengan ikon `search` | Ikon dan input satu kesatuan dengan label yang benar |
+| `Select` (sudah terpasang) | Filter tingkat dan kesegaran | Pola pemilih yang sama dengan layar 04 |
+| `Table` (sudah terpasang); kartu `<ul>` di bawah 768 px | Daftar dataset | Pola tabel dan kartu seluler W5-A9 |
+| `Pagination` (**baru dipasang**, `@shadcn/pagination`) | Halaman daftar | Katalog bisa ratusan dataset; ukuran halaman dari API |
+| `Badge` dengan ikon (sudah terpasang) | Tingkat trust signal | Ikon dan teks bersama, seperti status scan (ADR 0003 pedoman 6) |
+| `Empty`, `Alert`, `Skeleton` (sudah terpasang) | Keadaan kosong, galat, memuat | Keadaan lintas layar (3.2) |
+
+Label tingkat trust signal (BR-95, BR-96). Kata "terpercaya", "valid", atau "benar" tidak dipakai:
+
+| `trust.level` | Label | Ikon (lucide) | Gaya `Badge` |
+| --- | --- | --- | --- |
+| `perlu_ditinjau` | Perlu ditinjau | `flag` | `outline` dengan border `foreground` |
+| `tanpa_temuan` | Tanpa temuan | `circle-minus` | `secondary` |
+| `tidak_dinilai` | Tidak dinilai | `circle-dashed` | `outline`, garis putus-putus |
+
+Warna merah (`destructive`) tidak dipakai di layar ekosistem agar tidak tertukar dengan status `material` modul dampak.
+
+### 4.11 `08-penilaian-dataset` (draf Phase 17, [T])
+
+Hasil penilaian satu dataset Terusan dari `AssessmentReport` terbaru (`architecture.md` 6.6).
+
+- **Kepala:** nama dataset, tautan "Buka di Terusan", tanggal data Terusan dan tanggal penilaian, versi aturan (`rule_version`), pita eksperimental.
+- **Ringkasan:** `SectionCards` berisi jumlah seri per tingkat trust signal dan jumlah seri `terlambat`.
+- **Daftar seri:** satu baris per seri (indikator, wilayah, satuan, frekuensi, tingkat, kesegaran, jumlah temuan). Baris dibuka untuk melihat **alasan** (BR-96): jenis temuan, periode, skor, besar pergeseran untuk `level_shift`, sumber alasan (`ceteris` atau `terusan`), dan sinyal Data Governance Terusan apa adanya.
+- **Tanpa grafik seri di versi pertama [T]:** menggambar seri butuh nilai seri lengkap, padahal Ceteris tidak menyimpannya (BR-97, AC-6). Pengguna membuka seri di Terusan lewat tautan. Grafik baru dirancang bila diputuskan bahwa API boleh meneruskan seri dari Terusan saat dibuka tanpa menyimpannya ([ADR 0034](../decisions/0034-discovery-ekosistem-phase-17.md) bagian D).
+- **Teks parameter:** satu kalimat tetap menjelaskan cara temuan dibuat, misalnya "Ditandai bila menyimpang lebih dari 3,5 kali sebaran robust dari median 4 periode sebelumnya", dibentuk dari `parameters` laporan, bukan diketik di UI.
+
+| Komponen shadcn/ui | Dipakai untuk | Alasan |
+| --- | --- | --- |
+| `Card` (`SectionCards`, sudah terpasang) | Ringkasan per tingkat | Pola ringkasan layar 03 |
+| `Table` (sudah terpasang) | Daftar seri | Header kolom semantik untuk pembaca layar |
+| `Accordion` (**baru dipasang**, `@shadcn/accordion`) | Membuka alasan per seri | Rincian bertingkat yang bisa dibuka papan ketik, dengan `aria-expanded` bawaan |
+| `Badge` dengan ikon (sudah terpasang) | Tingkat, kesegaran, jenis temuan | Ikon dan teks bersama |
+| `Tooltip` (sudah terpasang) | Penjelasan singkat jenis temuan | Istilah `spike`, `level_shift` diterjemahkan ke bahasa awam |
+| `Alert` (sudah terpasang) | Laporan `experimental` dan galat | Pola pita eksperimental yang sama |
 
 ## 5. Spesifikasi grafik (ECharts lewat `<CeterisChart>`)
 

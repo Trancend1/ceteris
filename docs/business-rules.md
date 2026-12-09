@@ -12,6 +12,7 @@ Dokumen ini adalah satu-satunya sumber untuk aturan yang menentukan **angka dan 
   | **Platform** | Semua modul Ceteris | BR-64, BR-65 (bagian 7); BR-70–BR-73 (bagian 8) |
   | **Modul dampak** | Mesin estimasi ΔAUC mode *learned* dan turunannya (status, potensi pemulihan, gate) | BR-01–BR-07; BR-10–BR-17; BR-20–BR-24; BR-30–BR-35; BR-40–BR-45; BR-50–BR-54; BR-60–BR-63 |
   | **Riset** | Eksperimen, epoch, dan skripsi | BR-80–BR-86 (bagian 9) |
+  | **Modul penilaian deret waktu** (draf Phase 17, **[T]** sampai G9) | Anomali nilai, kesegaran, dan trust signal untuk seri Terusan | BR-90–BR-97 (bagian 9A) |
 
   Modul penilaian baru, misalnya anomali nilai deret waktu, membawa aturannya sendiri dan tidak terikat aturan modul dampak.
 
@@ -134,6 +135,23 @@ Aturan ini menjaga agar angka riset bisa dipercaya dan bisa diulang.
 | BR-85 | Unit analisis statistik adalah dataset, bukan run. Metrik dihitung per dataset lalu diringkas. | Notebook NB05 |
 | BR-86 | Rencana analisis dibekukan di G2. Analisis yang ditambahkan sesudahnya berlabel eksploratif. | Dokumen bertanggal di repository |
 
+## 9A. Penilaian deret waktu (draf Phase 17)
+
+**Status: draf [T]** ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) D-3), berlaku setelah disetujui pemilik repo di G9. Seluruh angka parameter di bawah adalah **usulan**, bukan hasil pengukuran, dan ditinjau ulang dengan data uji coba G10. Tingkat berlaku: **modul penilaian deret waktu**. Aturan modul dampak (BR-01–BR-65) tidak mengikat modul ini, dan aturan ini tidak mengikat modul dampak.
+
+Modul ini melayani keputusan persona ekosistem (ADR 0034 A1.2): mencari seri pengganti atau menyesuaikan metode, misalnya memotong periode yang bermasalah atau menangani *structural break*. Ceteris menunjuk periode atau seri yang janggal; tindakan atas analisis tetap di tangan analis (BR-70).
+
+| ID | Aturan | Verifikasi |
+| --- | --- | --- |
+| BR-90 | **Unit dan lingkup.** Unit penilaian adalah satu **seri**: satu indikator pada satu wilayah dengan satu satuan, berurutan menurut periode, dibaca dari satu dataset Terusan apa adanya. Celah periode, revisi angka, dan kualitas struktural lain tidak dihitung; sinyal Terusan untuk hal itu dibaca dan ditampilkan sebagai sinyal (AGENTS.md butir 13). Seri dengan kurang dari **8** observasi (usulan) tidak dinilai untuk BR-91 dan BR-92, dengan alasan `too_short` | Uji unit: seri 7 titik → `tidak_dinilai`/`too_short`; pencarian kode: tidak ada perhitungan celah periode atau revisi |
+| BR-91 | **Lonjakan.** Untuk periode ke-*t* dengan *t* > *w*: residu *r*ₜ = *x*ₜ − median(*x*ₜ₋w … *x*ₜ₋₁), dengan jendela *w* = **4** periode (usulan). Skor *z*ₜ = (*r*ₜ − median(*r*)) / (1,4826 × MAD(*r*)), dihitung atas semua residu seri. Periode ditandai `spike` bila \|*z*ₜ\| > **3,5** (usulan). Bila MAD(*r*) = 0, penyebutnya diganti 1,2533 × rata-rata \|*r* − median(*r*)\|; bila itu juga 0, seri tidak dinilai untuk lonjakan (`zero_dispersion`) | Contoh 6; uji properti: menggeser atau mengalikan seluruh seri dengan konstanta positif tidak mengubah periode yang ditandai |
+| BR-92 | **Pergeseran level (*structural break*).** Seri dibagi pada titik yang meminimalkan jumlah kuadrat galat terhadap rata-rata tiap segmen, dengan panjang segmen minimal **4** periode (usulan). Titik itu ditandai `level_shift` bila selisih median sesudah dan sebelum melebihi **3** × (1,4826 × MAD residu di dalam segmen) (usulan). Satu penilaian melaporkan paling banyak satu pergeseran per seri sampai metode banyak titik diputuskan (bagian 11 butir 13) | Uji unit dengan seri tangga sintetis: titik pergeseran tepat; seri datar: tidak ada temuan |
+| BR-93 | **Pencilan antarwilayah.** Untuk satu indikator, satu periode, dan satu satuan, nilai sebuah wilayah dibandingkan dengan nilai wilayah lain pada periode yang sama memakai skor *z* robust seperti BR-91 (median dan MAD antarwilayah). Ditandai `cross_region_outlier` bila \|*z*\| > **3,5** (usulan). Tidak dinilai bila kurang dari **5** wilayah (usulan) atau satuan antarwilayah berbeda | Uji unit: 4 wilayah → tidak dinilai; satuan campuran → tidak dinilai |
+| BR-94 | **Kesegaran.** Periode yang diharapkan tersedia adalah periode terakhir yang berakhir paling lambat pada (tanggal penilaian − jeda rilis). *Lag* = selisih periode antara periode yang diharapkan dan periode terakhir yang tersedia. `segar` bila *lag* ≤ 0; `terlambat` bila *lag* ≥ 1. Frekuensi dan jeda rilis dibaca dari metadata Terusan; bila tidak tersedia, seri tidak dinilai (`frequency_unknown`). Bila Terusan sudah menilai keterlambatan rilis, nilai Terusan ditampilkan dan BR-94 tidak dihitung | Contoh 7; uji unit tanpa metadata frekuensi |
+| BR-95 | **Tingkat trust signal** per seri hanya tiga: `perlu_ditinjau` bila ada temuan BR-91–BR-93 di **8** periode terakhir (usulan), seri `terlambat` (BR-94), atau sinyal Terusan menandai masalah; `tanpa_temuan` bila semua penilaian berjalan dan tidak ada yang di atas; `tidak_dinilai` bila penilaian tidak bisa dijalankan. Tidak ada skor angka gabungan | Uji tabel: setiap kombinasi temuan memberi satu tingkat |
+| BR-96 | **Trust signal selalu bersama alasannya.** Setiap tingkat tampil dengan daftar alasan beserta sumbernya (`ceteris` atau `terusan`) dan periode yang terkait. Kata "terpercaya", "valid", atau "benar" tidak dipakai untuk tingkat mana pun (register klaim bagian 2) | Contract test: `reasons` minimal satu untuk `perlu_ditinjau` dan `tidak_dinilai`; uji teks UI |
+| BR-97 | **Determinisme dan jejak.** Penilaian yang sama atas data dan versi aturan yang sama memberi hasil identik. Setiap hasil menyimpan `rule_version`, parameter yang dipakai, dan versi atau tanggal data Terusan yang dibaca. Yang disimpan hanya temuan (periode, jenis, skor, besar pergeseran), bukan seri lengkap (AC-6) | Uji determinisme; tinjauan skema |
+
 ## 10. Contoh perhitungan
 
 Semua angka di bawah adalah ilustrasi untuk memeriksa aturan, bukan hasil eksperimen.
@@ -202,6 +220,28 @@ Keputusan gate untuk scan yang sama:
 | 0,020 | 0,020 | tidak yakin (0,012 < 0,020 < 0,050) | warn | warn |
 | 0,005 | — | kebijakan ditolak saat disimpan (0,005 < `T`) | — | — |
 
+### Contoh 6 — Lonjakan dalam seri (BR-91) — **ilustrasi, draf [T]**
+
+Seri kuartalan 10 periode: 100, 103, 101, 105, 102, 106, 140, 104, 108, 105. Jendela *w* = 4, ambang 3,5.
+
+| Periode | *x*ₜ | Median 4 periode sebelumnya | *r*ₜ | *z*ₜ |
+| --- | --- | --- | --- | --- |
+| 5 | 102 | 102,0 | 0,0 | −0,40 |
+| 6 | 106 | 102,5 | 3,5 | 0,54 |
+| 7 | 140 | 103,5 | 36,5 | **9,44** |
+| 8 | 104 | 105,5 | −1,5 | −0,81 |
+| 9 | 108 | 105,0 | 3,0 | 0,40 |
+| 10 | 105 | 107,0 | −2,0 | −0,94 |
+
+median(*r*) = 1,5; MAD(*r*) = 2,5; penyebut = 1,4826 × 2,5 = 3,7065. Hanya periode 7 yang ditandai `spike` (\|9,44\| > 3,5). Periode 1–4 tidak punya residu karena jendela belum penuh.
+
+### Contoh 7 — Kesegaran (BR-94) — **ilustrasi, draf [T]**
+
+Seri bulanan, jeda rilis 1 bulan, periode terakhir yang tersedia Agustus 2026, tanggal penilaian 09/12/2026.
+
+- Tanggal penilaian − jeda rilis = 09/11/2026. Periode bulanan terakhir yang berakhir paling lambat pada tanggal itu adalah Oktober 2026.
+- *Lag* = Oktober − Agustus = 2 periode → `terlambat`, dan trust signal seri ini `perlu_ditinjau` dengan alasan `stale: 2 periode` (BR-95, BR-96).
+
 ## 11. Daftar hal terbuka
 
 | # | Hal terbuka | Aturan terdampak | Diputuskan paling lambat |
@@ -218,3 +258,6 @@ Keputusan gate untuk scan yang sama:
 | 10 | **Ditutup [K]**: estimator label noise memakai cleanlab `>=2.8.0,<3` ([ADR 0009](decisions/0009-paket-keputusan-g1.md)) | — (fitur F-S05) | — |
 | 11 | **Ditutup [K]**: keacakan learner acuan lewat bagging baris ([ADR 0009](decisions/0009-paket-keputusan-g1.md)) dengan `bagging_fraction` 0,8, dibekukan di G1 ([ADR 0010](decisions/0010-gate-g1.md)) | BR-03, BR-04 | — |
 | 12 | **Ditutup [K]**: scan CSV membaca tipe apa adanya dan memberi peringatan `csv_integer_low_cardinality` untuk kolom integer dengan ≤ 20 nilai unik; E4 memakai Parquet bertipe eksplisit ([ADR 0014](decisions/0014-phase-5-e4-dan-holdout.md)) | BR-10, BR-14, BR-16 | — |
+| 13 | Metode pergeseran level: satu titik (BR-92) atau banyak titik (misalnya PELT, yang menambah dependensi) | BR-92 | G9 |
+| 14 | Nilai parameter usulan BR-90–BR-95 (panjang minimal, *w*, ambang 3,5, jumlah wilayah, jendela 8 periode) ditinjau dengan data uji coba | BR-90–BR-95 | G10 |
+| 15 | Apakah nilai titik yang ditandai boleh disimpan bersama temuan, atau hanya skornya (AC-6) | BR-97 | G9 |

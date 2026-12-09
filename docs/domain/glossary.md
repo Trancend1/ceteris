@@ -28,6 +28,7 @@ Istilah teknis berbahasa Inggris dipertahankan bila itu bentuk yang dipakai di k
 
 | Istilah | Definisi | Aturan |
 | --- | --- | --- |
+| **Seri** | *Draf Phase 17 [T].* Satu indikator pada satu wilayah dengan satu satuan, berurutan menurut periode; unit penilaian deret waktu. | BR-90 |
 | **D₀ (dataset dasar)** | Dataset setelah protokol penyaringan dan pembersihan awal yang tetap. "Relatif bersih", bukan bersih mutlak. | — |
 | **Dₖ (dataset kotor)** | D₀ dengan korupsi terkontrol pada partisi latih saja. | BR-80 |
 | **Partisi latih / partisi uji** | Pembagian tetap dan berstrata D₀ per dataset ([ADR 0008](../decisions/0008-protokol-korpus-dan-semantik-korupsi.md)). Korupsi hanya diterapkan pada partisi latih; partisi uji adalah test set bersih untuk mengukur ΔAUC. | BR-80 |
@@ -89,7 +90,13 @@ Istilah teknis berbahasa Inggris dipertahankan bila itu bentuk yang dipakai di k
 | **Quarantine** | Menahan tabel atau baris bermasalah tanpa mengubah isinya. | BR-53 |
 | **Simulator what-if** | Estimasi atas profil yang diubah secara hipotetis; berlabel "simulasi". | BR-44 |
 | **`ScanReport`** | Kontrak JSON berversi untuk hasil scan; sama di CLI dan API. | BR-60 |
-| **Trust signal** | Ringkasan penilaian terkini per tabel, dataset, atau seri untuk konsumen data: status dan estimasi dampak bila modul dampak berlaku, dan untuk data Terusan gabungan sinyal kualitas dengan penilaian Ceteris ([ADR 0023](../decisions/0023-batas-terusan-dan-ceteris.md) K1). | — |
+| **Penilaian (assessment)** | *Draf Phase 17 [T].* Satu kali penilaian deret waktu atas satu dataset Terusan, seri demi seri, menghasilkan `AssessmentReport`. Padanan scan untuk modul penilaian deret waktu. | BR-90, BR-97 |
+| **`AssessmentReport`** | *Draf Phase 17 [T].* Kontrak JSON berversi untuk hasil penilaian deret waktu, terpisah dari `ScanReport` ([architecture.md](../architecture.md) 6.6). | BR-97 |
+| **Lonjakan (spike)** | *Draf Phase 17 [T].* Periode yang menyimpang jauh dari median periode-periode sebelumnya, diukur dengan skor *z* robust. | BR-91 |
+| **Pergeseran level (structural break)** | *Draf Phase 17 [T].* Titik ketika tingkat seri berubah dan bertahan, bukan satu periode yang menyimpang. | BR-92 |
+| **Pencilan antarwilayah** | *Draf Phase 17 [T].* Nilai satu wilayah yang menyimpang dari wilayah lain pada indikator, periode, dan satuan yang sama. | BR-93 |
+| **Kesegaran** | *Draf Phase 17 [T].* Jarak antara periode terakhir yang tersedia dan periode yang seharusnya sudah tersedia menurut frekuensi dan jeda rilis seri: `segar` atau `terlambat`. | BR-94 |
+| **Trust signal** | Ringkasan penilaian terkini per tabel, dataset, atau seri untuk konsumen data: status dan estimasi dampak bila modul dampak berlaku, dan untuk data Terusan gabungan sinyal kualitas dengan penilaian Ceteris ([ADR 0023](../decisions/0023-batas-terusan-dan-ceteris.md) K1). *Draf Phase 17 [T]:* untuk seri, tingkatnya `perlu_ditinjau`, `tanpa_temuan`, atau `tidak_dinilai`, selalu dengan alasan; tanpa skor angka. | BR-95, BR-96 |
 | **Health score** | Roll-up estimasi dampak per tabel; bukan jumlah rule gagal. | — |
 | **Register klaim** | Daftar klaim produk beserta bukti yang dibutuhkan dan gerbang setelah klaim itu boleh tampil. | BR-64 |
 
