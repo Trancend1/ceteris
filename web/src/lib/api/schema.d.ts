@@ -4,6 +4,43 @@
  */
 
 export interface paths {
+    "/v1/assessments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Assessment
+         * @description F-L16: unggah ekspor deret waktu. Route sinkron; I/O berjalan di threadpool (B-03).
+         */
+        post: operations["create_assessment_v1_assessments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/assessments/{assessment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Assessment */
+        get: operations["get_assessment_v1_assessments__assessment_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/login": {
         parameters: {
             query?: never;
@@ -235,6 +272,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/source-datasets/{dataset_id}/assessments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Assessments
+         * @description Semua unggahan untuk satu ID dataset sumber, terbaru dulu (ADR 0035 K4).
+         */
+        get: operations["list_assessments_v1_source_datasets__dataset_id__assessments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/tokens": {
         parameters: {
             query?: never;
@@ -274,6 +331,114 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AssessmentFileOut */
+        AssessmentFileOut: {
+            /** Name */
+            name: string;
+            /**
+             * Rows
+             * @description observasi terbaca di berkas ini; kosong sebelum dibaca
+             */
+            rows: number | null;
+            /**
+             * Sha256
+             * @description diisi setelah worker membaca berkas (ADR 0035 K3.7)
+             */
+            sha256: string | null;
+        };
+        /** AssessmentOut */
+        AssessmentOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            error: components["schemas"]["ErrorBody"] | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Frequency
+             * @description frekuensi isian pengunggah untuk seri yang frekuensinya tidak terbaca
+             */
+            frequency: ("annual" | "quarterly" | "monthly" | "daily") | null;
+            /** Id */
+            id: string;
+            /** Series */
+            series: components["schemas"]["SeriesSummaryOut"][];
+            source: components["schemas"]["AssessmentSourceOut"];
+            /** Started At */
+            started_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "done" | "failed";
+        };
+        /**
+         * AssessmentSourceOut
+         * @description Asal data yang dinilai (ADR 0035 K3.7, K3.8), sebentuk `AssessmentReport.source`.
+         */
+        AssessmentSourceOut: {
+            /** Coverage Confirmed */
+            coverage_confirmed: boolean;
+            /**
+             * Data As Of
+             * Format: date
+             */
+            data_as_of: string;
+            /** Dataset Id */
+            dataset_id: string;
+            /** Duplicates Dropped */
+            duplicates_dropped: number | null;
+            /** Files */
+            files: components["schemas"]["AssessmentFileOut"][];
+            /**
+             * Ingest
+             * @default manual_upload
+             * @constant
+             */
+            ingest: "manual_upload";
+            /** Release Lag Days */
+            release_lag_days: number;
+            /** System */
+            system: string;
+            /**
+             * Uploaded At
+             * Format: date-time
+             */
+            uploaded_at: string;
+        };
+        /** Body_create_assessment_v1_assessments_post */
+        Body_create_assessment_v1_assessments_post: {
+            /**
+             * Coverage Confirmed
+             * @description unggahan memuat observasi terbaru setiap seri (K3.8)
+             */
+            coverage_confirmed: boolean;
+            /**
+             * Data As Of
+             * Format: date
+             * @description tanggal data menurut halaman dataset sumber
+             */
+            data_as_of: string;
+            /** Dataset Id */
+            dataset_id: string;
+            /**
+             * Files
+             * @description Berkas halaman ekspor CSV dari satu dataset sumber (ADR 0035 K3.2)
+             */
+            files: string[];
+            /**
+             * Frequency
+             * @description hanya untuk seri yang frekuensinya tidak terbaca dari `period`
+             */
+            frequency?: ("annual" | "quarterly" | "monthly" | "daily") | null;
+            /**
+             * Release Lag Days
+             * @description jeda rilis (hari)
+             */
+            release_lag_days: number;
+        };
         /** Body_create_scan_v1_scans_post */
         Body_create_scan_v1_scans_post: {
             /** Dataset Id */
@@ -602,6 +767,39 @@ export interface components {
             /** Status Value */
             status_value: ("material" | "tidak_material" | "tidak_yakin") | null;
         };
+        /** SeriesKeyOut */
+        SeriesKeyOut: {
+            /** Commodity Id */
+            commodity_id: string | null;
+            /** Geo Id */
+            geo_id: string;
+            /** Indicator Id */
+            indicator_id: string;
+            /** Unit */
+            unit: string;
+        };
+        /**
+         * SeriesSummaryOut
+         * @description Ringkasan satu seri tanpa nilai (BR-90, BR-97).
+         */
+        SeriesSummaryOut: {
+            /** First Period */
+            first_period: string;
+            /** Frequency */
+            frequency: ("annual" | "quarterly" | "monthly" | "daily") | null;
+            /** Frequency Source */
+            frequency_source: ("period" | "uploader") | null;
+            /** Last Period */
+            last_period: string;
+            /**
+             * N Missing
+             * @description observasi berstatus `missing` dari sumber
+             */
+            n_missing: number;
+            /** N Obs */
+            n_obs: number;
+            series_key: components["schemas"]["SeriesKeyOut"];
+        };
         /** Status */
         Status: {
             /** Noise Floor Estimated */
@@ -653,6 +851,232 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    create_assessment_v1_assessments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_create_assessment_v1_assessments_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessmentOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_assessment_v1_assessments__assessment_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assessment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessmentOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     login_v1_auth_login_post: {
         parameters: {
             query?: never;
@@ -2115,6 +2539,123 @@ export interface operations {
                 };
             };
             /** @description scan belum selesai */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_assessments_v1_source_datasets__dataset_id__assessments_get: {
+        parameters: {
+            query?: {
+                /** @description jumlah maksimum butir */
+                limit?: number | null;
+                /** @description lewati sejumlah butir pertama */
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessmentOut"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
             409: {
                 headers: {
                     [name: string]: unknown;

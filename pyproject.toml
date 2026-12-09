@@ -20,7 +20,7 @@ dependencies = [
 ]
 
 [project.scripts]
-ceteris = "ceteris.scan:app"
+ceteris = "ceteris.cli:app"
 
 [project.optional-dependencies]
 server = [

@@ -13,6 +13,10 @@ Penambahan Sprint E (ADR 0029, non-merusak, AC-10): `DELETE /v1/scans/{id}` (sof
 `dataset_name` di `ScanOut` (U-3), kode galat scan `unreadable` (U-4), `GET /v1/health/ready`
 (D-05), parameter `limit`/`offset` pada daftar (B-11), respons 429 login (S-01) dan 503. Logika
 tulis ada di `services.py` (B-10); route di sini hanya memvalidasi dan membentuk respons.
+
+Penambahan Phase 18 (F-L16, ADR 0035 K3; non-merusak, AC-10): `POST /v1/assessments` (unggah
+berkas halaman ekspor deret waktu satu dataset sumber), `GET /v1/assessments/{id}`, dan
+`GET /v1/source-datasets/{dataset_id}/assessments`. Logika tulis dan job ada di `assessments.py`.
 """
 
 from __future__ import annotations
@@ -22,7 +26,7 @@ import re
 import time
 import uuid
 from collections.abc import Awaitable, Callable
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import PurePosixPath
 from typing import Annotated, Any, Literal
 
@@ -34,9 +38,9 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from ceteris.scan import SCHEMA_VERSION, ScanReport
-from ceteris_server import services
+from ceteris_server import assessments, services
 from ceteris_server.auth import AuthError, authenticate, issue_token, resolve_token
-from ceteris_server.db import ApiToken, Dataset, User, now
+from ceteris_server.db import ApiToken, Assessment, Dataset, User, now
 from ceteris_server.history import DatasetHistory, dataset_history
 from ceteris_server.metrics import CONTENT_TYPE, Metrics
 from ceteris_server.ratelimit import LoginLimiter, login_limiter
@@ -155,6 +159,59 @@ class Principal(BaseModel):
     user_id: str
     email: str
     token_id: str
+
+
+class AssessmentFileOut(BaseModel):
+    name: str
+    sha256: str | None = Field(description="diisi setelah worker membaca berkas (ADR 0035 K3.7)")
+    rows: int | None = Field(description="observasi terbaca di berkas ini; kosong sebelum dibaca")
+
+
+class AssessmentSourceOut(BaseModel):
+    """Asal data yang dinilai (ADR 0035 K3.7, K3.8), sebentuk `AssessmentReport.source`."""
+
+    system: str
+    ingest: Literal["manual_upload"] = "manual_upload"
+    dataset_id: str
+    data_as_of: date
+    release_lag_days: int
+    coverage_confirmed: bool
+    uploaded_at: datetime
+    files: list[AssessmentFileOut]
+    duplicates_dropped: int | None
+
+
+class SeriesKeyOut(BaseModel):
+    indicator_id: str
+    geo_id: str
+    commodity_id: str | None
+    unit: str
+
+
+class SeriesSummaryOut(BaseModel):
+    """Ringkasan satu seri tanpa nilai (BR-90, BR-97)."""
+
+    series_key: SeriesKeyOut
+    frequency: Literal["annual", "quarterly", "monthly", "daily"] | None
+    frequency_source: Literal["period", "uploader"] | None
+    n_obs: int
+    n_missing: int = Field(description="observasi berstatus `missing` dari sumber")
+    first_period: str
+    last_period: str
+
+
+class AssessmentOut(BaseModel):
+    id: str
+    status: Literal["queued", "running", "done", "failed"]
+    source: AssessmentSourceOut
+    frequency: Literal["annual", "quarterly", "monthly", "daily"] | None = Field(
+        description="frekuensi isian pengunggah untuk seri yang frekuensinya tidak terbaca"
+    )
+    series: list[SeriesSummaryOut]
+    error: ErrorBody | None
+    created_at: datetime
+    started_at: datetime | None
+    finished_at: datetime | None
 
 
 class Health(BaseModel):
@@ -491,8 +548,80 @@ def create_app(
                 raise ApiError(404, "not_found", f"umpan balik untuk scan {scan_id} belum ada")
             return FeedbackOut(changed_decision=row.changed_decision, answered_at=row.answered_at)
 
+    @v1.post("/assessments", response_model=AssessmentOut, status_code=202)
+    def create_assessment(
+        request: Request,
+        files: Annotated[
+            list[UploadFile],
+            File(description="Berkas halaman ekspor CSV dari satu dataset sumber (ADR 0035 K3.2)"),
+        ],
+        dataset_id: Annotated[str, Form(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9._-]+$")],
+        data_as_of: Annotated[
+            date, Form(description="tanggal data menurut halaman dataset sumber")
+        ],
+        release_lag_days: Annotated[int, Form(ge=0, le=3650, description="jeda rilis (hari)")],
+        coverage_confirmed: Annotated[
+            bool, Form(description="unggahan memuat observasi terbaru setiap seri (K3.8)")
+        ],
+        frequency: Annotated[
+            Literal["annual", "quarterly", "monthly", "daily"] | None,
+            Form(description="hanya untuk seri yang frekuensinya tidak terbaca dari `period`"),
+        ] = None,
+        me: Principal = Depends(current_user),
+    ) -> AssessmentOut:
+        """F-L16: unggah ekspor deret waktu. Route sinkron; I/O berjalan di threadpool (B-03)."""
+        meta = assessments.UploadMeta(
+            dataset_id, data_as_of, release_lag_days, coverage_confirmed, frequency
+        )
+        uploads = [assessments.UploadFile(f.filename or "", f.file) for f in files]
+        trace_id = str(request.state.trace_id)
+        assessment_id = assessments.create_assessment(ctx, uploads, meta, trace_id, me.user_id)
+        with ctx.db.session() as session:
+            return _assessment_out(assessments.live_assessment(session, assessment_id))
+
+    @v1.get("/assessments/{assessment_id}", response_model=AssessmentOut)
+    def get_assessment(assessment_id: str) -> AssessmentOut:
+        with ctx.db.session() as session:
+            return _assessment_out(assessments.live_assessment(session, assessment_id))
+
+    @v1.get("/source-datasets/{dataset_id}/assessments", response_model=list[AssessmentOut])
+    def list_assessments(
+        dataset_id: str, limit: Limit = None, offset: Offset = 0
+    ) -> list[AssessmentOut]:
+        """Semua unggahan untuk satu ID dataset sumber, terbaru dulu (ADR 0035 K4)."""
+        with ctx.db.session() as session:
+            rows = assessments.assessments_for(session, dataset_id, limit, offset)
+            return [_assessment_out(row) for row in rows]
+
     app.include_router(v1)
     return app
+
+
+def _assessment_out(row: Assessment) -> AssessmentOut:
+    summary = row.summary or {}
+    return AssessmentOut(
+        id=row.id,
+        status=row.status,  # type: ignore[arg-type]
+        source=AssessmentSourceOut(
+            system=row.source_system,
+            dataset_id=row.source_dataset_id,
+            data_as_of=row.data_as_of,
+            release_lag_days=row.release_lag_days,
+            coverage_confirmed=row.coverage_confirmed,
+            uploaded_at=row.created_at,
+            files=[
+                AssessmentFileOut(name=f["name"], sha256=f.get("sha256"), rows=f.get("rows"))
+                for f in row.files
+            ],
+            duplicates_dropped=summary.get("duplicates_dropped"),
+        ),
+        frequency=row.frequency,  # type: ignore[arg-type]
+        series=[SeriesSummaryOut(**item) for item in summary.get("series", [])],
+        error=ErrorBody(**row.error) if row.error else None,
+        created_at=row.created_at,
+        started_at=row.started_at,
+        finished_at=row.finished_at,
+    )
 
 
 def _remember_route(request: Request) -> None:

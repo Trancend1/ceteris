@@ -10,6 +10,9 @@ Semua perubahan yang terlihat oleh operator atau pengguna dicatat di sini. Forma
 - Layar Token API di web: buat token dengan nama, teks token tampil sekali dengan tombol salin, dan cabut token dengan konfirmasi (US8.1 butir 2, [ADR 0032](docs/decisions/0032-kelola-token-dan-hapus-scan-di-web.md)). Token sesi web tidak ditampilkan.
 - Aksi "Hapus scan" dengan konfirmasi di layar status dan laporan scan; setelah dihapus pengguna kembali ke daftar scan dataset, yang tetap terbuka walau dataset tidak punya scan lagi (U-1).
 - `/v1`: field `status_reasons` pada `ScanSummary` dan `ScanPoint` di `GET /v1/datasets/{id}/scans` (penambahan non-merusak; `ScanReport` tetap 1.0).
+- Impor ekspor deret waktu (F-L16, Phase 18, [ADR 0035](docs/decisions/0035-terusan-terpisah-impor-manual.md)): `POST /v1/assessments` menerima berkas halaman ekspor CSV satu dataset sumber beserta ID dataset, tanggal data, jeda rilis, pernyataan cakupan, dan frekuensi opsional; `GET /v1/assessments/{id}` dan `GET /v1/source-datasets/{dataset_id}/assessments` menampilkan jejak berkas (hash, jumlah baris) dan ringkasan seri tanpa nilai. Unggahan yang tak dikenali ditolak utuh dengan alasannya, dan berkas dihapus setelah dibaca. Penilaian seri menyusul di Phase 19.
+- CLI `ceteris deret-waktu periksa <berkas…>` memeriksa berkas ekspor sebelum diunggah. Titik masuk `ceteris` pindah ke `ceteris.cli`; perintah `ceteris scan` tidak berubah.
+- Migrasi `0005`: tabel `assessment`.
 
 ### Diubah
 

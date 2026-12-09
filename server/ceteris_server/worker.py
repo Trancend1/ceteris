@@ -49,6 +49,8 @@ log = logging.getLogger("ceteris_server.worker")
 class JobQueue(Protocol):
     def enqueue(self, scan_id: str, trace_id: str) -> None: ...
 
+    def enqueue_assessment(self, assessment_id: str, trace_id: str) -> None: ...
+
 
 @dataclass
 class ServerContext:
@@ -96,6 +98,11 @@ class SyncQueue:
     def enqueue(self, scan_id: str, trace_id: str) -> None:
         run_scan(scan_id, trace_id)
 
+    def enqueue_assessment(self, assessment_id: str, trace_id: str) -> None:
+        from ceteris_server.assessments import run_assessment
+
+        run_assessment(assessment_id, trace_id)
+
 
 class RecordingQueue:
     """Hanya mencatat job, tanpa menjalankannya (uji API yang tidak butuh hasil scan)."""
@@ -105,6 +112,9 @@ class RecordingQueue:
 
     def enqueue(self, scan_id: str, trace_id: str) -> None:
         self.jobs.append((scan_id, trace_id))
+
+    def enqueue_assessment(self, assessment_id: str, trace_id: str) -> None:
+        self.jobs.append((assessment_id, trace_id))
 
 
 class RQQueue:
@@ -129,6 +139,22 @@ class RQQueue:
             scan_id,
             trace_id,
             job_id=scan_id,
+            job_timeout=self.JOB_TIMEOUT,
+            result_ttl=self.RESULT_TTL,
+            failure_ttl=self.FAILURE_TTL,
+            retry=Retry(max=2, interval=[30, 120]),
+            meta={"trace_id": trace_id},
+        )
+
+    def enqueue_assessment(self, assessment_id: str, trace_id: str) -> None:
+        """Impor ekspor deret waktu (F-L16) memakai antrian dan worker yang sama."""
+        from rq import Retry
+
+        self.queue.enqueue(
+            "ceteris_server.assessments.run_assessment",
+            assessment_id,
+            trace_id,
+            job_id=assessment_id,
             job_timeout=self.JOB_TIMEOUT,
             result_ttl=self.RESULT_TTL,
             failure_ttl=self.FAILURE_TTL,

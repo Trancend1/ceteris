@@ -189,7 +189,7 @@ Metadata wajib setiap artefak model: `profile_schema_version`, `learner_spec_ver
 | Store | Isi | Teknologi | Mulai |
 | --- | --- | --- | --- |
 | Run store (offline) | `corpus_dataset`, `experiment_config`, `corruption_run`, `noise_floor` (satu baris per seed, terukur atau estimasi; Phase 3), `baseline_d_run` (baseline (d) per run; Phase 3), `ablation_run` (satu baris per run campuran dan jenis yang dipulihkan; Phase 4), `lodo_result` (prediksi, interval, dan skor OOD LODO bersarang, satu berkas per metode dan dataset uji; Phase 4), `run_log`; berkas pendamping `lodo_recovery.parquet` dan `lodo_timing.parquet` | Parquet + DuckDB | R0 |
-| Metadata store (online) | `dataset`, `scan`, `finding`, `impact_estimate`, `model_version`, `scan_profile` (fitur profil agregat untuk BR-62), `app_user`, `api_token` (R1); `simulation`, `gate_policy`, `gate_run`, `audit_log` (R2); `source_connection` (R3); `feedback`, `trust_signal`, `data_contract` (R4); `cost_model` (R5). Skema lewat migrasi Alembic (ADR 0020) | Postgres | R1 |
+| Metadata store (online) | `dataset`, `scan`, `finding`, `impact_estimate`, `model_version`, `scan_profile` (fitur profil agregat untuk BR-62), `app_user`, `api_token` (R1); `assessment` (jejak unggahan ekspor deret waktu dan ringkasan seri tanpa nilai, Phase 18); `simulation`, `gate_policy`, `gate_run`, `audit_log` (R2); `source_connection` (R3); `feedback`, `trust_signal`, `data_contract` (R4); `cost_model` (R5). Skema lewat migrasi Alembic (ADR 0020) | Postgres | R1 |
 | Object store | Snapshot data yang dipindai (dirujuk lewat `snapshot_uri`), laporan HTML | S3-compatible | R1 |
 
 `impact_estimate.finding_id = null` berarti estimasi total scan. Estimasi dipertahankan untuk audit, sehingga scan dihapus lewat *soft delete* (`deleted_at`).
@@ -209,6 +209,7 @@ Semua endpoint di bawah `/v1` memakai bearer token (sesi login atau token API; `
 | `GET /health` · `GET /health/ready` | Liveness dan readiness (basis data, object store, antrian) | — | R1 |
 | `POST /auth/login` · `POST /auth/logout` · `GET /me` | Login akun lokal (token sesi 12 jam) dan identitas pemanggil | F-L05 | R1 |
 | `POST /tokens` · `GET /tokens` · `DELETE /tokens/{id}` | Token API pribadi (SDK, CI) | F-L05 | R1 |
+| `POST /assessments` · `GET /assessments/{id}` · `GET /source-datasets/{dataset_id}/assessments` | Unggah berkas halaman ekspor deret waktu satu dataset sumber beserta isian pengunggah (202), membaca status, jejak, dan ringkasan seri, serta daftar unggahan per ID dataset sumber, terbaru dulu ([ADR 0035](decisions/0035-terusan-terpisah-impor-manual.md) K3, K4). Disetujui pemilik repo 10/12/2026. `GET /assessments/{id}/report` (`AssessmentReport`) menyusul di Phase 19 | F-L16 | Sprint G |
 | `POST /scans/{id}/simulate` | Simulasi what-if | F-L07 | R2 |
 | `POST /gate/check` · `GET /gate/{gate_run_id}` | Meminta dan membaca keputusan gate | F-L06 | R2 |
 | `POST /findings/import` · `POST /sources` | Impor temuan Soda/GX; mendaftarkan koneksi | F-L10 | R3 |
@@ -285,7 +286,7 @@ Angka di atas adalah ilustrasi (Contoh 6 `business-rules.md`). Ketentuan:
 - **`experimental`:** `true` sampai klaim KT-01–KT-04 dibuka (register klaim bagian 1A).
 - **Tidak ada nilai seri lengkap** di laporan atau di penyimpanan (BR-97, AC-6). Apakah nilai titik yang ditandai ikut disimpan masih terbuka (`business-rules.md` bagian 11 butir 15).
 - **Field tak dikenal:** ditolak. Snapshot skema disimpan di `tests/contracts/assessment_report_<versi>.schema.json`, seperti `ScanReport`.
-- **API:** penambahan `/v1` untuk penilaian (unggah ekspor, membaca, daftar per dataset) diajukan bersama revisi OpenAPI di Phase 18–20 dan butuh persetujuan pemilik repo (AC-10, AGENTS.md bagian 8).
+- **API:** **[K] (pemilik repo 10/12/2026)** unggah, baca, dan daftar per dataset sumber ada di tabel 6.4 (Phase 18, penambahan non-merusak, AC-10). Laporan ini disajikan lewat `GET /v1/assessments/{id}/report` mulai Phase 19. CLI `ceteris deret-waktu periksa` memeriksa berkas secara lokal sebelum diunggah, dengan ringkasan seri yang sama dengan worker.
 
 ## 7. Architectural constraints
 
@@ -368,7 +369,8 @@ Struktur repository (**[F]** per 07/12/2026):
 ```text
 ceteris/            paket Python: corpus, corrupt, train, dqprofile, store,
                     metamodel, artifact, uncertainty, evaluate, recovery,
-                    scan, seeding, experiment, validation, hashing
+                    scan, seeding, experiment, validation, hashing,
+                    terusan (Phase 18), cli (titik masuk `ceteris`)
 configs/            experiment.yaml, learner.yaml, corruption.yaml, e0.yaml, e1.yaml,
                     registry/ (laporan akurasi artefak)
 tests/              unit, properti, determinisme, kontrak, konsistensi jalur, server;

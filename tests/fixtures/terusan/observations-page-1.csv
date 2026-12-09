@@ -1,0 +1,51 @@
+observation_id,indicator_id,indicator_name,period,period_start,period_end,value,unit,status,geo_id,geo_name,commodity_id,commodity_name,source_id,source_url
+obs-0001,sint-pdb,PDB riil (sintetis),2010,2010-01-01,2010-12-31,1000.00,miliar rupiah,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0002,sint-pdb,PDB riil (sintetis),2011,2011-01-01,2011-12-31,1035.00,miliar rupiah,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0003,sint-pdb,PDB riil (sintetis),2012,2012-01-01,2012-12-31,1070.00,miliar rupiah,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0004,sint-pdb,PDB riil (sintetis),2013,2013-01-01,2013-12-31,1105.00,miliar rupiah,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0005,sint-pdb,PDB riil (sintetis),2014,2014-01-01,2014-12-31,1140.00,miliar rupiah,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0006,sint-pdb,PDB riil (sintetis),2015,2015-01-01,2015-12-31,,miliar rupiah,missing,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0007,sint-pdb,PDB riil (sintetis),2016,2016-01-01,2016-12-31,1210.00,miliar rupiah,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0008,sint-pdb,PDB riil (sintetis),2017,2017-01-01,2017-12-31,1245.00,miliar rupiah,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0009,sint-pdb,PDB riil (sintetis),2018,2018-01-01,2018-12-31,1280.00,miliar rupiah,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0010,sint-pdb,PDB riil (sintetis),2019,2019-01-01,2019-12-31,1315.00,miliar rupiah,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0011,sint-pdb,PDB riil (sintetis),2020,2020-01-01,2020-12-31,1350.00,miliar rupiah,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0012,sint-pdb,PDB riil (sintetis),2021,2021-01-01,2021-12-31,1385.00,miliar rupiah,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0013,sint-ekspor,Ekspor (sintetis),2019-Q1,2019-01-01,2019-03-31,50.00,juta USD,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0014,sint-ekspor,Ekspor (sintetis),2019-Q2,2019-04-01,2019-06-30,52.00,juta USD,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0015,sint-ekspor,Ekspor (sintetis),2019-Q3,2019-07-01,2019-09-30,54.00,juta USD,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0016,sint-ekspor,Ekspor (sintetis),2019-Q4,2019-10-01,2019-12-31,56.00,juta USD,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0017,sint-ekspor,Ekspor (sintetis),2020-Q1,2020-01-01,2020-03-31,58.00,juta USD,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0018,sint-ekspor,Ekspor (sintetis),2020-Q2,2020-04-01,2020-06-30,60.00,juta USD,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0019,sint-ekspor,Ekspor (sintetis),2020-Q3,2020-07-01,2020-09-30,62.00,juta USD,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0020,sint-ekspor,Ekspor (sintetis),2020-Q4,2020-10-01,2020-12-31,64.00,juta USD,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0021,sint-ekspor,Ekspor (sintetis),2021-Q1,2021-01-01,2021-03-31,66.00,juta USD,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0022,sint-ekspor,Ekspor (sintetis),2021-Q2,2021-04-01,2021-06-30,68.00,juta USD,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0023,sint-ekspor,Ekspor (sintetis),2021-Q3,2021-07-01,2021-09-30,70.00,juta USD,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0024,sint-ekspor,Ekspor (sintetis),2021-Q4,2021-10-01,2021-12-31,72.00,juta USD,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0025,sint-inflasi,Inflasi tahunan (sintetis),2022-01,2022-01-01,2022-01-31,3.00,persen,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0026,sint-inflasi,Inflasi tahunan (sintetis),2022-02,2022-02-01,2022-02-28,3.10,persen,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0027,sint-inflasi,Inflasi tahunan (sintetis),2022-03,2022-03-01,2022-03-31,3.20,persen,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0028,sint-inflasi,Inflasi tahunan (sintetis),2022-04,2022-04-01,2022-04-30,3.30,persen,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0029,sint-inflasi,Inflasi tahunan (sintetis),2022-05,2022-05-01,2022-05-31,3.40,persen,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0030,sint-inflasi,Inflasi tahunan (sintetis),2022-06,2022-06-01,2022-06-30,3.50,persen,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0031,sint-inflasi,Inflasi tahunan (sintetis),2022-07,2022-07-01,2022-07-31,3.00,persen,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0032,sint-inflasi,Inflasi tahunan (sintetis),2022-08,2022-08-01,2022-08-31,3.10,persen,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0033,sint-inflasi,Inflasi tahunan (sintetis),2022-09,2022-09-01,2022-09-30,3.20,persen,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0034,sint-inflasi,Inflasi tahunan (sintetis),2022-10,2022-10-01,2022-10-31,3.30,persen,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0035,sint-inflasi,Inflasi tahunan (sintetis),2022-11,2022-11-01,2022-11-30,3.40,persen,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0036,sint-inflasi,Inflasi tahunan (sintetis),2022-12,2022-12-01,2022-12-31,3.50,persen,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0037,sint-inflasi,Inflasi tahunan (sintetis),2023-01,2023-01-01,2023-01-31,3.00,persen,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0038,sint-inflasi,Inflasi tahunan (sintetis),2023-02,2023-02-01,2023-02-28,3.10,persen,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0039,sint-inflasi,Inflasi tahunan (sintetis),2023-03,2023-03-01,2023-03-31,3.20,persen,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0040,sint-inflasi,Inflasi tahunan (sintetis),2023-04,2023-04-01,2023-04-30,3.30,persen,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0041,sint-inflasi,Inflasi tahunan (sintetis),2023-05,2023-05-01,2023-05-31,3.40,persen,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0042,sint-inflasi,Inflasi tahunan (sintetis),2023-06,2023-06-01,2023-06-30,3.50,persen,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0043,sint-inflasi,Inflasi tahunan (sintetis),2023-07,2023-07-01,2023-07-31,3.00,persen,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0044,sint-inflasi,Inflasi tahunan (sintetis),2023-08,2023-08-01,2023-08-31,3.10,persen,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0045,sint-inflasi,Inflasi tahunan (sintetis),2023-09,2023-09-01,2023-09-30,3.20,persen,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0046,sint-inflasi,Inflasi tahunan (sintetis),2023-10,2023-10-01,2023-10-31,3.30,persen,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0047,sint-inflasi,Inflasi tahunan (sintetis),2023-11,2023-11-01,2023-11-30,3.40,persen,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0048,sint-inflasi,Inflasi tahunan (sintetis),2023-12,2023-12-01,2023-12-31,3.50,persen,ok,IDN,Indonesia,,,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0049,sint-harga,Harga eceran (sintetis),2023-01,2023-01-01,2023-01-31,12300.00,rupiah per kg,ok,ID-JK,DKI Jakarta,beras-medium,Beras medium,sumber-sintetis,https://contoh.invalid/sumber-sintetis
+obs-0050,sint-harga,Harga eceran (sintetis),2023-02,2023-02-01,2023-02-28,12350.00,rupiah per kg,ok,ID-JK,DKI Jakarta,beras-medium,Beras medium,sumber-sintetis,https://contoh.invalid/sumber-sintetis
