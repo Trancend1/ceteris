@@ -58,7 +58,7 @@ Sprint E  Stabilisasi R1                                      [selesai, PR #25]
   Phase 13 Ketahanan backend          ┐ sejajar
   Phase 14 Kesiapan produksi web      ┘
 ─────────────────── urutan ADR 0030 (08/12/2026) mulai di sini ───────────────────
-Sprint F  Pematangan R1
+Sprint F  Pematangan R1                                       [selesai, G8 10/12/2026]
   Phase 15 Histori dan perbandingan antar-scan
   Phase 16 Kelola data dan akses di web           ──► G8   R1 lengkap
 Sprint G  Platform data intelligence
@@ -391,9 +391,9 @@ Sprint E tidak lagi ditutup oleh gerbang sendiri; G8 lama ("R1 stabil") dihapus 
 | Kriteria selesai | Uji e2e untuk buat dan cabut token serta hapus scan; token hanya tampil sekali; axe bersih; catatan uji pembaca layar tersimpan di `docs/design/reviews/` |
 | Di luar scope | Peran dan izin per pengguna (Phase 23); kelola akun lewat web, karena CLI akun tetap jalurnya sampai RBAC |
 | Bergantung | Phase 15 (berbagi revisi `ui-design.md`) |
-| Status | **Kode selesai 08/12/2026; uji pembaca layar (U-5) selesai 09/12/2026.** Desain direvisi dan D-8–D-10 diputuskan ([ADR 0032](decisions/0032-kelola-token-dan-hapus-scan-di-web.md), `ui-design.md` K-19–K-21). Layar 06 token API, aksi hapus scan di layar 02/03, dataset tanpa scan tetap terbuka; e2e `web/e2e/tokens.spec.ts` dan `delete-scan.spec.ts`, axe 06 dan dialog hapus, uji statik penyimpanan token. U-5 dijalankan 09/12/2026 dengan NVDA 2026.3.2 pada semua skenario di [reviews/g8-uji-pembaca-layar.md](design/reviews/g8-uji-pembaca-layar.md): tidak ada temuan P1; enam temuan P2 (galat isian berbahasa Inggris, fokus jatuh ke `body` setelah dialog dan `Sheet` ditutup, status cabut token dan hapus scan tidak diumumkan, peringatan input dibacakan ulang) ditutup dan diuji ulang; temuan P3 #7–#14 menjadi *carry-forward*. Pemilik repo menyatakan bukti itu cukup 09/12/2026. Persetujuan G8 sendiri belum dicatat. *Carry-forward:* wireframe layar 06 belum digambar |
+| Status | **Kode selesai 08/12/2026; uji pembaca layar (U-5) selesai 09/12/2026.** Desain direvisi dan D-8–D-10 diputuskan ([ADR 0032](decisions/0032-kelola-token-dan-hapus-scan-di-web.md), `ui-design.md` K-19–K-21). Layar 06 token API, aksi hapus scan di layar 02/03, dataset tanpa scan tetap terbuka; e2e `web/e2e/tokens.spec.ts` dan `delete-scan.spec.ts`, axe 06 dan dialog hapus, uji statik penyimpanan token. U-5 dijalankan 09/12/2026 dengan NVDA 2026.3.2 pada semua skenario di [reviews/g8-uji-pembaca-layar.md](design/reviews/g8-uji-pembaca-layar.md): tidak ada temuan P1; enam temuan P2 (galat isian berbahasa Inggris, fokus jatuh ke `body` setelah dialog dan `Sheet` ditutup, status cabut token dan hapus scan tidak diumumkan, peringatan input dibacakan ulang) ditutup dan diuji ulang; temuan P3 #7–#14 menjadi *carry-forward*. Pemilik repo menyatakan bukti itu cukup 09/12/2026 (PR #32). *Carry-forward:* wireframe layar 06 belum digambar |
 
-**Gerbang G8 — R1 lengkap [T].** US1.1–US2.2 dan US8.1 terpenuhi lewat web atau API sesuai backlog, tanpa butir yang ditunda. Uji pembaca layar selesai. CI ramping hijau. Pemilik repo menyetujui.
+**Gerbang G8 — R1 lengkap [K], lulus 10/12/2026.** US1.1–US2.2 dan US8.1 terpenuhi lewat web atau API sesuai backlog, tanpa butir yang ditunda. Uji pembaca layar selesai ([g8-uji-pembaca-layar.md](design/reviews/g8-uji-pembaca-layar.md)). CI ramping hijau (PR #32). Pemilik repo menyetujui 10/12/2026. *Carry-forward* yang tidak menahan gerbang: wireframe layar 06 dan temuan P3 #7–#14 uji pembaca layar.
 
 ---
 

@@ -199,7 +199,7 @@ Jika hipotesis coverage (H3) gagal, interval dan status tetap tampil dengan labe
 
 ### 5.3 Gerbang R1 hingga produksi
 
-**[K]** G5–G7 disetujui pemilik repo pada 10/11/2026; G7 tercapai 07/12/2026 **[F]**. Urutan G8–G14 diputuskan 08/12/2026 ([ADR 0030](decisions/0030-fitur-dulu-produksi-di-sprint-akhir.md)): fitur lebih dulu, kesiapan produksi di akhir. Gerbang G12 (set fitur lengkap) disisipkan 08/12/2026 ([ADR 0033](decisions/0033-sprint-pemantapan-fitur-sebelum-produksi.md)), sehingga gerbang produksi menjadi G13–G14. Kriteria rinci tiap gerbang **[T]** sampai disetujui pemilik repo. Urutan phase dan kriteria selesai ada di [execution-plan.md](execution-plan.md).
+**[K]** G5–G7 disetujui pemilik repo pada 10/11/2026; G7 tercapai 07/12/2026 **[F]**. G9 lulus 09/12/2026 dan G8 lulus 10/12/2026 **[F]**. Urutan G8–G14 diputuskan 08/12/2026 ([ADR 0030](decisions/0030-fitur-dulu-produksi-di-sprint-akhir.md)): fitur lebih dulu, kesiapan produksi di akhir. Gerbang G12 (set fitur lengkap) disisipkan 08/12/2026 ([ADR 0033](decisions/0033-sprint-pemantapan-fitur-sebelum-produksi.md)), sehingga gerbang produksi menjadi G13–G14. Kriteria rinci tiap gerbang **[T]** sampai disetujui pemilik repo. Urutan phase dan kriteria selesai ada di [execution-plan.md](execution-plan.md).
 
 | Gerbang | Yang dibekukan atau dibuka | Akibat bagi produk |
 | --- | --- | --- |
