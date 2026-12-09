@@ -475,19 +475,23 @@ Hasil penilaian satu dataset Terusan dari `AssessmentReport` terbaru (`architect
 Jalur masuk dataset Terusan sejak [ADR 0035](../decisions/0035-terusan-terpisah-impor-manual.md): pengguna mengekspor dari portal Terusan, lalu mengunggahnya di sini. Pola dan perilakunya mengikuti layar 01 Unggah (4.2), termasuk aksesibilitas W5-A8.
 
 - **Isi formulir:**
-  - **Berkas ekspor observasi** (wajib): ekspor Data Explorer untuk satu dataset. Teks bantuan menjelaskan langkahnya di Terusan ("Data Explorer → filter dataset → Export page"). Kolom wajib dikunci setelah contoh ekspor diperiksa (ADR 0034 A4.2).
-  - **ID dataset Terusan** (wajib): disalin dari menu "Dataset actions → Copy dataset id" di Terusan; dipakai untuk tautan "Buka di Terusan" di layar 08.
-  - **Tanggal data** (wajib): tanggal data Terusan yang diekspor (BR-97).
-  - **Frekuensi dan jeda rilis**: terisi otomatis bila terbaca dari berkas; bila tidak, diisi pengguna dari halaman dataset Terusan (Cadence, Frequency). Boleh dikosongkan, dan kesegaran tampil `tidak_dinilai` (BR-94).
+  - **Berkas ekspor observasi** (wajib, boleh lebih dari satu): CSV "Export page" Data Explorer dari satu dataset. Satu halaman ekspor hanya 50 baris, jadi semua halaman dipilih sekaligus. Teks bantuan menjelaskan langkahnya di Terusan ("Data Explorer → filter → Export page", ulangi per halaman). Jalur ekspor seluruh dataset masih terbuka ([ADR 0035](../decisions/0035-terusan-terpisah-impor-manual.md) T-1).
+  - **ID dataset Terusan** (wajib): disalin dari menu "Dataset actions → Copy dataset id" di Terusan, karena tidak ada di berkas; dipakai untuk tautan "Buka di Terusan" di layar 08.
+  - **Tanggal data** (wajib): "Last updated" di halaman dataset Terusan (BR-97).
+  - **Jeda rilis** (opsional): satu nilai untuk unggahan ini, dari halaman dataset Terusan. Tanpa itu kesegaran tampil `tidak_dinilai` (BR-94).
+  - **Pernyataan cakupan** (kotak centang): "Unggahan ini memuat observasi terbaru setiap seri". Tanpa centang, kesegaran tampil `tidak_dinilai` dengan alasan `coverage_unconfirmed` (ADR 0035 K3.8).
   - **Berkas ekspor Data Quality** (opsional): sinyal Terusan yang ditampilkan apa adanya di layar 08.
+- **Pratinjau sebelum dikirim:** setelah berkas dipilih, server membaca kolom dan menampilkan tabel seri yang terdeteksi: indikator, wilayah, satuan, frekuensi turunan dari `period`, rentang periode, jumlah observasi, dan jumlah `missing`. Seri dengan frekuensi tak dikenali mendapat `Select` frekuensi di barisnya. Jumlah observasi ganda yang digabung (`observation_id` sama) ditampilkan. Pratinjau hanya menampilkan ringkasan, bukan nilai observasi (AC-6).
 - **Setelah unggah:** pindah ke layar 08 dengan status penilaian, seperti layar 02 untuk scan.
-- **Galat:** berkas tanpa kolom wajib ditolak dengan daftar kolom yang hilang, tanpa penilaian parsial; pesannya ada di katalog galat (bagian 6.1) saat kodenya ditetapkan.
+- **Galat:** berkas tanpa kolom wajib ditolak dengan daftar kolom yang hilang; berkas dari dataset berbeda, atau `observation_id` sama dengan nilai berbeda, ditolak dengan nama berkasnya; tidak ada penilaian parsial. Pesannya masuk katalog galat (bagian 6.1) saat kodenya ditetapkan.
 
 | Komponen shadcn/ui | Dipakai untuk | Alasan |
 | --- | --- | --- |
-| `Field`, `Input` (sudah terpasang) | Berkas, ID dataset, jeda rilis | Pola formulir layar 00 dan 01 dengan label dan `FieldError` |
-| `Select` (sudah terpasang) | Frekuensi (harian, mingguan, bulanan, kuartalan, tahunan) | Nilai tertutup; tidak ada teks bebas |
-| `Calendar` dengan `Popover` (**`calendar` belum terpasang**; dipasang lewat `npx shadcn@latest add calendar` saat Phase 18) | Tanggal data | Pola pemilih tanggal shadcn; tanggal tampil DD/MM/YYYY (K-2) |
+| `Field`, `Input` (sudah terpasang) | Berkas (`multiple`), ID dataset, jeda rilis | Pola formulir layar 00 dan 01 dengan label dan `FieldError` |
+| `Checkbox` (**belum terpasang**; `npx shadcn@latest add checkbox` saat Phase 18) | Pernyataan cakupan | Pilihan ya/tidak yang harus disengaja, dengan label yang bisa diklik |
+| `Table` (sudah terpasang) | Pratinjau seri terdeteksi | Data tabular per seri, sama dengan pola layar 04 dan 06 |
+| `Select` (sudah terpasang) | Frekuensi untuk seri yang tak dikenali (harian, mingguan, bulanan, kuartalan, tahunan) | Nilai tertutup; tidak ada teks bebas |
+| `Calendar` dengan `Popover` (**`calendar` belum terpasang**; `npx shadcn@latest add calendar` saat Phase 18) | Tanggal data | Pola pemilih tanggal shadcn; tanggal tampil DD/MM/YYYY (K-2) |
 | `Progress`, `Alert`, `Button` (sudah terpasang) | Kemajuan unggah, galat, kirim | Sama dengan layar 01 |
 
 ## 5. Spesifikasi grafik (ECharts lewat `<CeterisChart>`)

@@ -29,7 +29,7 @@ Istilah teknis berbahasa Inggris dipertahankan bila itu bentuk yang dipakai di k
 | Istilah | Definisi | Aturan |
 | --- | --- | --- |
 | **Seri** | *Draf Phase 17 [T].* Satu indikator pada satu wilayah dengan satu satuan, berurutan menurut periode; unit penilaian deret waktu. | BR-90 |
-| **Ekspor Terusan** | *Draf Phase 17 [T].* Berkas yang diunduh pengguna dari portal Terusan (ekspor observasi Data Explorer satu dataset, dan opsional ekspor Data Quality) lalu diunggah ke Ceteris untuk dinilai. Satu-satunya jalur masuk data Terusan selama kedua sistem tidak terhubung lewat API ([ADR 0035](../decisions/0035-terusan-terpisah-impor-manual.md)). | BR-90, BR-97 |
+| **Ekspor Terusan** | *Draf Phase 17 [T].* Berkas CSV yang diunduh pengguna dari portal Terusan (ekspor observasi Data Explorer, 50 baris per halaman, dari satu dataset; opsional ekspor Data Quality) lalu diunggah ke Ceteris untuk dinilai. Satu unggahan boleh berisi beberapa halaman. Satu-satunya jalur masuk data Terusan selama kedua sistem tidak terhubung lewat API ([ADR 0035](../decisions/0035-terusan-terpisah-impor-manual.md)). | BR-90, BR-97 |
 | **D₀ (dataset dasar)** | Dataset setelah protokol penyaringan dan pembersihan awal yang tetap. "Relatif bersih", bukan bersih mutlak. | — |
 | **Dₖ (dataset kotor)** | D₀ dengan korupsi terkontrol pada partisi latih saja. | BR-80 |
 | **Partisi latih / partisi uji** | Pembagian tetap dan berstrata D₀ per dataset ([ADR 0008](../decisions/0008-protokol-korpus-dan-semantik-korupsi.md)). Korupsi hanya diterapkan pada partisi latih; partisi uji adalah test set bersih untuk mengukur ΔAUC. | BR-80 |

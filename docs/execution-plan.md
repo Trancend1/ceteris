@@ -425,10 +425,10 @@ Sprint E tidak lagi ditutup oleh gerbang sendiri; G8 lama ("R1 stabil") dihapus 
 | --- | --- |
 | Tujuan | Pengguna memindahkan dataset Terusan ke Ceteris lewat berkas ekspor, tanpa hubungan jaringan antara keduanya |
 | Scope | F-L16 usulan (impor ekspor Terusan), dengan ID dari G9; ADR 0023 K1, W-2; ADR 0035 K1, K3 |
-| Deliverable | Pembaca berkas ekspor Data Explorer untuk satu dataset (kolom wajib divalidasi, berkas tak dikenal ditolak tanpa penilaian parsial). Metadata seri dari berkas atau diisi pengunggah. Ekspor Data Quality opsional dibaca sebagai sinyal, tidak dihitung ulang (AGENTS.md butir 13). Unggah lewat API dan CLI; berkas diperlakukan seperti snapshot scan dan dihapus setelah dinilai (AC-6). Asal data dicatat: `manual_upload`, hash berkas, ID dataset Terusan, tanggal data |
-| Kriteria selesai | Satu berkas ekspor Terusan nyata terbaca end-to-end di lingkungan lokal; uji tanpa jaringan dengan berkas contoh sebagai *fixture*; uji bahwa berkas dengan kolom wajib hilang ditolak dengan pesan jelas |
+| Deliverable | Pembaca CSV ekspor Data Explorer untuk satu dataset: beberapa berkas halaman per unggahan, digabung dan dideduplikasi per `observation_id`, dipecah menjadi seri (BR-90); kolom wajib divalidasi (ADR 0035 K3.2), berkas tak dikenal ditolak tanpa penilaian parsial. Frekuensi diturunkan dari `period`; ID dataset, tanggal data, jeda rilis, dan pernyataan cakupan diisi pengunggah (ADR 0035 K3.3, K3.8). Ekspor Data Quality opsional dibaca sebagai sinyal, tidak dihitung ulang (AGENTS.md butir 13). Unggah lewat API dan CLI; berkas diperlakukan seperti snapshot scan dan dihapus setelah dinilai (AC-6). Asal data dicatat: `manual_upload`, hash berkas, ID dataset Terusan, tanggal data |
+| Kriteria selesai | Unggahan ekspor Terusan nyata (beberapa halaman) terbaca end-to-end di lingkungan lokal; uji tanpa jaringan dengan berkas contoh sebagai *fixture*; uji bahwa berkas dengan kolom wajib hilang, atau `observation_id` sama dengan nilai berbeda, ditolak dengan pesan jelas |
 | Di luar scope | Klien API Terusan, token Terusan, Parquet atau DuckDB langsung ke lake (ADR 0035 K2); jalur balik ke Terusan; penjadwalan (ditunda) |
-| Bergantung | G9; satu contoh berkas ekspor Terusan diperiksa (ADR 0034 A4.2) |
+| Bergantung | G9; pilihan jalur ekspor seluruh dataset (ADR 0035 T-1). Contoh berkas sudah diperiksa 09/12/2026 |
 
 ### Phase 19 — Penilaian deret waktu
 
