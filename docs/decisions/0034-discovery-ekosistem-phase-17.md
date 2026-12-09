@@ -1,6 +1,6 @@
 # ADR 0034: Discovery ekosistem (Phase 17)
 
-- **Status:** **Diusulkan, draf kerja.** Disusun agent 09/12/2026 untuk memulai Phase 17, bersamaan dengan Sprint F yang menunggu G8. Bagian A dijawab pemilik repo 09/12/2026; sisa P-08 belum diperiksa. Draf D-1–D-6 ditulis di dokumen tujuannya 09/12/2026 (bagian D.1). **Revisi 09/12/2026 ([ADR 0035](0035-terusan-terpisah-impor-manual.md)):** Ceteris dan Terusan tidak terhubung lewat API dulu; dataset dipindahkan manual. B-01, B-08, B-12, A.3, A.4, C, dan D disesuaikan. Belum ada isi yang berstatus **[K]**: jawaban bagian A menjadi **[K]**, dan bagian B–D (**usulan agent [T]**) berlaku, setelah disetujui tertulis di G9.
+- **Status:** **Diusulkan, draf kerja.** Disusun agent 09/12/2026 untuk memulai Phase 17, bersamaan dengan Sprint F yang menunggu G8. Bagian A dijawab pemilik repo 09/12/2026; sisa P-08 belum diperiksa. Draf D-1–D-6 ditulis di dokumen tujuannya 09/12/2026 (bagian D.1). **Revisi 09/12/2026 ([ADR 0035](0035-terusan-terpisah-impor-manual.md)):** Ceteris dan Terusan tidak terhubung lewat API dulu; dataset dipindahkan manual. B-01, B-08, B-12, A.3, A.4, C, dan D disesuaikan. Label grup sidebar "Ekosistem" (A1.6) menjadi "Deret waktu" agar website netral sumber (ADR 0035 K5). Belum ada isi yang berstatus **[K]**: jawaban bagian A menjadi **[K]**, dan bagian B–D (**usulan agent [T]**) berlaku, setelah disetujui tertulis di G9.
 - **Tanggal:** 09/12/2026 (draf)
 - **Rilis terdampak:** Sprint G (Phase 18–20) dan Sprint I (Phase 24–26). R0, epoch 1, analisis yang dibekukan, dan Sprint F tidak berubah.
 - **Rujukan:** [execution-plan.md](../execution-plan.md) Phase 17 dan G9; [product.md](../product.md) 2, 3.1, 3.4, 4; [architecture.md](../architecture.md) AC-1–AC-12 dan tabel integrasi; ADR [0022](0022-identitas-platform-dan-empat-domain.md) K4; ADR [0023](0023-batas-terusan-dan-ceteris.md) K1, K2, K5, W-1, W-2; ADR [0024](0024-batasan-riset-sebagai-batasan-modul.md) K2–K4; ADR [0025](0025-register-penyesuaian-dan-pertanyaan-terbuka.md) tahap 2–3; ADR [0033](0033-sprint-pemantapan-fitur-sebelum-produksi.md) K2–K4
@@ -124,7 +124,7 @@ Penomoran mengikuti urutan sprint agar ID dan rencana mudah dicocokkan. Calon ya
 | D-3 | BR baru: definisi anomali, kesegaran, dan trust signal, masing-masing dengan kolom Verifikasi dan contoh angka berlabel ilustrasi | `business-rules.md` | Siap dirancang; metadata kesegaran dari berkas atau pengunggah (ADR 0035 K3.3) |
 | D-4 | Klaim dikelompokkan per modul; klaim mode *learned* tidak berlaku untuk modul lain atau data Terusan (A-10) | `claims-register.md` | — (bisa dikerjakan sekarang) |
 | D-5 | Visi dan persona ekosistem (A-01); jalur ekosistem di roadmap dan posisi F-L10 (A-07); kriteria keberhasilan (P-03) | `product.md` 1, 2, 5 | Siap ditulis; persona E1–E3 berlabel hipotesis sampai diverifikasi (A4.1) |
-| D-6 | Layar platform: katalog dataset Terusan, hasil penilaian, trust signal | `ui-design.md` (revisi): grup sidebar "Scan" dan "Ekosistem", halaman awal per peran setelah RBAC (A4.3) | D-1 |
+| D-6 | Layar platform: katalog dataset, hasil penilaian, trust signal (teks UI netral sumber, ADR 0035 K5) | `ui-design.md` (revisi): grup sidebar "Scan" dan "Ekosistem", halaman awal per peran setelah RBAC (A4.3) | D-1 |
 
 ### D.1 Keadaan draf (09/12/2026)
 

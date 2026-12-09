@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="1529.55" viewBox="0 0 390 1529.55" role="img" aria-labelledby="t-09-unggah-data-seri--390">
+<title id="t-09-unggah-data-seri--390">Wireframe 09 Unggah data seri: pratinjau</title>
+<rect width="390" height="1529.55" fill="#fff"/>
+<rect x="0" y="0" width="390" height="40" fill="#fff"/><text x="16" y="25" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="12" fill="#3b5bdb">09-unggah-data-seri--390 · 390 px · wireframe low-fi · angka ilustrasi</text><line x1="0" y1="40" x2="390" y2="40" stroke="#3b5bdb" stroke-width="1"/>
+<g transform="translate(0 40)">
+<rect x="8.0" y="8.0" width="44.0" height="44.0" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<rect x="23.5" y="24.0" width="13.0" height="12.0" rx="2" fill="none" stroke="#18181b" stroke-width="1.5"/>
+<path d="M28.0 24.0 V36.0" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="64.0" y="36.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="600" fill="#18181b" text-anchor="start">Unggah data seri</text>
+<line x1="0.0" y1="60.0" x2="390.0" y2="60.0" stroke="#d4d4d8" stroke-width="1"/>
+<text x="8.0" y="76.0" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">Sheet &lt; 768 px · tombol ikon 44 px dengan aria-label</text>
+<text x="16.0" y="106.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">Unggah observasi deret waktu dalam CSV. Bila</text>
+<text x="16.0" y="124.8" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">ekspor sumber terbagi per halaman, pilih semua</text>
+<text x="16.0" y="143.7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">halamannya sekaligus. Satu unggahan memuat seri</text>
+<text x="16.0" y="162.6" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">dari satu dataset.</text>
+<text x="16.0" y="193.4" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">teks bantuan netral sumber · tautan &quot;Format berkas&quot; ke kolom wajib (ADR 0035 K3.2, K5)</text>
+<text x="16.0" y="219.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="500" fill="#18181b" text-anchor="start">Berkas observasi</text>
+<rect x="16.0" y="229.4" width="358.0" height="64.0" rx="8" fill="#fafafa" stroke="#d4d4d8" stroke-width="1" stroke-dasharray="5 4"/>
+<path d="M40.0 264.4 V255.39999999999998 M36.5 258.9 L40.0 255.39999999999998 L43.5 258.9 M34.0 264.4 V267.4 H46.0 V264.4" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="58.0" y="266.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="500" fill="#18181b" text-anchor="start">Pilih berkas CSV (boleh beberapa)</text>
+<text x="374.0" y="217.4" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="end">Field + Input type=file multiple</text>
+<path d="M23.0 306.9 H30.0 L33.0 309.9 V319.9 H23.0 Z M30.0 306.9 V309.9 H33.0" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="44.0" y="318.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="500" fill="#18181b" text-anchor="start">observasi-1.csv</text>
+<text x="374.0" y="318.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="end">50 baris</text>
+<path d="M23.0 332.9 H30.0 L33.0 335.9 V345.9 H23.0 Z M30.0 332.9 V335.9 H33.0" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="44.0" y="344.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="500" fill="#18181b" text-anchor="start">observasi-2.csv</text>
+<text x="374.0" y="344.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="end">50 baris</text>
+<path d="M23.0 358.9 H30.0 L33.0 361.9 V371.9 H23.0 Z M30.0 358.9 V361.9 H33.0" fill="none" stroke="#18181b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="44.0" y="370.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="500" fill="#18181b" text-anchor="start">observasi-3.csv</text>
+<text x="374.0" y="370.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="end">18 baris</text>
+<text x="16.0" y="407.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="500" fill="#18181b" text-anchor="start">ID dataset di sumber</text>
+<rect x="16.0" y="417.4" width="358.0" height="36.0" rx="6" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="28.0" y="440.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#18181b" text-anchor="start">ds_01h7k2</text>
+<text x="16.0" y="471.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">Seperti tercantum di sumber data</text>
+<text x="16.0" y="497.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="500" fill="#18181b" text-anchor="start">Tanggal data</text>
+<rect x="16.0" y="507.4" width="358.0" height="36.0" rx="6" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="28.0" y="530.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#18181b" text-anchor="start">07/12/2026</text>
+<text x="16.0" y="561.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">Tanggal pembaruan terakhir di sumber</text>
+<text x="16.0" y="587.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="500" fill="#18181b" text-anchor="start">Jeda rilis (opsional)</text>
+<rect x="16.0" y="597.4" width="358.0" height="36.0" rx="6" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="28.0" y="620.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#18181b" text-anchor="start">1 bulan</text>
+<text x="16.0" y="651.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">Tanpa ini, kesegaran tidak dinilai</text>
+<rect x="18.0" y="679.4" width="12.0" height="12.0" rx="3" fill="#18181b" stroke="#18181b" stroke-width="1.5"/>
+<path d="M21.0 685.4 L23.0 687.4 L27.0 682.9" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="42.0" y="690.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#18181b" text-anchor="start">Unggahan ini memuat observasi terbaru</text>
+<text x="42.0" y="710.7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#18181b" text-anchor="start">setiap seri</text>
+<text x="42.0" y="733.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">Tanpa centang, kesegaran tampil Tidak dinilai</text>
+<text x="42.0" y="750.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">(coverage_unconfirmed).</text>
+<text x="16.0" y="673.4" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">Checkbox (belum terpasang) · ADR 0035 K3.8</text>
+<text x="16.0" y="775.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="500" fill="#18181b" text-anchor="start">Berkas sinyal kualitas dari sumber (opsional)</text>
+<rect x="16.0" y="785.0" width="358.0" height="36.0" rx="6" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="28.0" y="808.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#a1a1aa" text-anchor="start">Pilih berkas</text>
+<text x="16.0" y="857.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="600" fill="#18181b" text-anchor="start">Seri yang terdeteksi</text>
+<text x="16.0" y="881.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">Ringkasan dari server, bukan nilai observasi. 118</text>
+<text x="16.0" y="899.9" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">baris, 4 observasi ganda antarhalaman dihitung</text>
+<text x="16.0" y="918.7" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#71717a" text-anchor="start">sekali.</text>
+<rect x="16.0" y="949.5" width="358.0" height="112.0" rx="12" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="32.0" y="977.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="600" fill="#18181b" text-anchor="start">Cadangan devisa</text>
+<text x="32.0" y="999.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">IDN · Juta USD · 1950-12 – 2026-10</text>
+<text x="32.0" y="1023.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">60 observasi · 22 missing</text>
+<text x="32.0" y="1047.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#18181b" text-anchor="start">Frekuensi: bulanan</text>
+<rect x="16.0" y="1073.5" width="358.0" height="112.0" rx="12" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="32.0" y="1101.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="600" fill="#18181b" text-anchor="start">Rekening finansial, neto</text>
+<text x="32.0" y="1123.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">IDN · USD · 1948-Q1 – 1952-Q4</text>
+<text x="32.0" y="1147.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">20 observasi · 0 missing</text>
+<text x="32.0" y="1171.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#18181b" text-anchor="start">Frekuensi: kuartalan</text>
+<rect x="16.0" y="1197.5" width="358.0" height="150.0" rx="12" fill="#fff" stroke="#d4d4d8" stroke-width="1"/>
+<text x="32.0" y="1225.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="600" fill="#18181b" text-anchor="start">Indikator X (ilustrasi)</text>
+<text x="32.0" y="1247.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">IDN · Indeks · 2001-W01 – 2001-W12</text>
+<text x="32.0" y="1271.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">12 observasi · 0 missing</text>
+<rect x="32.0" y="1289.5" width="326.0" height="44.0" rx="6" fill="#fff" stroke="#18181b" stroke-width="1"/>
+<text x="44.0" y="1316.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="500" fill="#18181b" text-anchor="start">Pilih frekuensi</text>
+<text x="16.0" y="1367.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#18181b" text-anchor="start">Satu seri belum punya frekuensi; tanpa itu</text>
+<text x="16.0" y="1386.4" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#18181b" text-anchor="start">kesegarannya tidak dinilai.</text>
+<rect x="16.0" y="1393.5" width="358.0" height="44.0" rx="6" fill="#18181b" stroke="#18181b" stroke-width="1"/>
+<path d="M137.12 1418.55 V1409.55 M133.62 1413.05 L137.12 1409.55 L140.62 1413.05 M131.12 1418.55 V1421.55 H143.12 V1418.55" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="206.0" y="1420.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="500" fill="#fff" text-anchor="middle">Nilai unggahan</text>
+<text x="16.0" y="1449.5" font-family="'JetBrains Mono', Consolas, ui-monospace, monospace" font-size="10" font-weight="500" fill="#3b5bdb" text-anchor="start">Button · nonaktif selama ada berkas ditolak · setelah kirim → 08 (seperti 01 → 02)</text>
+</g>
+</svg>
