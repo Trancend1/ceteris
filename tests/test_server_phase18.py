@@ -14,6 +14,7 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
+import typer
 from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
@@ -283,6 +284,9 @@ def test_cli_applies_uploader_frequency(tmp_path: Path) -> None:
 
 
 def test_cli_keeps_the_scan_command() -> None:
-    result = CliRunner().invoke(cli_app, ["scan", "--help"])
-    assert result.exit_code == 0
-    assert "--target" in result.output
+    # Periksa dari definisi perintah, bukan teks bantuan: Rich di CI menyisipkan kode warna.
+    command = typer.main.get_command(cli_app)
+    assert isinstance(command, typer.core.TyperGroup)
+    scan = command.commands["scan"]
+    assert "target" in {p.name for p in scan.params}
+    assert CliRunner().invoke(cli_app, ["scan", "--help"]).exit_code == 0
