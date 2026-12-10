@@ -1,0 +1,478 @@
+{
+  "$defs": {
+    "FindingOut": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "spike",
+            "level_shift",
+            "cross_region_outlier"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "period": {
+          "title": "Period",
+          "type": "string"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Score"
+        },
+        "shift": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shift"
+        },
+        "region": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Region"
+        }
+      },
+      "required": [
+        "kind",
+        "period",
+        "score"
+      ],
+      "title": "FindingOut",
+      "type": "object"
+    },
+    "Freshness": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "enum": [
+            "segar",
+            "terlambat",
+            "tidak_dinilai"
+          ],
+          "title": "Value",
+          "type": "string"
+        },
+        "lag_periods": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Lag Periods"
+        },
+        "source": {
+          "enum": [
+            "ceteris",
+            "terusan"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "lag_periods",
+        "source"
+      ],
+      "title": "Freshness",
+      "type": "object"
+    },
+    "Parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "min_obs": {
+          "default": 8,
+          "title": "Min Obs",
+          "type": "integer"
+        },
+        "spike_window": {
+          "default": 4,
+          "title": "Spike Window",
+          "type": "integer"
+        },
+        "z_threshold": {
+          "default": 3.5,
+          "title": "Z Threshold",
+          "type": "number"
+        },
+        "min_segment": {
+          "default": 4,
+          "title": "Min Segment",
+          "type": "integer"
+        },
+        "shift_threshold": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shift Threshold"
+        },
+        "min_regions": {
+          "default": 5,
+          "title": "Min Regions",
+          "type": "integer"
+        },
+        "recent_periods": {
+          "default": 8,
+          "title": "Recent Periods",
+          "type": "integer"
+        }
+      },
+      "title": "Parameters",
+      "type": "object"
+    },
+    "Reason": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "ceteris",
+            "terusan"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "period": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Period"
+        }
+      },
+      "required": [
+        "code",
+        "source",
+        "period"
+      ],
+      "title": "Reason",
+      "type": "object"
+    },
+    "ReportFile": {
+      "additionalProperties": false,
+      "properties": {
+        "sha256": {
+          "title": "Sha256",
+          "type": "string"
+        },
+        "rows": {
+          "minimum": 0,
+          "title": "Rows",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "sha256",
+        "rows"
+      ],
+      "title": "ReportFile",
+      "type": "object"
+    },
+    "ReportSeriesKey": {
+      "additionalProperties": false,
+      "properties": {
+        "indicator_id": {
+          "title": "Indicator Id",
+          "type": "string"
+        },
+        "geo_id": {
+          "title": "Geo Id",
+          "type": "string"
+        },
+        "commodity_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Commodity Id"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "indicator_id",
+        "geo_id",
+        "commodity_id",
+        "unit"
+      ],
+      "title": "ReportSeriesKey",
+      "type": "object"
+    },
+    "ReportSource": {
+      "additionalProperties": false,
+      "properties": {
+        "system": {
+          "const": "terusan",
+          "default": "terusan",
+          "title": "System",
+          "type": "string"
+        },
+        "ingest": {
+          "const": "manual_upload",
+          "default": "manual_upload",
+          "title": "Ingest",
+          "type": "string"
+        },
+        "dataset_id": {
+          "title": "Dataset Id",
+          "type": "string"
+        },
+        "files": {
+          "items": {
+            "$ref": "#/$defs/ReportFile"
+          },
+          "minItems": 1,
+          "title": "Files",
+          "type": "array"
+        },
+        "duplicates_dropped": {
+          "minimum": 0,
+          "title": "Duplicates Dropped",
+          "type": "integer"
+        },
+        "coverage_confirmed": {
+          "title": "Coverage Confirmed",
+          "type": "boolean"
+        },
+        "data_as_of": {
+          "format": "date",
+          "title": "Data As Of",
+          "type": "string"
+        },
+        "uploaded_at": {
+          "format": "date-time",
+          "title": "Uploaded At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dataset_id",
+        "files",
+        "duplicates_dropped",
+        "coverage_confirmed",
+        "data_as_of",
+        "uploaded_at"
+      ],
+      "title": "ReportSource",
+      "type": "object"
+    },
+    "SeriesResult": {
+      "additionalProperties": false,
+      "properties": {
+        "series_key": {
+          "$ref": "#/$defs/ReportSeriesKey"
+        },
+        "frequency": {
+          "anyOf": [
+            {
+              "enum": [
+                "annual",
+                "quarterly",
+                "monthly",
+                "daily"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Frequency"
+        },
+        "frequency_source": {
+          "anyOf": [
+            {
+              "enum": [
+                "period",
+                "uploader"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Frequency Source"
+        },
+        "n_obs": {
+          "minimum": 0,
+          "title": "N Obs",
+          "type": "integer"
+        },
+        "n_missing": {
+          "minimum": 0,
+          "title": "N Missing",
+          "type": "integer"
+        },
+        "freshness": {
+          "$ref": "#/$defs/Freshness"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/FindingOut"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "trust": {
+          "$ref": "#/$defs/Trust"
+        },
+        "source_signals": {
+          "items": {
+            "$ref": "#/$defs/SourceSignal"
+          },
+          "title": "Source Signals",
+          "type": "array"
+        }
+      },
+      "required": [
+        "series_key",
+        "frequency",
+        "frequency_source",
+        "n_obs",
+        "n_missing",
+        "freshness",
+        "findings",
+        "trust",
+        "source_signals"
+      ],
+      "title": "SeriesResult",
+      "type": "object"
+    },
+    "SourceSignal": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "detail": {
+          "title": "Detail",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "detail"
+      ],
+      "title": "SourceSignal",
+      "type": "object"
+    },
+    "Trust": {
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "enum": [
+            "perlu_ditinjau",
+            "tanpa_temuan",
+            "tidak_dinilai"
+          ],
+          "title": "Level",
+          "type": "string"
+        },
+        "reasons": {
+          "items": {
+            "$ref": "#/$defs/Reason"
+          },
+          "title": "Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "level",
+        "reasons"
+      ],
+      "title": "Trust",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "1.1",
+      "enum": [
+        "1.0",
+        "1.1"
+      ],
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "assessment_id": {
+      "title": "Assessment Id",
+      "type": "string"
+    },
+    "source": {
+      "$ref": "#/$defs/ReportSource"
+    },
+    "rule_version": {
+      "default": "ts-0.1",
+      "title": "Rule Version",
+      "type": "string"
+    },
+    "parameters": {
+      "$ref": "#/$defs/Parameters"
+    },
+    "experimental": {
+      "default": true,
+      "title": "Experimental",
+      "type": "boolean"
+    },
+    "series": {
+      "items": {
+        "$ref": "#/$defs/SeriesResult"
+      },
+      "title": "Series",
+      "type": "array"
+    }
+  },
+  "required": [
+    "assessment_id",
+    "source",
+    "parameters",
+    "series"
+  ],
+  "title": "AssessmentReport",
+  "type": "object"
+}

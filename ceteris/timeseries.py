@@ -1,4 +1,4 @@
-"""ceteris.timeseries: penilaian deret waktu dan kontrak `AssessmentReport` 1.0.
+"""ceteris.timeseries: penilaian deret waktu dan kontrak `AssessmentReport` 1.2.
 
 Fitur: F-L17–F-L19 (docs/product.md). Aturan: BR-90–BR-97 (`business-rules.md` bagian 9A).
 Kontrak: `architecture.md` 6.6. Tingkat berlaku: modul penilaian deret waktu; aturan modul dampak
@@ -31,8 +31,8 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ceteris.terusan import ExportUpload, Frequency, Series, SeriesKey
 
-SCHEMA_VERSION: Final = "1.0"
-RULE_VERSION: Final = "ts-0.1"
+SCHEMA_VERSION: Final = "1.2"  # 1.1: parameters.shift_threshold; 1.2: period_step (G10-27)
+RULE_VERSION: Final = "ts-0.2"  # ts-0.2: unit kosong dan jarak periode tetap (G10-26, G10-27)
 
 # Parameter BR-90–BR-95 (usulan G9, ditinjau di G10).
 MIN_OBS: Final = 8
@@ -42,6 +42,7 @@ MIN_SEGMENT: Final = 4
 SHIFT_THRESHOLD: Final = 3.0  # BR-92: kelipatan sebaran robust di dalam segmen
 MIN_REGIONS: Final = 5
 RECENT_PERIODS: Final = 8
+STEP_OBS: Final = 4  # observasi terakhir untuk mengenali jarak tetap: 3 jarak (G10-27)
 
 MAD_SCALE: Final = 1.4826
 MEAN_AD_SCALE: Final = 1.2533
@@ -52,7 +53,7 @@ TrustLevel = Literal["perlu_ditinjau", "tanpa_temuan", "tidak_dinilai"]
 ReasonSource = Literal["ceteris", "terusan"]
 
 
-# --- kontrak AssessmentReport 1.0 (architecture.md 6.6) ---
+# --- kontrak AssessmentReport 1.2 (architecture.md 6.6) ---
 
 
 class _Strict(BaseModel):
@@ -80,6 +81,9 @@ class Parameters(_Strict):
     spike_window: int = SPIKE_WINDOW
     z_threshold: float = Z_THRESHOLD
     min_segment: int = MIN_SEGMENT
+    # BR-92, sejak 1.1 dan selalu diisi worker 1.1. Laporan 1.0 tidak memuatnya: nilainya tidak
+    # dikarang dan field tidak ikut diserialisasi, agar laporan 1.0 tetap sesuai skemanya (BR-97).
+    shift_threshold: float | None = Field(default=None, exclude_if=lambda v: v is None)
     min_regions: int = MIN_REGIONS
     recent_periods: int = RECENT_PERIODS
 
@@ -137,6 +141,9 @@ class SeriesResult(_Strict):
     series_key: ReportSeriesKey
     frequency: Frequency | None
     frequency_source: Literal["period", "uploader"] | None
+    # BR-94, sejak 1.2 dan selalu diisi worker 1.2: jarak antarobservasi dalam satuan frekuensi
+    # (5 untuk sensus lima tahunan, 1 untuk seri biasa). Laporan 1.0 dan 1.1 tidak memuatnya.
+    period_step: int | None = Field(default=None, ge=1, exclude_if=lambda v: v is None)
     n_obs: int = Field(ge=0)
     n_missing: int = Field(ge=0)
     freshness: Freshness
@@ -146,7 +153,7 @@ class SeriesResult(_Strict):
 
 
 class AssessmentReport(_Strict):
-    schema_version: Literal["1.0"] = SCHEMA_VERSION
+    schema_version: Literal["1.0", "1.1", "1.2"] = SCHEMA_VERSION
     assessment_id: str
     source: ReportSource
     rule_version: str = RULE_VERSION
@@ -239,6 +246,9 @@ def detect_level_shift(values: Sequence[float]) -> list[_Finding]:
     residuals = [v - statistics.median(before) for v in before] + [
         v - statistics.median(after) for v in after
     ]
+    # Sebaran memakai skala robust BR-91 (termasuk fallback bila MAD nol). Membaca rumus BR-92
+    # tanpa fallback menandai seri bolak-balik (1, 2, 1, 2, …) sebagai pergeseran; keputusan
+    # tafsirnya diajukan di paket G10 (G10-…).
     scale = robust_scale(residuals)
     if scale == 0:
         return [_Finding("level_shift", split, None, shift=shift)]
@@ -254,17 +264,18 @@ def detect_level_shift(values: Sequence[float]) -> list[_Finding]:
 def cross_region_outliers(series: Sequence[Series]) -> dict[SeriesKey, list[_Finding]]:
     """BR-93 untuk semua seri satu unggahan.
 
-    Seri dikelompokkan per (`indicator_id`, `commodity_id`). Kelompok dengan satuan berbeda tidak
-    dinilai. Untuk setiap periode dengan minimal 5 wilayah, nilai tiap wilayah dibandingkan dengan
-    wilayah lain memakai skor z robust. Hasil: temuan per seri; seri yang tidak ada di kunci tidak
-    dinilai untuk BR-93.
+    Seri dikelompokkan per (`indicator_id`, `commodity_id`). Kelompok dengan satuan berbeda, atau
+    dengan satuan kosong (G10-26), tidak dinilai. Untuk setiap periode dengan minimal 5 wilayah,
+    nilai tiap wilayah dibandingkan dengan wilayah lain memakai skor z robust. Hasil: temuan per
+    seri; seri yang tidak ada di kunci tidak dinilai untuk BR-93.
     """
     groups: dict[tuple[str, str | None], list[Series]] = {}
     for s in series:
         groups.setdefault((s.key.indicator_id, s.key.commodity_id), []).append(s)
     result: dict[SeriesKey, list[_Finding]] = {}
     for members in groups.values():
-        if len({s.key.unit for s in members}) != 1:
+        units = {s.key.unit for s in members}
+        if len(units) != 1 or "" in units:  # satuan kosong: kesamaan satuan tak bisa dipastikan
             continue
         by_period: dict[str, list[tuple[Series, int]]] = {}
         for s in members:
@@ -338,7 +349,7 @@ class _Freshness:
     value: FreshnessValue
     lag: int | None
     expected: str | None
-    not_assessed: str | None  # kode alasan bila tidak dinilai
+    not_assessed: tuple[str, ...]  # kode alasan bila tidak dinilai, kosong bila dinilai
 
 
 def assess_freshness(
@@ -348,20 +359,48 @@ def assess_freshness(
     release_lag_days: int | None,
     coverage_confirmed: bool,
 ) -> _Freshness:
-    """BR-94. Urutan alasan tidak dinilai: frekuensi, jeda rilis, pernyataan cakupan, titik."""
-    if series.frequency is None:
-        return _Freshness("tidak_dinilai", None, None, "frequency_unknown")
-    if release_lag_days is None:
-        return _Freshness("tidak_dinilai", None, None, "release_lag_unknown")
-    if not coverage_confirmed:
-        return _Freshness("tidak_dinilai", None, None, "coverage_unconfirmed")
-    if not series.observations:
-        return _Freshness("tidak_dinilai", None, None, "no_observations")
+    """BR-94. Semua masukan yang hilang dilaporkan (BR-96), urut: frekuensi, jeda rilis,
+    pernyataan cakupan, titik.
+    """
+    missing = tuple(
+        code
+        for code, absent in (
+            ("frequency_unknown", series.frequency is None),
+            ("release_lag_unknown", release_lag_days is None),
+            ("coverage_unconfirmed", not coverage_confirmed),
+            ("no_observations", not series.observations),
+        )
+        if absent
+    )
+    if missing or series.frequency is None or release_lag_days is None:
+        return _Freshness("tidak_dinilai", None, None, missing)
+    step = period_step(series)
     expected = expected_period(series.frequency, assessed_on, release_lag_days)
     last = _period_index(series.frequency, series.observations[-1].period_start)
-    lag = expected - last
-    label = period_label(series.frequency, expected)
-    return _Freshness("segar" if lag <= 0 else "terlambat", lag, label, None)
+    # Dengan jarak tetap, yang diharapkan hanya periode di kisi seri (terakhir + k × jarak), dan
+    # lag dihitung dalam langkah itu (G10-27).
+    lag = (expected - last) // step
+    label = period_label(series.frequency, last + lag * step if lag > 0 else expected)
+    return _Freshness("segar" if lag <= 0 else "terlambat", lag, label, ())
+
+
+def period_step(series: Series) -> int:
+    """Jarak tetap antarobservasi dalam satuan frekuensi (BR-94, G10-27).
+
+    Jarak dianggap tetap bila 3 jarak terakhir sama dan lebih dari 1, sehingga sensus lima tahunan
+    yang dulu berjarak lain tetap terbaca lima tahunan. Seri dengan kurang dari 4 observasi, jarak
+    tidak teratur, atau frekuensi tak dikenal memakai jarak 1.
+    """
+    if series.frequency is None or len(series.observations) < STEP_OBS:
+        return 1
+    tail = series.observations[-STEP_OBS:]
+    indexes = [_period_index(series.frequency, o.period_start) for o in tail]
+    gaps = {b - a for a, b in zip(indexes, indexes[1:], strict=False)}
+    if len(gaps) == 1:
+        (gap,) = gaps
+        if gap > 1:
+            return gap
+    return 1
 
 
 # --- BR-95, BR-96 trust signal ---
@@ -386,9 +425,7 @@ def trust_signal(
     ]
     if freshness.value == "terlambat":
         causes.append(Reason(code="stale", source="ceteris", period=freshness.expected))
-    gaps = list(not_assessed)
-    if freshness.not_assessed is not None:
-        gaps.append(freshness.not_assessed)
+    gaps = [*not_assessed, *freshness.not_assessed]
     notes = [Reason(code=code, source="ceteris", period=None) for code in dict.fromkeys(gaps)]
     if causes:
         return Trust(level="perlu_ditinjau", reasons=causes + notes)
@@ -408,6 +445,12 @@ def _finding_out(series: Series, finding: _Finding) -> FindingOut:
         shift=finding.shift,
         region=finding.region,
     )
+
+
+UNIT_MISSING = SourceSignal(
+    code="unit_missing",
+    detail="satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai",
+)
 
 
 def assess_series(
@@ -452,12 +495,15 @@ def assess_series(
         ),
         frequency=series.frequency,
         frequency_source=series.frequency_source,
+        period_step=period_step(series),
         n_obs=len(values),
         n_missing=series.n_missing,
         freshness=Freshness(value=freshness.value, lag_periods=freshness.lag, source="ceteris"),
         findings=findings,
         trust=trust_signal(findings, recent, freshness, not_assessed),
-        source_signals=[],  # ekspor sinyal kualitas sumber belum dibaca (ADR 0035 K3.4)
+        # Ekspor sinyal kualitas sumber belum dibaca (ADR 0035 K3.4); yang tercatat hanya sifat
+        # berkas yang terbaca langsung, yaitu satuan kosong (G10-26).
+        source_signals=[UNIT_MISSING] if not series.key.unit else [],
     )
 
 
@@ -471,7 +517,7 @@ def assess(
     release_lag_days: int | None,
     coverage_confirmed: bool,
 ) -> AssessmentReport:
-    """Menyusun `AssessmentReport` 1.0 untuk satu unggahan (BR-97: deterministik).
+    """Menyusun `AssessmentReport` 1.2 untuk satu unggahan (BR-97: deterministik).
 
     Tanggal penilaian untuk kesegaran adalah tanggal unggahan (BR-94).
     """
@@ -487,7 +533,7 @@ def assess(
             data_as_of=data_as_of,
             uploaded_at=uploaded_at,
         ),
-        parameters=Parameters(),
+        parameters=Parameters(shift_threshold=SHIFT_THRESHOLD),
         series=[
             assess_series(
                 s,

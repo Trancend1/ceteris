@@ -59,6 +59,8 @@ KNOWN_COLUMNS: Final = (
     "source_url",
 )
 STATUSES: Final = ("ok", "missing")
+# `unit` boleh kosong (G10-26): seri tanpa satuan tetap dinilai, dengan sinyal `unit_missing`.
+OPTIONAL_CELLS: Final = ("value", "unit")
 MAX_REASONS: Final = 20  # pesan penolakan dipotong agar tetap terbaca
 
 _ANNUAL = re.compile(r"^(\d{4})$")
@@ -233,15 +235,17 @@ def _read_file(name: str, content: bytes, reasons: list[str]) -> tuple[ExportFil
     reader.fieldnames = header
     has_commodity = "commodity_id" in header
     rows: list[_Row] = []
+    blanks: dict[str, list[int]] = {}  # kolom wajib kosong → nomor baris, diringkas per kolom
     for line, record in enumerate(reader, start=2):
         where = f"{name} baris {line}"
         if None in record:  # lebih banyak sel daripada header
             reasons.append(f"BR-90 malformed_row: {where}")
             continue
         cells = {column: (record.get(column) or "").strip() for column in header}
-        blank = [c for c in REQUIRED_COLUMNS if c != "value" and not cells[c]]
+        blank = [c for c in REQUIRED_COLUMNS if c not in OPTIONAL_CELLS and not cells[c]]
         if blank:
-            reasons.append(f"BR-90 empty_cell: {where}: {', '.join(blank)}")
+            for column in blank:
+                blanks.setdefault(column, []).append(line)
             continue
         status = cells["status"]
         if status not in STATUSES:
@@ -255,19 +259,32 @@ def _read_file(name: str, content: bytes, reasons: list[str]) -> tuple[ExportFil
         if status == "ok":
             value = _parse_value(cells["value"])
             if value is None:
-                reasons.append(f"BR-90 invalid_value: {where}: {cells['value']!r}")
+                # Isi sel tidak dikutip: nilai observasi tidak boleh tersimpan di galat (AC-6).
+                reasons.append(f"BR-90 invalid_value: {where}: kolom value")
                 continue
         commodity = cells["commodity_id"] if has_commodity else ""
         key = SeriesKey(cells["indicator_id"], cells["geo_id"], commodity or None, cells["unit"])
         rows.append(_Row(cells["observation_id"], key, cells["period"], start, end, status, value))
+    for column, lines in blanks.items():
+        where = (
+            f"baris {lines[0]}"
+            if len(lines) == 1
+            else f"{len(lines)} baris, pertama baris {lines[0]}"
+        )
+        reasons.append(f"BR-90 empty_cell: {name} {where}: {column}")
     if not rows and not reasons:
         reasons.append(f"BR-90 empty_file: {name}: tidak ada observasi")
     return ExportFile(name, sha, len(rows)), rows
 
 
 def _merge(rows: list[_Row], reasons: list[str]) -> tuple[list[_Row], int]:
-    """Gabungkan halaman: `observation_id` sama dan isi sama dihitung sekali (ADR 0035 K3.2)."""
+    """Gabungkan halaman: `observation_id` sama dan isi sama dihitung sekali (ADR 0035 K3.2).
+
+    Isi yang dibandingkan seluruh baris (seri, periode, status, nilai), di berkas mana pun termasuk
+    berkas yang sama. Satu `observation_id` dilaporkan sekali walau konfliknya berulang.
+    """
     seen: dict[str, _Row] = {}
+    conflicts: set[str] = set()
     dropped = 0
     for row in rows:
         earlier = seen.get(row.observation_id)
@@ -275,7 +292,8 @@ def _merge(rows: list[_Row], reasons: list[str]) -> tuple[list[_Row], int]:
             seen[row.observation_id] = row
         elif earlier == row:
             dropped += 1
-        else:
+        elif row.observation_id not in conflicts:
+            conflicts.add(row.observation_id)
             reasons.append(f"BR-90 conflicting_observation: {row.observation_id}")
     return list(seen.values()), dropped
 

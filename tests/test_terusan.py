@@ -112,6 +112,26 @@ def test_unit_is_part_of_the_series_key_br90() -> None:
     assert len(read_export([("a.csv", _csv(*rows))]).series) == 2
 
 
+def test_empty_unit_is_accepted_as_its_own_series_key_g10_26() -> None:
+    rows = [
+        _row("o1", "2020", "2020-01-01", "2020-12-31", unit=""),
+        _row("o2", "2021", "2021-01-01", "2021-12-31", unit=""),
+        _row("o3", "2020", "2020-01-01", "2020-12-31", unit="persen"),
+    ]
+    upload = read_export([("a.csv", _csv(*rows))])
+    assert sorted(s.key.unit for s in upload.series) == ["", "persen"]
+    assert {s.key.unit: len(s.observations) for s in upload.series} == {"": 2, "persen": 1}
+
+
+def test_empty_cells_are_summarised_per_column_br90() -> None:
+    rows = [
+        _row(f"o{i}", str(2000 + i), f"{2000 + i}-01-01", f"{2000 + i}-12-31", geo_id="")
+        for i in range(30)
+    ]
+    reasons = _reasons([("a.csv", _csv(*rows))])
+    assert reasons == ["BR-90 empty_cell: a.csv 30 baris, pertama baris 2: geo_id"]
+
+
 def test_file_hash_and_name_are_recorded_k3_7() -> None:
     content = _csv(*_annual(2))
     upload = read_export([("halaman.csv", content)])
@@ -295,3 +315,22 @@ def test_reading_does_not_modify_the_files_br70(tmp_path: Path) -> None:
     before = [p.read_bytes() for p in copies]
     read_export_paths(copies)
     assert [p.read_bytes() for p in copies] == before
+
+
+# --- audit G10 ---
+
+
+def test_ac6_rejection_reason_does_not_quote_the_cell_value() -> None:
+    """Nilai observasi tidak boleh tersimpan lewat galat penolakan (AC-6, G9-26)."""
+    row = _row("o1", "2020", "2020-01-01", "2020-12-31", value="1.234x5")
+    (reason,) = _reasons([("a.csv", _csv(row))])
+    assert reason == "BR-90 invalid_value: a.csv baris 2: kolom value"
+    assert "1.234x5" not in reason
+
+
+def test_k3_2_conflict_is_reported_once_per_observation_id() -> None:
+    pages = [
+        (f"h{i}.csv", _csv(_row("o1", "2020", "2020-01-01", "2020-12-31", value=f"{i}.0")))
+        for i in range(3)
+    ]
+    assert _reasons(pages) == ["BR-90 conflicting_observation: o1"]
