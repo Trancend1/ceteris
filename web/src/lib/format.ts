@@ -66,8 +66,11 @@ export function formatDateTime(iso: string, zone?: string): string {
   )}.${pad(date.getMinutes())}`;
 }
 
-/** DD/MM/YYYY only. */
+/** DD/MM/YYYY only. A date without a time (`YYYY-MM-DD`) is shown as written, never shifted by
+ * the viewer's time zone. */
 export function formatDate(iso: string): string {
+  const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (day) return `${day[3]}/${day[2]}/${day[1]}`;
   return formatDateTime(iso).split(" ")[0];
 }
 

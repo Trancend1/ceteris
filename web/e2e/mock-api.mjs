@@ -42,6 +42,19 @@ function reset() {
     // Phase 20 time-series uploads (screens 07–09); each read of a dataset's upload list moves
     // queued uploads one step (queued → running → done or failed).
     assessments: new Map(),
+    // G10 hooks for screens 07–09: next N reads of the catalogue / dataset view answer 500, next N
+    // `POST /v1/assessments` answer 503, previews answer 413 `preview_too_large`, and whether the
+    // instance has a source link template (`CETERIS_SOURCE_DATASET_URL`).
+    tsFailCatalog: 0,
+    tsFailDetail: 0,
+    tsQueueDown: 0,
+    tsPreviewTooLarge: false,
+    tsSourceUrl: true,
+    // G10-26: the export leaves `unit` empty for `sint-pdb`; the series is still assessed and
+    // carries the `unit_missing` source signal.
+    tsUnitMissing: false,
+    // G10-27: fixed step between observations of `sint-ekspor` (`period_step`, report 1.2).
+    tsPeriodStep: 1,
   };
 }
 reset();
@@ -201,26 +214,62 @@ function comparison(done) {
 // --- Phase 20: time-series uploads, catalogue and dataset view (illustrative, Contoh 6) ---
 
 const PREVIEW_SERIES = [
-  { series_key: { indicator_id: "sint-ekspor", geo_id: "IDN", commodity_id: null, unit: "juta USD" }, frequency: "quarterly", frequency_source: "period", n_obs: 10, n_missing: 0, first_period: "2022-Q1", last_period: "2024-Q2" },
+  { series_key: { indicator_id: "sint-ekspor", geo_id: "IDN", commodity_id: null, unit: "juta USD" }, frequency: "quarterly", frequency_source: "period", n_obs: 12, n_missing: 0, first_period: "2022-Q1", last_period: "2024-Q4" },
   { series_key: { indicator_id: "sint-harga", geo_id: "ID-JB", commodity_id: "beras-medium", unit: "rupiah/kg" }, frequency: "monthly", frequency_source: "period", n_obs: 7, n_missing: 0, first_period: "2026-02", last_period: "2026-08" },
   { series_key: { indicator_id: "sint-pdb", geo_id: "IDN", commodity_id: null, unit: "persen" }, frequency: null, frequency_source: null, n_obs: 12, n_missing: 1, first_period: "2010-S1", last_period: "2015-S2" },
 ];
 
-const PARAMETERS = { min_obs: 8, spike_window: 4, z_threshold: 3.5, min_segment: 4, min_regions: 5, recent_periods: 8 };
+const UNIT_MISSING = { code: "unit_missing", detail: "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai" };
 
-function assessedSeries(a) {
-  const base = { source_signals: [], assessment_id: a.id, data_as_of: a.data_as_of, assessed_at: a.finished_at };
+/** Applies the `tsUnitMissing` hook to a preview or assessed series. */
+function unitHook(s) {
+  if (!state.tsUnitMissing || s.series_key.indicator_id !== "sint-pdb") return s;
+  const out = { ...s, series_key: { ...s.series_key, unit: "" } };
+  if ("source_signals" in s) out.source_signals = [UNIT_MISSING];
+  return out;
+}
+
+const PARAMETERS = { min_obs: 8, spike_window: 4, z_threshold: 3.5, min_segment: 4, shift_threshold: 3.0, min_regions: 5, recent_periods: 8 };
+
+/** Freshness inputs the upload lacks, in the order the server reports them (BR-94, BR-96). */
+function missingInputs(a, frequency) {
   return [
-    { ...base, series_key: PREVIEW_SERIES[0].series_key, frequency: "quarterly", frequency_source: "period", n_obs: 10, n_missing: 0,
-      freshness: { value: "segar", lag_periods: 0, source: "ceteris" },
+    frequency ? null : "frequency_unknown",
+    a.release_lag_days === null ? "release_lag_unknown" : null,
+    a.coverage_confirmed ? null : "coverage_unconfirmed",
+  ].filter(Boolean);
+}
+
+/** Same rules as the server, on fixed illustrative series (Contoh 6). */
+function assessedSeries(a) {
+  return assessedSeriesRaw(a)
+    .map((s) => ({ ...s, period_step: s.series_key.indicator_id === "sint-ekspor" ? state.tsPeriodStep : 1 }))
+    .map(unitHook);
+}
+
+function assessedSeriesRaw(a) {
+  const base = { source_signals: [], assessment_id: a.id, data_as_of: a.data_as_of, assessed_at: a.finished_at, rule_version: "ts-0.2", parameters: PARAMETERS };
+  const freshness = (frequency, fresh) => {
+    const missing = missingInputs(a, frequency);
+    if (missing.length) return [{ value: "tidak_dinilai", lag_periods: null, source: "ceteris" }, missing];
+    return [fresh, []];
+  };
+  const reasons = (codes) => codes.map((code) => ({ code, source: "ceteris", period: null }));
+  const [f0, m0] = freshness("quarterly", { value: "segar", lag_periods: 0, source: "ceteris" });
+  const [f1, m1] = freshness("monthly", { value: "terlambat", lag_periods: 2, source: "ceteris" });
+  const [f2, m2] = freshness(a.frequency, { value: "segar", lag_periods: 0, source: "ceteris" });
+  const stale = f1.value === "terlambat" ? [{ code: "stale", source: "ceteris", period: "2026-10" }] : [];
+  return [
+    { ...base, series_key: PREVIEW_SERIES[0].series_key, frequency: "quarterly", frequency_source: "period", n_obs: 12, n_missing: 0,
+      first_period: "2022-Q1", last_period: "2024-Q4", freshness: f0,
       findings: [{ kind: "spike", period: "2024-Q3", score: 9.44, shift: null, region: null }],
-      trust: { level: "perlu_ditinjau", reasons: [{ code: "spike", source: "ceteris", period: "2024-Q3" }] } },
+      trust: { level: "perlu_ditinjau", reasons: [{ code: "spike", source: "ceteris", period: "2024-Q3" }, ...reasons(m0)] } },
     { ...base, series_key: PREVIEW_SERIES[1].series_key, frequency: "monthly", frequency_source: "period", n_obs: 7, n_missing: 0,
-      freshness: { value: "terlambat", lag_periods: 2, source: "ceteris" }, findings: [],
-      trust: { level: "perlu_ditinjau", reasons: [{ code: "stale", source: "ceteris", period: "2026-10" }, { code: "too_short", source: "ceteris", period: null }] } },
+      first_period: "2026-02", last_period: "2026-08", freshness: f1, findings: [],
+      trust: { level: "perlu_ditinjau", reasons: [...stale, { code: "too_short", source: "ceteris", period: null }, ...reasons(m1)] } },
     { ...base, series_key: PREVIEW_SERIES[2].series_key, frequency: a.frequency, frequency_source: a.frequency ? "uploader" : null, n_obs: 12, n_missing: 1,
-      freshness: a.frequency ? { value: "segar", lag_periods: 0, source: "ceteris" } : { value: "tidak_dinilai", lag_periods: null, source: "ceteris" }, findings: [],
-      trust: a.frequency ? { level: "tanpa_temuan", reasons: [] } : { level: "tidak_dinilai", reasons: [{ code: "frequency_unknown", source: "ceteris", period: null }] } },
+      first_period: "2010-S1", last_period: "2015-S2", freshness: f2, findings: [],
+      trust: m2.length ? { level: "tidak_dinilai", reasons: reasons(m2) } : { level: "tanpa_temuan", reasons: [] } },
   ];
 }
 
@@ -254,7 +303,7 @@ function assessmentOut(a) {
       duplicates_dropped: done ? 3 : null,
     },
     frequency: a.frequency,
-    series: done ? PREVIEW_SERIES : [],
+    series: done ? PREVIEW_SERIES.map(unitHook) : [],
     error: a.status === "failed" ? err("input_contract", "BR-90 duplicate_period", ["BR-90 duplicate_period: sint-harga/ID-JB 2026-05: o1, o2"]).error : null,
     created_at: a.created_at, started_at: a.started_at, finished_at: a.finished_at,
   };
@@ -266,29 +315,37 @@ function advanceAssessment(a) {
 }
 
 function datasetView(datasetId) {
-  const rows = [...state.assessments.values()].filter((a) => a.dataset_id === datasetId).sort((x, y) => y.created_at.localeCompare(x.created_at) || y.id.localeCompare(x.id));
+  const rows = [...state.assessments.values()].filter((a) => a.dataset_id === datasetId);
   if (rows.length === 0) return null;
-  const done = rows.filter((a) => a.status === "done");
+  // Newest per series = newest data date, then newest upload (ADR 0035 K4, G10 decision).
+  const done = rows
+    .filter((a) => a.status === "done")
+    .sort((x, y) => y.data_as_of.localeCompare(x.data_as_of) || y.created_at.localeCompare(x.created_at) || y.id.localeCompare(x.id));
   const latest = done[0];
   const seen = new Map();
   for (const a of done) for (const s of assessedSeries(a)) {
     const key = JSON.stringify(s.series_key);
     if (!seen.has(key)) seen.set(key, s);
   }
+  const finished = [...done].sort((x, y) => (y.finished_at ?? "").localeCompare(x.finished_at ?? ""));
   const order = ["perlu_ditinjau", "tidak_dinilai", "tanpa_temuan"];
-  const series = [...seen.values()].sort((x, y) => order.indexOf(x.trust.level) - order.indexOf(y.trust.level));
+  // Same order as the API: level, then series key.
+  const key = (s) => [s.series_key.indicator_id, s.series_key.geo_id, s.series_key.commodity_id ?? "", s.series_key.unit].join("|");
+  const series = [...seen.values()].sort(
+    (x, y) => order.indexOf(x.trust.level) - order.indexOf(y.trust.level) || key(x).localeCompare(key(y)),
+  );
   const levels = Object.fromEntries(order.map((l) => [l, series.filter((s) => s.trust.level === l).length]));
   return {
     dataset_id: datasetId,
-    name: rows.find((a) => a.dataset_name)?.dataset_name ?? null,
-    source_url: `https://sumber.contoh/dataset/${encodeURIComponent(datasetId)}`,
-    n_uploads: done.length,
+    name: finished.find((a) => a.dataset_name)?.dataset_name ?? null,
+    source_url: state.tsSourceUrl ? `https://sumber.contoh/dataset/${encodeURIComponent(datasetId)}` : null,
+    n_uploads: new Set([...seen.values()].map((s) => s.assessment_id)).size,
     n_series: series.length,
     levels,
     n_terlambat: series.filter((s) => s.freshness.value === "terlambat").length,
-    last_assessed_at: latest?.finished_at ?? null,
+    last_assessed_at: finished[0]?.finished_at ?? null,
     data_as_of: latest?.data_as_of ?? null,
-    rule_version: latest ? "ts-0.1" : null,
+    rule_version: latest ? "ts-0.2" : null,
     parameters: latest ? PARAMETERS : null,
     experimental: true,
     series,
@@ -300,17 +357,30 @@ function handleTimeSeries(req, res, text, path, url) {
     const names = fileNames(text);
     const rejected = rejectFiles(names);
     if (rejected) return send(res, ...rejected);
+    if (state.tsPreviewTooLarge) return send(res, 413, err("preview_too_large", "pratinjau dibatasi 20 MB; unggahan tetap bisa dikirim"));
     const frequency = formField(text, "frequency") || null;
-    const series = PREVIEW_SERIES.map((s) => (s.frequency || !frequency ? s : { ...s, frequency, frequency_source: "uploader" }));
+    const series = PREVIEW_SERIES.map(unitHook).map((s) => (s.frequency || !frequency ? s : { ...s, frequency, frequency_source: "uploader" }));
     return send(res, 200, { files: names.map((name) => ({ name, sha256: "0".repeat(64), rows: 25 })), duplicates_dropped: 3, series });
   }
   if (req.method === "POST" && path === "/v1/assessments") {
+    if (state.tsQueueDown > 0) {
+      state.tsQueueDown -= 1;
+      return send(res, 503, err("unavailable", "antrian penilaian tidak tersedia; coba lagi"));
+    }
+    // Same order as the API: form fields are checked before the files (`_check_upload_fields`).
+    const datasetId = formField(text, "dataset_id");
+    const datasetName = formField(text, "dataset_name") ?? "";
+    if (datasetId === "unggah" || (datasetId && datasetId.length > 64)) {
+      return send(res, 422, err("validation", "permintaan tidak sah", [{ loc: ["body", "dataset_id"], msg: "ID dataset tidak diterima" }]));
+    }
+    if (datasetName.length > 200 || [...datasetName].some((c) => c.charCodeAt(0) < 32)) {
+      return send(res, 422, err("validation", "permintaan tidak sah", [{ loc: ["body", "dataset_name"], msg: "nama dataset memuat karakter kendali" }]));
+    }
     const names = fileNames(text);
     const rejected = rejectFiles(names);
     if (rejected) return send(res, ...rejected);
-    const datasetId = formField(text, "dataset_id");
     const asOf = formField(text, "data_as_of");
-    if (!datasetId || !/^[A-Za-z0-9._-]+$/.test(datasetId) || !asOf) {
+    if (!datasetId || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(datasetId) || !asOf) {
       return send(res, 422, err("validation", "permintaan tidak sah", [{ loc: ["body", datasetId ? "data_as_of" : "dataset_id"], msg: "Field required" }]));
     }
     const lag = formField(text, "release_lag_days");
@@ -329,6 +399,10 @@ function handleTimeSeries(req, res, text, path, url) {
     return a ? send(res, 200, assessmentOut(a)) : send(res, 404, err("not_found", "penilaian tidak ada"));
   }
   if (req.method === "GET" && path === "/v1/source-datasets") {
+    if (state.tsFailCatalog > 0) {
+      state.tsFailCatalog -= 1;
+      return send(res, 500, err("internal", "galat tiruan"));
+    }
     const q = (url.searchParams.get("q") ?? "").toLowerCase();
     const level = url.searchParams.get("level");
     const freshness = url.searchParams.get("freshness");
@@ -354,6 +428,10 @@ function handleTimeSeries(req, res, text, path, url) {
       const out = rows.map(assessmentOut);
       rows.forEach(advanceAssessment);
       return send(res, 200, out.slice(0, Number(url.searchParams.get("limit") ?? out.length)));
+    }
+    if (state.tsFailDetail > 0) {
+      state.tsFailDetail -= 1;
+      return send(res, 500, err("internal", "galat tiruan"));
     }
     const view = datasetView(datasetId);
     return view ? send(res, 200, view) : send(res, 404, err("not_found", "dataset sumber belum pernah diunggah"));

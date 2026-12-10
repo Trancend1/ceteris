@@ -5,7 +5,7 @@
  */
 import type { Metadata } from "next";
 
-import { expireOn401, serverSession } from "@/lib/server-session";
+import { expireOn401, failureOf, serverSession } from "@/lib/server-session";
 
 import { CATALOG_PAGE_SIZE as PAGE_SIZE } from "@/lib/timeseries-catalog";
 
@@ -48,6 +48,7 @@ export default async function CatalogPage({ searchParams }: PageProps<"/deret-wa
     <CatalogView
       query={query}
       rows={rows ? rows.slice(0, PAGE_SIZE) : null}
+      failure={rows ? null : failureOf(result)}
       hasNext={Boolean(rows && rows.length > PAGE_SIZE)}
     />
   );

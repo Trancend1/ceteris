@@ -487,15 +487,15 @@ export interface components {
             parameters: components["schemas"]["Parameters"];
             /**
              * Rule Version
-             * @default ts-0.1
+             * @default ts-0.2
              */
             rule_version: string;
             /**
              * Schema Version
-             * @default 1.0
-             * @constant
+             * @default 1.2
+             * @enum {string}
              */
-            schema_version: "1.0";
+            schema_version: "1.0" | "1.1" | "1.2";
             /** Series */
             series: components["schemas"]["SeriesResult"][];
             source: components["schemas"]["ReportSource"];
@@ -645,7 +645,7 @@ export interface components {
         };
         /**
          * DatasetSeriesOut
-         * @description Hasil satu seri (`AssessmentReport` 1.0) beserta unggahan asalnya.
+         * @description Hasil satu seri (`AssessmentReport`) beserta unggahan asal dan jejaknya (BR-97, K3.8).
          */
         DatasetSeriesOut: {
             /**
@@ -662,15 +662,34 @@ export interface components {
             data_as_of: string;
             /** Findings */
             findings: components["schemas"]["FindingOut"][];
+            /**
+             * First Period
+             * @description periode pertama yang diunggah
+             */
+            first_period?: string | null;
             /** Frequency */
             frequency: ("annual" | "quarterly" | "monthly" | "daily") | null;
             /** Frequency Source */
             frequency_source: ("period" | "uploader") | null;
             freshness: components["schemas"]["Freshness"];
+            /**
+             * Last Period
+             * @description periode terakhir yang diunggah
+             */
+            last_period?: string | null;
             /** N Missing */
             n_missing: number;
             /** N Obs */
             n_obs: number;
+            /** @description parameter laporan asal seri ini */
+            parameters?: components["schemas"]["Parameters"] | null;
+            /** Period Step */
+            period_step?: number | null;
+            /**
+             * Rule Version
+             * @description versi aturan laporan asal seri ini
+             */
+            rule_version?: string | null;
             series_key: components["schemas"]["ReportSeriesKey"];
             /** Source Signals */
             source_signals: components["schemas"]["SourceSignal"][];
@@ -873,6 +892,8 @@ export interface components {
              * @default 8
              */
             recent_periods: number;
+            /** Shift Threshold */
+            shift_threshold?: number | null;
             /**
              * Spike Window
              * @default 4
@@ -1095,6 +1116,8 @@ export interface components {
             n_missing: number;
             /** N Obs */
             n_obs: number;
+            /** Period Step */
+            period_step?: number | null;
             series_key: components["schemas"]["ReportSeriesKey"];
             /** Source Signals */
             source_signals: components["schemas"]["SourceSignal"][];
@@ -1124,12 +1147,13 @@ export interface components {
         };
         /**
          * SourceDatasetDetailOut
-         * @description Layar 08; `rule_version` dan `parameters` dari unggahan selesai terbaru.
+         * @description Layar 08; `rule_version` dan `parameters` dari unggahan dengan data terbaru; tiap seri
+         *     membawa versi aturan dan parameternya sendiri.
          */
         SourceDatasetDetailOut: {
             /**
              * Data As Of
-             * @description tanggal data unggahan selesai terbaru
+             * @description tanggal data terbaru di antara unggahan selesai
              */
             data_as_of: string | null;
             /** Dataset Id */
@@ -1145,7 +1169,7 @@ export interface components {
             n_terlambat: number;
             /**
              * N Uploads
-             * @description unggahan selesai yang digabung
+             * @description unggahan selesai yang menyumbang minimal satu seri
              */
             n_uploads: number;
             /**
@@ -1171,7 +1195,7 @@ export interface components {
         SourceDatasetOut: {
             /**
              * Data As Of
-             * @description tanggal data unggahan selesai terbaru
+             * @description tanggal data terbaru di antara unggahan selesai
              */
             data_as_of: string | null;
             /** Dataset Id */
@@ -1185,7 +1209,7 @@ export interface components {
             n_terlambat: number;
             /**
              * N Uploads
-             * @description unggahan selesai yang digabung
+             * @description unggahan selesai yang menyumbang minimal satu seri
              */
             n_uploads: number;
             /**

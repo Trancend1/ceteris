@@ -9,7 +9,7 @@
 import { LibraryBig, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useState } from "react";
+import { useId, useRef } from "react";
 
 import { ApiAlert } from "@/components/api-alert";
 import { ExperimentalBand } from "@/components/experimental-band";
@@ -29,12 +29,14 @@ import {
 } from "@/components/ui/pagination";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import type { ApiFailure } from "@/lib/api/call";
 import type { Schemas } from "@/lib/api/client";
 import { formatDate, formatDateTime } from "@/lib/format";
 import {
   FRESHNESS,
   TRUST_LEVEL,
   TRUST_LEVELS,
+  TS_ERROR_TITLES,
   TS_TEXT,
   type FreshnessValue,
   type TrustLevel,
@@ -73,14 +75,27 @@ function datasetTitle(row: Row): string {
   return row.name ?? row.dataset_id;
 }
 
-export function CatalogView({ query, rows, hasNext }: { query: CatalogQuery; rows: Row[] | null; hasNext: boolean }) {
+export function CatalogView({
+  query,
+  rows,
+  failure,
+  hasNext,
+}: {
+  query: CatalogQuery;
+  rows: Row[] | null;
+  failure: ApiFailure | null;
+  hasNext: boolean;
+}) {
   const router = useRouter();
   const ids = { search: useId(), level: useId(), freshness: useId() };
-  const [q, setQ] = useState(query.q);
+  // Uncontrolled and keyed by `q`: the box always shows the search in the URL (back/forward).
+  const search = useRef<HTMLInputElement>(null);
   const filtered = Boolean(query.q || query.level || query.freshness);
 
   function go(next: Partial<CatalogQuery>) {
-    router.push(href({ ...query, ...next, page: next.page ?? 1 }));
+    // A filter change keeps what is typed in the box, as a submit would.
+    const q = search.current?.value.trim() ?? query.q;
+    router.push(href({ ...query, q, ...next, page: next.page ?? 1 }));
   }
 
   return (
@@ -101,7 +116,7 @@ export function CatalogView({ query, rows, hasNext }: { query: CatalogQuery; row
           className="flex flex-col gap-4 md:flex-row md:items-end"
           onSubmit={(event) => {
             event.preventDefault();
-            go({ q: q.trim() });
+            go({});
           }}
         >
           <div className="flex flex-1 flex-col gap-2">
@@ -111,11 +126,13 @@ export function CatalogView({ query, rows, hasNext }: { query: CatalogQuery; row
                 <Search aria-hidden />
               </InputGroupAddon>
               <InputGroupInput
+                key={query.q}
+                ref={search}
                 id={ids.search}
                 type="search"
-                value={q}
+                name="q"
+                defaultValue={query.q}
                 maxLength={200}
-                onChange={(event) => setQ(event.target.value)}
               />
             </InputGroup>
           </div>
@@ -163,8 +180,15 @@ export function CatalogView({ query, rows, hasNext }: { query: CatalogQuery; row
         </form>
 
         {rows === null ? (
-          <ApiAlert failure={{ kind: "network" }} onRetry={() => router.refresh()} />
-        ) : rows.length === 0 && !filtered && query.page === 1 ? (
+          <ApiAlert failure={failure ?? { kind: "network" }} titles={TS_ERROR_TITLES} onRetry={() => router.refresh()} />
+        ) : rows.length === 0 && query.page > 1 ? (
+          <p className="text-sm text-muted-foreground" role="status">
+            {TS_TEXT.catalogPastEnd}{" "}
+            <Link className="underline underline-offset-4" href={href({ ...query, page: 1 })}>
+              Halaman pertama
+            </Link>
+          </p>
+        ) : rows.length === 0 && !filtered ? (
           <Empty className="border">
             <EmptyHeader>
               <EmptyMedia variant="icon">
@@ -238,11 +262,17 @@ export function CatalogView({ query, rows, hasNext }: { query: CatalogQuery; row
             <ul className="flex flex-col gap-3 md:hidden" data-testid="kartu-katalog">
               {rows.map((row) => (
                 <li key={row.dataset_id} className="flex flex-col gap-2 rounded-lg border p-4">
-                  <span className="font-medium">{datasetTitle(row)}</span>
-                  <span className="text-sm text-muted-foreground">
-                    {row.n_series} seri · {row.n_terlambat} terlambat · data{" "}
-                    {row.data_as_of ? formatDate(row.data_as_of) : "—"}
-                  </span>
+                  <h2 className="font-medium">{datasetTitle(row)}</h2>
+                  <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+                    <dt className="text-muted-foreground">Seri</dt>
+                    <dd className="tabular-nums">{row.n_series}</dd>
+                    <dt className="text-muted-foreground">Terlambat</dt>
+                    <dd className="tabular-nums">{row.n_terlambat}</dd>
+                    <dt className="text-muted-foreground">Penilaian terakhir</dt>
+                    <dd>{row.last_assessed_at ? formatDateTime(row.last_assessed_at) : "—"}</dd>
+                    <dt className="text-muted-foreground">Tanggal data</dt>
+                    <dd>{row.data_as_of ? formatDate(row.data_as_of) : "—"}</dd>
+                  </dl>
                   <LevelCounts row={row} />
                   <Link
                     className="inline-flex min-h-11 items-center underline underline-offset-4"
@@ -262,6 +292,7 @@ export function CatalogView({ query, rows, hasNext }: { query: CatalogQuery; row
               {query.page > 1 ? (
                 <PaginationItem>
                   <PaginationPrevious
+                    className="max-md:min-h-11"
                     href={href({ ...query, page: query.page - 1 })}
                     text="Sebelumnya"
                     aria-label="Halaman sebelumnya"
@@ -269,13 +300,19 @@ export function CatalogView({ query, rows, hasNext }: { query: CatalogQuery; row
                 </PaginationItem>
               ) : null}
               <PaginationItem>
-                <PaginationLink href={href(query)} isActive aria-label={`Halaman ${query.page}`}>
+                <PaginationLink
+                  className="max-md:min-h-11 max-md:min-w-11"
+                  href={href(query)}
+                  isActive
+                  aria-label={`Halaman ${query.page}`}
+                >
                   {query.page}
                 </PaginationLink>
               </PaginationItem>
               {hasNext ? (
                 <PaginationItem>
                   <PaginationNext
+                    className="max-md:min-h-11"
                     href={href({ ...query, page: query.page + 1 })}
                     text="Berikutnya"
                     aria-label="Halaman berikutnya"

@@ -33,6 +33,19 @@ export const FREQUENCY: Record<Frequency, string> = {
   daily: "Harian",
 };
 
+const STEP_UNIT: Record<Frequency, string> = { annual: "tahun", quarterly: "kuartal", monthly: "bulan", daily: "hari" };
+
+/**
+ * Frequency of an assessed series with its fixed step (BR-94, G10-27): `period_step` 5 on an
+ * annual series reads "Tahunan, tiap 5 tahun". Reports before 1.2 have no step.
+ */
+export function formatFrequency(frequency: string | null, step?: number | null): string {
+  if (!frequency) return "Tidak diketahui";
+  const label = FREQUENCY[frequency as Frequency] ?? frequency;
+  const unit = STEP_UNIT[frequency as Frequency];
+  return step && step > 1 && unit ? `${label}, tiap ${step} ${unit}` : label;
+}
+
 /** `findings[].kind` with a plain-language tooltip (ui-design.md 4.11). */
 export const FINDING_KINDS: Record<string, { label: string; hint: string; rule: string }> = {
   spike: {
@@ -66,6 +79,16 @@ export const TRUST_REASONS: Record<string, CatalogEntry> = {
   no_observations: { text: "Seri tidak punya observasi bernilai, sehingga kesegaran tidak dinilai.", rule: "BR-90" },
 };
 
+/** `source_signals[].code`: properties of the source file, not findings (G10-26). */
+export const SOURCE_SIGNALS: Record<string, string> = {
+  unit_missing: "Satuan kosong di berkas ekspor, sehingga pencilan antarwilayah tidak dinilai.",
+};
+
+/** An empty `series_key.unit` is a series without a unit in the source file (G10-26). */
+export function formatUnit(unit: string): string {
+  return unit === "" ? "Tanpa satuan" : unit;
+}
+
 /** Reason source: "Ceteris" or "Sumber data" (ui-design.md 4.11). */
 export const REASON_SOURCE: Record<string, string> = { ceteris: "Ceteris", terusan: "Sumber data" };
 
@@ -82,7 +105,7 @@ export const UPLOAD_REJECTIONS: Record<string, CatalogEntry> = {
   invalid_value: { text: "Nilai observasi bukan angka:", rule: "BR-90" },
   empty_file: { text: "Berkas tidak berisi observasi:", rule: "BR-90" },
   conflicting_observation: {
-    text: "Observasi dengan ID sama berisi nilai berbeda di berkas lain:",
+    text: "Observasi dengan ID sama muncul lebih dari sekali dengan isi berbeda:",
     rule: "ADR 0035 K3.2",
   },
   duplicate_period: { text: "Dua observasi berbeda untuk periode yang sama dalam satu seri:", rule: "BR-90" },
@@ -107,7 +130,25 @@ export const TS_TEXT = {
   noSeries: "Belum ada penilaian selesai untuk dataset ini.",
   previewNote: "Pratinjau hanya menampilkan ringkasan seri, bukan nilai observasi.",
   coverage: "Unggahan ini memuat observasi terbaru setiap seri",
+  catalogPastEnd: "Halaman ini kosong. Kembali ke halaman pertama katalog.",
+  uploadDone: "Penilaian unggahan selesai. Hasil di bawah sudah diperbarui.",
+  pollFailed: "Status unggahan belum bisa diperbarui. Halaman mencoba lagi sendiri.",
+  previewSkipped:
+    "Berkas lebih besar dari batas pratinjau. Pratinjau dilewati; berkas tetap bisa diunggah dan dinilai.",
+  previewFailed: "Pratinjau gagal dimuat. Coba lagi, atau unggah tanpa pratinjau.",
 } as const;
+
+/** Error titles for the time-series screens (ui-design.md 6.1), by API error code. */
+export const TS_ERROR_TITLES: Record<string, string> = {
+  unavailable: "Antrean penilaian sedang tidak tersedia. Berkas belum dinilai; coba lagi beberapa saat lagi.",
+  upload_too_large: "Ukuran seluruh berkas melebihi batas unggahan.",
+  preview_too_large: "Berkas lebih besar dari batas pratinjau.",
+};
+
+/** IDs the API refuses because a fixed page under `/deret-waktu/` would hide the dataset (G10). */
+export const RESERVED_DATASET_IDS: readonly string[] = ["unggah"];
+/** Same rule as the API (`DATASET_ID_PATTERN`): starts with a letter or digit, max 64. */
+export const DATASET_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 
 /**
  * One fixed sentence per finding kind, built from the report `parameters` (ui-design.md 4.11),
@@ -115,12 +156,16 @@ export const TS_TEXT = {
  */
 export function methodSentence(parameters: Schemas["Parameters"] | null | undefined): string[] {
   if (!parameters) return [];
-  const z = String(parameters.z_threshold).replace(".", ",");
+  const comma = (n: number) => String(n).replace(".", ",");
+  const z = comma(parameters.z_threshold);
+  const shift = parameters.shift_threshold ?? null;
   return [
     `Lonjakan: ditandai bila menyimpang lebih dari ${z} kali sebaran robust dari median ${parameters.spike_window} periode sebelumnya.`,
-    `Pergeseran level: satu titik pemisah per seri, dengan segmen minimal ${parameters.min_segment} periode.`,
+    shift === null
+      ? `Pergeseran level: satu titik pemisah per seri, dengan segmen minimal ${parameters.min_segment} periode.`
+      : `Pergeseran level: satu titik pemisah per seri, dengan segmen minimal ${parameters.min_segment} periode; ditandai bila selisih median kedua segmen lebih dari ${comma(shift)} kali sebaran robust di dalam segmen.`,
     `Pencilan antarwilayah: dinilai bila ada minimal ${parameters.min_regions} wilayah dengan satuan sama, ambang ${z}.`,
-    `Seri dengan kurang dari ${parameters.min_obs} observasi tidak dinilai untuk lonjakan dan pergeseran level; temuan dihitung untuk ${parameters.recent_periods} periode terakhir.`,
+    `Seri dengan kurang dari ${parameters.min_obs} observasi tidak dinilai untuk lonjakan dan pergeseran level. Temuan di seluruh seri ditampilkan, tetapi hanya temuan di ${parameters.recent_periods} periode terakhir yang membuat seri perlu ditinjau.`,
   ];
 }
 
@@ -128,6 +173,16 @@ export function methodSentence(parameters: Schemas["Parameters"] | null | undefi
 export function formatScore(value: number | null | undefined): string {
   if (value === null || value === undefined) return "—";
   return value.toFixed(2).replace(".", ",").replace("-", "−");
+}
+
+/**
+ * Size of a level shift, in the series' own unit: up to 4 significant digits with a decimal
+ * comma, so small shifts do not round to zero (unlike a score).
+ */
+export function formatShift(value: number | null | undefined): string {
+  if (value === null || value === undefined) return "—";
+  const text = Math.abs(value) >= 1 ? value.toFixed(2) : value.toPrecision(4);
+  return text.replace(".", ",").replace("-", "−");
 }
 
 /** Rows per page on screen 07; shared by the server page and the client view. */
