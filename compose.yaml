@@ -33,6 +33,8 @@ x-ceteris-env: &ceteris-env
   CETERIS_LOGIN_MAX_ATTEMPTS: ${CETERIS_LOGIN_MAX_ATTEMPTS:-10}
   CETERIS_LOGIN_WINDOW_SECONDS: ${CETERIS_LOGIN_WINDOW_SECONDS:-900}
   CETERIS_API_TOKEN_TTL_DAYS: ${CETERIS_API_TOKEN_TTL_DAYS:-0}
+  CETERIS_SOURCE_DATASET_URL: ${CETERIS_SOURCE_DATASET_URL:-}
+  CETERIS_PREVIEW_MAX_BYTES: ${CETERIS_PREVIEW_MAX_BYTES:-20971520}
 
 # Satu image Python untuk api, worker, migrate, dan maintenance (ADR 0018). Image rilis diterbitkan
 # ke GHCR oleh workflow `release`; VM memasangnya dengan `docker compose pull` setelah workflow

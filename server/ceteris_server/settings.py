@@ -72,6 +72,10 @@ class Settings:
     # Templat alamat halaman dataset di sumber, dengan `{dataset_id}` (Phase 20, layar 08 "Buka di
     # sumber"). Kosong berarti tautan tidak ditampilkan.
     source_dataset_url: str = field(default_factory=lambda: _env("SOURCE_DATASET_URL", ""))
+    # Batas total pratinjau unggahan deret waktu yang dibaca di proses API (G10, pengecualian AC-6).
+    preview_max_bytes: int = field(
+        default_factory=lambda: int(_env("PREVIEW_MAX_BYTES", str(20 * 1024 * 1024)))
+    )
 
     @property
     def production(self) -> bool:

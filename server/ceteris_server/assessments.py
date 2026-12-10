@@ -9,7 +9,9 @@ di Phase 19; sampai itu `report` kosong.
 
 Unggahan yang ditolak pembaca berakhir `failed` dengan kode `input_contract` dan semua alasannya,
 tanpa ringkasan parsial (pola BR-10). Server tidak membuka koneksi ke sistem sumber (ADR 0035 K1).
-Modul ini tidak mengimpor modul dampak (AC-13).
+Paket `ceteris` yang dipakai di sini hanya `ceteris.terusan` dan `ceteris.timeseries` (AC-13).
+Konteks server diambil dari `ceteris_server.worker`, yang ikut memuat modul dampak untuk job scan;
+AC-13 berlaku untuk paket `ceteris`, bukan proses server.
 """
 
 from __future__ import annotations
@@ -35,7 +37,7 @@ from ceteris.timeseries import assess
 from ceteris_server.db import Assessment, new_id, now
 from ceteris_server.objects import ObjectStoreError
 from ceteris_server.services import ServiceError, _copy_limited
-from ceteris_server.worker import ServerContext, get_context
+from ceteris_server.worker import ServerContext, _retries_left, get_context
 
 log = logging.getLogger("ceteris_server.assessments")
 
@@ -85,6 +87,18 @@ def assessments_for(
     return list(session.scalars(query))
 
 
+def _copy_within(source: IO[bytes], target: Path, remaining: int, total: int) -> None:
+    """Salin satu berkas dalam sisa anggaran; pesan 413 menyebut batas seluruh unggahan."""
+    try:
+        _copy_limited(source, target, remaining)
+    except ServiceError as err:
+        if err.status != 413:
+            raise
+        raise ServiceError(
+            413, err.code, f"ukuran seluruh berkas melebihi {total // (1024 * 1024)} MB"
+        ) from err
+
+
 def _check_files(files: list[UploadFile]) -> None:
     if not files:
         raise ServiceError(422, "input_contract", "BR-90 no_files: unggahan tidak berisi berkas")
@@ -107,14 +121,27 @@ def preview_upload(
 
     Tidak ada yang disimpan: berkas ditulis ke folder sementara proses ini untuk membatasi ukuran,
     dibaca, lalu folder dihapus. Ringkasan sama dengan CLI `deret-waktu periksa` dan worker.
+    Pratinjau berjalan di proses API, jadi ukurannya dibatasi `preview_max_bytes` (20 MB bawaan,
+    keputusan pemilik repo G10; pengecualian AC-6 di architecture.md bagian 7). Di atas batas itu
+    pratinjau ditolak dengan `preview_too_large`; unggahan biasa tetap bisa dikirim.
     """
     _check_files(files)
     contents: list[tuple[str, bytes]] = []
-    remaining = ctx.settings.max_upload_bytes
+    limit = ctx.settings.preview_max_bytes
+    remaining = limit
     with tempfile.TemporaryDirectory(prefix="ceteris-preview-") as tmp:
         for index, item in enumerate(files):
             local = Path(tmp) / f"{index:03d}.csv"
-            _copy_limited(item.content, local, remaining)
+            try:
+                _copy_limited(item.content, local, remaining)
+            except ServiceError as err:
+                if err.status != 413:
+                    raise
+                raise ServiceError(
+                    413,
+                    "preview_too_large",
+                    f"pratinjau dibatasi {limit // (1024 * 1024)} MB; unggahan tetap bisa dikirim",
+                ) from err
             remaining -= local.stat().st_size
             contents.append((item.name[:MAX_NAME], local.read_bytes()))
     try:
@@ -148,7 +175,7 @@ def create_assessment(
         with tempfile.TemporaryDirectory(prefix="ceteris-assessment-") as tmp:
             for index, item in enumerate(files):
                 local = Path(tmp) / f"{index:03d}.csv"
-                _copy_limited(item.content, local, remaining)
+                _copy_within(item.content, local, remaining, ctx.settings.max_upload_bytes)
                 remaining -= local.stat().st_size
                 key = f"assessments/{assessment_id}/{index:03d}.csv"
                 ctx.store.put_file(key, local)
@@ -220,7 +247,7 @@ def _transition(
 def run_assessment(assessment_id: str, trace_id: str = "") -> str:
     """Job antrian: baca unggahan, nilai seri, simpan jejak dan laporan, lalu hapus berkas.
 
-    Laporan `AssessmentReport` 1.0 (BR-90–BR-97) disusun dari seri di memori; nilai seri tidak
+    Laporan `AssessmentReport` 1.1 (BR-90–BR-97) disusun dari seri di memori; nilai seri tidak
     disimpan (AC-6).
     """
     context = get_context()
@@ -245,8 +272,15 @@ def run_assessment(assessment_id: str, trace_id: str = "") -> str:
             return "skipped"
     try:
         status = _read_and_store(context, assessment_id, entries, frequency, meta, extra)
-    finally:
-        purge_files(context, assessment_id)
+    except Exception as err:
+        # Galat di luar pembacaan (misalnya basis data saat menulis hasil): berkas disimpan agar
+        # job ulang bisa membacanya lagi; baru ditutup `failed` bila percobaan habis (audit G10).
+        if _retries_left() > 0:
+            log.warning("job dicoba ulang", extra={**extra, "code": "transient"})
+            raise
+        log.exception("penilaian gagal", extra=extra)
+        status = _fail(context, assessment_id, "internal", type(err).__name__, [], extra)
+    purge_files(context, assessment_id)  # hanya setelah status akhir tersimpan (K3.5)
     return status
 
 

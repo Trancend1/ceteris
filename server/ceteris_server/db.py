@@ -215,7 +215,8 @@ class Assessment(Base):
     release_lag_days: Mapped[int | None] = mapped_column(Integer, nullable=True)
     coverage_confirmed: Mapped[bool] = mapped_column(Boolean)
     frequency: Mapped[str | None] = mapped_column(String(16), nullable=True)
-    status: Mapped[str] = mapped_column(String(16), default="queued")
+    # Indeks untuk katalog layar 07 yang hanya membaca unggahan `done` (migrasi 0007, G10).
+    status: Mapped[str] = mapped_column(String(16), default="queued", index=True)
     files: Mapped[list[dict[str, Any]]] = mapped_column(JSON)
     summary: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
     report: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)

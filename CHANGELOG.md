@@ -18,9 +18,18 @@ Semua perubahan yang terlihat oleh operator atau pengguna dicatat di sini. Forma
 - `/v1`: `POST /v1/assessments/preview` (pratinjau tanpa menyimpan), `GET /v1/source-datasets`, dan `GET /v1/source-datasets/{dataset_id}`; isian opsional `dataset_name` pada `POST /v1/assessments`. Variabel `CETERIS_SOURCE_DATASET_URL` untuk tautan "Buka di sumber".
 - Migrasi `0006`: kolom `assessment.source_dataset_name`.
 - Dependensi web `react-day-picker` dan `date-fns` (MIT) untuk pemilih tanggal shadcn/ui.
+- `AssessmentReport` 1.1 (G10): `parameters.shift_threshold` (pengali BR-92). Laporan 1.0 tetap terbaca. Setiap seri di `GET /v1/source-datasets/{dataset_id}` membawa `rule_version`, `parameters`, `first_period`, dan `last_period`.
+- Variabel `CETERIS_PREVIEW_MAX_BYTES` (20 MB bawaan): pratinjau di atas batas ini ditolak `413 preview_too_large`, sementara unggahan tetap bisa dikirim. Migrasi `0007`: indeks `assessment.status`.
 
 ### Diubah
 
+- `AssessmentReport` 1.2 dan aturan `ts-0.2` (G10-27): seri berjarak tetap, misalnya sensus lima tahunan, dikenali dari 3 jarak terakhir (`series[].period_step`). Kesegaran dihitung dalam langkah itu, dan layar 08 menampilkan "Tahunan, tiap 5 tahun". Laporan 1.0 dan 1.1 tetap terbaca.
+- Berkas ekspor dengan `unit` kosong tidak lagi ditolak: seri tanpa satuan dinilai, tampil sebagai "Tanpa satuan", tidak ikut pencilan antarwilayah, dan membawa sinyal `unit_missing`. Sel wajib kosong dilaporkan per berkas dan kolom, bukan per baris (G10-26).
+- Penilaian per seri di katalog dan layar 08 memakai unggahan dengan tanggal data terbaru, lalu waktu unggah terbaru; unggahan berisi data lama tidak lagi menimpa seri yang lebih baru. `n_uploads` menghitung unggahan yang menyumbang seri, dan nama dataset diambil dari unggahan yang selesai (G10).
+- ID dataset sumber harus diawali huruf atau angka dan tidak boleh `unggah`; nama dataset tanpa karakter kendali (422).
+- Alasan penolakan unggahan tidak lagi mengutip isi sel (AC-6), dan observasi ganda yang bertentangan dilaporkan sekali per ID. Semua masukan kesegaran yang hilang kini dilaporkan, bukan hanya yang pertama.
+- Worker penilaian tidak menghapus berkas unggahan sebelum status akhir tersimpan; galat tak terduga dicoba ulang selama jatah ulang masih ada.
+- Web layar 07–09: galat HTTP tampil dengan kodenya, polling layar 08 mengikuti aturan layar 02 dengan pengumuman selesai, kartu di bawah 768 px, perbaikan aksesibilitas formulir unggah, dan tanggal data tidak lagi bergeser oleh zona waktu.
 - `release_lag_days` pada `POST /v1/assessments` menjadi opsional, dan `source.release_lag_days` di respons boleh `null` (Phase 20, sesuai `ui-design.md` 4.12). Tanpa jeda rilis, kesegaran tampil `tidak_dinilai`.
 - Urutan kerja: fitur dulu, kesiapan produksi di sprint terakhir ([ADR 0030](docs/decisions/0030-fitur-dulu-produksi-di-sprint-akhir.md)). Pengembangan berjalan lokal tanpa Docker ([docs/development.md](docs/development.md)).
 - CI hanya menjalankan `test`, `security`, dan `web`. Job pemindaian image dan uji integrasi Compose, workflow rilis dan deploy, serta Dependabot dikeluarkan sampai Sprint J. Docker Compose dan image tetap di repo, tetapi tidak dirawat selama fase fitur.

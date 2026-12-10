@@ -37,19 +37,34 @@ import type { Schemas } from "@/lib/api/client";
 import { fieldErrors as validationErrors, toResult, type ApiFailure } from "@/lib/api/call";
 import { API_ERRORS, translate } from "@/lib/catalog";
 import { formatMegabytes } from "@/lib/format";
-import { FREQUENCY, TS_TEXT, UPLOAD_REJECTIONS, type Frequency } from "@/lib/timeseries-catalog";
+import {
+  DATASET_ID,
+  FREQUENCY,
+  RESERVED_DATASET_IDS,
+  TS_ERROR_TITLES,
+  TS_TEXT,
+  UPLOAD_REJECTIONS,
+  formatUnit,
+  type Frequency,
+} from "@/lib/timeseries-catalog";
 
 const MAX_UPLOAD_BYTES = 500 * 1024 * 1024; // whole upload, server/ceteris_server/settings.py
-const DATASET_ID = /^[A-Za-z0-9._-]{1,64}$/;
 const FIELDS = ["dataset_id", "dataset_name", "data_as_of", "release_lag_days"] as const;
 type FieldName = (typeof FIELDS)[number];
 
 type Preview = Schemas["AssessmentPreviewOut"];
+/**
+ * `loading` keeps the last preview on screen so a re-read (frequency chosen) does not remove the
+ * control that has focus. `rejected` is the API's `input_contract`: the files cannot be assessed.
+ * `skipped` (over the preview limit) and `failed` (network or server) do not block the upload.
+ */
 type PreviewState =
   | { kind: "none" }
-  | { kind: "loading" }
+  | { kind: "loading"; last: Preview | null }
   | { kind: "ready"; preview: Preview }
-  | { kind: "rejected"; failure: ApiFailure };
+  | { kind: "rejected"; failure: ApiFailure }
+  | { kind: "skipped" }
+  | { kind: "failed"; failure: ApiFailure };
 type Phase = { kind: "idle" } | { kind: "uploading"; loaded: number; total: number } | { kind: "failed"; failure: ApiFailure };
 
 function pad(n: number): string {
@@ -89,8 +104,21 @@ function filesForm(files: File[], frequency: Frequency | null): FormData {
   return form;
 }
 
+function seriesKey(s: Preview["series"][number]): string {
+  return [s.series_key.indicator_id, s.series_key.geo_id, s.series_key.commodity_id ?? "", s.series_key.unit].join("|");
+}
+
+function datasetIdProblem(value: string): string | null {
+  const id = value.trim();
+  if (id === "") return null;
+  if (!DATASET_ID.test(id)) return "Gunakan huruf, angka, titik, garis bawah, atau tanda hubung, diawali huruf atau angka.";
+  if (RESERVED_DATASET_IDS.includes(id)) return "ID ini dipakai halaman Ceteris; pakai ID dataset dari sumber.";
+  return null;
+}
+
 function Rejection({ failure, id }: { failure: ApiFailure; id?: string }) {
-  if (failure.kind !== "http" || failure.error.code !== "input_contract") return <ApiAlert failure={failure} />;
+  if (failure.kind !== "http" || failure.error.code !== "input_contract")
+    return <ApiAlert failure={failure} titles={TS_ERROR_TITLES} />;
   const details = failure.error.details ?? [];
   const reasons = details.length ? details.map(String) : [failure.error.message];
   return (
@@ -99,10 +127,10 @@ function Rejection({ failure, id }: { failure: ApiFailure; id?: string }) {
       <AlertTitle>Berkas tidak dapat dinilai; tidak ada penilaian sebagian</AlertTitle>
       <AlertDescription>
         <ul className="list-disc pl-4">
-          {reasons.map((raw) => {
+          {reasons.map((raw, index) => {
             const item = translate(raw, UPLOAD_REJECTIONS);
             return (
-              <li key={raw}>
+              <li key={`${index}-${raw}`}>
                 {item.text ?? raw}
                 {item.text && item.detail ? <code className="ml-1 font-mono break-all">{item.detail}</code> : null}
                 {item.text && item.rule ? <span className="text-muted-foreground"> ({item.rule})</span> : null}
@@ -127,7 +155,9 @@ export function SeriesUploadForm({ initialDatasetId }: { initialDatasetId: strin
     coverage: useId(),
     frequency: useId(),
     reason: useId(),
+    preview: useId(),
   };
+  const submitRef = useRef<HTMLButtonElement>(null);
   const mounted = useRef(true);
   const uploadRef = useRef<{ abort: () => void } | null>(null);
   const previewRef = useRef<{ abort: () => void } | null>(null);
@@ -158,9 +188,12 @@ export function SeriesUploadForm({ initialDatasetId }: { initialDatasetId: strin
   const tooLarge = totalBytes > MAX_UPLOAD_BYTES;
   const lagValue = lag.trim() === "" ? null : Number(lag);
   const lagInvalid = lagValue !== null && (!Number.isInteger(lagValue) || lagValue < 0 || lagValue > 3650);
+  const idProblem = datasetIdProblem(datasetId);
+  const shown = preview.kind === "ready" ? preview.preview : preview.kind === "loading" ? preview.last : null;
   const busy = phase.kind === "uploading";
-  const unknownFrequency =
-    preview.kind === "ready" && preview.preview.series.some((s) => s.frequency === null || s.frequency_source === "uploader");
+  const unknownFrequency = Boolean(
+    shown?.series.some((s) => s.frequency === null || s.frequency_source === "uploader"),
+  );
 
   const blockedReason =
     files.length === 0
@@ -173,8 +206,8 @@ export function SeriesUploadForm({ initialDatasetId }: { initialDatasetId: strin
             ? "Menunggu pratinjau berkas."
             : preview.kind === "rejected"
               ? "Perbaiki berkas yang ditolak lebih dulu."
-              : !DATASET_ID.test(datasetId.trim())
-                ? "Isi ID dataset di sumber (huruf, angka, titik, garis bawah, atau tanda hubung)."
+              : datasetId.trim() === "" || idProblem
+                ? "Isi ID dataset di sumber dengan format yang diterima."
                 : !dataDate
                   ? "Pilih tanggal data."
                   : lagInvalid
@@ -191,19 +224,30 @@ export function SeriesUploadForm({ initialDatasetId }: { initialDatasetId: strin
       setPreview({ kind: "none" });
       return;
     }
-    setPreview({ kind: "loading" });
+    setPreview((current) => ({
+      kind: "loading",
+      last: current.kind === "ready" ? current.preview : current.kind === "loading" ? current.last : null,
+    }));
     const request = send(filesForm(next, freq), "/api/v1/assessments/preview");
     previewRef.current = request;
     let response: Sent;
     try {
       response = await request.promise;
     } catch {
-      if (mounted.current) setPreview({ kind: "rejected", failure: { kind: "network" } });
+      if (mounted.current) setPreview({ kind: "failed", failure: { kind: "network" } });
       return;
     }
     if (!mounted.current || response === null) return;
     const result = toResult<Preview>(response.status, response.body);
-    setPreview(result.ok ? { kind: "ready", preview: result.data } : { kind: "rejected", failure: result.failure });
+    if (result.ok) {
+      setPreview({ kind: "ready", preview: result.data });
+      return;
+    }
+    const { failure } = result;
+    if (failure.kind === "http" && failure.error.code === "preview_too_large") setPreview({ kind: "skipped" });
+    else if (failure.kind === "http" && (failure.error.code === "input_contract" || failure.status === 415))
+      setPreview({ kind: "rejected", failure });
+    else setPreview({ kind: "failed", failure });
   }
 
   function chooseFiles(list: FileList | null) {
@@ -289,20 +333,35 @@ export function SeriesUploadForm({ initialDatasetId }: { initialDatasetId: strin
                   disabled={busy}
                   className="max-w-sm max-md:min-h-11"
                   aria-invalid={Boolean(notCsv || tooLarge || preview.kind === "rejected") || undefined}
-                  aria-describedby={`${ids.files}-hint`}
+                  aria-describedby={[
+                    `${ids.files}-hint`,
+                    notCsv || tooLarge ? ids.filesAlert : null,
+                    preview.kind === "rejected" ? `${ids.preview}-rejected` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
                   onChange={(e) => chooseFiles(e.target.files)}
                 />
                 {files.length ? (
-                  <p className="text-sm">
-                    {files.length} berkas · {formatMegabytes(totalBytes)}
-                  </p>
+                  <div className="text-sm">
+                    <p>
+                      {files.length} berkas · {formatMegabytes(totalBytes)}
+                    </p>
+                    <ul className="mt-1 text-xs text-muted-foreground" aria-label="Berkas dipilih">
+                      {files.map((f, index) => (
+                        <li key={`${index}-${f.name}`} className="break-all">
+                          {f.name}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 ) : null}
               </div>
               <FieldDescription id={`${ids.files}-hint`}>
                 Kolom wajib: observation_id, indicator_id, period, period_start, period_end, value, unit, status, geo_id.
               </FieldDescription>
               {notCsv ? (
-                <Alert variant="destructive" role="alert">
+                <Alert variant="destructive" role="alert" id={ids.filesAlert}>
                   <CircleAlert aria-hidden />
                   <AlertTitle>{UPLOAD_REJECTIONS.format_unsupported.text}</AlertTitle>
                   <AlertDescription>
@@ -310,8 +369,8 @@ export function SeriesUploadForm({ initialDatasetId }: { initialDatasetId: strin
                   </AlertDescription>
                 </Alert>
               ) : null}
-              {tooLarge ? (
-                <Alert variant="destructive" role="alert">
+              {tooLarge && !notCsv ? (
+                <Alert variant="destructive" role="alert" id={ids.filesAlert}>
                   <CircleAlert aria-hidden />
                   <AlertTitle>Ukuran seluruh berkas lebih dari 500 MB.</AlertTitle>
                 </Alert>
@@ -323,17 +382,59 @@ export function SeriesUploadForm({ initialDatasetId }: { initialDatasetId: strin
                 <Spinner aria-hidden /> Membaca berkas…
               </p>
             ) : null}
-            {preview.kind === "rejected" ? <Rejection failure={preview.failure} /> : null}
-            {preview.kind === "ready" ? (
-              <section aria-labelledby={`${ids.files}-preview`} className="flex flex-col gap-2">
+            {preview.kind === "rejected" ? <Rejection failure={preview.failure} id={`${ids.preview}-rejected`} /> : null}
+            {preview.kind === "skipped" ? (
+              <Alert role="status" data-testid="pratinjau-dilewati">
+                <CircleAlert aria-hidden />
+                <AlertTitle>{TS_TEXT.previewSkipped}</AlertTitle>
+              </Alert>
+            ) : null}
+            {preview.kind === "failed" ? (
+              <div className="flex flex-col gap-2" data-testid="pratinjau-gagal">
+                <p className="text-sm text-muted-foreground">{TS_TEXT.previewFailed}</p>
+                <ApiAlert
+                  failure={preview.failure}
+                  titles={TS_ERROR_TITLES}
+                  onRetry={() => void runPreview(files, frequency)}
+                />
+              </div>
+            ) : null}
+            {shown ? (
+              <section aria-labelledby={`${ids.files}-preview`} className="flex flex-col gap-2" aria-busy={preview.kind === "loading" || undefined}>
                 <h3 id={`${ids.files}-preview`} className="text-sm font-medium">
-                  Seri terdeteksi ({preview.preview.series.length})
+                  Seri terdeteksi ({shown.series.length})
                 </h3>
                 <p className="text-sm text-muted-foreground">
-                  {preview.preview.files.reduce((n, f) => n + f.rows, 0)} observasi dari {preview.preview.files.length} berkas;{" "}
-                  {preview.preview.duplicates_dropped} observasi ganda digabung. {TS_TEXT.previewNote}
+                  {shown.files.reduce((n, f) => n + f.rows, 0)} observasi dari {shown.files.length} berkas;{" "}
+                  {shown.duplicates_dropped} observasi ganda digabung. {TS_TEXT.previewNote}
                 </p>
-                <div className="overflow-x-auto rounded-lg border">
+                <ul className="flex flex-col gap-3 md:hidden" data-testid="kartu-pratinjau">
+                  {shown.series.map((s) => (
+                    <li key={seriesKey(s)} className="flex flex-col gap-1 rounded-lg border p-3 text-sm">
+                      <h4 className="font-medium">
+                        {[s.series_key.indicator_id, s.series_key.geo_id, s.series_key.commodity_id].filter(Boolean).join(" · ")}
+                      </h4>
+                      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+                        <dt className="text-muted-foreground">Satuan</dt>
+                        <dd>{formatUnit(s.series_key.unit)}</dd>
+                        <dt className="text-muted-foreground">Frekuensi</dt>
+                        <dd>
+                          {s.frequency ? FREQUENCY[s.frequency as Frequency] : "Tidak terbaca"}
+                          {s.frequency_source === "uploader" ? " (dari isian Anda)" : null}
+                        </dd>
+                        <dt className="text-muted-foreground">Rentang periode</dt>
+                        <dd className="font-mono">
+                          {s.first_period}–{s.last_period}
+                        </dd>
+                        <dt className="text-muted-foreground">Observasi</dt>
+                        <dd className="tabular-nums">
+                          {s.n_obs} ({s.n_missing} kosong)
+                        </dd>
+                      </dl>
+                    </li>
+                  ))}
+                </ul>
+                <div className="overflow-x-auto rounded-lg border max-md:hidden">
                   <Table data-testid="pratinjau-seri">
                     <TableHeader className="bg-muted">
                       <TableRow>
@@ -351,8 +452,8 @@ export function SeriesUploadForm({ initialDatasetId }: { initialDatasetId: strin
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {preview.preview.series.map((s) => (
-                        <TableRow key={[s.series_key.indicator_id, s.series_key.geo_id, s.series_key.commodity_id, s.series_key.unit].join("|")}>
+                      {shown.series.map((s) => (
+                        <TableRow key={seriesKey(s)}>
                           <TableCell>
                             {s.series_key.indicator_id}
                             {s.series_key.commodity_id ? (
@@ -360,7 +461,7 @@ export function SeriesUploadForm({ initialDatasetId }: { initialDatasetId: strin
                             ) : null}
                           </TableCell>
                           <TableCell>{s.series_key.geo_id}</TableCell>
-                          <TableCell>{s.series_key.unit}</TableCell>
+                          <TableCell>{formatUnit(s.series_key.unit)}</TableCell>
                           <TableCell>
                             {s.frequency ? FREQUENCY[s.frequency as Frequency] : "Tidak terbaca"}
                             {s.frequency_source === "uploader" ? (
@@ -408,21 +509,23 @@ export function SeriesUploadForm({ initialDatasetId }: { initialDatasetId: strin
             ) : null}
 
             <div className="grid gap-6 md:grid-cols-2">
-              <Field data-invalid={Boolean(errors.dataset_id) || undefined}>
+              <Field data-invalid={Boolean(errors.dataset_id || idProblem) || undefined}>
                 <FieldLabel htmlFor={ids.datasetId}>ID dataset di sumber</FieldLabel>
                 <Input
                   id={ids.datasetId}
                   value={datasetId}
                   maxLength={64}
                   className="font-mono max-md:min-h-11"
-                  aria-invalid={Boolean(errors.dataset_id) || undefined}
-                  aria-describedby={`${ids.datasetId}-hint${errors.dataset_id ? ` ${ids.datasetId}-error` : ""}`}
+                  aria-invalid={Boolean(errors.dataset_id || idProblem) || undefined}
+                  aria-describedby={`${ids.datasetId}-hint${errors.dataset_id || idProblem ? ` ${ids.datasetId}-error` : ""}`}
                   onChange={(e) => setDatasetId(e.target.value)}
                 />
                 <FieldDescription id={`${ids.datasetId}-hint`}>
                   Seperti tercantum di sumber data; tidak ada di berkas.
                 </FieldDescription>
-                {errors.dataset_id ? <FieldError id={`${ids.datasetId}-error`}>{errors.dataset_id}</FieldError> : null}
+                {errors.dataset_id || idProblem ? (
+                  <FieldError id={`${ids.datasetId}-error`}>{idProblem ?? errors.dataset_id}</FieldError>
+                ) : null}
               </Field>
               <Field data-invalid={Boolean(errors.dataset_name) || undefined}>
                 <FieldLabel htmlFor={ids.datasetName}>Nama dataset (opsional)</FieldLabel>
@@ -432,10 +535,13 @@ export function SeriesUploadForm({ initialDatasetId }: { initialDatasetId: strin
                   maxLength={200}
                   className="max-md:min-h-11"
                   aria-invalid={Boolean(errors.dataset_name) || undefined}
+                  aria-describedby={`${ids.datasetName}-hint${errors.dataset_name ? ` ${ids.datasetName}-error` : ""}`}
                   onChange={(e) => setDatasetName(e.target.value)}
                 />
-                <FieldDescription>Tampil di katalog. Tanpa nama, katalog memakai ID dataset.</FieldDescription>
-                {errors.dataset_name ? <FieldError>{errors.dataset_name}</FieldError> : null}
+                <FieldDescription id={`${ids.datasetName}-hint`}>
+                  Tampil di katalog. Tanpa nama, katalog memakai ID dataset.
+                </FieldDescription>
+                {errors.dataset_name ? <FieldError id={`${ids.datasetName}-error`}>{errors.dataset_name}</FieldError> : null}
               </Field>
               <Field data-invalid={Boolean(errors.data_as_of) || undefined}>
                 <FieldLabel htmlFor={ids.date} id={`${ids.date}-label`}>
@@ -449,7 +555,7 @@ export function SeriesUploadForm({ initialDatasetId }: { initialDatasetId: strin
                       variant="outline"
                       className="justify-start font-normal max-md:min-h-11"
                       aria-labelledby={`${ids.date}-label ${ids.date}-value`}
-                      aria-describedby={`${ids.date}-hint`}
+                      aria-describedby={`${ids.date}-hint${errors.data_as_of ? ` ${ids.date}-error` : ""}`}
                     >
                       <CalendarDays aria-hidden />
                       <span id={`${ids.date}-value`}>{dataDate ? shownDate(dataDate) : "Pilih tanggal"}</span>
@@ -471,7 +577,7 @@ export function SeriesUploadForm({ initialDatasetId }: { initialDatasetId: strin
                   </PopoverContent>
                 </Popover>
                 <FieldDescription id={`${ids.date}-hint`}>Tanggal pembaruan terakhir di sumber.</FieldDescription>
-                {errors.data_as_of ? <FieldError>{errors.data_as_of}</FieldError> : null}
+                {errors.data_as_of ? <FieldError id={`${ids.date}-error`}>{errors.data_as_of}</FieldError> : null}
               </Field>
               <Field data-invalid={Boolean(lagInvalid || errors.release_lag_days) || undefined}>
                 <FieldLabel htmlFor={ids.lag}>Jeda rilis dalam hari (opsional)</FieldLabel>
@@ -481,13 +587,17 @@ export function SeriesUploadForm({ initialDatasetId }: { initialDatasetId: strin
                   value={lag}
                   className="max-md:min-h-11"
                   aria-invalid={Boolean(lagInvalid || errors.release_lag_days) || undefined}
-                  aria-describedby={`${ids.lag}-hint`}
+                  aria-describedby={`${ids.lag}-hint${lagInvalid || errors.release_lag_days ? ` ${ids.lag}-error` : ""}`}
                   onChange={(e) => setLag(e.target.value)}
                 />
                 <FieldDescription id={`${ids.lag}-hint`}>
                   Berapa lama setelah periode berakhir datanya biasanya terbit. Tanpa jeda rilis, kesegaran tidak dinilai.
                 </FieldDescription>
-                {errors.release_lag_days ? <FieldError>{errors.release_lag_days}</FieldError> : null}
+                {lagInvalid || errors.release_lag_days ? (
+                  <FieldError id={`${ids.lag}-error`}>
+                    {lagInvalid ? "Isi bilangan bulat 0 sampai 3650 hari." : errors.release_lag_days}
+                  </FieldError>
+                ) : null}
               </Field>
             </div>
 
@@ -522,17 +632,23 @@ export function SeriesUploadForm({ initialDatasetId }: { initialDatasetId: strin
               failure.kind === "http" && failure.status === 413 ? (
                 <Alert variant="destructive" role="alert">
                   <CircleAlert aria-hidden />
-                  <AlertTitle>{API_ERRORS.uploadTooLarge}</AlertTitle>
+                  <AlertTitle>{failure.error.message || API_ERRORS.uploadTooLarge}</AlertTitle>
+                </Alert>
+              ) : failure.kind === "http" && failure.status === 415 ? (
+                <Alert variant="destructive" role="alert">
+                  <CircleAlert aria-hidden />
+                  <AlertTitle>{UPLOAD_REJECTIONS.format_unsupported.text}</AlertTitle>
                 </Alert>
               ) : failure.kind === "http" && failure.error.code === "input_contract" ? (
                 <Rejection failure={failure} />
-              ) : failure.kind === "http" && failure.status === 422 ? null : (
-                <ApiAlert failure={failure} />
+              ) : failure.kind === "http" && failure.status === 422 && failure.error.code === "validation" ? null : (
+                <ApiAlert failure={failure} titles={TS_ERROR_TITLES} />
               )
             ) : null}
 
             <Field orientation="horizontal" className="flex-wrap">
               <Button
+                ref={submitRef}
                 type="submit"
                 className="aria-disabled:opacity-50 max-md:min-h-11"
                 aria-disabled={Boolean(blockedReason) || busy || undefined}
@@ -543,7 +659,11 @@ export function SeriesUploadForm({ initialDatasetId }: { initialDatasetId: strin
                 Unggah dan nilai
               </Button>
               {busy ? (
-                <Button type="button" variant="outline" className="max-md:min-h-11" onClick={() => uploadRef.current?.abort()}>
+                <Button type="button" variant="outline" className="max-md:min-h-11" onClick={() => {
+                    uploadRef.current?.abort();
+                    submitRef.current?.focus(); // the cancel button disappears; keep focus in the form
+                  }}
+                >
                   <X aria-hidden /> Batal
                 </Button>
               ) : null}

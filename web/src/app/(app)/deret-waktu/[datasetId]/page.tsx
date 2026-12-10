@@ -5,9 +5,9 @@
  */
 import type { Metadata } from "next";
 
-import { expireOn401, serverSession } from "@/lib/server-session";
+import { expireOn401, failureOf, serverSession } from "@/lib/server-session";
 
-import { DatasetAssessment, DatasetNetwork, DatasetNotFound } from "./dataset-assessment";
+import { DatasetAssessment, DatasetNotFound, DatasetProblem } from "./dataset-assessment";
 
 export const metadata: Metadata = { title: "Penilaian dataset · Ceteris" };
 
@@ -28,11 +28,13 @@ export default async function DatasetAssessmentPage({ params, searchParams }: Pa
   ]);
   expireOn401(path, detail, uploads);
   if (detail?.response.status === 404) return <DatasetNotFound />;
-  if (!detail?.data || !uploads?.data) return <DatasetNetwork />;
+  if (!detail?.data) return <DatasetProblem failure={failureOf(detail)} />;
+  // A failed uploads list does not hide the assessment already loaded (ui-design.md 3.2).
   return (
     <DatasetAssessment
       detail={detail.data}
-      uploads={uploads.data}
+      uploads={uploads?.data ?? null}
+      uploadsFailure={uploads?.data ? null : failureOf(uploads)}
       highlight={typeof upload === "string" ? upload : null}
     />
   );

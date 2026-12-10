@@ -5,6 +5,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+import type { ApiFailure, ErrorBody } from "@/lib/api/call";
 import { serverApi } from "@/lib/api/client";
 import { loginUrl, SESSION_COOKIE } from "@/lib/session";
 
@@ -27,4 +28,19 @@ export function sessionExpired(path: string): never {
  */
 export function expireOn401(path: string, ...results: ({ response: Response } | null | undefined)[]): void {
   if (results.some((result) => result?.response.status === 401)) sessionExpired(path);
+}
+
+/**
+ * Failure of a server-side `/v1` call for `ApiAlert` (ui-design.md 3.2): no response is a network
+ * failure; any HTTP error keeps the API's code and message instead of "server unreachable".
+ */
+export function failureOf(result: { response: Response; error?: unknown } | null | undefined): ApiFailure {
+  if (!result) return { kind: "network" };
+  const status = result.response.status;
+  const body = (result.error as { error?: ErrorBody } | undefined)?.error;
+  return {
+    kind: "http",
+    status,
+    error: body ?? { code: `http_${status}`, message: `HTTP ${status}`, details: [] },
+  };
 }

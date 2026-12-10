@@ -127,6 +127,20 @@ for (const dark of [false, true]) {
     expect(await axe(page)).toEqual([]);
   });
 
+  test(`07–08 deret waktu, galat dan tidak ditemukan (${mode})`, async ({ page, request }) => {
+    // G10: the failure and not-found states (ui-design.md 3.2) are checked too.
+    await login(page);
+    await page.goto("/deret-waktu/tidak-ada");
+    await setDark(page, dark);
+    await expect(page.getByText("Dataset belum pernah diunggah")).toBeVisible();
+    expect(await axe(page)).toEqual([]);
+    // `setDark` reloads the page, so the one-shot 500 is armed after it.
+    await controlMock(request, { tsFailCatalog: 1 });
+    await page.goto("/deret-waktu");
+    await expect(page.getByText("Kode galat")).toBeVisible();
+    expect(await axe(page)).toEqual([]);
+  });
+
   test(`03 dialog hapus scan (${mode})`, async ({ page, request }) => {
     const { scanId } = await seedScan(request, "churn");
     await finishScan(request, scanId);

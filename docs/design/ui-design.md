@@ -475,6 +475,14 @@ Hasil penilaian satu dataset: penilaian terbaru per seri dari semua `AssessmentR
 
 **Status Phase 20 [F]:** dibangun dengan `GET /v1/source-datasets/{dataset_id}` dan daftar unggahan terbaru. Selama ada unggahan `queued` atau `running`, layar menampilkan status penilaian dan memuat ulang data setelah selesai; unggahan yang ditolak tampil dengan alasannya dari katalog galat. Tautan "Buka di sumber" hanya tampil bila `CETERIS_SOURCE_DATASET_URL` diisi. Tambahan: tombol "Unggah" ke layar 09 dengan ID dataset terisi, dan rincian per seri (jumlah observasi dan observasi kosong, unggahan asal). Sinyal kualitas dari sumber tampil "Tidak ada" sampai berkasnya didukung (K3.4).
 
+**Perbaikan audit G10 [F]:**
+
+- Polling mengikuti C-5 seperti layar 02: jeda 2 detik ×1,5 sampai 10 detik, satu permintaan selesai sebelum berikutnya, berhenti saat tab tersembunyi, *alert* setelah 3 galat berturut-turut; selesainya penilaian diumumkan lewat *live region* yang selalu terpasang.
+- Galat HTTP tampil dengan kode dan statusnya (bukan "server tidak terjangkau"); bila hanya daftar unggahan yang gagal, penilaian yang sudah termuat tetap tampil.
+- Di bawah 768 px daftar seri tampil sebagai kartu.
+- Rincian per seri menambah rentang periode yang diunggah dan versi aturan unggahan asalnya; besar pergeseran diformat sesuai besarnya, tidak dibulatkan seperti skor.
+- Kalimat metode memuat ambang pergeseran level (`shift_threshold`) dan menjelaskan bahwa hanya temuan di N periode terakhir yang membuat seri perlu ditinjau.
+
 ### 4.12 `09-unggah-data-seri` (Phase 17, [K])
 
 Jalur masuk data deret waktu sejak [ADR 0035](../decisions/0035-terusan-terpisah-impor-manual.md): pengguna mengekspor observasi dari sumbernya, lalu mengunggahnya di sini. Sumber pertama adalah Terusan, tetapi layar ini tidak menyebutnya (K5). Pola dan perilakunya mengikuti layar 01 Unggah (4.2), termasuk aksesibilitas W5-A8.
@@ -483,12 +491,12 @@ Jalur masuk data deret waktu sejak [ADR 0035](../decisions/0035-terusan-terpisah
   - **Berkas observasi** (wajib, boleh lebih dari satu): CSV observasi dari satu dataset. Bila ekspor sumber terbagi per halaman, semua halaman dipilih sekaligus (ADR 0035 K4). Tautan "Format berkas" menjelaskan kolom wajib (ADR 0035 K3.2) tanpa menyebut sistem sumber.
   - **ID dataset di sumber** (wajib): seperti tercantum di sumber data, karena tidak ada di berkas; dipakai untuk tautan "Buka di sumber" di layar 08.
   - **Tanggal data** (wajib): tanggal pembaruan terakhir di sumber (BR-97).
-  - **Jeda rilis** (opsional): satu nilai untuk unggahan ini. Tanpa itu kesegaran tampil `tidak_dinilai` (BR-94).
+  - **Jeda rilis dalam hari** (opsional): satu nilai untuk unggahan ini. Tanpa itu kesegaran tampil `tidak_dinilai` (BR-94).
   - **Pernyataan cakupan** (kotak centang): "Unggahan ini memuat observasi terbaru setiap seri". Tanpa centang, kesegaran tampil `tidak_dinilai` dengan alasan `coverage_unconfirmed` (ADR 0035 K3.8).
   - **Berkas sinyal kualitas dari sumber** (opsional): ditampilkan apa adanya di layar 08 (ADR 0035 K3.4).
 - **Pratinjau sebelum dikirim:** setelah berkas dipilih, server membaca kolom dan menampilkan tabel seri yang terdeteksi: indikator, wilayah, satuan, frekuensi turunan dari `period`, rentang periode, jumlah observasi, dan jumlah `missing`. Seri dengan frekuensi tak dikenali mendapat `Select` frekuensi di barisnya. Jumlah observasi ganda yang digabung (`observation_id` sama) ditampilkan. Pratinjau hanya menampilkan ringkasan, bukan nilai observasi (AC-6).
 - **Setelah unggah:** pindah ke layar 08 dengan status penilaian, seperti layar 02 untuk scan.
-- **Galat:** berkas tanpa kolom wajib ditolak dengan daftar kolom yang hilang; berkas dari dataset berbeda, atau `observation_id` sama dengan nilai berbeda, ditolak dengan nama berkasnya; tidak ada penilaian parsial. Pesannya masuk katalog galat (bagian 6.1) saat kodenya ditetapkan.
+- **Galat:** berkas tanpa kolom wajib ditolak dengan daftar kolom yang hilang; `observation_id` sama dengan isi berbeda ditolak dengan nama berkasnya; tidak ada penilaian parsial. Berkas dari dataset berbeda **tidak bisa dideteksi**, karena ID dataset tidak ada di berkas ekspor (audit G10). Pesannya masuk katalog galat (bagian 6.1) saat kodenya ditetapkan.
 
 | Komponen shadcn/ui | Dipakai untuk | Alasan |
 | --- | --- | --- |
@@ -506,6 +514,15 @@ Jalur masuk data deret waktu sejak [ADR 0035](../decisions/0035-terusan-terpisah
 - **Nama dataset** (opsional) ditambahkan atas keputusan pemilik repo 10/12/2026; katalog memakai ID dataset bila nama kosong.
 - Tautan "Format berkas" diganti keterangan kolom wajib di bawah isian berkas.
 - **Berkas sinyal kualitas dari sumber belum dibuat** (*carry-forward*, K3.4: kolom ekspornya belum diketahui).
+
+**Perbaikan audit G10 [F]:**
+
+- Pratinjau dibatasi 20 MB total (keputusan pemilik repo, pengecualian AC-6). Di atas batas itu layar memberi tahu bahwa pratinjau dilewati, dan unggahan tetap bisa dikirim. Galat jaringan atau server pada pratinjau tidak memblokir unggahan dan punya tombol "Coba lagi"; hanya `input_contract` (dan 415) yang memblokir.
+- Pratinjau lama tetap tampil selama dibaca ulang setelah frekuensi dipilih, agar fokus papan ketik tidak hilang; setelah "Batal", fokus pindah ke tombol kirim.
+- Alert berkas dan setiap `FieldError` ditautkan ke isiannya lewat `aria-describedby`; nama berkas yang dipilih ditampilkan.
+- ID dataset diperiksa di klien dengan aturan API (diawali huruf atau angka; `unggah` ditolak karena menutupi halaman ini).
+- Antrean penilaian yang mati (503) punya teks sendiri; batas ukuran (413) menyebut batas seluruh unggahan.
+- Di bawah 768 px pratinjau seri tampil sebagai kartu.
 
 ## 5. Spesifikasi grafik (ECharts lewat `<CeterisChart>`)
 
@@ -663,6 +680,16 @@ Semua teks yang berasal dari kode API ada di sini. Daftar kode diambil dari kode
 | Layar 06, keterangan (revisi Phase 16) | Token API dipakai SDK, CLI, dan CI untuk memanggil Ceteris atas nama Anda. Token hanya tampil sekali saat dibuat. | US8.1 |
 | Layar 06, token dibuat | Token ini hanya tampil sekali. Simpan sekarang; Ceteris tidak bisa menampilkannya lagi. | US8.1 |
 | Layar 06, cabut | Aplikasi yang memakai token ini akan langsung ditolak. Tindakan ini tidak bisa dibatalkan. | — |
+| Layar 07–09, 503 `unavailable` (G10) | Antrean penilaian sedang tidak tersedia. Berkas belum dinilai; coba lagi beberapa saat lagi. | — |
+| Layar 09, 413 `upload_too_large` (G10) | Pesan API, yang menyebut batas seluruh unggahan (misalnya "ukuran seluruh berkas melebihi 500 MB"). | — |
+| Layar 09, 413 `preview_too_large` (G10) | Berkas lebih besar dari batas pratinjau. Pratinjau dilewati; berkas tetap bisa diunggah dan dinilai. | AC-6 |
+| Layar 09, pratinjau gagal (G10) | Pratinjau gagal dimuat. Coba lagi, atau unggah tanpa pratinjau. | — |
+| Layar 08, polling gagal 3 kali (G10) | Status unggahan belum bisa diperbarui. Halaman mencoba lagi sendiri. | C-5 |
+| Layar 08, penilaian selesai, *live region* (G10) | Penilaian unggahan selesai. Hasil di bawah sudah diperbarui. | C-5 |
+| Layar 07, halaman di luar akhir (G10) | Halaman ini kosong. Kembali ke halaman pertama katalog. | — |
+| Layar 08 dan 09, `series_key.unit` kosong (G10-26) | Tanpa satuan | BR-90 |
+| Layar 08, frekuensi dengan `period_step` > 1 (G10-27) | {Frekuensi}, tiap {period_step} {tahun/kuartal/bulan/hari}, misalnya "Tahunan, tiap 5 tahun" | BR-94 |
+| Layar 08, `source_signals` `unit_missing` (G10-26) | Satuan kosong di berkas ekspor, sehingga pencilan antarwilayah tidak dinilai. | BR-90, BR-93 |
 | Hapus scan, konfirmasi | Scan hilang dari daftar dan histori dataset, dan berkas unggahannya dihapus sekarang. Ringkasan hasilnya tetap tersimpan untuk audit. Tindakan ini tidak bisa dibatalkan. | U-1 |
 | Hapus scan, scan berjalan | Scan yang sedang berjalan dihentikan. | U-1 |
 | Hapus scan, selesai | Scan dihapus. | U-1 |

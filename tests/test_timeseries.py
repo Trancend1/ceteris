@@ -7,6 +7,7 @@ Fixture berkas `tests/fixtures/terusan/` sintetis.
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -31,6 +32,7 @@ from ceteris.timeseries import (
     detect_spikes,
     expected_period,
     period_label,
+    period_step,
     robust_z,
 )
 
@@ -228,7 +230,54 @@ def test_br93_mixed_units_are_not_assessed() -> None:
     assert cross_region_outliers(_regions(6, outlier=500.0, units=("persen", "rupiah"))) == {}
 
 
+def test_br93_empty_unit_is_not_assessed_g10_26() -> None:
+    """Satuan kosong: kesamaan satuan antarwilayah tidak bisa dipastikan, jadi BR-93 tidak jalan."""
+    assert cross_region_outliers(_regions(6, outlier=500.0, units=("",))) == {}
+
+
+def test_empty_unit_is_assessed_with_a_source_signal_g10_26() -> None:
+    values = [float(v % 3) + 100 for v in range(12)]
+    blank = _assess(
+        replace(_monthly(values, last=(2026, 10)), key=SeriesKey("ind", "IDN", None, ""))
+    )
+    assert [(s.code, s.detail) for s in blank.source_signals] == [
+        ("unit_missing", "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai")
+    ]
+    assert blank.series_key.unit == ""
+    named = _assess(_monthly(values, last=(2026, 10)))
+    assert named.source_signals == []
+    assert blank.trust == named.trust  # sinyal tidak mengubah tingkat (BR-95)
+
+
 # --- BR-94 kesegaran ---
+
+
+def _census(years: list[int], *, geo: str = "IDN") -> Series:
+    points = [Observation(str(y), date(y, 1, 1), date(y, 12, 31), float(y % 7)) for y in years]
+    return _series(points, "annual", geo=geo)
+
+
+SUPAS = [1971, 1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015]
+
+
+def test_br94_fixed_step_is_read_from_the_last_three_gaps_g10_27() -> None:
+    assert period_step(_census(SUPAS)) == 5  # 1971→1980 berbeda, tiga jarak terakhir 5
+    assert period_step(_census([2000, 2001, 2002, 2003])) == 1
+    assert period_step(_census([2000, 2005, 2010])) == 1  # kurang dari 4 observasi
+    assert period_step(_census([2000, 2005, 2010, 2012])) == 1  # tidak teratur
+    assert period_step(_census([2000, 2001, 2003, 2005])) == 1  # 2 jarak terakhir saja yang sama
+
+
+def test_br94_fixed_step_counts_lag_in_steps_g10_27() -> None:
+    """Data 2015 dengan jarak 5: pada 10/12/2026 dengan jeda 365 hari, yang diharapkan 2020."""
+    result = _assess(_census(SUPAS), on=date(2026, 12, 10), lag=365)
+    assert result.period_step == 5
+    assert (result.freshness.value, result.freshness.lag_periods) == ("terlambat", 1)
+    assert Reason(code="stale", source="ceteris", period="2020") in result.trust.reasons
+    fresh = _assess(_census([*SUPAS, 2020]), on=date(2026, 12, 10), lag=365)
+    assert (fresh.freshness.value, fresh.freshness.lag_periods) == ("segar", 0)
+    yearly = _assess(_census(list(range(2010, 2021))), on=date(2026, 12, 10), lag=365)
+    assert (yearly.period_step, yearly.freshness.lag_periods) == (1, 4)
 
 
 def test_br94_contoh_7_monthly_two_periods_late() -> None:
@@ -368,12 +417,13 @@ def test_br97_same_upload_gives_identical_report() -> None:
 
 def test_br97_report_keeps_trace_but_no_series_values() -> None:
     report = _report()
-    assert report.rule_version == "ts-0.1" and report.experimental is True
+    assert report.rule_version == "ts-0.2" and report.experimental is True
     assert report.parameters.model_dump() == {
         "min_obs": 8,
         "spike_window": 4,
         "z_threshold": 3.5,
         "min_segment": 4,
+        "shift_threshold": 3.0,
         "min_regions": 5,
         "recent_periods": 8,
     }
@@ -392,3 +442,96 @@ def test_fixture_report_levels() -> None:
         assert result.trust.level in {"perlu_ditinjau", "tanpa_temuan", "tidak_dinilai"}
         assert all(isinstance(f, FindingOut) for f in result.findings)
         assert all(f.kind != "cross_region_outlier" for f in result.findings)  # 2 wilayah saja
+
+
+# --- audit G10 ---
+
+
+def test_br92_scale_uses_the_br91_fallback_when_mad_is_zero() -> None:
+    """Perilaku Phase 19 yang dipertahankan sampai tafsir BR-92 diputuskan di G10.
+
+    Residu bermedian nol dengan MAD nol memakai fallback BR-91, sehingga seri bolak-balik tidak
+    ditandai; sebaran yang benar-benar nol (tangga datar) tetap ditandai dengan skor kosong.
+    """
+    assert detect_level_shift([1.0, 2, 1, 2, 1, 2, 1, 2, 1, 2]) == []
+    (stair,) = detect_level_shift([0.0, 0, 0, 0, 0, 30, 10, 10, 10, 10, 10, 10])
+    assert (stair.index, stair.score, stair.shift) == (5, 4.79, 10)
+    (flat,) = detect_level_shift([0.0] * 6 + [10.0] * 6)
+    assert (flat.index, flat.score, flat.shift) == (6, None, 10.0)
+
+
+def test_br91_mean_absolute_deviation_fallback_when_mad_is_zero() -> None:
+    values = [10.0] * 9 + [10.0, 10.0, 60.0]
+    (finding,) = detect_spikes(values) or []
+    assert (finding.kind, finding.index) == ("spike", 11)
+
+
+def test_br94_reports_every_missing_input() -> None:
+    result = _assess(_quarterly(CONTOH_6), lag=None, coverage=False)
+    assert result.freshness.value == "tidak_dinilai"
+    assert [r.code for r in result.trust.reasons] == [
+        "spike",
+        "release_lag_unknown",
+        "coverage_unconfirmed",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("values", "kwargs", "level", "codes"),
+    [
+        # pergeseran level di 8 periode terakhir
+        ([0.0] * 6 + [10.0] * 6, {}, "perlu_ditinjau", ["level_shift"]),
+        # seri pendek dan terlambat
+        ([1.0, 2, 3], {"on": date(2027, 6, 1)}, "perlu_ditinjau", ["stale", "too_short"]),
+        # seri pendek, segar
+        ([1.0, 2, 3, 4, 5, 6, 7], {"on": date(2025, 10, 1)}, "tidak_dinilai", ["too_short"]),
+        # semua berjalan tanpa temuan
+        (
+            [10.2, 10.9, 10.4, 11.3, 10.8, 10.1, 11.0, 11.6, 10.5, 11.2],
+            {"on": date(2026, 7, 1)},
+            "tanpa_temuan",
+            [],
+        ),
+    ],
+)
+def test_br95_level_table(values, kwargs, level, codes) -> None:  # noqa: ANN001
+    result = _assess(_quarterly(values, start_year=2024), **kwargs)
+    assert result.trust.level == level
+    assert [r.code for r in result.trust.reasons] == codes
+
+
+def test_br95_finding_with_unknown_frequency_is_perlu_ditinjau() -> None:
+    series = _quarterly(CONTOH_6)
+    unknown = replace(series, frequency=None, frequency_source=None)
+    result = _assess(unknown)
+    assert result.trust.level == "perlu_ditinjau"
+    assert [r.code for r in result.trust.reasons] == ["spike", "frequency_unknown"]
+
+
+def test_br95_series_without_observations_is_not_assessed() -> None:
+    series = _quarterly([1.0])
+    empty = replace(series, observations=(), n_missing=3)
+    result = _assess(empty)
+    assert result.trust.level == "tidak_dinilai"
+    assert [r.code for r in result.trust.reasons] == ["too_short", "no_observations"]
+
+
+def test_contract_1_0_reports_still_validate() -> None:
+    """Laporan 1.0 dan 1.1 yang tersimpan tetap terbaca di 1.2 (AC-10, penambahan non-merusak)."""
+    payload = _report().model_dump(mode="json")
+    payload["schema_version"] = "1.0"
+    del payload["parameters"]["shift_threshold"]
+    for series in payload["series"]:
+        del series["period_step"]
+    old = AssessmentReport.model_validate(payload)
+    assert all(s.period_step is None for s in old.series)
+    assert all("period_step" not in s for s in old.model_dump(mode="json")["series"])
+    # The 1.0 report never recorded the threshold: it is not invented and not serialised (BR-97).
+    assert old.schema_version == "1.0" and old.parameters.shift_threshold is None
+    previous = json.loads((CONTRACTS / "assessment_report_1.0.schema.json").read_text("utf-8"))
+    served = old.model_dump(mode="json")["parameters"]
+    assert set(served) == set(previous["$defs"]["Parameters"]["properties"])
+    assert _report().model_dump(mode="json")["parameters"]["shift_threshold"] == 3.0
+    assert set(previous["$defs"]["Parameters"]["properties"]) < set(
+        AssessmentReport.model_json_schema()["$defs"]["Parameters"]["properties"]
+    )

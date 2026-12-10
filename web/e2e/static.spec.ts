@@ -87,3 +87,19 @@ test("the shadcn chart component and Recharts are not used", () => {
     .map(({ path }) => path);
   expect(offenders).toEqual([]);
 });
+
+test('time-series UI text never names the source system or says "terpercaya", "valid" or "benar" (K5, BR-96)', () => {
+  // Comments may name the source module; UI text (string literals and JSX text) may not.
+  const scope = (path: string) =>
+    path.startsWith("app/(app)/deret-waktu/") || path === "lib/timeseries-catalog.ts" || path === "components/trust-badges.tsx";
+  const words = /\b(terusan|terpercaya|valid|benar)\b/i;
+  const offenders = sources
+    .filter(({ path }) => scope(path))
+    .flatMap(({ path, text }) => {
+      const code = text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+      const texts = [...code.matchAll(/"([^"\n]*)"|`([^`]*)`|>([^<>{}\n]+)</g)].map((m) => m[1] ?? m[2] ?? m[3]);
+      return texts.filter((t) => words.test(t)).map((t) => `${path}: ${t}`);
+    });
+  expect(sources.some(({ path }) => scope(path))).toBe(true);
+  expect(offenders).toEqual([]);
+});

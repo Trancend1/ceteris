@@ -207,13 +207,17 @@
             "$ref": "#/components/schemas/Parameters"
           },
           "rule_version": {
-            "default": "ts-0.1",
+            "default": "ts-0.2",
             "title": "Rule Version",
             "type": "string"
           },
           "schema_version": {
-            "const": "1.0",
-            "default": "1.0",
+            "default": "1.2",
+            "enum": [
+              "1.0",
+              "1.1",
+              "1.2"
+            ],
             "title": "Schema Version",
             "type": "string"
           },
@@ -328,7 +332,7 @@
           "dataset_id": {
             "maxLength": 64,
             "minLength": 1,
-            "pattern": "^[A-Za-z0-9._-]+$",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
             "title": "Dataset Id",
             "type": "string"
           },
@@ -614,7 +618,7 @@
       },
       "DatasetSeriesOut": {
         "additionalProperties": false,
-        "description": "Hasil satu seri (`AssessmentReport` 1.0) beserta unggahan asalnya.",
+        "description": "Hasil satu seri (`AssessmentReport`) beserta unggahan asal dan jejaknya (BR-97, K3.8).",
         "properties": {
           "assessed_at": {
             "format": "date-time",
@@ -636,6 +640,18 @@
             },
             "title": "Findings",
             "type": "array"
+          },
+          "first_period": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "periode pertama yang diunggah",
+            "title": "First Period"
           },
           "frequency": {
             "anyOf": [
@@ -672,6 +688,18 @@
           "freshness": {
             "$ref": "#/components/schemas/Freshness"
           },
+          "last_period": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "periode terakhir yang diunggah",
+            "title": "Last Period"
+          },
           "n_missing": {
             "minimum": 0.0,
             "title": "N Missing",
@@ -681,6 +709,41 @@
             "minimum": 0.0,
             "title": "N Obs",
             "type": "integer"
+          },
+          "parameters": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Parameters"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "parameter laporan asal seri ini"
+          },
+          "period_step": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Step"
+          },
+          "rule_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "versi aturan laporan asal seri ini",
+            "title": "Rule Version"
           },
           "series_key": {
             "$ref": "#/components/schemas/ReportSeriesKey"
@@ -1181,6 +1244,17 @@
             "default": 8,
             "title": "Recent Periods",
             "type": "integer"
+          },
+          "shift_threshold": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shift Threshold"
           },
           "spike_window": {
             "default": 4,
@@ -1787,6 +1861,18 @@
             "title": "N Obs",
             "type": "integer"
           },
+          "period_step": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Step"
+          },
           "series_key": {
             "$ref": "#/components/schemas/ReportSeriesKey"
           },
@@ -1884,7 +1970,7 @@
         "type": "object"
       },
       "SourceDatasetDetailOut": {
-        "description": "Layar 08; `rule_version` dan `parameters` dari unggahan selesai terbaru.",
+        "description": "Layar 08; `rule_version` dan `parameters` dari unggahan dengan data terbaru; tiap seri\nmembawa versi aturan dan parameternya sendiri.",
         "properties": {
           "data_as_of": {
             "anyOf": [
@@ -1896,7 +1982,7 @@
                 "type": "null"
               }
             ],
-            "description": "tanggal data unggahan selesai terbaru",
+            "description": "tanggal data terbaru di antara unggahan selesai",
             "title": "Data As Of"
           },
           "dataset_id": {
@@ -1931,7 +2017,7 @@
             "type": "integer"
           },
           "n_uploads": {
-            "description": "unggahan selesai yang digabung",
+            "description": "unggahan selesai yang menyumbang minimal satu seri",
             "title": "N Uploads",
             "type": "integer"
           },
@@ -2019,7 +2105,7 @@
                 "type": "null"
               }
             ],
-            "description": "tanggal data unggahan selesai terbaru",
+            "description": "tanggal data terbaru di antara unggahan selesai",
             "title": "Data As Of"
           },
           "dataset_id": {
@@ -2050,7 +2136,7 @@
             "type": "integer"
           },
           "n_uploads": {
-            "description": "unggahan selesai yang digabung",
+            "description": "unggahan selesai yang menyumbang minimal satu seri",
             "title": "N Uploads",
             "type": "integer"
           },

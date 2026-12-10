@@ -12,13 +12,24 @@ import { Button } from "@/components/ui/button";
 import type { ApiFailure } from "@/lib/api/call";
 import { API_ERROR_TITLES, API_ERRORS } from "@/lib/catalog";
 
-export function ApiAlert({ failure, onRetry }: { failure: ApiFailure; onRetry?: () => void }) {
+export function ApiAlert({
+  failure,
+  onRetry,
+  titles,
+}: {
+  failure: ApiFailure;
+  onRetry?: () => void;
+  /** Screen-specific titles by error code, checked before the shared catalogue. */
+  titles?: Record<string, string>;
+}) {
   const network = failure.kind === "network";
   return (
     <Alert variant={network ? "default" : "destructive"} role="alert">
       {network ? <WifiOff aria-hidden /> : <CircleAlert aria-hidden />}
       <AlertTitle>
-        {network ? API_ERRORS.network : (API_ERROR_TITLES[failure.error.code] ?? failure.error.message)}
+        {network
+          ? API_ERRORS.network
+          : (titles?.[failure.error.code] ?? API_ERROR_TITLES[failure.error.code] ?? failure.error.message)}
       </AlertTitle>
       {!network ? (
         <AlertDescription>

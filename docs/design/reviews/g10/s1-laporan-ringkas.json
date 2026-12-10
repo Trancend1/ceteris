@@ -1,0 +1,132 @@
+[
+  {
+    "id": "asm_51b5be8df19a4a9a9f1f43fb5832752c",
+    "status": "done",
+    "dataset_id": "swzg1g8k",
+    "data_as_of": "2026-12-01",
+    "schema_version": "1.1",
+    "rule_version": "ts-0.1",
+    "parameters": {
+      "min_obs": 8,
+      "spike_window": 4,
+      "z_threshold": 3.5,
+      "min_segment": 4,
+      "shift_threshold": 3.0,
+      "min_regions": 5,
+      "recent_periods": 8
+    },
+    "source": {
+      "system": "terusan",
+      "ingest": "manual_upload",
+      "dataset_id": "swzg1g8k",
+      "duplicates_dropped": 0,
+      "coverage_confirmed": false,
+      "data_as_of": "2026-12-01",
+      "uploaded_at": "2026-12-10T15:20:41.537810Z"
+    },
+    "series": [
+      {
+        "series_key": {
+          "indicator_id": "1pdhx664",
+          "geo_id": "IDN",
+          "commodity_id": null,
+          "unit": "Millions of Dollars"
+        },
+        "frequency": "monthly",
+        "n_obs": 390,
+        "n_missing": 0,
+        "freshness": {
+          "value": "tidak_dinilai",
+          "lag_periods": null,
+          "source": "ceteris"
+        },
+        "trust": {
+          "level": "tidak_dinilai",
+          "reasons": [
+            {
+              "code": "release_lag_unknown",
+              "source": "ceteris",
+              "period": null
+            },
+            {
+              "code": "coverage_unconfirmed",
+              "source": "ceteris",
+              "period": null
+            }
+          ]
+        },
+        "findings_by_kind": {
+          "spike": 60
+        },
+        "findings_last_period": "2025-10"
+      }
+    ],
+    "error": "null"
+  },
+  {
+    "id": "asm_1b7abd8db8b042ab910d9224ef26359b",
+    "status": "done",
+    "dataset_id": "swzg1g8k",
+    "data_as_of": "2026-12-10",
+    "schema_version": "1.1",
+    "rule_version": "ts-0.1",
+    "parameters": {
+      "min_obs": 8,
+      "spike_window": 4,
+      "z_threshold": 3.5,
+      "min_segment": 4,
+      "shift_threshold": 3.0,
+      "min_regions": 5,
+      "recent_periods": 8
+    },
+    "source": {
+      "system": "terusan",
+      "ingest": "manual_upload",
+      "dataset_id": "swzg1g8k",
+      "duplicates_dropped": 0,
+      "coverage_confirmed": true,
+      "data_as_of": "2026-12-10",
+      "uploaded_at": "2026-12-10T15:21:06.338574Z"
+    },
+    "series": [
+      {
+        "series_key": {
+          "indicator_id": "1pdhx664",
+          "geo_id": "IDN",
+          "commodity_id": null,
+          "unit": "Millions of Dollars"
+        },
+        "frequency": "monthly",
+        "n_obs": 390,
+        "n_missing": 0,
+        "freshness": {
+          "value": "segar",
+          "lag_periods": 0,
+          "source": "ceteris"
+        },
+        "trust": {
+          "level": "tanpa_temuan",
+          "reasons": []
+        },
+        "findings_by_kind": {
+          "spike": 60
+        },
+        "findings_last_period": "2025-10"
+      }
+    ],
+    "error": "null"
+  },
+  {
+    "id": "asm_34db38f03d374ee1980a93dc963cf360",
+    "status": "failed",
+    "dataset_id": "uji-tolak",
+    "data_as_of": "2026-12-10",
+    "error": {
+      "code": "input_contract",
+      "message": "BR-90 invalid_value: nilai-rusak.csv baris 3: kolom value",
+      "details": [
+        "BR-90 invalid_value: nilai-rusak.csv baris 3: kolom value"
+      ]
+    }
+  }
+]

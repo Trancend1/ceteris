@@ -48,6 +48,7 @@ Kanal pengiriman alert dan alat pemantaunya belum ditetapkan **[T]**. Aturan di 
 2. Worker mati atau macet: `docker compose restart worker`. Job yang terputus, atau yang gagal mengambil artefak atau snapshot karena galat jaringan, dicoba ulang dua kali oleh RQ (log `job dicoba ulang`, `code=transient`). Job ulang tidak menghitung ulang scan yang sudah selesai.
 3. Beban memang tinggi: tambah worker dengan `docker compose up -d --scale worker=2`, selama CPU dan RAM VM cukup (NFR-3 disesuaikan dengan satu VM, KP-1).
 4. Layanan `maintenance` menutup scan macet sebagai `failed` (`internal`, "scan melewati batas waktu"). Scan `running` dihitung sejak mulai dan ditutup setelah `CETERIS_STUCK_SCAN_MINUTES` (bawaan 90, di atas batas job 60 menit). Scan `queued` dihitung sejak dibuat dan ditutup setelah empat kali batas itu. Hasil worker yang selesai setelah penutupan dibuang (log `hasil dibuang`), tidak menimpa status.
+5. Penilaian deret waktu memakai antrian dan aturan waktu yang sama. Galat tak terduga dicoba ulang selama jatah ulang RQ masih ada (log `job dicoba ulang`); berkas unggahan tetap tersimpan sampai status akhir. Setelah jatah habis, penilaian ditutup `failed` (`internal`, nama kelas galat) dan berkasnya dihapus. `maintenance` melaporkan `stuck_assessments_failed` dan `assessment_files_purged` di log `housekeeping selesai`.
 
 ### 3.3 Laju gagal scan
 
