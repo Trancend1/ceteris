@@ -245,7 +245,7 @@ Dikerjakan di working tree branch `chore/sprint-e-production-debt`, belum di-com
 | D-12 | `/metrics` internal, log akses JSON, aturan alert di `runbook.md` 2 | Kanal dan alat pengiriman alert belum ditetapkan |
 | S-04 | Identitas S3 aplikasi bukan Admin | S3 dan filer internal tetap teks polos (dicatat di `security.md` 3) |
 | S-06 | Action dipin SHA, CODEOWNERS | Dependabot dikeluarkan sampai Phase 28. *Secret scanning*, *branch protection*, dan *required reviewer* environment `production` diatur pemilik repo di GitHub (Phase 28) |
-| — | `.env.example` disiapkan | Belum ada di repo, karena penulisannya ditolak aturan izin agent. Ditambahkan pemilik repo di Phase 27 |
+| — | `.env.example` disiapkan | **Ditambahkan 11/12/2026 [F]** (cabang `feat/g10-gate`, lebih awal dari Phase 27 atas permintaan pemilik repo): semua variabel `compose.yaml`, rahasia berpenanda `ceteris-dev`/`change-me`. Uji `cp .env.example .env` + `docker compose up` tetap di Phase 27 |
 
 **[T] Butuh orang atau staging.** U-6 (uji 5 ML engineer, menunggu epoch 1; Phase 30), DAST terhadap staging (Phase 29), dan keputusan KP-2 (domain dan VM; Phase 28).
 

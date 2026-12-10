@@ -1,0 +1,1376 @@
+{
+  "id": "asm_3fc06af8c0d24a09b3f591ce95292e0f",
+  "status": "done",
+  "dataset_id": "mdc0h2fv",
+  "data_as_of": "2026-12-10",
+  "schema_version": "1.1",
+  "rule_version": "ts-0.1",
+  "parameters": {
+    "min_obs": 8,
+    "spike_window": 4,
+    "z_threshold": 3.5,
+    "min_segment": 4,
+    "shift_threshold": 3.0,
+    "min_regions": 5,
+    "recent_periods": 8
+  },
+  "source": {
+    "system": "terusan",
+    "ingest": "manual_upload",
+    "dataset_id": "mdc0h2fv",
+    "duplicates_dropped": 0,
+    "coverage_confirmed": true,
+    "data_as_of": "2026-12-10",
+    "uploaded_at": "2026-12-10T15:32:11.646827Z"
+  },
+  "series": [
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-11",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 8,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          }
+        ]
+      },
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-12",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "2010"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "2015"
+          },
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          }
+        ]
+      },
+      "findings_by_kind": {
+        "cross_region_outlier": 3
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-13",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          }
+        ]
+      },
+      "findings_by_kind": {
+        "cross_region_outlier": 1
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-14",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "level_shift",
+            "source": "ceteris",
+            "period": "2000"
+          },
+          {
+            "code": "spike",
+            "source": "ceteris",
+            "period": "2010"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "2010"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "2015"
+          },
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          }
+        ]
+      },
+      "findings_by_kind": {
+        "level_shift": 1,
+        "spike": 1,
+        "cross_region_outlier": 2
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-15",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          }
+        ]
+      },
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-16",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          }
+        ]
+      },
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-17",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "spike",
+            "source": "ceteris",
+            "period": "1995"
+          },
+          {
+            "code": "level_shift",
+            "source": "ceteris",
+            "period": "1995"
+          },
+          {
+            "code": "spike",
+            "source": "ceteris",
+            "period": "2000"
+          },
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          }
+        ]
+      },
+      "findings_by_kind": {
+        "spike": 2,
+        "level_shift": 1
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-18",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "1980"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "1985"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "1990"
+          },
+          {
+            "code": "spike",
+            "source": "ceteris",
+            "period": "1995"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "1995"
+          },
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          }
+        ]
+      },
+      "findings_by_kind": {
+        "cross_region_outlier": 5,
+        "spike": 1
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-19",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 4,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          },
+          {
+            "code": "too_short",
+            "source": "ceteris",
+            "period": null
+          }
+        ]
+      },
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-21",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 4,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          },
+          {
+            "code": "too_short",
+            "source": "ceteris",
+            "period": null
+          }
+        ]
+      },
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-31",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "1980"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "1985"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "1990"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "1995"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "2000"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "2005"
+          },
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          }
+        ]
+      },
+      "findings_by_kind": {
+        "cross_region_outlier": 7
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-32",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "spike",
+            "source": "ceteris",
+            "period": "1995"
+          },
+          {
+            "code": "level_shift",
+            "source": "ceteris",
+            "period": "1995"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "1995"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "2005"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "2010"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "2015"
+          },
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          }
+        ]
+      },
+      "findings_by_kind": {
+        "cross_region_outlier": 5,
+        "spike": 1,
+        "level_shift": 1
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-33",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "1980"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "1985"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "1990"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "1995"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "2000"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "2005"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "2010"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "2015"
+          },
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          }
+        ]
+      },
+      "findings_by_kind": {
+        "cross_region_outlier": 9
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-34",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "spike",
+            "source": "ceteris",
+            "period": "1995"
+          },
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          }
+        ]
+      },
+      "findings_by_kind": {
+        "spike": 1
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-35",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "1980"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "1985"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "1990"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "1995"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "2000"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "2005"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "2010"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "2015"
+          },
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          }
+        ]
+      },
+      "findings_by_kind": {
+        "cross_region_outlier": 9
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-36",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 4,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "2005"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "2010"
+          },
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "2015"
+          },
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          },
+          {
+            "code": "too_short",
+            "source": "ceteris",
+            "period": null
+          }
+        ]
+      },
+      "findings_by_kind": {
+        "cross_region_outlier": 3
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-51",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          }
+        ]
+      },
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-52",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "level_shift",
+            "source": "ceteris",
+            "period": "1995"
+          },
+          {
+            "code": "spike",
+            "source": "ceteris",
+            "period": "2000"
+          },
+          {
+            "code": "spike",
+            "source": "ceteris",
+            "period": "2005"
+          },
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          }
+        ]
+      },
+      "findings_by_kind": {
+        "level_shift": 1,
+        "spike": 2
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-53",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "level_shift",
+            "source": "ceteris",
+            "period": "1995"
+          },
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          }
+        ]
+      },
+      "findings_by_kind": {
+        "level_shift": 1
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-61",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "level_shift",
+            "source": "ceteris",
+            "period": "1995"
+          },
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          }
+        ]
+      },
+      "findings_by_kind": {
+        "level_shift": 1
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-62",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          }
+        ]
+      },
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-63",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "level_shift",
+            "source": "ceteris",
+            "period": "1995"
+          },
+          {
+            "code": "spike",
+            "source": "ceteris",
+            "period": "2005"
+          },
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          }
+        ]
+      },
+      "findings_by_kind": {
+        "level_shift": 1,
+        "spike": 1
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-64",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "level_shift",
+            "source": "ceteris",
+            "period": "1995"
+          },
+          {
+            "code": "spike",
+            "source": "ceteris",
+            "period": "2015"
+          },
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          }
+        ]
+      },
+      "findings_by_kind": {
+        "level_shift": 1,
+        "spike": 1
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-65",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 1,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          },
+          {
+            "code": "too_short",
+            "source": "ceteris",
+            "period": null
+          }
+        ]
+      },
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-71",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "level_shift",
+            "source": "ceteris",
+            "period": "2000"
+          },
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          }
+        ]
+      },
+      "findings_by_kind": {
+        "level_shift": 1
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-72",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "level_shift",
+            "source": "ceteris",
+            "period": "1995"
+          },
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          }
+        ]
+      },
+      "findings_by_kind": {
+        "level_shift": 1
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-73",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "cross_region_outlier",
+            "source": "ceteris",
+            "period": "2010"
+          },
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          }
+        ]
+      },
+      "findings_by_kind": {
+        "cross_region_outlier": 1
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-74",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "spike",
+            "source": "ceteris",
+            "period": "2000"
+          },
+          {
+            "code": "spike",
+            "source": "ceteris",
+            "period": "2015"
+          },
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          }
+        ]
+      },
+      "findings_by_kind": {
+        "spike": 2
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-75",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 4,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          },
+          {
+            "code": "too_short",
+            "source": "ceteris",
+            "period": null
+          }
+        ]
+      },
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-76",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 4,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          },
+          {
+            "code": "too_short",
+            "source": "ceteris",
+            "period": null
+          }
+        ]
+      },
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-81",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "level_shift",
+            "source": "ceteris",
+            "period": "2000"
+          },
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          }
+        ]
+      },
+      "findings_by_kind": {
+        "level_shift": 1
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-82",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 4,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          },
+          {
+            "code": "too_short",
+            "source": "ceteris",
+            "period": null
+          }
+        ]
+      },
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-91",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 4,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          },
+          {
+            "code": "too_short",
+            "source": "ceteris",
+            "period": null
+          }
+        ]
+      },
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-94",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "freshness": {
+        "value": "terlambat",
+        "lag_periods": 9,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "stale",
+            "source": "ceteris",
+            "period": "2024"
+          }
+        ]
+      },
+      "findings_by_kind": {}
+    }
+  ]
+}

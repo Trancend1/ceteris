@@ -1,0 +1,61 @@
+{
+  "files": [
+    {
+      "name": "observations-page-1.csv",
+      "sha256": "45376bb1635bfa3db23d32d6412d5103512dc0eb8a49f08e03650be2156bcb42",
+      "rows": 50
+    },
+    {
+      "name": "observations-page-2.csv",
+      "sha256": "bb5e700271b15a7502f873c6d4106d1ccf0f6dac98f4dd284d53fd6ccfc6196f",
+      "rows": 50
+    },
+    {
+      "name": "observations-page-3.csv",
+      "sha256": "b8de63c881993f0bf2a6ca47f2c3d6b347a8d5a010ffcad2ba4a5c52b1316441",
+      "rows": 50
+    },
+    {
+      "name": "observations-page-4.csv",
+      "sha256": "9af1036b85908f937e71d26b28891f5ca38feb2eba2dd74690b77a5afd5695ba",
+      "rows": 50
+    },
+    {
+      "name": "observations-page-5.csv",
+      "sha256": "3173dfb1090e9457d2b46d6dce388885a1e54b6be0e8aeed4bef2c68f0479816",
+      "rows": 50
+    },
+    {
+      "name": "observations-page-6.csv",
+      "sha256": "13146d802590dd9ffbd867a171819b5785b7a248500ee7b458a7495c884cecb1",
+      "rows": 50
+    },
+    {
+      "name": "observations-page-7.csv",
+      "sha256": "7a0a9d2ea2e1f8434c9fc16ad7a183d7932c85fed9f302a3ff68c19cb4c67b54",
+      "rows": 50
+    },
+    {
+      "name": "observations-page-8.csv",
+      "sha256": "de0ff7b10dc3f76cee806fd110510bb2eab9d7f2b83a778df8cc036220edcfc9",
+      "rows": 40
+    }
+  ],
+  "duplicates_dropped": 0,
+  "series": [
+    {
+      "series_key": {
+        "indicator_id": "1pdhx664",
+        "geo_id": "IDN",
+        "commodity_id": null,
+        "unit": "Millions of Dollars"
+      },
+      "frequency": "monthly",
+      "frequency_source": "period",
+      "n_obs": 390,
+      "n_missing": 0,
+      "first_period": "1994-04",
+      "last_period": "2026-09"
+    }
+  ]
+}

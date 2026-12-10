@@ -189,8 +189,8 @@ Metadata wajib setiap artefak model: `profile_schema_version`, `learner_spec_ver
 | Store | Isi | Teknologi | Mulai |
 | --- | --- | --- | --- |
 | Run store (offline) | `corpus_dataset`, `experiment_config`, `corruption_run`, `noise_floor` (satu baris per seed, terukur atau estimasi; Phase 3), `baseline_d_run` (baseline (d) per run; Phase 3), `ablation_run` (satu baris per run campuran dan jenis yang dipulihkan; Phase 4), `lodo_result` (prediksi, interval, dan skor OOD LODO bersarang, satu berkas per metode dan dataset uji; Phase 4), `run_log`; berkas pendamping `lodo_recovery.parquet` dan `lodo_timing.parquet` | Parquet + DuckDB | R0 |
-| Metadata store (online) | `dataset`, `scan`, `finding`, `impact_estimate`, `model_version`, `scan_profile` (fitur profil agregat untuk BR-62), `app_user`, `api_token` (R1); `assessment` (jejak unggahan ekspor deret waktu dan ringkasan seri tanpa nilai, Phase 18; sejak migrasi 0006 di Phase 20 ada kolom `source_dataset_name` opsional, dan `release_lag_days` boleh kosong); `simulation`, `gate_policy`, `gate_run`, `audit_log` (R2); `source_connection` (R3); `feedback`, `trust_signal`, `data_contract` (R4); `cost_model` (R5). Skema lewat migrasi Alembic (ADR 0020) | Postgres | R1 |
-| Object store | Snapshot data yang dipindai (dirujuk lewat `snapshot_uri`), laporan HTML | S3-compatible | R1 |
+| Metadata store (online) | `dataset`, `scan`, `finding`, `impact_estimate`, `model_version`, `scan_profile` (fitur profil agregat untuk BR-62), `app_user`, `api_token` (R1); `assessment` (jejak unggahan ekspor deret waktu dan ringkasan seri tanpa nilai, Phase 18; sejak migrasi 0006 di Phase 20 ada kolom `source_dataset_name` opsional, dan `release_lag_days` boleh kosong; migrasi 0007 di G10 menambah indeks `status`); `simulation`, `gate_policy`, `gate_run`, `audit_log` (R2); `source_connection` (R3); `feedback`, `trust_signal`, `data_contract` (R4); `cost_model` (R5). Skema lewat migrasi Alembic (ADR 0020) | Postgres | R1 |
+| Object store | Snapshot data yang dipindai (dirujuk lewat `snapshot_uri`), laporan HTML; berkas unggahan deret waktu di `assessments/<id>/` sampai penilaiannya berstatus akhir, lalu dihapus (ADR 0035 K3.5; sejak audit G10 tidak dihapus sebelum status akhir tersimpan agar job ulang bisa membacanya) | S3-compatible | R1 |
 
 `impact_estimate.finding_id = null` berarti estimasi total scan. Estimasi dipertahankan untuk audit, sehingga scan dihapus lewat *soft delete* (`deleted_at`).
 
@@ -209,8 +209,8 @@ Semua endpoint di bawah `/v1` memakai bearer token (sesi login atau token API; `
 | `GET /health` · `GET /health/ready` | Liveness dan readiness (basis data, object store, antrian) | — | R1 |
 | `POST /auth/login` · `POST /auth/logout` · `GET /me` | Login akun lokal (token sesi 12 jam) dan identitas pemanggil | F-L05 | R1 |
 | `POST /tokens` · `GET /tokens` · `DELETE /tokens/{id}` | Token API pribadi (SDK, CI) | F-L05 | R1 |
-| `POST /assessments` · `GET /assessments/{id}` · `GET /source-datasets/{dataset_id}/assessments` | Unggah berkas halaman ekspor deret waktu satu dataset sumber beserta isian pengunggah (202), membaca status, jejak, dan ringkasan seri, serta daftar unggahan per ID dataset sumber, terbaru dulu ([ADR 0035](decisions/0035-terusan-terpisah-impor-manual.md) K3, K4). Disetujui pemilik repo 10/12/2026. `GET /assessments/{id}/report` menyajikan `AssessmentReport` 1.0 (6.6) setelah penilaian selesai, `409 not_ready` sebelumnya (Phase 19) | F-L16–F-L19 | Sprint G |
-| `POST /assessments/preview` · `GET /source-datasets` · `GET /source-datasets/{dataset_id}` | **[K] (pemilik repo 10/12/2026, Phase 20)** Pratinjau berkas sebelum diunggah: berkas dibaca di proses API lalu dibuang, tanpa menyimpan apa pun dan tanpa nilai observasi di respons (AC-6). Katalog dataset sumber yang punya minimal satu unggahan selesai, dengan pencarian ID atau nama, filter tingkat dan kesegaran, dan halaman; dan penilaian satu dataset, yaitu hasil terbaru per seri dari semua unggahan selesai (ADR 0035 K4). Keduanya dihitung dari laporan yang tersimpan, tanpa tabel baru. Tautan "Buka di sumber" dibentuk dari templat `CETERIS_SOURCE_DATASET_URL` (`{dataset_id}` diganti ID ter-*encode*); tanpa templat, `source_url` bernilai `null` | F-L19 | Sprint G |
+| `POST /assessments` · `GET /assessments/{id}` · `GET /source-datasets/{dataset_id}/assessments` | Unggah berkas halaman ekspor deret waktu satu dataset sumber beserta isian pengunggah (202), membaca status, jejak, dan ringkasan seri, serta daftar unggahan per ID dataset sumber, terbaru dulu ([ADR 0035](decisions/0035-terusan-terpisah-impor-manual.md) K3, K4). Disetujui pemilik repo 10/12/2026. `GET /assessments/{id}/report` menyajikan `AssessmentReport` 1.2 (6.6; laporan 1.0 dan 1.1 yang tersimpan tetap tersaji apa adanya) setelah penilaian selesai, `409 not_ready` sebelumnya (Phase 19) | F-L16–F-L19 | Sprint G |
+| `POST /assessments/preview` · `GET /source-datasets` · `GET /source-datasets/{dataset_id}` | **[K] (pemilik repo 10/12/2026, Phase 20)** Pratinjau berkas sebelum diunggah: berkas dibaca di proses API lalu dibuang, tanpa menyimpan apa pun dan tanpa nilai observasi di respons (AC-6). Katalog dataset sumber yang punya minimal satu unggahan selesai, dengan pencarian ID atau nama, filter tingkat dan kesegaran, dan halaman; dan penilaian satu dataset, yaitu hasil terbaru per seri dari semua unggahan selesai (ADR 0035 K4). Keduanya dihitung dari laporan yang tersimpan, tanpa tabel baru. Tautan "Buka di sumber" dibentuk dari templat `CETERIS_SOURCE_DATASET_URL` (`{dataset_id}` diganti ID ter-*encode*); tanpa templat, `source_url` bernilai `null`. **[K] (pemilik repo, G10 10/12/2026):** pratinjau dibatasi `CETERIS_PREVIEW_MAX_BYTES` (20 MB bawaan) dan di atasnya ditolak `413 preview_too_large` sementara unggahan tetap bisa dikirim (pengecualian AC-6, bagian 7); "terbaru per seri" berarti `data_as_of` terbaru, lalu waktu unggah (ADR 0035 K4); setiap seri membawa `rule_version`, `parameters`, `first_period`, dan `last_period` unggahan asalnya; `n_uploads` menghitung unggahan yang menyumbang seri; nama dataset hanya dari unggahan selesai; ID dataset harus diawali huruf atau angka dan bukan `unggah` (422) | F-L19 | Sprint G |
 | `POST /scans/{id}/simulate` | Simulasi what-if | F-L07 | R2 |
 | `POST /gate/check` · `GET /gate/{gate_run_id}` | Meminta dan membaca keputusan gate | F-L06 | R2 |
 | `POST /findings/import` · `POST /sources` | Impor temuan Soda/GX; mendaftarkan koneksi | F-L10 | R3 |
@@ -248,25 +248,27 @@ Skema profil yang dihitung `ceteris.dqprofile` dari data kotor saja (BR-20), dip
 
 Kolom "Tanpa temuan" adalah nilai struktural untuk potensi pemulihan (ADR 0006); "—" berarti fitur tidak dinormalkan. Model berbasis probe (importance, probe out-of-fold, confident learning, Isolation Forest, probe kebocoran BR-15) memakai sampel ≤ 100.000 baris (BR-12); statistik terobservasi lain dihitung pada seluruh baris. Selain fitur, profil mencatat jumlah baris masukan, ukuran sampel, kolom yang dikeluarkan beserta alasannya, peringatan kontrak input, dan hasil probe kebocoran. Skor OOD (BR-24) dan noise floor estimasi (BR-04) tidak termasuk fitur profil.
 
-### 6.6 `AssessmentReport` 1.0
+### 6.6 `AssessmentReport` 1.2
 
-**[K], dibekukan sebagai versi "1.0" saat G9 disetujui 09/12/2026** ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) D-1; [g9-paket.md](design/reviews/g9-paket.md) G9-27–G9-29, G9-38). Perubahan field berikutnya menaikkan `schema_version` (AC-10). Kontrak hasil modul penilaian deret waktu, **terpisah** dari `ScanReport` agar kontrak modul dampak tidak berubah (AC-10). Satu laporan untuk satu unggahan ekspor satu dataset Terusan ([ADR 0035](decisions/0035-terusan-terpisah-impor-manual.md) K3.2); unggahan boleh terdiri dari beberapa berkas halaman, dan seri di dalamnya dinilai satu per satu.
+**[K], versi "1.2" sejak G10 (pemilik repo 10/12/2026, G10-27):** penambahan non-merusak `series[].period_step`, jarak tetap antarobservasi dalam satuan frekuensi (BR-94); diisi setiap laporan 1.2, tidak ada di laporan 1.0 dan 1.1 yang tersimpan, dan tidak dikarang untuk laporan lama. Bersamaan, `rule_version` naik ke `ts-0.2` (satuan kosong G10-26 dan jarak tetap). **[K], versi "1.1" sejak G10 (pemilik repo 10/12/2026):** penambahan non-merusak `parameters.shift_threshold` (pengali BR-92); laporan 1.0 yang tersimpan tetap tervalidasi dan tersaji tanpa field itu, karena nilainya tidak pernah dicatat (BR-97). Versi "1.0" dibekukan saat G9 disetujui 09/12/2026 ([ADR 0034](decisions/0034-discovery-ekosistem-phase-17.md) D-1; [g9-paket.md](design/reviews/g9-paket.md) G9-27–G9-29, G9-38). Perubahan field berikutnya menaikkan `schema_version` (AC-10). Kontrak hasil modul penilaian deret waktu, **terpisah** dari `ScanReport` agar kontrak modul dampak tidak berubah (AC-10). Satu laporan untuk satu unggahan ekspor satu dataset Terusan ([ADR 0035](decisions/0035-terusan-terpisah-impor-manual.md) K3.2); unggahan boleh terdiri dari beberapa berkas halaman, dan seri di dalamnya dinilai satu per satu.
 
 ```json
 {
-  "schema_version": "1.0",
+  "schema_version": "1.2",
   "assessment_id": "asm_01H...",
   "source": {"system": "terusan", "ingest": "manual_upload", "dataset_id": "swzg1g8k",
              "files": [{"sha256": "...", "rows": 50}], "duplicates_dropped": 0,
-             "coverage_confirmed": false, "data_as_of": "2026-12-07",
+             "coverage_confirmed": true, "data_as_of": "2026-12-07",
              "uploaded_at": "2026-12-09T03:00:00Z"},
-  "rule_version": "ts-0.1",
+  "rule_version": "ts-0.2",
   "parameters": {"min_obs": 8, "spike_window": 4, "z_threshold": 3.5,
-                 "min_segment": 4, "min_regions": 5, "recent_periods": 8},
+                 "min_segment": 4, "shift_threshold": 3.0, "min_regions": 5,
+                 "recent_periods": 8},
   "experimental": true,
   "series": [
     {"series_key": {"indicator_id": "...", "geo_id": "IDN", "commodity_id": null, "unit": "..."},
-     "frequency": "quarterly", "frequency_source": "period", "n_obs": 10, "n_missing": 0,
+     "frequency": "quarterly", "frequency_source": "period", "period_step": 1, "n_obs": 10,
+     "n_missing": 0,
      "freshness": {"value": "segar", "lag_periods": 0, "source": "ceteris"},
      "findings": [{"kind": "spike", "period": "2025-Q3", "score": 9.44}],
      "trust": {"level": "perlu_ditinjau",
@@ -280,12 +282,12 @@ Angka di atas adalah ilustrasi (Contoh 6 `business-rules.md`). Ketentuan:
 
 - **`findings[].kind`:** `spike` (BR-91), `level_shift` (BR-92, dengan `shift` = selisih median), `cross_region_outlier` (BR-93, dengan `region`).
 - **`freshness.value`:** `segar`, `terlambat`, `tidak_dinilai`; `source` = `terusan` bila nilai Terusan yang dipakai (BR-94).
-- **`trust.level`:** `perlu_ditinjau`, `tanpa_temuan`, `tidak_dinilai`; `reasons` wajib untuk dua yang pertama dan ketiga (BR-95, BR-96).
-- **`source_signals`:** sinyal kualitas dari sumber (untuk Terusan: Data Quality) apa adanya dari ekspor yang ikut diunggah (opsional), tidak dihitung ulang (AGENTS.md butir 13). Kosong bila berkas itu tidak diunggah. Nama field netral sumber (ADR 0035 K5, G9-38).
+- **`trust.level`:** `perlu_ditinjau`, `tanpa_temuan`, `tidak_dinilai`; `reasons` wajib untuk `perlu_ditinjau` dan `tidak_dinilai`, dan kosong untuk `tanpa_temuan` (BR-95, BR-96).
+- **`source_signals`:** sinyal kualitas dari sumber (untuk Terusan: Data Quality) apa adanya dari ekspor yang ikut diunggah (opsional), tidak dihitung ulang (AGENTS.md butir 13). Kosong bila berkas itu tidak diunggah. Nama field netral sumber (ADR 0035 K5, G9-38). **[K] (G10-26):** satu sinyal dibaca langsung dari berkas observasi, yaitu `unit_missing` bila `unit` seri kosong; BR-93 tidak dinilai untuk seri itu.
 - **`source`:** `ingest` = `manual_upload`; `dataset_id` dan `data_as_of` diisi pengunggah karena tidak ada di berkas ekspor; `files[].sha256` menautkan hasil ke setiap berkas yang dinilai; `duplicates_dropped` = observasi dengan `observation_id` sama di beberapa berkas; `coverage_confirmed` = pernyataan pengunggah bahwa unggahan memuat observasi terbaru setiap seri (ADR 0035 K3.7, K3.8).
 - **`series_key`:** kolom berkas ekspor apa adanya (BR-90). `frequency_source` = `period` bila diturunkan dari bentuk periode, `uploader` bila diisi pengunggah (BR-94). `n_missing` = observasi berstatus `missing` dari Terusan, ditampilkan sebagai sinyal dan tidak dihitung ulang.
 - **`experimental`:** `true` sampai klaim KT-01–KT-04 dibuka (register klaim bagian 1A).
-- **Tidak ada nilai seri lengkap** di laporan atau di penyimpanan (BR-97, AC-6). Apakah nilai titik yang ditandai ikut disimpan masih terbuka (`business-rules.md` bagian 11 butir 15).
+- **Tidak ada nilai seri lengkap** di laporan atau di penyimpanan (BR-97, AC-6). Nilai titik yang ditandai juga tidak disimpan (`business-rules.md` bagian 11 butir 15, ditutup G9-26).
 - **Field tak dikenal:** ditolak. Snapshot skema disimpan di `tests/contracts/assessment_report_<versi>.schema.json`, seperti `ScanReport`.
 - **API:** **[K] (pemilik repo 10/12/2026)** unggah, baca, dan daftar per dataset sumber ada di tabel 6.4 (Phase 18, penambahan non-merusak, AC-10). Laporan ini disajikan lewat `GET /v1/assessments/{id}/report` sejak Phase 19. **[K] (Phase 19, 10/12/2026), dalam versi 1.0:** `findings[].score` boleh `null` untuk `level_shift` pada seri bertangga datar (BR-92); `freshness.lag_periods` `null` bila `tidak_dinilai`; `trust.reasons[].period` berisi periode yang diharapkan untuk `stale` dan `null` untuk kode penilaian yang tidak berjalan (BR-96); `region` pada `cross_region_outlier` adalah `geo_id` seri itu sendiri. Model Pydantic ada di `ceteris.timeseries`. CLI `ceteris deret-waktu periksa` memeriksa berkas secara lokal sebelum diunggah, dengan ringkasan seri yang sama dengan worker.
 
@@ -300,7 +302,7 @@ Batasan ini mengikat setiap perubahan kode. Melanggarnya memerlukan perubahan do
 | AC-3 | Jalur scan (`scan`, `dqprofile`, `uncertainty`, `recovery`, pemuat artefak `artifact`) tidak mengimpor `corpus`, `corrupt`, `evaluate`, `experiment`, atau kode pelatihan `metamodel`. | Produk bergantung pada artefak, bukan kode eksperimen | Uji impor di CI |
 | AC-4 | Jalur scan tidak melatih meta-model dan tidak menulis ke model registry. | Hasil scan harus bisa diaudit ke satu versi artefak (BR-21) | Registry hanya-baca bagi worker |
 | AC-5 | `ScanReport` identik di CLI, Python API, dan REST API; worker membungkus fungsi yang sama. | Satu kontrak keluaran | Uji konsistensi jalur SDK vs API |
-| AC-6 | Semua perhitungan atas data pengguna terjadi di worker. API, antrian, dan metadata store tidak menyimpan data mentah. | Batas privasi yang jelas (BR-71) | Tinjauan skema; uji integrasi |
+| AC-6 | Semua perhitungan atas data pengguna terjadi di worker. API, antrian, dan metadata store tidak menyimpan data mentah. **Pengecualian [K] (pemilik repo, G10 10/12/2026):** pratinjau unggahan deret waktu (`POST /v1/assessments/preview`) membaca berkas di proses API, paling besar `CETERIS_PREVIEW_MAX_BYTES` (20 MB bawaan), di folder sementara yang dihapus sebelum respons; tidak ada yang disimpan dan respons tanpa nilai observasi | Batas privasi yang jelas (BR-71) | Tinjauan skema; uji integrasi; `tests/test_server_phase20.py` (pratinjau tanpa penyimpanan, batas pratinjau) |
 | AC-7 | Akses ke sumber data bersifat read-only. | Source-faithful advisory (BR-70) | Kredensial read-only; tidak ada jalur tulis |
 | AC-8 | Skor OOD dihitung dari profil tetapi bukan fitur meta-model. | OOD menilai estimasi, bukan bagian darinya (BR-24) | Daftar fitur meta-model |
 | AC-9 | Versi profil dan versi artefak harus cocok; ketidakcocokan menghasilkan galat. | Mencegah estimasi dari skema yang salah (BR-23) | Uji unit |

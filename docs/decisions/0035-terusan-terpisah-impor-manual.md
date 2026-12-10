@@ -56,7 +56,8 @@
 Data Explorer mengekspor 50 baris per halaman, sehingga ekspor seluruh dataset tidak praktis (FRED: sekitar 6.136 halaman). Untuk sekarang dipakai **ekspor per seri**:
 
 - Pengguna memfilter Data Explorer per indikator dalam satu dataset, lalu mengunggah semua halaman indikator itu sekaligus (K3.2). Satu indikator boleh mencakup banyak wilayah, sehingga pencilan antarwilayah (BR-93) tetap bisa dinilai.
-- Satu dataset bisa dinilai lewat beberapa unggahan. **[K] (G9-18):** layar 07 dan 08 menampilkan penilaian terbaru per seri dari semua unggahan dengan ID dataset yang sama, beserta tanggal data unggahannya.
+- Satu dataset bisa dinilai lewat beberapa unggahan. **[K] (G9-18):** layar 07 dan 08 menampilkan penilaian terbaru per seri dari semua unggahan dengan ID dataset yang sama, beserta tanggal data unggahannya. **[K] (pemilik repo, G10 10/12/2026):** "terbaru" berarti tanggal data (`data_as_of`) terbaru, lalu waktu unggah terbaru; unggahan susulan berisi data lama tidak menggantikan seri yang lebih baru.
+- **[K] (pemilik repo, G10 10/12/2026, G10-26):** kolom `unit` wajib ada di berkas (K3.2), tetapi selnya boleh kosong. Uji ekspor nyata menemukan indikator BPS tingkat provinsi tanpa satuan di semua barisnya. Seri tanpa satuan tetap dinilai dengan sinyal `unit_missing` (BR-90).
 - Pilihan lain ditunda dan bisa dibuka lagi bila ekspor per seri terlalu lambat dalam uji coba G10: (b) pengguna menarik "Excel (OData) feed URL" di Excel lalu mengunggah hasilnya sebagai CSV, dengan kolom yang perlu diperiksa lebih dulu; (c) meminta tim Terusan menambah ekspor CSV seluruh dataset atau pengaturan jumlah baris per halaman.
 
 ### K5. Website netral sumber **[K, pemilik repo 09/12/2026]**

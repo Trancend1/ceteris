@@ -1,0 +1,15 @@
+{
+  "error": {
+    "code": "input_contract",
+    "reasons_total": 21,
+    "reasons_by_code": {
+      "BR-90 empty_cell": 20,
+      "... dan 294 lainnya": 1
+    },
+    "first_reasons": [
+      "BR-90 empty_cell: observations-page-1.csv baris 2: unit",
+      "BR-90 empty_cell: observations-page-1.csv baris 3: unit",
+      "BR-90 empty_cell: observations-page-1.csv baris 4: unit"
+    ]
+  }
+}

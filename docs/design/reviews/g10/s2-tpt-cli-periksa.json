@@ -1,0 +1,574 @@
+{
+  "files": [
+    {
+      "name": "observations-page-1.csv",
+      "sha256": "3fbb1f710d06fcc63980082d2d0d53e9f2f7771077f7bdaa66b75f83cbfcb847",
+      "rows": 50
+    },
+    {
+      "name": "observations-page-2.csv",
+      "sha256": "4df500af9202718f9e275e86462f4f4c01697f0b2713c0b335436c057be039d7",
+      "rows": 50
+    },
+    {
+      "name": "observations-page-3.csv",
+      "sha256": "ffc98a2bb1d8d6f68b38bb53a67002ba5ba1485ee7b23122b5c0bab223b74226",
+      "rows": 50
+    },
+    {
+      "name": "observations-page-4.csv",
+      "sha256": "77cd09871e4f1767b6a574050e127f20f367fad50f8fb34f4fe348ab5266c9a9",
+      "rows": 50
+    },
+    {
+      "name": "observations-page-5.csv",
+      "sha256": "7eb87fee735f4b441cd80540a7bbd0f13633e0f689143a58ecc2d8d53d2c6aae",
+      "rows": 50
+    },
+    {
+      "name": "observations-page-6.csv",
+      "sha256": "fb5b055fa62333ab6fb0375ac567e8de47f16d6d4b3e1e164baa43eaf3f90831",
+      "rows": 50
+    },
+    {
+      "name": "observations-page-7.csv",
+      "sha256": "85d40f6ccc7f5cb1bb0cb1ee2d03cfdc8fed2feadd19cc91db166d4c258dcbe9",
+      "rows": 14
+    }
+  ],
+  "duplicates_dropped": 0,
+  "series": [
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-11",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-12",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-13",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-14",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-15",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-16",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-17",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-18",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-19",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-21",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-31",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-32",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-33",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-34",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-35",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-36",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-51",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-52",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-53",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-61",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-62",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-63",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-64",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-65",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-71",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-72",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-73",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-74",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-75",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-76",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-81",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-82",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-91",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-92",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 2,
+      "n_missing": 0,
+      "first_period": "2024",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-94",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "2017",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-95",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 2,
+      "n_missing": 0,
+      "first_period": "2024",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-96",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 2,
+      "n_missing": 0,
+      "first_period": "2024",
+      "last_period": "2025"
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-97",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 2,
+      "n_missing": 0,
+      "first_period": "2024",
+      "last_period": "2025"
+    }
+  ]
+}

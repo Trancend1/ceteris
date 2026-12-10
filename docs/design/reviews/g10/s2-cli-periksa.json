@@ -1,0 +1,513 @@
+{
+  "files": [
+    {
+      "name": "observations-page-1.csv",
+      "sha256": "e99a198c738de455346aa04e603c084564829288d0a8a0aa1f328cf50071f2bb",
+      "rows": 50
+    },
+    {
+      "name": "observations-page-2.csv",
+      "sha256": "cb64e7441908c1408591f1e336011d2a141b28a05f494cab527f77ab986c97e4",
+      "rows": 50
+    },
+    {
+      "name": "observations-page-3.csv",
+      "sha256": "6031c14b1b67c3135f707bf870f05222e3af53cab1823a20023dec94f135b50f",
+      "rows": 50
+    },
+    {
+      "name": "observations-page-4.csv",
+      "sha256": "ab8423b6720b4a959098b38bad5b53a970dc47a88e09508cf449e76ec0fcd56d",
+      "rows": 50
+    },
+    {
+      "name": "observations-page-5.csv",
+      "sha256": "e687fad8d433d3d3d86c419dfc9a9d85260034fa353282a0747795f19bcb3a61",
+      "rows": 50
+    },
+    {
+      "name": "observations-page-6.csv",
+      "sha256": "d3bfbc236a10f28201945a5bbb6b36d8ece19197cb99ace8b5b32369cd6be998",
+      "rows": 12
+    }
+  ],
+  "duplicates_dropped": 0,
+  "series": [
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-11",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 8,
+      "n_missing": 0,
+      "first_period": "1971",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-12",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "1971",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-13",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "1971",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-14",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "1971",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-15",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "1971",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-16",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "1971",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-17",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "1971",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-18",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "1971",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-19",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 4,
+      "n_missing": 0,
+      "first_period": "2000",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-21",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 4,
+      "n_missing": 0,
+      "first_period": "2000",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-31",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "1971",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-32",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "1971",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-33",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "1971",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-34",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "1971",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-35",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "1971",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-36",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 4,
+      "n_missing": 0,
+      "first_period": "2000",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-51",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "1971",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-52",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "1971",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-53",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "1971",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-61",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "1971",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-62",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "1971",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-63",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "1971",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-64",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "1971",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-65",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 1,
+      "n_missing": 0,
+      "first_period": "2015",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-71",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "1971",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-72",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "1971",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-73",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "1971",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-74",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "1971",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-75",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 4,
+      "n_missing": 0,
+      "first_period": "2000",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-76",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 4,
+      "n_missing": 0,
+      "first_period": "2000",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-81",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "1971",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-82",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 4,
+      "n_missing": 0,
+      "first_period": "2000",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-91",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 4,
+      "n_missing": 0,
+      "first_period": "2000",
+      "last_period": "2015"
+    },
+    {
+      "series_key": {
+        "indicator_id": "uyrjok2e",
+        "geo_id": "ID-94",
+        "commodity_id": null,
+        "unit": "Orang"
+      },
+      "frequency": "annual",
+      "frequency_source": "period",
+      "n_obs": 9,
+      "n_missing": 0,
+      "first_period": "1971",
+      "last_period": "2015"
+    }
+  ]
+}

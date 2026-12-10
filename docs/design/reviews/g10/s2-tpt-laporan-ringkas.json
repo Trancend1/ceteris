@@ -1,0 +1,1180 @@
+{
+  "id": "asm_1b2833ea9911494784cc9fe479e6012b",
+  "status": "done",
+  "dataset_id": "mdc0h2fv",
+  "data_as_of": "2026-12-10",
+  "schema_version": "1.1",
+  "parameters": {
+    "min_obs": 8,
+    "spike_window": 4,
+    "z_threshold": 3.5,
+    "min_segment": 4,
+    "shift_threshold": 3.0,
+    "min_regions": 5,
+    "recent_periods": 8
+  },
+  "source": {
+    "system": "terusan",
+    "ingest": "manual_upload",
+    "dataset_id": "mdc0h2fv",
+    "duplicates_dropped": 0,
+    "coverage_confirmed": true,
+    "data_as_of": "2026-12-10",
+    "uploaded_at": "2026-12-10T15:50:11.471251Z"
+  },
+  "series": [
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-11",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "spike",
+            "source": "ceteris",
+            "period": "2023"
+          }
+        ]
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {
+        "spike": 1
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-12",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "tanpa_temuan",
+        "reasons": []
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-13",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "tanpa_temuan",
+        "reasons": []
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-14",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "spike",
+            "source": "ceteris",
+            "period": "2021"
+          },
+          {
+            "code": "level_shift",
+            "source": "ceteris",
+            "period": "2021"
+          }
+        ]
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {
+        "spike": 1,
+        "level_shift": 1
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-15",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "tanpa_temuan",
+        "reasons": []
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-16",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "tanpa_temuan",
+        "reasons": []
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-17",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "tanpa_temuan",
+        "reasons": []
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-18",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "tanpa_temuan",
+        "reasons": []
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-19",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "level_shift",
+            "source": "ceteris",
+            "period": "2021"
+          }
+        ]
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {
+        "level_shift": 1
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-21",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "tanpa_temuan",
+        "reasons": []
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-31",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "tanpa_temuan",
+        "reasons": []
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-32",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "level_shift",
+            "source": "ceteris",
+            "period": "2022"
+          }
+        ]
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {
+        "level_shift": 1
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-33",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "spike",
+            "source": "ceteris",
+            "period": "2021"
+          },
+          {
+            "code": "spike",
+            "source": "ceteris",
+            "period": "2022"
+          }
+        ]
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {
+        "spike": 2
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-34",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "tanpa_temuan",
+        "reasons": []
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-35",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "tanpa_temuan",
+        "reasons": []
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-36",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "tanpa_temuan",
+        "reasons": []
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-51",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "spike",
+            "source": "ceteris",
+            "period": "2021"
+          }
+        ]
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {
+        "spike": 1
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-52",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "level_shift",
+            "source": "ceteris",
+            "period": "2021"
+          }
+        ]
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {
+        "level_shift": 1
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-53",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "spike",
+            "source": "ceteris",
+            "period": "2021"
+          }
+        ]
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {
+        "spike": 1
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-61",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "tanpa_temuan",
+        "reasons": []
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-62",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "tanpa_temuan",
+        "reasons": []
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-63",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "tanpa_temuan",
+        "reasons": []
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-64",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "tanpa_temuan",
+        "reasons": []
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-65",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "level_shift",
+            "source": "ceteris",
+            "period": "2022"
+          }
+        ]
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {
+        "level_shift": 1
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-71",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "level_shift",
+            "source": "ceteris",
+            "period": "2022"
+          }
+        ]
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {
+        "level_shift": 1
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-72",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "tanpa_temuan",
+        "reasons": []
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-73",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "level_shift",
+            "source": "ceteris",
+            "period": "2022"
+          }
+        ]
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {
+        "level_shift": 1
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-74",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "spike",
+            "source": "ceteris",
+            "period": "2021"
+          },
+          {
+            "code": "spike",
+            "source": "ceteris",
+            "period": "2022"
+          }
+        ]
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {
+        "spike": 2
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-75",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "level_shift",
+            "source": "ceteris",
+            "period": "2021"
+          }
+        ]
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {
+        "level_shift": 1
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-76",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "tanpa_temuan",
+        "reasons": []
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-81",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "tanpa_temuan",
+        "reasons": []
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-82",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "spike",
+            "source": "ceteris",
+            "period": "2022"
+          }
+        ]
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {
+        "spike": 1
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-91",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "tanpa_temuan",
+        "reasons": []
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-92",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 2,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "tidak_dinilai",
+        "reasons": [
+          {
+            "code": "too_short",
+            "source": "ceteris",
+            "period": null
+          }
+        ]
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-94",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 9,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "perlu_ditinjau",
+        "reasons": [
+          {
+            "code": "spike",
+            "source": "ceteris",
+            "period": "2024"
+          },
+          {
+            "code": "spike",
+            "source": "ceteris",
+            "period": "2025"
+          }
+        ]
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {
+        "spike": 2
+      }
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-95",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 2,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "tidak_dinilai",
+        "reasons": [
+          {
+            "code": "too_short",
+            "source": "ceteris",
+            "period": null
+          }
+        ]
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-96",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 2,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "tidak_dinilai",
+        "reasons": [
+          {
+            "code": "too_short",
+            "source": "ceteris",
+            "period": null
+          }
+        ]
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {}
+    },
+    {
+      "series_key": {
+        "indicator_id": "dockhyhh",
+        "geo_id": "ID-97",
+        "commodity_id": null,
+        "unit": ""
+      },
+      "frequency": "annual",
+      "n_obs": 2,
+      "freshness": {
+        "value": "segar",
+        "lag_periods": -1,
+        "source": "ceteris"
+      },
+      "trust": {
+        "level": "tidak_dinilai",
+        "reasons": [
+          {
+            "code": "too_short",
+            "source": "ceteris",
+            "period": null
+          }
+        ]
+      },
+      "source_signals": [
+        {
+          "code": "unit_missing",
+          "detail": "satuan kosong di berkas ekspor; pencilan antarwilayah tidak dinilai"
+        }
+      ],
+      "findings_by_kind": {}
+    }
+  ]
+}
