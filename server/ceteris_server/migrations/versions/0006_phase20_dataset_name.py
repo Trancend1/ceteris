@@ -3,6 +3,9 @@
 Kolom baru yang boleh kosong; baris lama tetap sah dan tampil dengan ID dataset. `release_lag_days`
 boleh kosong (ui-design 4.12): tanpa jeda rilis kesegaran tidak dinilai (BR-94).
 
+Downgrade tidak bisa dibalik tanpa kehilangan data: jeda rilis yang kosong ditulis 0, sehingga
+unggahan tanpa jeda rilis tidak bisa dibedakan dari jeda nol hari, dan nama dataset dibuang.
+
 Revision ID: 0006
 Revises: 0005
 """

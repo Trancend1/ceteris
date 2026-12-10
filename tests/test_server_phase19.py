@@ -29,7 +29,7 @@ def test_f_l17_report_is_built_by_the_worker_and_served(
     assert response.status_code == 200, response.text
     report = AssessmentReport.model_validate(response.json())
     assert report.assessment_id == body["id"]
-    assert report.schema_version == "1.0" and report.experimental is True
+    assert report.schema_version == "1.2" and report.experimental is True
     assert report.source.dataset_id == "swzg1g8k"
     assert [f.sha256 for f in report.source.files] == [f["sha256"] for f in body["source"]["files"]]
     with context.db.session() as session:

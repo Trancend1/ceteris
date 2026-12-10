@@ -6,8 +6,8 @@ Agregasi dihitung di sini dari `AssessmentReport` yang tersimpan; UI hanya menam
 dan tidak menghitung tingkat atau jumlah sendiri (AGENTS.md butir 12). Tingkat trust signal per
 seri tidak diubah: tidak ada tingkat gabungan per dataset, hanya jumlah seri per tingkat (BR-95).
 
-Agregasi dihitung saat diminta, tanpa tabel baru. Untuk jumlah unggahan yang besar ini perlu
-diganti tabel ringkasan (catatan risiko Phase 20).
+Agregasi dihitung saat diminta dari baris `done` saja, tanpa tabel baru. Untuk jumlah unggahan
+yang besar ini perlu diganti tabel ringkasan (risiko G10, diukur di paket G10).
 """
 
 from __future__ import annotations
@@ -31,9 +31,9 @@ FRESHNESS = ("segar", "terlambat", "tidak_dinilai")
 class DatasetView:
     dataset_id: str
     name: str | None
-    n_uploads: int  # unggahan selesai yang ikut digabung
-    last_assessed_at: datetime | None
-    data_as_of: date | None  # tanggal data unggahan selesai terbaru
+    n_uploads: int  # unggahan selesai yang menyumbang minimal satu seri
+    last_assessed_at: datetime | None  # waktu selesai penilaian terakhir
+    data_as_of: date | None  # tanggal data terbaru di antara unggahan selesai
     rule_version: str | None
     parameters: dict[str, Any] | None
     experimental: bool
@@ -56,54 +56,95 @@ def _series_key(item: dict[str, Any]) -> tuple[str, str, str, str]:
     return (key["indicator_id"], key["geo_id"], key["commodity_id"] or "", key["unit"])
 
 
-def _latest_first(rows: Iterable[Assessment]) -> list[Assessment]:
-    return sorted(rows, key=lambda r: (r.created_at, r.id), reverse=True)
+def _newest_data_first(rows: Iterable[Assessment]) -> list[Assessment]:
+    """ADR 0035 K4, keputusan pemilik repo 10/12/2026 (G10): "terbaru" per seri berarti tanggal
+    data terbaru; bila sama, unggahan yang dibuat paling akhir. Unggahan susulan berisi data lama
+    tidak menimpa penilaian yang lebih baru.
+    """
+    return sorted(rows, key=lambda r: (r.data_as_of, r.created_at, r.id), reverse=True)
 
 
-def _view(dataset_id: str, rows: list[Assessment]) -> DatasetView:
-    """Gabungkan unggahan satu dataset: seri dari unggahan selesai terbaru yang memuatnya."""
-    ordered = _latest_first(rows)
-    name = next((r.source_dataset_name for r in ordered if r.source_dataset_name), None)
-    done = [r for r in ordered if r.status == "done" and r.report is not None]
+def _ranges(row: Assessment) -> dict[tuple[str, str, str, str], tuple[str, str]]:
+    """Rentang periode yang benar-benar diunggah per seri, dari ringkasan unggahan (K3.8)."""
+    summary = dict(row.summary or {})
+    return {
+        _series_key(item): (item["first_period"], item["last_period"])
+        for item in summary.get("series", [])
+    }
+
+
+def _finished(row: Assessment) -> datetime:
+    return row.finished_at or row.created_at
+
+
+def _view(dataset_id: str, done: list[Assessment]) -> DatasetView:
+    """Gabungkan unggahan selesai satu dataset: tiap seri dari unggahan dengan data terbaru."""
+    ordered = _newest_data_first(done)
+    name = next(
+        (
+            r.source_dataset_name
+            for r in sorted(done, key=_finished, reverse=True)
+            if r.source_dataset_name
+        ),
+        None,
+    )
     seen: dict[tuple[str, str, str, str], dict[str, Any]] = {}
-    for row in done:
+    for row in ordered:
         report = dict(row.report or {})
+        ranges = _ranges(row)
         for item in report.get("series", []):
-            seen.setdefault(
-                _series_key(item),
-                {
-                    **item,
-                    "assessment_id": row.id,
-                    "data_as_of": row.data_as_of,
-                    "assessed_at": row.finished_at or row.created_at,
-                },
-            )
+            key = _series_key(item)
+            if key in seen:
+                continue
+            first, last = ranges.get(key, (None, None))
+            seen[key] = {
+                **item,
+                "assessment_id": row.id,
+                "data_as_of": row.data_as_of,
+                "assessed_at": _finished(row),
+                "rule_version": report.get("rule_version"),
+                "parameters": report.get("parameters"),
+                "first_period": first,
+                "last_period": last,
+            }
     series = sorted(
         seen.values(), key=lambda s: (LEVELS.index(s["trust"]["level"]), _series_key(s))
     )
-    latest = done[0] if done else None
+    latest = ordered[0] if ordered else None
     report = dict(latest.report or {}) if latest else {}
     return DatasetView(
         dataset_id=dataset_id,
         name=name,
-        n_uploads=len(done),
-        last_assessed_at=(latest.finished_at or latest.created_at) if latest else None,
+        n_uploads=len({s["assessment_id"] for s in series}),
+        last_assessed_at=max((_finished(r) for r in done), default=None),
         data_as_of=latest.data_as_of if latest else None,
         rule_version=report.get("rule_version"),
         parameters=report.get("parameters"),
-        experimental=bool(report.get("experimental", True)),
+        # Eksperimental bila salah satu laporan yang digabung eksperimental (register klaim 1A).
+        experimental=any(bool(dict(r.report or {}).get("experimental", True)) for r in done)
+        or not done,
         series=series,
+    )
+
+
+def _done_rows(session: Session, *criteria: Any) -> list[Assessment]:
+    return list(
+        session.scalars(
+            select(Assessment).where(
+                Assessment.status == "done", Assessment.report.is_not(None), *criteria
+            )
+        )
     )
 
 
 def dataset_view(session: Session, dataset_id: str) -> DatasetView:
     """Layar 08. 404 bila belum pernah ada unggahan untuk ID ini."""
-    rows = list(
-        session.scalars(select(Assessment).where(Assessment.source_dataset_id == dataset_id))
+    exists = session.scalar(
+        select(Assessment.id).where(Assessment.source_dataset_id == dataset_id).limit(1)
     )
-    if not rows:
+    if exists is None:
         raise ServiceError(404, "not_found", "dataset sumber belum pernah diunggah")
-    return _view(dataset_id, rows)
+    return _view(dataset_id, _done_rows(session, Assessment.source_dataset_id == dataset_id))
 
 
 def catalog(
@@ -120,18 +161,8 @@ def catalog(
     `q` mencocokkan ID atau nama dataset tanpa membedakan huruf besar; `level` dan `freshness`
     menyisakan dataset yang punya minimal satu seri dengan nilai itu.
     """
-    done_ids = set(
-        session.scalars(
-            select(Assessment.source_dataset_id).where(
-                Assessment.status == "done", Assessment.report.is_not(None)
-            )
-        )
-    )
-    if not done_ids:
-        return []
-    rows = session.scalars(select(Assessment).where(Assessment.source_dataset_id.in_(done_ids)))
     grouped: dict[str, list[Assessment]] = {}
-    for row in rows:
+    for row in _done_rows(session):
         grouped.setdefault(row.source_dataset_id, []).append(row)
     views = [_view(dataset_id, members) for dataset_id, members in grouped.items()]
     needle = (q or "").strip().casefold()

@@ -139,12 +139,13 @@ def test_k4_dataset_view_merges_uploads_newest_series_first(
     third = _post(client, _extra_series()).json()
     assert third["status"] == "done"
     detail = client.get("/v1/source-datasets/swzg1g8k").json()
-    assert detail["n_uploads"] == 3 and detail["n_series"] == 6
+    # Hanya unggahan yang menyumbang seri yang dihitung (audit G10): yang pertama tertimpa semua.
+    assert detail["n_uploads"] == 2 and detail["n_series"] == 6
     origins = {s["series_key"]["indicator_id"]: s["assessment_id"] for s in detail["series"]}
     assert origins.pop("ind") == third["id"]
     assert set(origins.values()) == {second["id"]}
     assert first["id"] not in origins.values()
-    assert detail["rule_version"] == "ts-0.1" and detail["experimental"] is True
+    assert detail["rule_version"] == "ts-0.2" and detail["experimental"] is True
     assert detail["parameters"]["min_obs"] == 8
     order = ["perlu_ditinjau", "tidak_dinilai", "tanpa_temuan"]
     levels = [order.index(s["trust"]["level"]) for s in detail["series"]]
@@ -157,7 +158,8 @@ def test_dataset_view_before_the_worker_finishes(small_pilot: SmallPilot, tmp_pa
     _post(client, _pages(), dataset_name="Antre")
     detail = client.get("/v1/source-datasets/swzg1g8k").json()
     assert detail["series"] == [] and detail["n_uploads"] == 0
-    assert detail["name"] == "Antre" and detail["last_assessed_at"] is None
+    # Nama hanya dari unggahan selesai (audit G10): unggahan yang antre atau ditolak tidak dipakai.
+    assert detail["name"] is None and detail["last_assessed_at"] is None
     assert client.get("/v1/source-datasets/tidak-ada").status_code == 404
 
 
@@ -179,3 +181,86 @@ def test_release_lag_is_optional_and_leaves_freshness_unassessed(
     for series in detail["series"]:
         assert series["freshness"]["value"] == "tidak_dinilai"
         assert "release_lag_unknown" in [r["code"] for r in series["trust"]["reasons"]]
+
+
+# --- audit G10 ---
+
+
+def test_g10_backfilled_older_data_does_not_replace_newer_series(
+    small_pilot: SmallPilot, tmp_path: Path
+) -> None:
+    """ADR 0035 K4 (keputusan G10): terbaru = tanggal data terbaru, lalu waktu unggah."""
+    client = authed_client(_context(tmp_path, small_pilot))
+    newer = _post(client, _pages(), data_as_of="2026-12-07").json()
+    older = _post(client, _pages(), data_as_of="2026-01-01").json()
+    detail = client.get("/v1/source-datasets/swzg1g8k").json()
+    assert {s["assessment_id"] for s in detail["series"]} == {newer["id"]}
+    assert older["id"] != newer["id"]
+    assert detail["data_as_of"] == "2026-12-07" and detail["n_uploads"] == 1
+
+
+def test_g10_series_carry_their_own_trace_and_uploaded_range(
+    small_pilot: SmallPilot, tmp_path: Path
+) -> None:
+    client = authed_client(_context(tmp_path, small_pilot))
+    _post(client, _pages())
+    series = client.get("/v1/source-datasets/swzg1g8k").json()["series"]
+    for item in series:
+        assert item["rule_version"] == "ts-0.2"
+        assert item["parameters"]["shift_threshold"] == 3.0
+        assert item["first_period"] and item["last_period"]
+        assert item["first_period"] <= item["last_period"]
+
+
+def test_g10_name_comes_from_finished_uploads_only(small_pilot: SmallPilot, tmp_path: Path) -> None:
+    client = authed_client(_context(tmp_path, small_pilot))
+    _post(client, _pages(), dataset_name="Inflasi")
+    rejected = [("files", ("asing.csv", b"a,b\n1,2\n", "text/csv"))]
+    _post(client, rejected, dataset_name="Infalsi")
+    assert client.get("/v1/source-datasets/swzg1g8k").json()["name"] == "Inflasi"
+
+
+def test_g10_preview_is_capped_below_the_upload_limit(
+    small_pilot: SmallPilot, tmp_path: Path
+) -> None:
+    """K-d: pratinjau di proses API dibatasi (pengecualian AC-6); unggahan tetap bisa dikirim."""
+    context = _context(tmp_path, small_pilot, preview_max_bytes=1000)
+    client = authed_client(context)
+    response = client.post("/v1/assessments/preview", files=_pages())
+    assert response.status_code == 413
+    assert response.json()["error"]["code"] == "preview_too_large"
+    assert _post(client, _pages()).status_code == 202
+
+
+def test_g10_upload_size_error_names_the_total_limit(
+    small_pilot: SmallPilot, tmp_path: Path
+) -> None:
+    client = authed_client(_context(tmp_path, small_pilot, max_upload_bytes=3 * 1024 * 1024))
+    big = [("files", (f"h{i}.csv", b"x" * (2 * 1024 * 1024), "text/csv")) for i in range(2)]
+    response = _post(client, big)
+    assert response.status_code == 413
+    assert response.json()["error"]["message"] == "ukuran seluruh berkas melebihi 3 MB"
+
+
+def test_g10_dataset_id_and_name_are_validated(small_pilot: SmallPilot, tmp_path: Path) -> None:
+    client = authed_client(_context(tmp_path, small_pilot))
+    for bad in ("..", ".", ".rahasia", "unggah"):
+        response = _post(client, _pages(), dataset_id=bad)
+        assert response.status_code == 422, bad
+        assert response.json()["error"]["details"][0]["loc"][-1] == "dataset_id"
+    response = _post(client, _pages(), dataset_name="a\x00b")
+    assert response.status_code == 422
+    assert response.json()["error"]["details"][0]["loc"][-1] == "dataset_name"
+
+
+def test_g10_rejected_upload_stores_no_cell_value(small_pilot: SmallPilot, tmp_path: Path) -> None:
+    """AC-6, G9-26: alasan penolakan tidak mengutip isi sel."""
+    context = _context(tmp_path, small_pilot)
+    client = authed_client(context)
+    row = _row("o1", "2020", "2020-01-01", "2020-12-31", value="98765x4")
+    files = [("files", ("a.csv", _csv(row), "text/csv"))]
+    body = _post(client, files).json()
+    assert body["status"] == "failed"
+    assert "98765x4" not in str(body)
+    preview = client.post("/v1/assessments/preview", files=files)
+    assert preview.status_code == 422 and "98765x4" not in preview.text

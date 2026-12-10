@@ -244,24 +244,29 @@ class SourceDatasetOut(BaseModel):
     dataset_id: str
     name: str | None = Field(description="isian pengunggah terbaru; kosong bila tidak pernah diisi")
     source_url: str | None = Field(description="halaman dataset di sumber; kosong bila tak diatur")
-    n_uploads: int = Field(description="unggahan selesai yang digabung")
+    n_uploads: int = Field(description="unggahan selesai yang menyumbang minimal satu seri")
     n_series: int
     levels: TrustCounts
     n_terlambat: int
     last_assessed_at: datetime | None
-    data_as_of: date | None = Field(description="tanggal data unggahan selesai terbaru")
+    data_as_of: date | None = Field(description="tanggal data terbaru di antara unggahan selesai")
 
 
 class DatasetSeriesOut(SeriesResult):
-    """Hasil satu seri (`AssessmentReport` 1.0) beserta unggahan asalnya."""
+    """Hasil satu seri (`AssessmentReport`) beserta unggahan asal dan jejaknya (BR-97, K3.8)."""
 
     assessment_id: str
     data_as_of: date
     assessed_at: datetime
+    rule_version: str | None = Field(None, description="versi aturan laporan asal seri ini")
+    parameters: Parameters | None = Field(None, description="parameter laporan asal seri ini")
+    first_period: str | None = Field(None, description="periode pertama yang diunggah")
+    last_period: str | None = Field(None, description="periode terakhir yang diunggah")
 
 
 class SourceDatasetDetailOut(SourceDatasetOut):
-    """Layar 08; `rule_version` dan `parameters` dari unggahan selesai terbaru."""
+    """Layar 08; `rule_version` dan `parameters` dari unggahan dengan data terbaru; tiap seri
+    membawa versi aturan dan parameternya sendiri."""
 
     rule_version: str | None
     parameters: Parameters | None
@@ -279,6 +284,25 @@ class Readiness(BaseModel):
 
     status: Literal["ready", "not_ready"]
     checks: dict[str, str]
+
+
+# ID dataset diawali huruf atau angka: `.` dan `..` menjadi langkah path di URL (audit G10).
+DATASET_ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._-]*$"
+# Segmen tetap di bawah `/deret-waktu/` di Web UI yang akan menutupi halaman dataset ini.
+RESERVED_DATASET_IDS = frozenset({"unggah"})
+
+
+def _field_error(field: str, msg: str) -> ApiError:
+    return ApiError(
+        422, "validation", "permintaan tidak sah", [{"loc": ["body", field], "msg": msg}]
+    )
+
+
+def _check_upload_fields(dataset_id: str, dataset_name: str | None) -> None:
+    if dataset_id in RESERVED_DATASET_IDS:
+        raise _field_error("dataset_id", "ID dataset ini dipakai untuk halaman lain")
+    if dataset_name and any(ord(ch) < 32 for ch in dataset_name):
+        raise _field_error("dataset_name", "nama dataset memuat karakter kontrol")
 
 
 class ApiError(Exception):
@@ -610,7 +634,7 @@ def create_app(
             list[UploadFile],
             File(description="Berkas halaman ekspor CSV dari satu dataset sumber (ADR 0035 K3.2)"),
         ],
-        dataset_id: Annotated[str, Form(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9._-]+$")],
+        dataset_id: Annotated[str, Form(min_length=1, max_length=64, pattern=DATASET_ID_PATTERN)],
         data_as_of: Annotated[
             date, Form(description="tanggal data menurut halaman dataset sumber")
         ],
@@ -632,6 +656,7 @@ def create_app(
         me: Principal = Depends(current_user),
     ) -> AssessmentOut:
         """F-L16: unggah ekspor deret waktu. Route sinkron; I/O berjalan di threadpool (B-03)."""
+        _check_upload_fields(dataset_id, dataset_name)
         meta = assessments.UploadMeta(
             dataset_id,
             data_as_of,
