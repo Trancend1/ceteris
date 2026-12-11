@@ -295,6 +295,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/scans/{scan_id}/priorities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Priorities
+         * @description F-L08: temuan dalam urutan laporan dengan perkiraan effort (BR-46).
+         */
+        get: operations["get_priorities_v1_scans__scan_id__priorities_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/scans/{scan_id}/report": {
         parameters: {
             query?: never;
@@ -306,6 +326,26 @@ export interface paths {
         get: operations["get_report_v1_scans__scan_id__report_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/scans/{scan_id}/simulate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Simulate Scan
+         * @description F-L07: simulasi what-if berlabel "simulasi"; tidak disimpan (BR-44, BR-47).
+         */
+        post: operations["simulate_scan_v1_scans__scan_id__simulate_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -536,6 +576,21 @@ export interface components {
              * Format: date-time
              */
             uploaded_at: string;
+        };
+        /** Baseline */
+        Baseline: {
+            /** Delta */
+            delta: number;
+            /** Interval 90 */
+            interval_90: [
+                number,
+                number
+            ];
+            /**
+             * Status Value
+             * @enum {string}
+             */
+            status_value: "material" | "tidak_material" | "tidak_yakin";
         };
         /** Body_create_assessment_v1_assessments_post */
         Body_create_assessment_v1_assessments_post: {
@@ -803,6 +858,16 @@ export interface components {
             /** Shift */
             shift?: number | null;
         };
+        /** Fix */
+        Fix: {
+            /**
+             * Fraction
+             * @description bagian temuan yang diperbaiki, 0–1
+             */
+            fraction: number;
+            /** Issue Type */
+            issue_type: string;
+        };
         /** Freshness */
         Freshness: {
             /** Lag Periods */
@@ -904,6 +969,41 @@ export interface components {
              * @default 3.5
              */
             z_threshold: number;
+        };
+        /**
+         * Priorities
+         * @description Temuan dalam urutan laporan scan beserta perkiraan effort (BR-43, BR-46).
+         */
+        Priorities: {
+            /** Effort Table Version */
+            effort_table_version: string;
+            /** Findings */
+            findings: components["schemas"]["PriorityFinding"][];
+            /** Scan Id */
+            scan_id: string;
+        };
+        /** PriorityFinding */
+        PriorityFinding: {
+            /**
+             * Effort
+             * @description perkiraan effort per jenis temuan (BR-46)
+             * @enum {string}
+             */
+            effort: "rendah" | "sedang" | "tinggi";
+            /** Issue Type */
+            issue_type: string;
+            /**
+             * Observed Or Estimated
+             * @enum {string}
+             */
+            observed_or_estimated: "observed" | "estimated";
+            /**
+             * Recovery Potential
+             * @description potensi pemulihan ideal dari laporan; null bila ≤ 0 (BR-45)
+             */
+            recovery_potential: number | null;
+            /** Rows Affected Pct */
+            rows_affected_pct: number;
         };
         /**
          * Readiness
@@ -1144,6 +1244,63 @@ export interface components {
             /** N Obs */
             n_obs: number;
             series_key: components["schemas"]["SeriesKeyOut"];
+        };
+        /** SimEstimate */
+        SimEstimate: {
+            /** Delta */
+            delta: number;
+            /** Interval 90 */
+            interval_90: [
+                number,
+                number
+            ];
+            /** Ood Score */
+            ood_score: number;
+        };
+        /** SimStatus */
+        SimStatus: {
+            /** Reasons */
+            reasons: string[];
+            /** Threshold */
+            threshold: number;
+            /**
+             * Value
+             * @enum {string}
+             */
+            value: "material" | "tidak_material" | "tidak_yakin";
+        };
+        /** SimulationIn */
+        SimulationIn: {
+            /** Fixes */
+            fixes: components["schemas"]["Fix"][];
+        };
+        /**
+         * SimulationOut
+         * @description Hasil simulasi what-if; tidak disimpan (BR-44, BR-47).
+         */
+        SimulationOut: {
+            baseline: components["schemas"]["Baseline"];
+            /**
+             * Condition
+             * @default dibanding model yang dilatih pada versi bersih dan dievaluasi pada data bersih
+             */
+            condition: string;
+            estimate: components["schemas"]["SimEstimate"];
+            /** Experimental */
+            experimental: boolean;
+            /** Fixes */
+            fixes: components["schemas"]["Fix"][];
+            /**
+             * Label
+             * @default simulasi
+             * @constant
+             */
+            label: "simulasi";
+            /** Model Version */
+            model_version: string;
+            /** Scan Id */
+            scan_id: string;
+            status: components["schemas"]["SimStatus"];
         };
         /**
          * SourceDatasetDetailOut
@@ -3167,6 +3324,121 @@ export interface operations {
             };
         };
     };
+    get_priorities_v1_scans__scan_id__priorities_get: {
+        parameters: {
+            query?: {
+                /** @description saring menurut perkiraan effort; urutan tetap (BR-43, BR-46) */
+                effort?: ("rendah" | "sedang" | "tinggi")[] | null;
+            };
+            header?: never;
+            path: {
+                scan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Priorities"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description scan belum selesai */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     get_report_v1_scans__scan_id__report_get: {
         parameters: {
             query?: {
@@ -3271,6 +3543,122 @@ export interface operations {
                 };
             };
             /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    simulate_scan_v1_scans__scan_id__simulate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimulationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description scan belum selesai atau tanpa profil */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description model versi scan tidak bisa dimuat */
             503: {
                 headers: {
                     [name: string]: unknown;

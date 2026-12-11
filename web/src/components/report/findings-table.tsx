@@ -4,28 +4,30 @@
  * Findings table (ui-design.md 4.4): shadcn `Table` + TanStack Table, one row per `Finding` in the
  * API's order. No sorting, no total row, no share of ΔAUC (BR-41–BR-43); `null` potential shows
  * no number with a visible footnote (BR-45). Below 768 px rows become a list of cards (W5-A9).
+ * Rows from `GET /v1/scans/{id}/priorities` carry an effort level, shown as its own column (BR-46).
  */
 import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-table";
 
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
+  effortLabel,
   FIXED_TEXT,
   issueLabel,
   recoveryText,
   rowsAffected,
   sourceLabel,
-  type Finding,
+  type FindingRow,
 } from "@/lib/report-display";
 
 import { TermPopover } from "./term-popover";
 
 const features = tableFeatures({});
-const helper = createColumnHelper<typeof features, Finding>();
+const helper = createColumnHelper<typeof features, FindingRow>();
 
 const FOOTNOTE_ID = "catatan-pemulihan";
 
-function RecoveryCell({ finding }: { finding: Finding }) {
+function RecoveryCell({ finding }: { finding: FindingRow }) {
   const text = recoveryText(finding);
   if (text) return <span className="tabular-nums">{text}</span>;
   return (
@@ -40,7 +42,7 @@ function RecoveryCell({ finding }: { finding: Finding }) {
   );
 }
 
-const columns = helper.columns([
+const baseColumns = helper.columns([
   helper.accessor("issue_type", { header: "Jenis temuan", cell: (info) => issueLabel(info.getValue()) }),
   helper.accessor("rows_affected_pct", {
     header: "Baris terdampak",
@@ -60,8 +62,17 @@ const columns = helper.columns([
   }),
 ]);
 
-export function FindingsTable({ findings }: { findings: Finding[] }) {
-  const table = useTable({ features, columns, data: findings });
+const effortColumns = helper.columns([
+  ...baseColumns,
+  helper.accessor("effort", {
+    header: "Perkiraan effort",
+    cell: (info) => <Badge variant="outline">{effortLabel(info.getValue() ?? "")}</Badge>,
+  }),
+]);
+
+export function FindingsTable({ findings }: { findings: FindingRow[] }) {
+  const withEffort = findings.length > 0 && findings.every((f) => f.effort);
+  const table = useTable({ features, columns: withEffort ? effortColumns : baseColumns, data: findings });
   const hasNull = findings.some((f) => f.recovery_potential == null);
 
   return (
@@ -108,6 +119,12 @@ export function FindingsTable({ findings }: { findings: Finding[] }) {
               <dd>
                 <RecoveryCell finding={finding} />
               </dd>
+              {finding.effort ? (
+                <>
+                  <dt className="text-muted-foreground">Perkiraan effort</dt>
+                  <dd>{effortLabel(finding.effort)}</dd>
+                </>
+              ) : null}
             </dl>
           </li>
         ))}

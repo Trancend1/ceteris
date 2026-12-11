@@ -6,6 +6,8 @@ Semua perubahan yang terlihat oleh operator atau pengguna dicatat di sini. Forma
 
 ### Ditambahkan
 
+- Prioritizer dan simulator what-if (F-L08, F-L07, Phase 21): `GET /v1/scans/{id}/priorities` memberi temuan dalam urutan laporan dengan perkiraan effort (BR-46), dan `POST /v1/scans/{id}/simulate` menghitung estimasi untuk bagian temuan yang dianggap diperbaiki dari profil tersimpan (BR-47), berlabel "simulasi" dan tidak disimpan. Layar laporan mendapat kolom "Perkiraan effort" dengan filter dan tab "Simulasi". `ScanReport` tetap 1.0; tanpa migrasi.
+- Komponen shadcn/ui `Slider` dan `ToggleGroup` (memakai paket `radix-ui` yang sudah ada).
 - Layar daftar scan menjadi histori dataset: perbandingan scan selesai terbaru dengan scan selesai sebelumnya, grafik tren ΔAUC per versi model, serta ΔAUC, interval 90%, dan flag OOD di tabel (US2.1, [ADR 0031](docs/decisions/0031-histori-dan-perbandingan-di-web.md)). Selisih estimasi antar-scan tidak ditampilkan.
 - Layar Token API di web: buat token dengan nama, teks token tampil sekali dengan tombol salin, dan cabut token dengan konfirmasi (US8.1 butir 2, [ADR 0032](docs/decisions/0032-kelola-token-dan-hapus-scan-di-web.md)). Token sesi web tidak ditampilkan.
 - Aksi "Hapus scan" dengan konfirmasi di layar status dan laporan scan; setelah dihapus pengguna kembali ke daftar scan dataset, yang tetap terbuka walau dataset tidak punya scan lagi (U-1).

@@ -266,6 +266,13 @@ Tabel temuan, satu baris per `Finding`:
 - Kalimat "naik X jika diperbaiki" tidak dipakai (BR-41).
 - `findings[].column` selalu `null` di skema 1.0 **[F]** (`ceteris/scan.py`), sehingga kolom "Kolom" tidak ditampilkan.
 
+**Revisi Phase 21 (F-L08, F-L07; [K] pemilik repo 11/12/2026, [usulan](reviews/phase21-usulan.md)):**
+
+- **Tab "Temuan":** baris diambil dari `GET /v1/scans/{id}/priorities` dalam urutan laporan, dengan kolom tambahan "Perkiraan effort" (`Badge` outline; pada kartu < 768 px sebagai baris `<dl>`). Filter `ToggleGroup` (multi, `role="toolbar"`, tombol `aria-pressed`) memanggil ulang endpoint dengan `?effort=`; UI tidak menyaring atau mengurutkan sendiri (BR-46). Bila endpoint gagal, termasuk setelah filter diubah, tabel kembali ke `findings` laporan tanpa kolom effort, dengan `ApiAlert` dan teks katalog 6.1; baris dari filter sebelumnya tidak pernah tertinggal di bawah tombol filter yang aktif.
+- **Tab "Simulasi"** (hanya bila ada temuan): `Alert` simulasi, satu `Slider` per temuan (0–100%, langkah 25%, nama thumb "{jenis temuan}, bagian diperbaiki", nilai di `<output>`), dan `Button` "Jalankan simulasi" yang aktif bila minimal satu slider > 0%. Hasil `POST /v1/scans/{id}/simulate` tampil sebagai dua `Card`, "Scan saat ini" (`baseline`) dan "Simulasi", masing-masing dengan ΔAUC atau rentang untuk `tidak_yakin` (BR-33), `Badge` status, flag OOD (hanya pada kartu simulasi, dari `status.reasons`), dan kalimat kondisi. Fokus pindah ke judul "Hasil simulasi". Tidak ada selisih yang dihitung UI dan tidak ada kalimat "naik X jika diperbaiki" (BR-41, BR-42; uji statis).
+- Daftar tab membungkus ke baris berikutnya di bawah 768 px agar tidak meluber pada 390 px.
+- Komponen baru: `Slider` (wrapper diberi prop `thumbLabel` karena Radix menaruh `role="slider"` pada thumb) dan `ToggleGroup`, dipasang lewat CLI shadcn.
+
 | Keadaan | Tampilan |
 | --- | --- |
 | Memuat | `Skeleton` untuk ringkasan, grafik, dan tabel |
@@ -669,6 +676,13 @@ Semua teks yang berasal dari kode API ada di sini. Daftar kode diambil dari kode
 | Di atas tabel temuan (03, 05) | Urutan menurut potensi pemulihan ideal (eksploratif, KL-06). | KL-06 |
 | Sel potensi pemulihan | hingga X | KL-07 |
 | Catatan kaki `null` | ¹ Potensi pemulihan ideal tidak ditampilkan (BR-45). | BR-45 |
+| Di bawah filter effort (03, Phase 21) | Perkiraan effort adalah perkiraan umum per jenis temuan, bukan hasil scan (BR-46). | BR-46 |
+| Prioritas gagal dimuat (03) | Perkiraan effort tidak bisa dimuat. Tabel temuan tetap dari laporan scan. | — |
+| Filter effort tanpa hasil (03) | Tidak ada temuan dengan perkiraan effort yang dipilih. | — |
+| `Alert` tab Simulasi (03) | Simulasi: estimasi model untuk profil yang diubah, bukan hasil perbaikan data yang sebenarnya. Di luar klaim yang dibuktikan (BR-44). | BR-41, BR-44, KL-11 |
+| Petunjuk tab Simulasi (03) | Pilih bagian setiap temuan yang dianggap diperbaiki, lalu jalankan simulasi. | — |
+| Simulasi 503 `model_unavailable` | Model versi scan ini tidak bisa dimuat, sehingga simulasi tidak bisa dijalankan. | — |
+| Simulasi 409 `profile_unavailable` | Profil scan ini tidak tersimpan, sehingga simulasi tidak bisa dijalankan. | — |
 | `Alert` penolakan kontrak input, baris terakhir | Pemeriksaan bisa berhenti pada pelanggaran pertama; setelah diperbaiki, alasan lain dapat muncul. | BR-10, BR-11 |
 | Scan lama (02) | Scan berjalan lebih lama dari biasanya. Hubungi operator instans dan sebutkan ID scan di bawah. | NFR-1 |
 | Kalimat kondisi layar 04 (revisi Phase 15) | Angka ΔAUC di halaman ini dihitung dibanding model yang dilatih pada versi bersih dan dievaluasi pada data bersih. | BR-06 |

@@ -470,10 +470,11 @@ Sprint E tidak lagi ditutup oleh gerbang sendiri; G8 lama ("R1 stabil") dihapus 
 | | |
 | --- | --- |
 | Tujuan | Pengguna tahu temuan mana yang paling layak diperbaiki dan apa dampak perbaikannya |
-| Scope | F-L08 (BR-41–BR-43), F-L07 (BR-44); tabel effort (hal terbuka BR #9) |
+| Scope | F-L08 (BR-41–BR-43, BR-46), F-L07 (BR-44); tabel effort diputuskan 11/12/2026 (BR-46, hal terbuka BR #9 ditutup) |
 | Deliverable | Tabel effort diputuskan lebih dulu di `business-rules.md`. Prioritizer memakai `ceteris.recovery`, dan simulator memakai Impact Engine yang sama dengan jalur scan (AC-1, AC-5). Penambahan `/v1` (disetujui lebih dulu) dan layar dari revisi `ui-design.md` |
 | Kriteria selesai | Contoh BR-41–BR-44 lulus persis; konsistensi jalur dengan scan (BR-16); UI tidak menghitung peringkat sendiri |
 | Bergantung | G10, atau G8 dengan persetujuan tertulis pemilik repo bila discovery tertahan (bagian 5) |
+| Status | **Dimulai 11/12/2026 sebelum G10 lulus, dengan persetujuan tertulis pemilik repo (11/12/2026).** G10 tetap terbuka untuk verifikasi persona (G10-10); hasilnya tidak mengubah lingkup Phase 21. **Kode selesai 11/12/2026:** BR-46, BR-47, `GET /v1/scans/{id}/priorities`, `POST /v1/scans/{id}/simulate`, dan revisi layar 03 ([usulan](design/reviews/phase21-usulan.md)) |
 
 ### Phase 22 — Gate CI dan kebijakan per dataset
 

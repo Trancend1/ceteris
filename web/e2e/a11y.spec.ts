@@ -64,6 +64,22 @@ for (const dark of [false, true]) {
     expect(await axe(page)).toEqual([]);
   });
 
+  test(`03 laporan, effort dan simulasi (${mode})`, async ({ page, request }) => {
+    const { scanId } = await seedScan(request, "churn");
+    await finishScan(request, scanId);
+    await login(page);
+    await page.goto(`/scan/${scanId}`);
+    await setDark(page, dark);
+    await expect(page.getByTestId("tabel-temuan").locator("thead")).toContainText("Perkiraan effort", { timeout: 15_000 });
+    expect(await axe(page)).toEqual([]);
+    await page.getByRole("tab", { name: "Simulasi" }).click();
+    await page.getByRole("slider", { name: "Missing, bagian diperbaiki" }).focus();
+    await page.keyboard.press("End");
+    await page.getByRole("button", { name: "Jalankan simulasi" }).click();
+    await expect(page.getByTestId("kartu-simulasi")).toBeVisible();
+    expect(await axe(page)).toEqual([]);
+  });
+
   test(`04 daftar scan (${mode})`, async ({ page, request }) => {
     const { scanId, datasetId } = await seedScan(request, "churn");
     await finishScan(request, scanId);

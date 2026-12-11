@@ -303,6 +303,8 @@ def test_report_contract_matches_the_frozen_schema(small_pilot: SmallPilot, tmp_
         "/v1/scans/{scan_id}",
         "/v1/scans/{scan_id}/report",
         "/v1/scans/{scan_id}/feedback",  # ADR 0028 K4, penambahan non-merusak
+        "/v1/scans/{scan_id}/priorities",  # Phase 21 F-L08, disetujui 11/12/2026
+        "/v1/scans/{scan_id}/simulate",  # Phase 21 F-L07, disetujui 11/12/2026
         "/v1/assessments",  # Phase 18, ADR 0035 K3, penambahan non-merusak
         "/v1/assessments/{assessment_id}",
         "/v1/assessments/{assessment_id}/report",  # Phase 19

@@ -6,6 +6,7 @@
  */
 import type { Schemas } from "@/lib/api/client";
 import {
+  EFFORT_LEVELS,
   FIXED_TEXT,
   INPUT_WARNINGS,
   ISSUE_TYPES,
@@ -141,16 +142,26 @@ export function issueLabel(code: string): string {
   return ISSUE_TYPES[code] ?? code;
 }
 
-export function rowsAffected(finding: Finding): string {
+/** A findings-table row: a report `Finding`, or a `PriorityFinding` with its effort (BR-46). */
+export type FindingRow = Pick<
+  Finding,
+  "issue_type" | "rows_affected_pct" | "observed_or_estimated" | "recovery_potential"
+> & { effort?: string };
+
+export function effortLabel(effort: string): string {
+  return EFFORT_LEVELS[effort] ?? effort;
+}
+
+export function rowsAffected(finding: FindingRow): string {
   return formatPercent(finding.rows_affected_pct);
 }
 
 /** "hingga X" (KL-07); `null` shows no number (BR-45). */
-export function recoveryText(finding: Finding): string | null {
+export function recoveryText(finding: FindingRow): string | null {
   return finding.recovery_potential == null ? null : `hingga ${formatDelta(finding.recovery_potential)}`;
 }
 
-export function sourceLabel(finding: Finding): string {
+export function sourceLabel(finding: FindingRow): string {
   return finding.observed_or_estimated === "observed" ? "Diamati" : "Diestimasi";
 }
 

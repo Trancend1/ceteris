@@ -316,6 +316,44 @@
         "title": "AssessmentSourceOut",
         "type": "object"
       },
+      "Baseline": {
+        "properties": {
+          "delta": {
+            "title": "Delta",
+            "type": "number"
+          },
+          "interval_90": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Interval 90",
+            "type": "array"
+          },
+          "status_value": {
+            "enum": [
+              "material",
+              "tidak_material",
+              "tidak_yakin"
+            ],
+            "title": "Status Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "delta",
+          "interval_90",
+          "status_value"
+        ],
+        "title": "Baseline",
+        "type": "object"
+      },
       "Body_create_assessment_v1_assessments_post": {
         "properties": {
           "coverage_confirmed": {
@@ -1052,6 +1090,29 @@
         "title": "FindingOut",
         "type": "object"
       },
+      "Fix": {
+        "properties": {
+          "fraction": {
+            "description": "bagian temuan yang diperbaiki, 0–1",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Fraction",
+            "type": "number"
+          },
+          "issue_type": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Issue Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "issue_type",
+          "fraction"
+        ],
+        "title": "Fix",
+        "type": "object"
+      },
       "Freshness": {
         "additionalProperties": false,
         "properties": {
@@ -1268,6 +1329,84 @@
           }
         },
         "title": "Parameters",
+        "type": "object"
+      },
+      "Priorities": {
+        "description": "Temuan dalam urutan laporan scan beserta perkiraan effort (BR-43, BR-46).",
+        "properties": {
+          "effort_table_version": {
+            "title": "Effort Table Version",
+            "type": "string"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/PriorityFinding"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "scan_id": {
+            "title": "Scan Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scan_id",
+          "effort_table_version",
+          "findings"
+        ],
+        "title": "Priorities",
+        "type": "object"
+      },
+      "PriorityFinding": {
+        "properties": {
+          "effort": {
+            "description": "perkiraan effort per jenis temuan (BR-46)",
+            "enum": [
+              "rendah",
+              "sedang",
+              "tinggi"
+            ],
+            "title": "Effort",
+            "type": "string"
+          },
+          "issue_type": {
+            "title": "Issue Type",
+            "type": "string"
+          },
+          "observed_or_estimated": {
+            "enum": [
+              "observed",
+              "estimated"
+            ],
+            "title": "Observed Or Estimated",
+            "type": "string"
+          },
+          "recovery_potential": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "potensi pemulihan ideal dari laporan; null bila ≤ 0 (BR-45)",
+            "title": "Recovery Potential"
+          },
+          "rows_affected_pct": {
+            "title": "Rows Affected Pct",
+            "type": "number"
+          }
+        },
+        "required": [
+          "issue_type",
+          "rows_affected_pct",
+          "observed_or_estimated",
+          "recovery_potential",
+          "effort"
+        ],
+        "title": "PriorityFinding",
         "type": "object"
       },
       "Readiness": {
@@ -1967,6 +2106,143 @@
           "last_period"
         ],
         "title": "SeriesSummaryOut",
+        "type": "object"
+      },
+      "SimEstimate": {
+        "properties": {
+          "delta": {
+            "title": "Delta",
+            "type": "number"
+          },
+          "interval_90": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Interval 90",
+            "type": "array"
+          },
+          "ood_score": {
+            "title": "Ood Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "delta",
+          "interval_90",
+          "ood_score"
+        ],
+        "title": "SimEstimate",
+        "type": "object"
+      },
+      "SimStatus": {
+        "properties": {
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "threshold": {
+            "title": "Threshold",
+            "type": "number"
+          },
+          "value": {
+            "enum": [
+              "material",
+              "tidak_material",
+              "tidak_yakin"
+            ],
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "threshold",
+          "reasons"
+        ],
+        "title": "SimStatus",
+        "type": "object"
+      },
+      "SimulationIn": {
+        "properties": {
+          "fixes": {
+            "items": {
+              "$ref": "#/components/schemas/Fix"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Fixes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "fixes"
+        ],
+        "title": "SimulationIn",
+        "type": "object"
+      },
+      "SimulationOut": {
+        "description": "Hasil simulasi what-if; tidak disimpan (BR-44, BR-47).",
+        "properties": {
+          "baseline": {
+            "$ref": "#/components/schemas/Baseline"
+          },
+          "condition": {
+            "default": "dibanding model yang dilatih pada versi bersih dan dievaluasi pada data bersih",
+            "title": "Condition",
+            "type": "string"
+          },
+          "estimate": {
+            "$ref": "#/components/schemas/SimEstimate"
+          },
+          "experimental": {
+            "title": "Experimental",
+            "type": "boolean"
+          },
+          "fixes": {
+            "items": {
+              "$ref": "#/components/schemas/Fix"
+            },
+            "title": "Fixes",
+            "type": "array"
+          },
+          "label": {
+            "const": "simulasi",
+            "default": "simulasi",
+            "title": "Label",
+            "type": "string"
+          },
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "scan_id": {
+            "title": "Scan Id",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SimStatus"
+          }
+        },
+        "required": [
+          "scan_id",
+          "experimental",
+          "model_version",
+          "fixes",
+          "estimate",
+          "status",
+          "baseline"
+        ],
+        "title": "SimulationOut",
         "type": "object"
       },
       "SourceDatasetDetailOut": {
@@ -4613,6 +4889,167 @@
         "summary": "Put Feedback"
       }
     },
+    "/v1/scans/{scan_id}/priorities": {
+      "get": {
+        "description": "F-L08: temuan dalam urutan laporan dengan perkiraan effort (BR-46).",
+        "operationId": "get_priorities_v1_scans__scan_id__priorities_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scan_id",
+            "required": true,
+            "schema": {
+              "title": "Scan Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "saring menurut perkiraan effort; urutan tetap (BR-43, BR-46)",
+            "in": "query",
+            "name": "effort",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "enum": [
+                      "rendah",
+                      "sedang",
+                      "tinggi"
+                    ],
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "saring menurut perkiraan effort; urutan tetap (BR-43, BR-46)",
+              "title": "Effort"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Priorities"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "scan belum selesai"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Priorities"
+      }
+    },
     "/v1/scans/{scan_id}/report": {
       "get": {
         "operationId": "get_report_v1_scans__scan_id__report_get",
@@ -4759,6 +5196,151 @@
           }
         ],
         "summary": "Get Report"
+      }
+    },
+    "/v1/scans/{scan_id}/simulate": {
+      "post": {
+        "description": "F-L07: simulasi what-if berlabel \"simulasi\"; tidak disimpan (BR-44, BR-47).",
+        "operationId": "simulate_scan_v1_scans__scan_id__simulate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scan_id",
+            "required": true,
+            "schema": {
+              "title": "Scan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "scan belum selesai atau tanpa profil"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "model versi scan tidak bisa dimuat"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Simulate Scan"
       }
     },
     "/v1/source-datasets": {

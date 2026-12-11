@@ -40,8 +40,9 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from ceteris.scan import SCHEMA_VERSION, ScanReport
 from ceteris.timeseries import AssessmentReport, Parameters, SeriesResult
-from ceteris_server import assessments, catalog, services
+from ceteris_server import assessments, catalog, control, services
 from ceteris_server.auth import AuthError, authenticate, issue_token, resolve_token
+from ceteris_server.control import Priorities, SimulationIn, SimulationOut
 from ceteris_server.db import ApiToken, Assessment, Dataset, User, now
 from ceteris_server.history import DatasetHistory, dataset_history
 from ceteris_server.metrics import CONTENT_TYPE, Metrics
@@ -626,6 +627,35 @@ def create_app(
             if row is None:
                 raise ApiError(404, "not_found", f"umpan balik untuk scan {scan_id} belum ada")
             return FeedbackOut(changed_decision=row.changed_decision, answered_at=row.answered_at)
+
+    @v1.get(
+        "/scans/{scan_id}/priorities",
+        response_model=Priorities,
+        responses={409: {"model": ErrorResponse, "description": "scan belum selesai"}},
+    )
+    def get_priorities(
+        scan_id: str,
+        effort: Annotated[
+            list[Literal["rendah", "sedang", "tinggi"]] | None,
+            Query(description="saring menurut perkiraan effort; urutan tetap (BR-43, BR-46)"),
+        ] = None,
+    ) -> Priorities:
+        """F-L08: temuan dalam urutan laporan dengan perkiraan effort (BR-46)."""
+        with ctx.db.session() as session:
+            return control.priorities(session, scan_id, set(effort) if effort else None)
+
+    @v1.post(
+        "/scans/{scan_id}/simulate",
+        response_model=SimulationOut,
+        responses={
+            409: {"model": ErrorResponse, "description": "scan belum selesai atau tanpa profil"},
+            503: {"model": ErrorResponse, "description": "model versi scan tidak bisa dimuat"},
+        },
+    )
+    def simulate_scan(scan_id: str, body: SimulationIn) -> SimulationOut:
+        """F-L07: simulasi what-if berlabel "simulasi"; tidak disimpan (BR-44, BR-47)."""
+        with ctx.db.session() as session:
+            return control.simulate(session, ctx.registry, scan_id, body)
 
     @v1.post("/assessments", response_model=AssessmentOut, status_code=202)
     def create_assessment(
