@@ -177,8 +177,20 @@ export const ISSUE_TYPES: Record<string, string> = {
   duplicate_exact: "Duplikat eksak",
 };
 
+/** BR-46 effort levels (Phase 21). */
+export const EFFORT_LEVELS: Record<string, string> = { rendah: "Rendah", sedang: "Sedang", tinggi: "Tinggi" };
+
 export const FIXED_TEXT = {
   findingsOrder: "Urutan menurut potensi pemulihan ideal (eksploratif, KL-06).",
+  // Screen 03, Phase 21 (ui-design.md 4.4, 6.1; BR-41, BR-44, BR-46, BR-47).
+  effortNote: "Perkiraan effort adalah perkiraan umum per jenis temuan, bukan hasil scan (BR-46).",
+  effortUnavailable: "Perkiraan effort tidak bisa dimuat. Tabel temuan tetap dari laporan scan.",
+  effortEmpty: "Tidak ada temuan dengan perkiraan effort yang dipilih.",
+  simulationNote:
+    "Simulasi: estimasi model untuk profil yang diubah, bukan hasil perbaikan data yang sebenarnya. Di luar klaim yang dibuktikan (BR-44).",
+  simulationHint: "Pilih bagian setiap temuan yang dianggap diperbaiki, lalu jalankan simulasi.",
+  simulationModelUnavailable: "Model versi scan ini tidak bisa dimuat, sehingga simulasi tidak bisa dijalankan.",
+  simulationProfileUnavailable: "Profil scan ini tidak tersimpan, sehingga simulasi tidak bisa dijalankan.",
   recoveryNullFootnote: "Potensi pemulihan ideal tidak ditampilkan (BR-45).",
   staleScan:
     "Scan berjalan lebih lama dari biasanya. Hubungi operator instans dan sebutkan ID scan di bawah.",

@@ -81,6 +81,14 @@ test('UI text never says "akurat" or "terbukti"', () => {
   expect(offenders).toEqual([]);
 });
 
+test('no "naik X jika diperbaiki" sentence and the simulation computes no difference (BR-41, BR-42, Phase 21)', () => {
+  const offenders = sources.filter(({ text }) => /naik\b[^\n]*jika diperbaiki/i.test(text)).map(({ path }) => path);
+  expect(offenders).toEqual([]);
+  const panel = sources.find(({ path }) => path === "components/report/simulation-panel.tsx");
+  expect(panel).toBeDefined();
+  expect(panel?.text).not.toMatch(/\.delta\s*-|baseline\.[\w.]+\s*-|recovery_potential\s*[+*]/);
+});
+
 test("the shadcn chart component and Recharts are not used", () => {
   const offenders = sources
     .filter(({ text }) => /from ["'](recharts|@\/components\/ui\/chart)["']/.test(text))

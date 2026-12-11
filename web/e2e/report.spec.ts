@@ -108,6 +108,8 @@ test("tabs work with the keyboard and the warning count has screen-reader text",
   await expect(page.getByText("1 peringatan")).toBeAttached();
   await page.getByRole("tab", { name: /Temuan/ }).focus();
   await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("tab", { name: "Simulasi" })).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("tab", { name: /Peringatan input/ })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByText("Kolom dikeluarkan karena terdeteksi sebagai kolom ID:")).toBeVisible();
   await page.keyboard.press("ArrowRight");

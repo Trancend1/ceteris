@@ -55,6 +55,10 @@ function reset() {
     tsUnitMissing: false,
     // G10-27: fixed step between observations of `sint-ekspor` (`period_step`, report 1.2).
     tsPeriodStep: 1,
+    // Phase 21 hooks: next N `GET /priorities` answer 500; next `POST /simulate` answers this
+    // error code (503 `model_unavailable` or 409 `profile_unavailable`).
+    failPriorities: 0,
+    simulateError: null,
   };
 }
 reset();
@@ -68,6 +72,9 @@ function send(res, status, body, headers = {}) {
 }
 const err = (code, message, details = []) => ({ error: { code, message, details } });
 const unauthorized = err("unauthorized", "butuh token bearer");
+
+/** BR-46 effort table (`ceteris.recovery.EFFORT`). */
+const EFFORT = { duplicate_exact: "rendah", missing: "sedang", duplicate_conflict: "sedang", outlier: "sedang", label_noise: "tinggi" };
 
 /** `ScanReport` 1.0 for scenario names; see docs/business-rules.md Contoh 2 and Contoh 5. */
 function report(scanId, scenario) {
@@ -600,7 +607,7 @@ function handle(req, res, raw) {
     state.scans.set(scan.id, scan);
     return send(res, 202, scanOut(scan));
   }
-  m = /^\/v1\/scans\/([^/]+)(\/report|\/feedback)?$/.exec(path);
+  m = /^\/v1\/scans\/([^/]+)(\/report|\/feedback|\/priorities|\/simulate)?$/.exec(path);
   if (m) {
     const scan = state.scans.get(decodeURIComponent(m[1]));
     if (!scan) return send(res, 404, err("not_found", "scan tidak ada"));
@@ -630,6 +637,61 @@ function handle(req, res, raw) {
         return send(res, 409, err("not_ready", "scan berstatus running"));
       }
       return send(res, 200, report(scan.id, scan.scenario));
+    }
+    if (m[2] === "/priorities" && req.method === "GET") {
+      if (scan.status !== "done") return send(res, 409, err("not_ready", `scan berstatus ${scan.status}`));
+      if (state.failPriorities > 0) {
+        state.failPriorities -= 1;
+        return send(res, 500, err("internal", "galat tiruan"));
+      }
+      const efforts = url.searchParams.getAll("effort");
+      if (efforts.some((e) => !Object.values(EFFORT).includes(e))) return send(res, 422, err("validation", "effort tidak dikenal"));
+      const findings = report(scan.id, scan.scenario)
+        .findings.map((f) => ({
+          issue_type: f.issue_type,
+          rows_affected_pct: f.rows_affected_pct,
+          observed_or_estimated: f.observed_or_estimated,
+          recovery_potential: f.recovery_potential,
+          effort: EFFORT[f.issue_type],
+        }))
+        .filter((f) => !efforts.length || efforts.includes(f.effort));
+      return send(res, 200, { scan_id: scan.id, effort_table_version: "effort-1", findings });
+    }
+    if (m[2] === "/simulate" && req.method === "POST") {
+      if (scan.status !== "done") return send(res, 409, err("not_ready", `scan berstatus ${scan.status}`));
+      if (state.simulateError) {
+        const code = state.simulateError;
+        state.simulateError = null;
+        return send(res, code === "model_unavailable" ? 503 : 409, err(code, "galat tiruan"));
+      }
+      const base = report(scan.id, scan.scenario);
+      const fixes = json().fixes ?? [];
+      const present = new Set(base.findings.map((f) => f.issue_type));
+      if (!fixes.length || fixes.some((f) => !present.has(f.issue_type) || f.fraction < 0 || f.fraction > 1)) {
+        return send(res, 422, err("validation", "fixes tidak sah"));
+      }
+      // Stand-in numbers: every fixed share lowers the estimate a little (the real rule is BR-47).
+      const delta = Math.round((base.estimate.delta - 0.02 * fixes.reduce((a, f) => a + f.fraction, 0)) * 1e6) / 1e6;
+      const interval = [Math.round((delta - 0.019) * 1e6) / 1e6, Math.round((delta + 0.019) * 1e6) / 1e6];
+      const ood = base.status.reasons.includes("ood_high");
+      const [value, reasons] = ood
+        ? ["tidak_yakin", ["ood_high"]]
+        : interval[0] > 0.01
+          ? ["material", ["interval_above_threshold"]]
+          : interval[1] < 0.01
+            ? ["tidak_material", ["interval_below_threshold"]]
+            : ["tidak_yakin", ["interval_crosses_threshold"]];
+      return send(res, 200, {
+        scan_id: scan.id,
+        label: "simulasi",
+        experimental: true,
+        model_version: base.model.version,
+        fixes,
+        estimate: { delta, interval_90: interval, ood_score: base.estimate.ood_score },
+        status: { value, threshold: base.status.threshold, reasons },
+        baseline: { delta: base.estimate.delta, interval_90: base.estimate.interval_90, status_value: base.status.value },
+        condition: CONDITION,
+      });
     }
     if (m[2] === "/feedback") {
       if (req.method === "GET") {

@@ -2,8 +2,8 @@
 
 /**
  * 03 Laporan (ui-design.md 4.4), block order from `dashboard-01`: header actions, experimental
- * band (BR-35), leakage alert, four `SectionCards`, chart G1, `Tabs` with the findings table,
- * input warnings and model notes, then the one-click question (K-5).
+ * band (BR-35), leakage alert, four `SectionCards`, chart G1, `Tabs` with the findings table and
+ * effort (Phase 21), the what-if simulation, input warnings and model notes, then the one-click question (K-5).
  *
  * Every number comes from `ScanReport`; ΔAUC is never shown without its interval and condition
  * sentence (BR-06), and the interval always sits next to the OOD flag (BR-65).
@@ -49,7 +49,8 @@ import {
 import { cn } from "@/lib/utils";
 
 import { FeedbackCard } from "./feedback-card";
-import { FindingsTable } from "./findings-table";
+import { PrioritiesPanel } from "./priorities-panel";
+import { SimulationPanel } from "./simulation-panel";
 import { FullValuesPopover, TermPopover } from "./term-popover";
 
 export type ReportViewProps = {
@@ -218,10 +219,15 @@ export function ReportView({ scan, report, announce }: ReportViewProps) {
 
         <h2 className="sr-only">Rincian</h2>
         <Tabs defaultValue="temuan" className="gap-4">
-          <TabsList className="max-md:w-full">
+          <TabsList className="max-md:h-auto max-md:w-full max-md:flex-wrap">
             <TabsTrigger value="temuan" className="max-md:min-h-11">
               Temuan
             </TabsTrigger>
+            {report.findings.length ? (
+              <TabsTrigger value="simulasi" className="max-md:min-h-11">
+                Simulasi
+              </TabsTrigger>
+            ) : null}
             <TabsTrigger value="peringatan" className="max-md:min-h-11">
               Peringatan input
               <Badge variant="secondary" className={cn("ml-1", !warnings.length && "opacity-60")}>
@@ -235,7 +241,7 @@ export function ReportView({ scan, report, announce }: ReportViewProps) {
           </TabsList>
           <TabsContent value="temuan">
             {report.findings.length ? (
-              <FindingsTable findings={report.findings} />
+              <PrioritiesPanel scanId={scan.id} findings={report.findings} />
             ) : (
               <Empty className="border">
                 <EmptyHeader>
@@ -244,6 +250,11 @@ export function ReportView({ scan, report, announce }: ReportViewProps) {
               </Empty>
             )}
           </TabsContent>
+          {report.findings.length ? (
+            <TabsContent value="simulasi">
+              <SimulationPanel scanId={scan.id} findings={report.findings} />
+            </TabsContent>
+          ) : null}
           <TabsContent value="peringatan" className="flex flex-col gap-3">
             {warnings.length ? (
               warnings.map((w) => (
