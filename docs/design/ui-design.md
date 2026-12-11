@@ -447,7 +447,7 @@ Label tingkat trust signal (BR-95, BR-96). Kata "terpercaya", "valid", atau "ben
 | `trust.level` | Label | Ikon (lucide) | Gaya `Badge` |
 | --- | --- | --- | --- |
 | `perlu_ditinjau` | Perlu ditinjau | `flag` | `outline` dengan border `foreground` |
-| `tanpa_temuan` | Tanpa temuan | `circle-minus` | `secondary` |
+| `tanpa_temuan` | Tanpa temuan terbaru (G10-24: temuan lama di luar periode terbaru tetap terhitung di kolom "Temuan (seluruh seri)") | `circle-minus` | `secondary` |
 | `tidak_dinilai` | Tidak dinilai | `circle-dashed` | `outline`, garis putus-putus |
 
 Warna merah (`destructive`) tidak dipakai di layar ekosistem agar tidak tertukar dengan status `material` modul dampak.

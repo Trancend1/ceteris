@@ -314,7 +314,7 @@ export function DatasetAssessment({
                       <dd>{formatUnit(series.series_key.unit)}</dd>
                       <dt className="text-muted-foreground">Frekuensi</dt>
                       <dd>{formatFrequency(series.frequency, series.period_step)}</dd>
-                      <dt className="text-muted-foreground">Temuan</dt>
+                      <dt className="text-muted-foreground">Temuan (seluruh seri)</dt>
                       <dd className="tabular-nums">{series.findings.length}</dd>
                     </dl>
                     <div className="flex flex-wrap gap-2">
@@ -335,7 +335,7 @@ export function DatasetAssessment({
                       <TableHead scope="col">Tingkat</TableHead>
                       <TableHead scope="col">Kesegaran</TableHead>
                       <TableHead scope="col" className="text-right">
-                        Temuan
+                        Temuan (seluruh seri)
                       </TableHead>
                     </TableRow>
                   </TableHeader>

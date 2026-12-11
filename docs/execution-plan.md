@@ -457,7 +457,7 @@ Sprint E tidak lagi ditutup oleh gerbang sendiri; G8 lama ("R1 stabil") dihapus 
 
 **Gerbang G10 — Platform data intelligence [T].** Fitur yang lolos G9 berjalan end-to-end di lingkungan lokal: ekspor Terusan diunggah, dinilai, lalu ditampilkan (ADR 0035). Klaim tiap modul sesuai register. Tinjauan Critic selesai. Pemilik repo menyetujui.
 
-**Status G10 (10/12/2026): paket disusun, belum diputuskan.** Audit dan perbaikan di cabang `feat/g10-gate`, keputusan pemilik repo K-a–K-d, serta butir terbuka ada di [g10-paket.md](design/reviews/g10-paket.md). Uji end-to-end dengan ekspor nyata lulus untuk satu seri bulanan dan 34 seri provinsi (G10-01, [bukti](design/reviews/g10/README.md)), dengan temuan baru tentang `unit` kosong, frekuensi lima tahunan, dan BR-93 (G10-26 s.d. G10-28). Verifikasi persona menunggu sesi uji coba ([g10-uji-coba.md](design/reviews/g10-uji-coba.md)).
+**Status G10 (10/12/2026): paket disusun, belum diputuskan.** Audit dan perbaikan di cabang `feat/g10-gate`, keputusan pemilik repo K-a–K-d, serta butir terbuka ada di [g10-paket.md](design/reviews/g10-paket.md). Uji end-to-end dengan ekspor nyata lulus untuk satu seri bulanan dan 34 seri provinsi (G10-01, [bukti](design/reviews/g10/README.md)), dengan temuan baru tentang `unit` kosong, frekuensi lima tahunan, dan BR-93 (G10-26 s.d. G10-28). Verifikasi persona menunggu sesi uji coba ([g10-uji-coba.md](design/reviews/g10-uji-coba.md)). Butir terbuka lain diputuskan pemilik repo 11/12/2026; yang menunggu uji coba: G10-10, G10-19, G10-25, G10-28.
 
 ---
 

@@ -23,6 +23,7 @@ Semua perubahan yang terlihat oleh operator atau pengguna dicatat di sini. Forma
 
 ### Diubah
 
+- Layar 08 (G10-24): tingkat `tanpa_temuan` tampil sebagai "Tanpa temuan terbaru", dan kolom jumlah temuan menjadi "Temuan (seluruh seri)". Kode tingkat dan kontrak tidak berubah.
 - `AssessmentReport` 1.2 dan aturan `ts-0.2` (G10-27): seri berjarak tetap, misalnya sensus lima tahunan, dikenali dari 3 jarak terakhir (`series[].period_step`). Kesegaran dihitung dalam langkah itu, dan layar 08 menampilkan "Tahunan, tiap 5 tahun". Laporan 1.0 dan 1.1 tetap terbaca.
 - Berkas ekspor dengan `unit` kosong tidak lagi ditolak: seri tanpa satuan dinilai, tampil sebagai "Tanpa satuan", tidak ikut pencilan antarwilayah, dan membawa sinyal `unit_missing`. Sel wajib kosong dilaporkan per berkas dan kolom, bukan per baris (G10-26).
 - Penilaian per seri di katalog dan layar 08 memakai unggahan dengan tanggal data terbaru, lalu waktu unggah terbaru; unggahan berisi data lama tidak lagi menimpa seri yang lebih baru. `n_uploads` menghitung unggahan yang menyumbang seri, dan nama dataset diambil dari unggahan yang selesai (G10).
