@@ -114,6 +114,37 @@ def recovery_potentials(
     }
 
 
+# BR-46: perkiraan effort per temuan, tabel berversi dan tidak bergantung data. Effort tidak
+# digabung dengan potensi pemulihan menjadi skor atau rasio; urutan tetap BR-43.
+Effort = Literal["rendah", "sedang", "tinggi"]
+EFFORT_TABLE_VERSION: Final = "effort-1"
+EFFORT: Final[dict[str, Effort]] = {
+    "duplicate_exact": "rendah",
+    "missing": "sedang",
+    "duplicate_conflict": "sedang",
+    "outlier": "sedang",
+    "label_noise": "tinggi",
+}
+
+
+def shifted(features: Mapping[str, float], fixes: Mapping[str, float]) -> dict[str, float]:
+    """BR-47: profil simulasi bila bagian `p` tiap temuan diperbaiki.
+
+    Setiap fitur temuan digeser linear: `f + p × (NO_FINDING − f)`; fitur lain tidak berubah.
+    `p` = 1 untuk satu temuan sama dengan `normalised` (BR-40). Pergeseran linear adalah asumsi
+    simulasi, bukan model efek cleaning (BR-44).
+    """
+    out = {name: float(value) for name, value in features.items()}
+    for issue, fraction in fixes.items():
+        if issue not in FINDING_FEATURES:
+            raise KeyError(f"temuan tidak dikenal: {issue}")
+        if not 0.0 <= fraction <= 1.0:
+            raise ValueError(f"bagian diperbaiki di luar 0–1: {fraction}")
+        for name in FINDING_FEATURES[issue]:
+            out[name] = out[name] + fraction * (NO_FINDING[name] - out[name])
+    return out
+
+
 def displayed_potential(potential: float) -> float | None:
     """BR-45 (G3-6): potensi ≤ 0 tidak diberi angka; urutan tetap memakai nilai aslinya."""
     return potential if potential > 0.0 else None
