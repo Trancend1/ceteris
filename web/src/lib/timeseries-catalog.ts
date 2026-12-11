@@ -16,7 +16,7 @@ export const TRUST_LEVELS: readonly TrustLevel[] = ["perlu_ditinjau", "tidak_din
 
 export const TRUST_LEVEL: Record<TrustLevel, { label: string; variant: "outline" | "secondary" }> = {
   perlu_ditinjau: { label: "Perlu ditinjau", variant: "outline" },
-  tanpa_temuan: { label: "Tanpa temuan", variant: "secondary" },
+  tanpa_temuan: { label: "Tanpa temuan terbaru", variant: "secondary" },
   tidak_dinilai: { label: "Tidak dinilai", variant: "outline" },
 };
 
