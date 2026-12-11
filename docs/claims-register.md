@@ -28,6 +28,7 @@ Daftar klaim yang boleh ditampilkan produk, buktinya, dan gerbang setelah klaim 
 | KL-08 | "ΔAUC relatif Y" (BR-02) | Keputusan G3-4; MAE dan coverage meta-model relatif di laporan E1 | G3 | **Ditolak untuk R0** (G3-4: tetap null) |
 | KL-09 | Pernyataan tentang dampak per jenis korupsi (misalnya "label noise paling merusak pada proporsi baris yang sama") | H2 lolos (`h2`) | G3 | **Ditolak** (H2 gagal: dampak terendah outlier, bukan MCAR). Pengganti: tidak ada klaim urutan per jenis |
 | KL-10 | Klaim akurasi pada data kotor asli | Galat ≤ 2× MAE LODO pada pasangan nyata (E4) | G4 | **Ditolak di epoch 0**: E4 tidak memenuhi kriteria galat (median 0,0186 > 0,0070), dan tidak ada pasangan ground truth ([ADR 0014](decisions/0014-phase-5-e4-dan-holdout.md), `runs/e4/e4_report.json`) |
+| KL-11 | Hasil simulasi what-if ("ΔAUC simulasi") untuk profil yang digeser (BR-47), selalu berlabel "simulasi" dan eksperimental, bersama skor OOD, status, dan kalimat kondisi | Tidak ada; simulasi berada di luar klaim yang dibuktikan skripsi (BR-44). Tidak ada klaim ketepatan simulasi | — | **Tampil dengan label "simulasi" dan eksperimental** (pemilik repo 11/12/2026, Phase 21). Kalimat "naik X jika diperbaiki" tetap dilarang (BR-41) |
 
 ## 1A. Klaim modul penilaian deret waktu (**[K]** sejak G9 09/12/2026)
 

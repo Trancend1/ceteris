@@ -25,7 +25,7 @@ Setiap dokumen punya satu tanggung jawab. Baca yang relevan sebelum bekerja; jan
 | Ukuran, uji, dan kriteria hipotesis H1–H5 (dibekukan di G2, BR-86) | `docs/analysis-plan.md` |
 | Lengan, ukuran, dan kriteria konfirmatori epoch 1 (draf sampai dibekukan pemilik repo) | `docs/analysis-plan-epoch-1.md` |
 | Klaim yang boleh tampil, buktinya, dan gerbangnya (BR-64) | `docs/claims-register.md` |
-| User story dan acceptance criteria per rilis | `docs/backlog/r1.md` (R1) |
+| User story dan acceptance criteria per rilis | `docs/backlog/r1.md` (R1), `docs/backlog/r2.md` (R2) |
 | Menjalankan lokal untuk pengembangan (tanpa Docker) | `docs/development.md` |
 | Menjalankan self-host R1 (Docker Compose, TLS, akun, token; diparkir sampai Sprint J) | `docs/self-host.md` |
 | Rilis, versi, deploy, dan artefak model ke produksi | `docs/release.md`; `CHANGELOG.md` |
