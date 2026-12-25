@@ -12,7 +12,7 @@ Aturan:
 from __future__ import annotations
 
 import threading
-from typing import Any, Literal
+from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
@@ -20,9 +20,9 @@ from sqlalchemy.orm import Session
 from ceteris.artifact import Artifact, ArtifactError
 from ceteris.recovery import EFFORT, EFFORT_TABLE_VERSION, Effort, shifted
 from ceteris.scan import CONDITION, estimate_from_profile
-from ceteris_server.db import Scan, ScanProfileRow
+from ceteris_server.db import ScanProfileRow
 from ceteris_server.registry import Registry, RegistryError
-from ceteris_server.services import ServiceError, live_scan
+from ceteris_server.services import ServiceError, done_scan
 
 StatusValue = Literal["material", "tidak_material", "tidak_yakin"]
 
@@ -93,16 +93,9 @@ class SimulationOut(BaseModel):
     condition: str = CONDITION
 
 
-def _done(session: Session, scan_id: str) -> tuple[Scan, dict[str, Any]]:
-    scan = live_scan(session, scan_id)
-    if scan.status != "done" or scan.report is None:
-        raise ServiceError(409, "not_ready", f"scan berstatus {scan.status}")
-    return scan, dict(scan.report)
-
-
 def priorities(session: Session, scan_id: str, efforts: set[str] | None = None) -> Priorities:
     """BR-43, BR-46: urutan laporan dipertahankan; penyaringan effort di server."""
-    _, report = _done(session, scan_id)
+    _, report = done_scan(session, scan_id)
     findings = [
         PriorityFinding(
             issue_type=f["issue_type"],
@@ -140,7 +133,7 @@ def simulate(
     session: Session, registry: Registry, scan_id: str, body: SimulationIn
 ) -> SimulationOut:
     """BR-44, BR-47: estimasi profil yang digeser dengan jalur estimasi scan."""
-    scan, report = _done(session, scan_id)
+    scan, report = done_scan(session, scan_id)
     present = {f["issue_type"] for f in report["findings"]}
     unknown = [f.issue_type for f in body.fixes if f.issue_type not in present]
     if unknown:

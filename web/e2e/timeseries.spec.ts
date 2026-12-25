@@ -42,8 +42,8 @@ test("the sidebar has the Scan and Deret waktu groups", async ({ page }) => {
   const sidebar = page.locator("[data-sidebar=sidebar]").first();
   await expect(sidebar.getByText("Deret waktu", { exact: true })).toBeVisible();
   await sidebar.getByRole("link", { name: "Katalog dataset" }).click();
-  await expect(page).toHaveURL(/\/deret-waktu$/);
-  await expect(page.getByText("Belum ada dataset yang dinilai")).toBeVisible();
+  await expect(page).toHaveURL(/\/katalog$/);
+  await expect(page.getByText("Belum ada dataset", { exact: true })).toBeVisible();
 });
 
 test("upload → assessment → catalogue", async ({ page }) => {
@@ -78,13 +78,13 @@ test("upload → assessment → catalogue", async ({ page }) => {
   await expect(page.getByTestId("alasan-seri")).toContainText("9,44");
   await expect(page.getByText("Lonjakan: ditandai bila menyimpang lebih dari 3,5 kali")).toBeVisible();
 
-  await page.goto("/deret-waktu");
+  await page.goto("/katalog");
   const table = page.getByTestId("tabel-katalog");
   await expect(table).toContainText("Harga sintetis");
   await page.getByLabel("Cari nama atau ID dataset").fill("tidak-ada");
   await page.getByRole("button", { name: "Cari" }).click();
   await expect(page.getByText("Tidak ada dataset yang cocok")).toBeVisible();
-  await page.goto("/deret-waktu?tingkat=perlu_ditinjau");
+  await page.goto("/katalog?tingkat=perlu_ditinjau");
   await table.getByRole("link", { name: /Lihat penilaian/ }).click();
   await expect(page).toHaveURL(/\/deret-waktu\/swzg1g8k$/);
 });
@@ -120,12 +120,12 @@ test("an unknown dataset shows the not-found state", async ({ page }) => {
 test("a server error on the catalogue is shown with its code, not as a network failure", async ({ page, request }) => {
   await controlMock(request, { tsFailCatalog: 1 });
   await login(page);
-  await page.goto("/deret-waktu");
+  await page.goto("/katalog");
   const alert = page.getByRole("alert").filter({ hasText: "Kode galat" });
   await expect(alert).toContainText("internal");
   await expect(alert).toContainText("HTTP 500");
   await alert.getByRole("button", { name: "Coba lagi" }).click();
-  await expect(page.getByText("Belum ada dataset yang dinilai")).toBeVisible();
+  await expect(page.getByText("Belum ada dataset", { exact: true })).toBeVisible();
 });
 
 test("a server error on the dataset view keeps its code and can be retried", async ({ page, request }) => {
@@ -225,7 +225,7 @@ test("finishing an upload is announced in a live region", async ({ page }) => {
 test("a catalogue page past the end says so and links to the first page", async ({ page }) => {
   await login(page);
   await uploadDone(page, "halaman");
-  await page.goto("/deret-waktu?halaman=5");
+  await page.goto("/katalog?halaman=5");
   await expect(page.getByText("Halaman ini kosong")).toBeVisible();
   await page.getByRole("link", { name: "Halaman pertama" }).click();
   await expect(page.getByTestId("tabel-katalog")).toContainText("halaman");

@@ -10,6 +10,7 @@ import { AriaComponent, GridComponent, MarkLineComponent } from "echarts/compone
 import { SVGRenderer } from "echarts/renderers";
 
 import type { Schemas } from "@/lib/api/client";
+import { EXPLANATION_TEXT, explanationSections, type Explanation, type TextPart } from "@/lib/explanation";
 import { formatDateTime } from "@/lib/format";
 import { g1Option } from "@/lib/g1";
 import {
@@ -93,6 +94,8 @@ body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:
 main{max-width:52rem;margin:0 auto;padding:24px 16px}
 h1{font-size:1.5rem;margin:0 0 4px}
 h2{font-size:1.125rem;margin:32px 0 8px}
+h3{font-size:1rem;margin:12px 0 4px}
+ul{margin:4px 0;padding-left:20px}
 p{margin:4px 0}
 .meta{color:${MUTED};font-size:.875rem}
 .band{border:1px solid ${BORDER};border-left:4px solid ${INK};padding:8px 12px;margin:16px 0;border-radius:6px}
@@ -118,13 +121,30 @@ footer{margin-top:40px;border-top:1px solid ${BORDER};padding-top:12px;color:${M
 
 export type ExportInput = {
   report: ScanReport;
+  /** `null` when it could not be loaded: the export then says so instead of leaving it out. */
+  explanation: Explanation | null;
   scan: Schemas["ScanOut"];
   datasetName: string | null;
   exportedAt: string;
   zone: string;
 };
 
-export function buildExportHtml({ report, scan, datasetName, exportedAt, zone }: ExportInput): string {
+const partHtml = (part: TextPart) => (typeof part === "string" ? e(part) : `<code>${e(part.code)}</code>`);
+
+/** Same sections and texts as the card on screen 03 (4.4, BR-66). */
+function explanationHtml(explanation: Explanation | null): string {
+  if (!explanation) return `<p>${e(EXPLANATION_TEXT.exportFailed)}</p>`;
+  return explanationSections(explanation)
+    .map(
+      (s) =>
+        `<h3>${e(s.title)}</h3><ul>${s.lines
+          .map((l) => `<li>${l.parts.map(partHtml).join("")}${l.rule ? ` (${e(l.rule)})` : ""}</li>`)
+          .join("")}</ul>${s.note ? `<p class="meta">${e(s.note)}</p>` : ""}`,
+    )
+    .join("");
+}
+
+export function buildExportHtml({ report, explanation, scan, datasetName, exportedAt, zone }: ExportInput): string {
   const name = datasetName ?? scan.dataset_id;
   const delta = deltaCard(report);
   const ood = oodCard(report);
@@ -200,6 +220,10 @@ ${
 <dt>Flag OOD</dt>
 <dd><span class="badge">${e(ood.badge)}</span> ${e(ood.title)}. ${e(ood.footer)}</dd>
 </dl>
+</section>
+<section aria-labelledby="penjelasan">
+<h2 id="penjelasan">${e(EXPLANATION_TEXT.title)}</h2>
+${explanationHtml(explanation)}
 </section>
 <section class="keep" aria-labelledby="grafik">
 <h2 id="grafik">Interval ΔAUC terhadap ambang</h2>

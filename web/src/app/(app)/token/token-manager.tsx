@@ -2,8 +2,8 @@
 
 /**
  * 06 Token API (ui-design.md 4.7, K-19; ADR 0032): create, show once, copy and revoke API tokens
- * with the existing `/v1/tokens` endpoints. Only `kind = api` tokens are listed; web sessions end
- * through "Keluar" (K-19). The token text lives only in component state while the dialog is open:
+ * with the existing `/v1/tokens` endpoints. Web sessions have their own section (K-22, US8.6): others
+ * can be ended here, the current one only through "Keluar". The token text lives only in component state while the dialog is open:
  * never in storage, the URL or a log (static test in `e2e/static.spec.ts`).
  */
 import { Copy, KeyRound, Plus, TriangleAlert } from "lucide-react";
@@ -39,18 +39,88 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { browserApi, type Schemas } from "@/lib/api/client";
 import { call, fieldErrors, type ApiFailure } from "@/lib/api/call";
 import { FIXED_TEXT } from "@/lib/catalog";
+import { withoutExpiredSessions } from "@/lib/web-sessions";
 import { formatDateTime } from "@/lib/format";
 
 type Token = Schemas["TokenOut"];
 type Issued = Schemas["IssuedTokenOut"];
 
 const apiTokens = (rows: Token[]) => rows.filter((t) => t.kind === "api");
+const webSessions = (rows: Token[]) => rows.filter((t) => t.kind === "session");
 const lastUsed = (t: Token) => (t.last_used_at ? formatDateTime(t.last_used_at) : null);
 const expires = (t: Token) => (t.expires_at ? formatDateTime(t.expires_at) : "Tidak kedaluwarsa");
 
 function LastUsed({ token }: { token: Token }) {
   const used = lastUsed(token);
   return used ? <>{used}</> : <Badge variant="outline">Belum pernah dipakai</Badge>;
+}
+
+/** Web sessions (4.7, K-22). No IP address or device is recorded, so the times tell them apart. */
+function SessionSection({ sessions, onEnd }: { sessions: Token[]; onEnd: (session: Token) => void }) {
+  const action = (s: Token) =>
+    s.current ? (
+      <Badge variant="secondary">Sesi ini</Badge>
+    ) : (
+      <Button
+        variant="outline"
+        size="sm"
+        className="max-md:min-h-11"
+        onClick={() => onEnd(s)}
+        aria-label={`Akhiri sesi yang masuk ${formatDateTime(s.created_at)}`}
+      >
+        Akhiri sesi
+      </Button>
+    );
+  return (
+    <section className="flex flex-col gap-3" aria-labelledby="judul-sesi">
+      <h2 id="judul-sesi" className="font-medium">
+        Sesi web aktif
+      </h2>
+      <p className="text-sm text-muted-foreground">{FIXED_TEXT.sessionIntro}</p>
+      <div className="hidden overflow-hidden rounded-lg border md:block">
+        <Table data-testid="tabel-sesi">
+          <TableHeader className="bg-muted">
+            <TableRow>
+              <TableHead scope="col">Masuk</TableHead>
+              <TableHead scope="col">Terakhir dipakai</TableHead>
+              <TableHead scope="col">Kedaluwarsa</TableHead>
+              <TableHead scope="col">
+                <span className="sr-only">Aksi</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {sessions.map((s) => (
+              <TableRow key={s.id}>
+                <TableCell className="tabular-nums">{formatDateTime(s.created_at)}</TableCell>
+                <TableCell className="tabular-nums">
+                  <LastUsed token={s} />
+                </TableCell>
+                <TableCell className="tabular-nums">{expires(s)}</TableCell>
+                <TableCell className="text-right">{action(s)}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+      <ul className="flex flex-col gap-3 md:hidden" data-testid="kartu-sesi">
+        {sessions.map((s) => (
+          <li key={s.id} className="rounded-lg border p-4">
+            <h3 className="font-medium tabular-nums">Masuk {formatDateTime(s.created_at)}</h3>
+            <dl className="mt-2 mb-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+              <dt className="text-muted-foreground">Terakhir dipakai</dt>
+              <dd className="tabular-nums">
+                <LastUsed token={s} />
+              </dd>
+              <dt className="text-muted-foreground">Kedaluwarsa</dt>
+              <dd className="tabular-nums">{expires(s)}</dd>
+            </dl>
+            {action(s)}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 function CreateDialog({
@@ -202,6 +272,7 @@ function CreateDialog({
 
 export function TokenManager({ initial }: { initial: Token[] | null }) {
   const [tokens, setTokens] = useState<Token[] | null>(initial ? apiTokens(initial) : null);
+  const [sessions, setSessions] = useState<Token[]>(initial ? webSessions(initial) : []);
   const [failure, setFailure] = useState<ApiFailure | null>(initial ? null : { kind: "network" });
   const [creating, setCreating] = useState(false);
   const [revoking, setRevoking] = useState<Token | null>(null);
@@ -247,7 +318,9 @@ export function TokenManager({ initial }: { initial: Token[] | null }) {
   async function reload() {
     const result = await call(browserApi().GET("/v1/tokens"));
     if (result.ok) {
-      setTokens(apiTokens(result.data));
+      const rows = withoutExpiredSessions(result.data);
+      setTokens(apiTokens(rows));
+      setSessions(webSessions(rows));
       setFailure(null);
     } else {
       setFailure(result.failure);
@@ -266,7 +339,14 @@ export function TokenManager({ initial }: { initial: Token[] | null }) {
     setRevokeBusy(false);
     const gone = !result.ok && result.failure.kind === "http" && result.failure.status === 404;
     if (result.ok || gone) {
-      pendingMessage.current = result.ok ? `Token ${target.name} dicabut.` : "Token sudah tidak aktif.";
+      pendingMessage.current =
+        target.kind === "session"
+          ? result.ok
+            ? "Sesi diakhiri."
+            : "Sesi sudah berakhir."
+          : result.ok
+            ? `Token ${target.name} dicabut.`
+            : "Token sudah tidak aktif.";
       setRevoking(null);
       await reload();
     } else {
@@ -380,6 +460,8 @@ export function TokenManager({ initial }: { initial: Token[] | null }) {
             </ul>
           </>
         ) : null}
+
+        {sessions.length ? <SessionSection sessions={sessions} onEnd={openRevoke} /> : null}
       </div>
 
       <CreateDialog
@@ -403,8 +485,14 @@ export function TokenManager({ initial }: { initial: Token[] | null }) {
       >
         <AlertDialogContent onCloseAutoFocus={restoreFocus} data-testid="dialog-cabut">
           <AlertDialogHeader>
-            <AlertDialogTitle>Cabut token {revoking?.name}?</AlertDialogTitle>
-            <AlertDialogDescription>{FIXED_TEXT.tokenRevoke}</AlertDialogDescription>
+            <AlertDialogTitle>
+              {revoking?.kind === "session" ? "Akhiri sesi web ini?" : `Cabut token ${revoking?.name}?`}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {revoking?.kind === "session"
+                ? `Browser yang memakai sesi yang masuk ${formatDateTime(revoking.created_at)} harus masuk lagi.`
+                : FIXED_TEXT.tokenRevoke}
+            </AlertDialogDescription>
           </AlertDialogHeader>
           {revokeFailure ? <ApiAlert failure={revokeFailure} /> : null}
           <AlertDialogFooter>
@@ -415,7 +503,7 @@ export function TokenManager({ initial }: { initial: Token[] | null }) {
               aria-busy={revokeBusy || undefined}
               className="bg-destructive text-white hover:bg-destructive/90 dark:bg-destructive dark:text-neutral-950 dark:hover:bg-destructive/90 max-md:min-h-11"
             >
-              Cabut token
+              {revoking?.kind === "session" ? "Akhiri sesi" : "Cabut token"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

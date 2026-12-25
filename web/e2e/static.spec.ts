@@ -99,7 +99,7 @@ test("the shadcn chart component and Recharts are not used", () => {
 test('time-series UI text never names the source system or says "terpercaya", "valid" or "benar" (K5, BR-96)', () => {
   // Comments may name the source module; UI text (string literals and JSX text) may not.
   const scope = (path: string) =>
-    path.startsWith("app/(app)/deret-waktu/") || path === "lib/timeseries-catalog.ts" || path === "components/trust-badges.tsx";
+    path.startsWith("app/(app)/deret-waktu/") || path.startsWith("app/(app)/katalog/") || path === "lib/timeseries-catalog.ts" || path === "components/trust-badges.tsx";
   const words = /\b(terusan|terpercaya|valid|benar)\b/i;
   const offenders = sources
     .filter(({ path }) => scope(path))
@@ -110,4 +110,20 @@ test('time-series UI text never names the source system or says "terpercaya", "v
     });
   expect(sources.some(({ path }) => scope(path))).toBe(true);
   expect(offenders).toEqual([]);
+});
+
+test("explanation texts name no cause and show no ΔAUC (BR-66, Phase 24)", () => {
+  const files = ["lib/explanation.ts", "components/report/explanation-card.tsx", "components/report/columns-panel.tsx"];
+  for (const name of files) {
+    const text = sources.find(({ path }) => path === name)?.text;
+    expect(text, name).toBeDefined();
+    const code = (text ?? "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+    expect(code, name).not.toMatch(/\b(penyebab|menyebabkan|disebabkan|akibat|mengakibatkan|estimate\.delta)\b/i);
+  }
+});
+
+test("the catalogue shows no ΔAUC (BR-67, Phase 24)", () => {
+  const files = sources.filter(({ path }) => path.startsWith("app/(app)/katalog/"));
+  expect(files.length).toBeGreaterThan(0);
+  for (const { path, text } of files) expect(text.replace(/\/\*[\s\S]*?\*\//g, ""), path).not.toMatch(/ΔAUC|\bdelta\b|formatDelta/);
 });

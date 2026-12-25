@@ -1,9 +1,10 @@
 """ceteris.dqprofile: kontrak input dan quality profile v1, dihitung dari data kotor saja.
 
 Fitur: F-S04 (profil dan kontrak input), F-S05 (estimator label noise), F-S06 (noise floor
-estimasi). Jalur: riset **dan** scan, satu implementasi (AC-1); modul ini tidak mengimpor kode
-eksperimen (AC-3). Aturan: BR-03 (probe = learner acuan), BR-10–BR-17 (kontrak input), BR-20
-(hanya data kotor), BR-12 (sampel); keputusan di ADR 0005, 0007, dan 0009.
+estimasi), F-L20 (profil kolom berversi sendiri, BR-18). Jalur: riset **dan** scan, satu
+implementasi (AC-1); modul ini tidak mengimpor kode eksperimen (AC-3). Aturan: BR-03 (probe =
+learner acuan), BR-10–BR-17 (kontrak input), BR-20 (hanya data kotor), BR-12 (sampel); keputusan di
+ADR 0005, 0007, dan 0009.
 
 Fungsi publik hanya menerima satu DataFrame (data kotor) dan nama kolom target; tidak ada jalur
 untuk versi bersih atau level korupsi (BR-20, AC-2).
@@ -14,7 +15,7 @@ from __future__ import annotations
 import threading
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Literal, TypeVar
+from typing import Final, Literal, TypeVar
 
 import numpy as np
 import pandas as pd
@@ -530,8 +531,7 @@ def _outlier_features(
         values = _as_float(frame[name]).dropna()
         if values.empty:
             continue
-        q1, q3, spread = quartiles_with_fallback(values)
-        mask = (values < q1 - 1.5 * spread) | (values > q3 + 1.5 * spread)
+        mask = _outlier_mask(values)
         outside += int(mask.sum())
         observed += len(values)
         per_column[name] = float(mask.mean())
@@ -545,6 +545,12 @@ def _outlier_features(
         "skew_abs_mean": float(np.mean(skews)) if skews else 0.0,
         "kurtosis_mean": float(np.mean(kurts)) if kurts else 0.0,
     }
+
+
+def _outlier_mask(values: pd.Series) -> pd.Series:
+    """Pagar 1,5 × sebaran; dipakai profil v1 dan profil kolom (AC-1)."""
+    q1, q3, spread = quartiles_with_fallback(values)
+    return (values < q1 - 1.5 * spread) | (values > q3 + 1.5 * spread)
 
 
 def quartiles_with_fallback(values: pd.Series) -> tuple[float, float, float]:
@@ -742,3 +748,153 @@ def _encode_by_rate(
         .to_numpy()
     )
     return x_fit, x_val
+
+
+# --- profil kolom (F-L20, BR-18) ---
+
+COLUMN_PROFILE_VERSION: Final = "c1"
+# Batas angka sebaran agar nilai asli tidak mudah terbaca dari agregat (BR-18, P24-2).
+MIN_STAT_VALUES = 20
+MAX_HIDDEN_UNIQUE = 20
+
+ColumnRole = Literal["target", "feature", "dropped"]
+ColumnKind = Literal["numeric", "categorical", "datetime", "text"]
+StatsHidden = Literal[
+    "target",
+    "dropped",
+    "not_numeric",
+    "too_few_values",
+    "too_few_unique",
+    "non_finite",
+    "quartile_at_extreme",
+]
+
+
+class ColumnSummary(BaseModel):
+    """Agregat satu kolom; tanpa minimum, maksimum, nilai kategori, atau nilai target (BR-18)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    name: str
+    role: ColumnRole
+    kind: ColumnKind
+    dropped_reason: Literal["id_column_dropped", "text_column_dropped"] | None
+    missing_pct: float = Field(description="persen baris kosong, 0–100")
+    n_unique: int
+    outlier_pct: float | None = Field(description="persen nilai terisi di luar pagar 1,5 × IQR")
+    mean: float | None
+    std: float | None
+    q1: float | None
+    median: float | None
+    q3: float | None
+    stats_hidden: StatsHidden | None = Field(description="alasan angka sebaran tidak diisi")
+    leakage_suspected: bool = Field(description="ditunjuk probe kebocoran target (BR-15)")
+
+
+class ColumnProfile(BaseModel):
+    """Profil per kolom, berversi terpisah dari quality profile v1 dan `ScanReport`."""
+
+    model_config = ConfigDict(frozen=True)
+
+    version: Literal["c1"] = COLUMN_PROFILE_VERSION
+    columns: list[ColumnSummary]
+
+
+def column_profile(
+    dirty: pd.DataFrame,
+    target: str,
+    config: ProfileConfig | None = None,
+    leakage_feature: str | None = None,
+) -> ColumnProfile:
+    """BR-18: ringkasan setiap kolom berkas dari data kotor saja, dalam urutan berkas.
+
+    Memakai kontrak input dan pagar pencilan yang sama dengan profil v1 (AC-1). Baris tanpa
+    target tidak dihitung untuk fitur, sama dengan `missing_rate` v1.
+    """
+    prepared = prepare_input(dirty, target, config or ProfileConfig())
+    labelled = dirty.loc[dirty[target].notna()]
+    return ColumnProfile(
+        columns=[
+            _column_summary(dirty[name], labelled[name], prepared, str(name), leakage_feature)
+            for name in dirty.columns
+        ]
+    )
+
+
+def _column_summary(
+    source: pd.Series,
+    labelled: pd.Series,
+    prepared: _Prepared,
+    name: str,
+    leakage_feature: str | None,
+) -> ColumnSummary:
+    reason = prepared.dropped.get(name)
+    role: ColumnRole = (
+        "target" if source.name == prepared.target else "dropped" if reason else "feature"
+    )
+    kind: ColumnKind
+    if reason == "text_column_dropped":
+        kind = "text"
+    elif pd.api.types.is_datetime64_any_dtype(source.dtype):
+        kind = "datetime"
+    else:
+        kind = "numeric" if _is_numeric(source) else "categorical"
+    rows = source if role == "target" else labelled
+    n_unique = int(rows.nunique(dropna=True))
+    outlier_pct: float | None = None
+    stats: dict[str, float] = {}
+    hidden: StatsHidden | None
+    if role == "target":
+        hidden = "target"
+    elif role == "dropped":
+        hidden = "dropped"
+    elif not _is_numeric(prepared.frame[source.name]):
+        hidden = "not_numeric"
+    else:
+        # Tanggal sudah menjadi angka di `prepare_input`, jadi pencilannya dihitung seperti di
+        # profil v1 (AC-1); sebarannya tidak ditampilkan karena satuannya bukan satuan kolom.
+        values = _as_float(prepared.frame[source.name]).dropna()
+        if not values.empty:
+            outlier_pct = 100.0 * float(_outlier_mask(values).mean())
+        hidden, stats = (
+            _distribution(values, n_unique) if kind == "numeric" else ("not_numeric", {})
+        )
+    return ColumnSummary(
+        name=name,
+        role=role,
+        kind=kind,
+        dropped_reason=reason,  # type: ignore[arg-type]
+        missing_pct=100.0 * float(rows.isna().mean()),
+        n_unique=n_unique,
+        outlier_pct=outlier_pct,
+        mean=stats.get("mean"),
+        std=stats.get("std"),
+        q1=stats.get("q1"),
+        median=stats.get("median"),
+        q3=stats.get("q3"),
+        stats_hidden=hidden,
+        leakage_suspected=role == "feature" and name == leakage_feature,
+    )
+
+
+def _distribution(values: pd.Series, n_unique: int) -> tuple[StatsHidden | None, dict[str, float]]:
+    """Rata-rata, simpangan baku populasi, dan kuartil, atau alasan angkanya tidak diisi."""
+    if len(values) < MIN_STAT_VALUES:
+        return "too_few_values", {}
+    if n_unique <= MAX_HIDDEN_UNIQUE:
+        return "too_few_unique", {}
+    if not np.isfinite(values.to_numpy()).all():
+        return "non_finite", {}
+    q1, median, q3 = (float(v) for v in values.quantile([0.25, 0.5, 0.75]).to_numpy())
+    if q1 == float(values.min()) or q3 == float(values.max()):
+        return "quartile_at_extreme", {}  # kuartilnya akan membuka nilai terkecil atau terbesar
+    stats = {
+        "mean": float(values.mean()),
+        "std": float(values.std(ddof=0)),
+        "q1": q1,
+        "median": median,
+        "q3": q3,
+    }
+    if not all(np.isfinite(v) for v in stats.values()):  # nilai sangat besar bisa meluap
+        return "non_finite", {}
+    return None, stats

@@ -31,6 +31,13 @@ export function formatPercent(value: number): string {
   return `${fixed(value, 1)}%`;
 }
 
+const STAT = new Intl.NumberFormat("id-ID", { maximumSignificantDigits: 4 });
+
+/** Column statistic in the column's own unit: four significant digits (18,44; −1.235). */
+export function formatStat(value: number): string {
+  return STAT.format(value).replace("-", MINUS);
+}
+
 /** Full value for the popover when rounding looks at odds with the status (ui-design.md 6). */
 export function formatFull(value: number): string {
   const text = String(value).replace(".", ",");

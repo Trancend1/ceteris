@@ -11,6 +11,7 @@
 Dokumen ini adalah sumber kebenaran desain UI. Wireframe di `exports/` hanya lampiran. Aturan angka dan status tetap di `business-rules.md`; dokumen ini hanya mengatur cara menampilkannya.
 
 - **Revisi Phase 23 (25/12/2026, disetujui pemilik repo):** layar 10 Pengguna dan 11 Audit untuk admin, aksi yang mengikuti peran, dan halaman awal viewer (F-L09, BR-74–BR-76; [phase23-usulan.md](reviews/phase23-usulan.md)). Bagian yang berubah: 1 (K-21), 3, 4.8, 4.9, serta 4.13–4.15.
+- **Revisi Phase 24 (25/12/2026, disetujui pemilik repo):** kartu penjelasan dan tab "Kolom" di layar 03, katalog gabungan di `/katalog`, dan sesi web aktif di layar 06 (F-L20, F-L21, F-L22; BR-18, BR-66, BR-67; [phase24-usulan.md](reviews/phase24-usulan.md)). Bagian yang berubah: 1 (K-19, K-22), 3, 4.4, 4.6, 4.7, 4.9, 4.10, 4.15, 6.1, dan 8.
 
 ## 1. Keputusan yang ditutup di Phase 9
 
@@ -36,9 +37,10 @@ K-1 sampai K-3 diputuskan pemilik repo pada 15/11/2026. K-4 sampai K-11 diputusk
 | K-16 | `Comparison.delta_change` tidak ditampilkan di web; kedua estimasi tampil berdampingan dengan interval dan flag OOD, ditambah perubahan status, tanpa kata arah (D-5, [ADR 0031](../decisions/0031-histori-dan-perbandingan-di-web.md)). | BR-64 |
 | K-17 | Pasangan yang dibandingkan adalah scan selesai terbaru dan scan selesai sebelumnya, dari `comparison` yang sudah ada; tanpa endpoint baru (D-6). | US2.1 |
 | K-18 | Penambahan non-merusak `/v1`: `ScanSummary.status_reasons` dan `ScanPoint.status_reasons` (D-7). `ScanReport` tetap 1.0. | BR-65, K-12 |
-| K-19 | Layar 06 Token API: buat, lihat sekali, dan cabut token API; hanya `kind = api` yang tampil (D-8, [ADR 0032](../decisions/0032-kelola-token-dan-hapus-scan-di-web.md)). | US8.1, K-8 |
+| K-19 | Layar 06 Token API: buat, lihat sekali, dan cabut token API; hanya `kind = api` yang tampil (D-8, [ADR 0032](../decisions/0032-kelola-token-dan-hapus-scan-di-web.md)). **Direvisi 25/12/2026 oleh K-22:** sesi web tampil di bagian tersendiri. | US8.1, K-8 |
 | K-20 | Aksi "Hapus scan" hanya di `SiteHeader` layar 02 dan 03, dengan `AlertDialog` (D-9). | U-1 |
 | K-21 | Semua akun di instans boleh menghapus scan, sesuai API; izin per pengguna menunggu RBAC Phase 23 (D-10). **Direvisi 25/12/2026 (Phase 23, BR-74):** editor dan admin boleh menghapus scan siapa pun; viewer tidak. | U-1, ADR 0028 D-4 |
+| K-22 | Layar 06 punya bagian "Sesi web aktif": pengguna melihat dan mengakhiri sesinya sendiri. Sesi yang sedang dipakai hanya diakhiri lewat "Keluar". | US8.6, K-19 |
 
 Label status di UI (K-1):
 
@@ -76,8 +78,9 @@ Status tidak pernah dibedakan hanya dengan warna: ikon dan teks selalu tampil be
 | `/dataset` | 04 Daftar scan untuk dataset terbaru, dengan pemilih dataset | `GET /v1/datasets` (K-4), lalu `GET /v1/datasets/{id}/scans` |
 | `/dataset/{dataset_id}` | 04 Daftar scan | `GET /v1/datasets/{id}` (K-4), `GET /v1/datasets/{id}/scans` |
 | `/scan/{scan_id}/ekspor` | 05 Ekspor HTML (unduhan berkas, bukan layar) | `GET /v1/scans/{id}/report`, `GET /v1/datasets/{id}` |
-| `/token` (revisi Phase 16) | 06 Token API | `GET`/`POST /v1/tokens`, `DELETE /v1/tokens/{id}` |
-| `/deret-waktu` (Phase 17) | 07 Katalog dataset dengan trust signal | Endpoint penilaian `/v1` baru (dirancang di Phase 18–20; `architecture.md` 6.6) |
+| `/token` (revisi Phase 16 dan 24) | 06 Token API dan sesi web aktif | `GET`/`POST /v1/tokens`, `DELETE /v1/tokens/{id}` |
+| `/katalog` (Phase 24; semula `/deret-waktu`) | 07 Katalog dataset: scan dan deret waktu | `GET /v1/catalog` |
+| `/deret-waktu` | Dialihkan ke `/katalog?jenis=deret-waktu` dengan filter yang sama | — |
 | `/deret-waktu/{dataset_id}` (Phase 17) | 08 Hasil penilaian dataset | Penilaian terbaru per seri dari semua `AssessmentReport` dataset itu (ADR 0035 K4) |
 | `/deret-waktu/unggah` (Phase 17) | 09 Unggah data seri | Endpoint unggah penilaian `/v1` baru (dirancang di Phase 18; `architecture.md` 6.6) |
 | `/pengguna` | 10 Pengguna (admin, Phase 23) | `GET /v1/users`, `PATCH /v1/users/{id}` |
@@ -277,9 +280,18 @@ Tabel temuan, satu baris per `Finding`:
 - Daftar tab membungkus ke baris berikutnya di bawah 768 px agar tidak meluber pada 390 px.
 - Komponen baru: `Slider` (wrapper diberi prop `thumbLabel` karena Radix menaruh `role="slider"` pada thumb) dan `ToggleGroup`, dipasang lewat CLI shadcn.
 
+**Revisi Phase 24 (F-L20, F-L21; [K] pemilik repo 25/12/2026):**
+
+- **Kartu "Mengapa hasilnya begini"** tampil di antara `SectionCards` dan G1. Isinya butir dari `GET /v1/scans/{id}/explanation` dalam urutan API, dikelompokkan menurut `section` dengan judul h3. UI menerjemahkan `code` lewat katalog 6.1 dan mengisi `values`; kode yang tidak dikenal tampil apa adanya. Kaki kartu memuat kalimat kondisi (BR-06) dan flag OOD, karena kartu ini menyebut interval (BR-65). Kartu tidak menampilkan ΔAUC.
+- **Bagian kolom** hanya mengurutkan kolom menurut angka profil dan selalu disertai "Urutan menurut angka profil; Ceteris tidak menaksir dampak per kolom." Kata "penyebab", "menyebabkan", dan "akibat" tidak dipakai (BR-66, uji statis).
+- **Tab "Kolom"** mengambil `GET /v1/scans/{id}/columns` saat dibuka. Kolom tabel: nama kolom dengan `Badge` peran ("Target", "Dikeluarkan") dan "Diduga membocorkan target"; jenis; kosong; nilai unik; pencilan; rata-rata ± simpangan baku; Q1 / median / Q3. Urutan mengikuti berkas dan tidak bisa diubah. Bila angka sebaran disembunyikan, alasannya (`stats_hidden`) tampil di tempatnya. Di bawah 768 px tabel menjadi kartu (W5-A9).
+- **Komponen:** `Card` (penjelasan, satu wadah dengan kaki untuk kalimat kondisi), `Tabs` dan `Table` (pola tab temuan), `Badge` (peran kolom), `Skeleton`, `Alert`, dan `Empty` (keadaan). Semua sudah terpasang.
+
 | Keadaan | Tampilan |
 | --- | --- |
 | Memuat | `Skeleton` untuk ringkasan, grafik, dan tabel |
+| Profil kolom tidak ada (`404 column_profile_unavailable`) | Tab "Kolom" berisi `Empty` "Profil kolom tidak tersedia untuk scan ini; profil hanya dibuat saat scan berjalan." |
+| Penjelasan atau profil kolom gagal dimuat | `ApiAlert` dengan "Coba lagi" di dalam kartu atau tab itu; bagian laporan lain tetap tampil |
 | `tidak_yakin` | Titik estimasi tidak digambar di G1; hanya rentang interval bergaris putus-putus. Judul kartu ΔAUC diganti rentang "lo s.d. hi" |
 | OOD tinggi (`ood_high` di `status.reasons`) | Kartu "Flag OOD" berjudul "OOD tinggi" dengan `Badge` "OOD tinggi" dan teks katalog 6.1 (BR-65) |
 | Tanpa `ood_high` | Kartu "Flag OOD" berjudul "Tanpa flag OOD" dengan `Badge` "Di bawah ambang" dan teks katalog 6.1. Kata "cakupan", "dekat", "andal", dan "valid" tidak dipakai, karena KL-02 ditolak dan KL-05 belum boleh tampil (W5-L5) |
@@ -357,12 +369,12 @@ Ekspor laporan dibuat oleh web UI, bukan oleh API (K-9, ADR 0026 K6). Hasilnya b
 | Pemicu | Tombol "Ekspor HTML" di layar 03, mengarah ke route server Next.js `/scan/{scan_id}/ekspor` |
 | Sumber data | `ScanReport` yang sama dengan layar 03 (`GET /v1/scans/{id}/report`), `GET /v1/scans/{id}` untuk `dataset_id` dan tanggal scan (tidak ada di `ScanReport`), dan nama dataset dari `GET /v1/datasets/{id}`. Semua diambil di server Next.js dengan token pengguna; cara token dibawa ke route ini adalah keputusan D-3 (bagian 9) |
 | Keluaran | Satu berkas HTML (`Content-Disposition: attachment`) bernama `ceteris-<scan_id>.html`. CSS ditanam di dalam berkas; tanpa JavaScript, font eksternal, atau sumber jaringan lain, sehingga bisa dibuka luring dan dibagikan |
-| Isi, berurutan | Judul (nama dataset, `scan_id`, tanggal scan, versi model); pita eksperimental bila `model.experimental = true`; `Alert` kebocoran target bila ada; empat nilai kartu layar 03 dalam bentuk teks, dengan **kalimat kondisi langsung di baris ΔAUC** dan `break-inside: avoid` pada blok ini (W5-L3); grafik G1; keterangan urutan (KL-06) dan tabel temuan; peringatan input; keterangan model; catatan kaki berisi kalimat kondisi, catatan `null` (BR-45), dan waktu ekspor dengan zona waktu eksplisit, misalnya "UTC+7" |
+| Isi, berurutan | Judul (nama dataset, `scan_id`, tanggal scan, versi model); pita eksperimental bila `model.experimental = true`; `Alert` kebocoran target bila ada; empat nilai kartu layar 03 dalam bentuk teks, dengan **kalimat kondisi langsung di baris ΔAUC** dan `break-inside: avoid` pada blok ini (W5-L3); penjelasan "Mengapa hasilnya begini" (Phase 24; bila gagal dimuat, satu kalimat menyebutkannya); grafik G1; keterangan urutan (KL-06) dan tabel temuan; peringatan input; keterangan model; catatan kaki berisi kalimat kondisi, catatan `null` (BR-45), dan waktu ekspor dengan zona waktu eksplisit, misalnya "UTC+7" |
 | Grafik G1 | Dirender ECharts di server (SSR, `renderer: 'svg'`) menjadi SVG inline sesuai spesifikasi bagian 5, ditambah deskripsi teks yang sama dengan `aria` di layar 03. Tetap memenuhi aturan "semua grafik memakai ECharts" (ADR 0003) |
 | Aturan tampil | Sama persis dengan layar 03 dan bagian 6: kalimat kondisi (BR-06), flag OOD bersama interval (BR-65), label eksperimental (BR-35), tabel temuan tanpa total dan tanpa urut ulang (BR-41–BR-45), `tidak_yakin` tanpa titik |
 | Nilai `null` | "Potensi pemulihan ideal" bernilai `null` tampil "—" dengan penanda catatan kaki "tidak ditampilkan (BR-45)", karena `Tooltip` butuh JavaScript (W4-04) |
 | Aksesibilitas dan cetak (W5-A11) | `<html lang="id">`, `<title>`, h1 nama dataset dan h2 per bagian; SVG G1 dengan `role="img"`, `<title>`, dan `<desc>` berisi padanan teks; penanda catatan kaki sebagai tautan dua arah; `@media print` dengan `Badge` ber-border (makna tidak dari isian warna), `break-inside: avoid` untuk grafik dan baris, `thead` berulang |
-| Tidak disertakan | Navigasi aplikasi, pertanyaan satu klik, tombol, data mentah pengguna |
+| Tidak disertakan | Profil kolom (Phase 24), navigasi aplikasi, pertanyaan satu klik, tombol, data mentah pengguna |
 | Tampilan | Mode terang saja; tata letak satu kolom yang tetap terbaca saat dicetak (`@media print`) dan mulai lebar 390 px |
 | Galat | Scan belum `done` (409) atau tidak ada (404): route mengembalikan halaman galat singkat, bukan berkas kosong. 401 mengikuti "Sesi habis" (bagian 3.2) |
 | API | `GET /v1/scans/{id}/report?format=html` tetap mengembalikan 501. Kontrak `/v1` tidak berubah |
@@ -402,8 +414,14 @@ Rute `/token`, dibuka dari butir "Token API" di `NavSecondary` sidebar (di atas 
 | Cabut, 404 | Token sudah dicabut di tempat lain: daftar dimuat ulang dan `role="status"` mengumumkan "Token sudah tidak aktif." |
 | Galat lain | Keadaan lintas layar (bagian 3.2) |
 
-- Token sesi web tidak tampil (K-19). Sesi berakhir lewat "Keluar" atau kedaluwarsa 12 jam.
 - Teks token hanya ada di respons `POST /v1/tokens` yang diteruskan BFF ke halaman. Ini satu-satunya token yang pernah sampai ke JavaScript klien, dan memang harus dibaca pengguna; token sesi tetap di cookie `httpOnly` (K-14).
+
+**Revisi Phase 24, bagian "Sesi web aktif" (K-22, US8.6; [K] pemilik repo 25/12/2026):**
+
+- Bagian ini berada di bawah daftar token, dengan judul h2 dan keterangan "Setiap kali Anda masuk lewat browser, satu sesi dibuat dan berlaku 12 jam." Isinya baris `kind = session` dari `GET /v1/tokens` yang belum kedaluwarsa, dalam urutan API.
+- Kolom: waktu masuk (`created_at`), terakhir dipakai, kedaluwarsa, dan aksi. Sesi dengan `current = true` diberi `Badge` "Sesi ini" dan tanpa tombol; sesi itu diakhiri lewat "Keluar". Sesi lain punya tombol "Akhiri sesi". Alamat IP dan nama perangkat tidak dicatat, jadi sesi dibedakan dari waktunya.
+- `AlertDialog` "Akhiri sesi web ini?" dengan teks "Browser yang memakai sesi yang masuk {waktu} harus masuk lagi." memanggil `DELETE /v1/tokens/{id}`. Setelah 204, baris hilang dan `role="status"` mengumumkan "Sesi diakhiri."; untuk 404 "Sesi sudah berakhir."
+- **Komponen:** `Table` (kartu di bawah 768 px), `Badge`, dan `AlertDialog`, sama dengan daftar token.
 
 ### 4.8 Hapus scan (revisi Phase 16, K-20, K-21)
 
@@ -430,6 +448,7 @@ Jawaban pemilik repo 09/12/2026 ([ADR 0034](../decisions/0034-discovery-ekosiste
 - **Sidebar:** `NavMain` dipecah menjadi dua `SidebarGroup` dengan `SidebarGroupLabel`: **Scan** ("Scan baru", "Daftar scan") dan **Deret waktu** ("Katalog dataset", "Unggah data seri"). Label grup semula "Ekosistem" (A1.6) diganti agar tidak merujuk ke satu ekosistem atau sistem sumber (ADR 0035 K5). "Token API" pindah ke menu `NavUser` karena berlaku untuk kedua grup.
 - **Netral sumber [K, pemilik repo 09/12/2026]:** teks yang tampil di layar 07–09 tidak menyebut Terusan atau sistem sumber lain, karena Ceteris tidak dibuat hanya untuk satu sumber (ADR 0035 K5). Sumber disebut umum ("sumber", "sumber data"); tautan ke sumber memakai label "Buka di sumber". Nama sistem sumber tetap tercatat di kontrak dan dokumen internal.
 - **Halaman awal:** sampai RBAC (Phase 23) tidak ada peran per pengguna, jadi halaman awal tetap 01 Unggah dan grup Ekosistem tampil untuk semua akun ([ADR 0034](../decisions/0034-discovery-ekosistem-phase-17.md) A4.3). **Sejak Phase 23 (25/12/2026):** viewer diarahkan dari `/` ke 07, karena layar 01 adalah unggahan; editor dan admin tetap di 01.
+- **Revisi Phase 24 ([K] 25/12/2026):** "Katalog dataset" menjadi butir tersendiri di atas grup "Scan" dan "Deret waktu", karena memuat kedua jenis, dan mengarah ke `/katalog`. Halaman awal viewer menjadi `/katalog`.
 
 | Komponen shadcn/ui | Dipakai untuk | Alasan |
 | --- | --- | --- |
@@ -464,6 +483,16 @@ Label tingkat trust signal (BR-95, BR-96). Kata "terpercaya", "valid", atau "ben
 Warna merah (`destructive`) tidak dipakai di layar ekosistem agar tidak tertukar dengan status `material` modul dampak.
 
 **Status Phase 20 [F]:** dibangun di `web/src/app/(app)/deret-waktu/` dengan `GET /v1/source-datasets`. Pencarian mencocokkan nama atau ID dataset; filter tingkat dan kesegaran menyaring dataset yang punya minimal satu seri dengan nilai itu. Ukuran halaman 25; UI meminta satu baris lebih untuk mengetahui ada halaman berikutnya. Kolom tambahan: jumlah seri `terlambat`. Pencarian, filter, dan halaman disimpan di URL (`q`, `tingkat`, `kesegaran`, `halaman`).
+
+**Revisi Phase 24, katalog gabungan (F-L22, BR-67; [K] pemilik repo 25/12/2026).** Bagian ini mengganti isi, tabel, dan alamat di atas; label tingkat, keadaan galat, dan pola halaman tetap berlaku.
+
+- **Alamat** `/katalog`, dari `GET /v1/catalog`. `/deret-waktu` dialihkan ke `/katalog?jenis=deret-waktu` dengan `q`, `tingkat`, `kesegaran`, dan `halaman` yang sama.
+- **Baris:** jenis (`Badge` "Scan" atau "Deret waktu"), nama dan ID dataset, kondisi terakhir, waktu diperbarui, pengunggah (email, atau "Tidak tercatat"), dan tautan. Tanpa ΔAUC dan tanpa skor gabungan.
+- **Kondisi terakhir:** scan menampilkan `Badge` status dari scan selesai terbaru, atau status proses bila belum ada yang selesai. Deret waktu menampilkan jumlah seri per tingkat dan jumlah yang terlambat. Baris eksperimental diberi label "Eksperimental" (BR-35).
+- **Tautan:** "Lihat laporan" (scan selesai), "Lihat status" (scan lain), atau "Lihat penilaian" (deret waktu).
+- **Filter di URL:** `q`, `jenis` (`scan`, `deret-waktu`), `pengunggah=saya`, `status`, `tingkat`, `kesegaran`, `halaman`. Memilih status mengubah jenis menjadi scan; memilih tingkat atau kesegaran mengubahnya menjadi deret waktu. Mengganti jenis membuang filter milik jenis lain, dan filter yang tidak berlaku untuk jenis terpilih tidak tampil.
+- **Keadaan kosong:** `Empty` "Belum ada dataset" dengan tombol "Scan baru" dan "Unggah data seri" (hanya editor dan admin).
+- **Komponen:** `Select` (jenis, pengunggah, status, tingkat, kesegaran), `InputGroup`, `Table`, `Badge`, `Pagination`, `Empty`, dan `Alert`. Semua sudah terpasang.
 
 ### 4.11 `08-penilaian-dataset` (Phase 17, [K])
 
@@ -577,7 +606,7 @@ Server selalu menegakkan izin (BR-74); UI hanya menyembunyikan aksi yang akan di
 | Sidebar "Scan baru" dan "Unggah data seri" | Tidak tampil | Tampil | Tampil |
 | Sidebar grup "Administrasi" ("Pengguna", "Audit") | Tidak tampil | Tidak tampil | Tampil |
 | "Scan baru untuk dataset ini", "Hapus scan", tombol unggah di keadaan kosong | Tidak tampil | Tampil | Tampil |
-| `/` | Diarahkan ke 07 | 01 Unggah | 01 Unggah |
+| `/` | Diarahkan ke 07 (`/katalog`) | 01 Unggah | 01 Unggah |
 
 Halaman yang dibuka langsung tanpa izin menampilkan `Empty` "Anda tidak punya akses ke halaman ini". Bila `GET /v1/me` gagal karena jaringan, peran dianggap tidak diketahui: aksi tulis tetap tampil dan ditolak server bila perlu, sedangkan menu admin tidak tampil.
 
@@ -758,6 +787,33 @@ Semua teks yang berasal dari kode API ada di sini. Daftar kode diambil dari kode
 | Hapus scan, scan berjalan | Scan yang sedang berjalan dihentikan. | U-1 |
 | Hapus scan, selesai | Scan dihapus. | U-1 |
 
+**`items[].code` penjelasan** (`server/ceteris_server/explain.py`, Phase 24, BR-66). Butir `status` tanpa baris di bawah memakai teks `status.reasons`; butir `limits` memakai teks `input_warnings` diikuti paling banyak tiga rincian dan jumlah sisanya.
+
+| Kode | Teks | Aturan |
+| --- | --- | --- |
+| `interval_above_threshold` | Seluruh interval 90% {interval} berada di atas ambang T {ambang}. | BR-31 |
+| `interval_below_threshold` | Seluruh interval 90% {interval} berada di bawah ambang T {ambang}. | BR-32 |
+| `interval_crosses_threshold` | Interval 90% {interval} menyentuh atau memotong ambang T {ambang}, sehingga status tidak dapat ditentukan. | BR-33 |
+| `threshold_minimum` | Ambang T memakai batas minimum {minimum}, karena noise floor estimasi ({noise floor}) tidak melebihinya. | BR-05 |
+| `threshold_noise_floor` | Ambang T mengikuti noise floor estimasi ({noise floor}), karena lebih tinggi dari batas minimum {minimum}. | BR-05 |
+| `top_finding` | Temuan urutan pertama: {jenis}, {persen} baris ({diamati/diestimasi}). Potensi pemulihan ideal {hingga X / tidak ditampilkan (BR-45)}. | BR-41, BR-43 |
+| `no_findings` | Tidak ada temuan yang dilaporkan. | |
+| `most_missing` | Persen kosong tertinggi: {kolom (persen)}. | BR-18 |
+| `most_outliers` | Persen pencilan tertinggi: {kolom (persen)}. | BR-18 |
+| `column_profile_unavailable` | Profil kolom tidak tersedia untuk scan ini; profil hanya dibuat saat scan berjalan. | BR-61 |
+
+**`columns[].stats_hidden`** (`ceteris/dqprofile.py`, Phase 24, BR-18)
+
+| Kode | Teks |
+| --- | --- |
+| `target` | Tidak ditampilkan untuk kolom target |
+| `dropped` | Kolom dikeluarkan dari scan |
+| `not_numeric` | Hanya untuk kolom angka |
+| `too_few_values` | Nilai terisi terlalu sedikit |
+| `too_few_unique` | Nilai unik terlalu sedikit |
+| `non_finite` | Kolom memuat nilai tak hingga |
+| `quartile_at_extreme` | Kuartil sama dengan nilai terkecil atau terbesar |
+
 **Berkas yang tidak terbaca** (W5-K4). Worker memetakan galat baca berkas ke `error.code = internal` dengan `message` berupa nama kelas galat **[F]** (`worker.py`, `run_scan`). Untuk `message` ∈ {`ParserError`, `UnicodeDecodeError`, `EmptyDataError`, `ArrowInvalid`}, judul `Alert` menjadi "Berkas tidak dapat dibaca sebagai CSV atau Parquet" dengan saran "Pastikan pemisah kolom adalah koma dan encoding UTF-8." Teks `target_missing` ditambah "Bila semua kolom terbaca sebagai satu kolom, periksa pemisah CSV." Kode `input_contract` khusus (`unreadable`) di worker dicatat sebagai *carry-forward* Phase 10. **[K]** Revisi 07/12/2026 (U-4): worker sekarang mengirim `error.code = unreadable` (`message` = nama kelas galat, `details` kosong karena teks pembaca berkas bisa memuat nilai sel mentah, AC-6); judul dan saran di atas dipakai untuk kode ini, dan pemetaan lama (`internal` + nama kelas) tetap berlaku untuk scan lama.
 
 **`findings[].issue_type`** (istilah mengikuti glosarium; istilah teknis tetap bahasa Inggris)
@@ -812,6 +868,8 @@ Ketentuan tambahan dari tinjauan W5 ([reviews/w5-tinjauan.md](reviews/w5-tinjaua
 | Playwright token (Phase 16): buat, token tampil sekali dan hilang setelah `Dialog` ditutup, salin, cabut dengan konfirmasi, 404 saat cabut | Bagian 4.7; US8.1 |
 | Playwright hapus scan (Phase 16): konfirmasi, batal, hapus dari 02 dan 03, pesan di 04, dataset menjadi tanpa scan | Bagian 4.8; U-1 |
 | Uji statik: teks token tidak ditulis ke `localStorage`, `sessionStorage`, atau URL | Bagian 4.7 |
+| Playwright Phase 24: katalog → laporan → penjelasan → tab "Kolom"; filter katalog, pengunggah kosong, pengalihan `/deret-waktu`; akhiri sesi; ekspor memuat penjelasan tanpa profil kolom; axe di 390 px dan 1280 px | Bagian 4.4, 4.6, 4.7, 4.10; BR-18, BR-66, BR-67 |
+| Uji katalog dan statik Phase 24: setiap kode `explain.py` dan `stats_hidden` punya teks; tidak ada kata sebab-akibat di teks penjelasan | Bagian 6.1; BR-66 |
 | Uji pembaca layar manual (NVDA) pada layar 00–06, catatan di `reviews/` | Bagian 7; U-5 |
 | Uji statik W-09 diperluas: tidak ada pengurangan antar-`delta` dan tidak ada perbandingan `delta` atau `interval_90` dengan angka di kode layar 04 | UI tidak menghitung status atau selisih |
 

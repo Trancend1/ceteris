@@ -1,7 +1,7 @@
 /**
  * Screen 06 Token API (ui-design.md 4.7, K-19; ADR 0032): create a token, see it exactly once,
  * copy it, revoke it with a confirmation, and handle a token already revoked elsewhere (404).
- * Only `kind = api` tokens are listed; the web session token never shows.
+ * Web sessions have their own section (K-22, Phase 24; US8.6): see `understanding.spec.ts`.
  */
 import { expect, test } from "@playwright/test";
 
@@ -17,8 +17,8 @@ test("empty state, then create a token that is shown once", async ({ page, conte
   await page.goto("/token");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Token API");
   await expect(page.getByText("Belum ada token API")).toBeVisible();
-  // The web session token (kind = session) is not listed (K-19).
-  await expect(page.getByText("sesi web")).toHaveCount(0);
+  // The web session token (kind = session) is not an API token row (K-19, K-22).
+  await expect(page.getByTestId("tabel-token")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Buat token" }).first().click();
   const dialog = page.getByTestId("dialog-token");

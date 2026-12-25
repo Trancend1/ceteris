@@ -2,8 +2,8 @@
 
 /**
  * 03 Laporan (ui-design.md 4.4), block order from `dashboard-01`: header actions, experimental
- * band (BR-35), leakage alert, four `SectionCards`, chart G1, `Tabs` with the findings table and
- * effort (Phase 21), the what-if simulation, input warnings and model notes, then the one-click question (K-5).
+ * band (BR-35), leakage alert, four `SectionCards`, the explanation (Phase 24), chart G1, `Tabs` with
+ * the findings table and effort (Phase 21), the what-if simulation, the column profile (Phase 24), input warnings and model notes, then the one-click question (K-5).
  *
  * Every number comes from `ScanReport`; ΔAUC is never shown without its interval and condition
  * sentence (BR-06), and the interval always sits next to the OOD flag (BR-65).
@@ -49,6 +49,8 @@ import {
 } from "@/lib/report-display";
 import { cn } from "@/lib/utils";
 
+import { ColumnsPanel } from "./columns-panel";
+import { ExplanationCard } from "./explanation-card";
 import { FeedbackCard } from "./feedback-card";
 import { PrioritiesPanel } from "./priorities-panel";
 import { SimulationPanel } from "./simulation-panel";
@@ -207,6 +209,8 @@ export function ReportView({ scan, report, announce }: ReportViewProps) {
           </Card>
         </div>
 
+        <ExplanationCard scanId={scan.id} oodTitle={ood.title} />
+
         <Card>
           <CardHeader>
             <CardTitle className="text-base" role="heading" aria-level={2}>
@@ -231,6 +235,9 @@ export function ReportView({ scan, report, announce }: ReportViewProps) {
                 Simulasi
               </TabsTrigger>
             ) : null}
+            <TabsTrigger value="kolom" className="max-md:min-h-11">
+              Kolom
+            </TabsTrigger>
             <TabsTrigger value="peringatan" className="max-md:min-h-11">
               Peringatan input
               <Badge variant="secondary" className={cn("ml-1", !warnings.length && "opacity-60")}>
@@ -258,6 +265,9 @@ export function ReportView({ scan, report, announce }: ReportViewProps) {
               <SimulationPanel scanId={scan.id} findings={report.findings} />
             </TabsContent>
           ) : null}
+          <TabsContent value="kolom">
+            <ColumnsPanel scanId={scan.id} />
+          </TabsContent>
           <TabsContent value="peringatan" className="flex flex-col gap-3">
             {warnings.length ? (
               warnings.map((w) => (

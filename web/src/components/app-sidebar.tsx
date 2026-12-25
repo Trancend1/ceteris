@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * App sidebar from the `dashboard-01` block (ui-design.md 3.1, 4.9): brand, two labelled groups
- * "Scan" ("Scan baru", "Daftar scan") and "Deret waktu" ("Katalog dataset", "Unggah data seri"),
+ * App sidebar from the `dashboard-01` block (ui-design.md 3.1, 4.9): brand, "Katalog dataset" for
+ * both types (Phase 24), the groups "Scan" ("Scan baru", "Daftar scan") and "Deret waktu" ("Unggah data seri"),
  * "Administrasi" ("Pengguna", "Audit") for admins (4.15), "Dokumentasi", and `NavUser` in the footer, which now holds "Token API" because it serves both
  * groups. shadcn/ui `Sidebar`, `SidebarGroup` and `SidebarGroupLabel` are used whole so collapse
  * and mobile `Sheet` behaviour is not rebuilt. Labels never name a source system (ADR 0035 K5).
@@ -60,6 +60,18 @@ export function AppSidebar({ email, ...props }: { email: string | null } & React
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
+        <SidebarGroup className="pb-0">
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <NavLink
+                href="/katalog"
+                label="Katalog dataset"
+                icon={LibraryBig}
+                active={pathname === "/katalog" || (pathname.startsWith("/deret-waktu/") && !upload)}
+              />
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
         <SidebarGroup>
           <SidebarGroupLabel>Scan</SidebarGroupLabel>
           <SidebarGroupContent className="flex flex-col gap-2">
@@ -84,22 +96,17 @@ export function AppSidebar({ email, ...props }: { email: string | null } & React
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-        <SidebarGroup>
-          <SidebarGroupLabel>Deret waktu</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              <NavLink
-                href="/deret-waktu"
-                label="Katalog dataset"
-                icon={LibraryBig}
-                active={pathname.startsWith("/deret-waktu") && !upload}
-              />
-              <CanWrite>
+        {/* The group holds only an upload, so a viewer would see an empty label. */}
+        <CanWrite>
+          <SidebarGroup>
+            <SidebarGroupLabel>Deret waktu</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
                 <NavLink href="/deret-waktu/unggah" label="Unggah data seri" icon={FileUp} active={upload} />
-              </CanWrite>
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </CanWrite>
         {role === "admin" ? (
           <SidebarGroup>
             <SidebarGroupLabel>Administrasi</SidebarGroupLabel>

@@ -4,7 +4,7 @@
  */
 import { expect, test } from "@playwright/test";
 
-import { finishScan, login, resetMock, seedScan } from "./helpers";
+import { controlMock, finishScan, login, resetMock, seedScan } from "./helpers";
 
 test.beforeEach(async ({ request }) => {
   await resetMock(request);
@@ -34,6 +34,12 @@ test("export is a self-contained attachment matching screen 03", async ({ page, 
   expect(html).toMatch(/Diekspor \d{2}\/\d{2}\/\d{4} \d{2}\.\d{2} UTC\+7/);
   expect(html).not.toContain("Apakah laporan ini mengubah keputusan Anda?");
 
+  // Explanation (Phase 24, 4.6), but never the column profile table.
+  expect(html).toContain("Mengapa hasilnya begini");
+  expect(html).toContain("Seluruh interval 90% [+0,012; +0,050] berada di atas ambang T 0,010.");
+  expect(html).toContain("<code>pendapatan</code> (16,7%)");
+  expect(html).not.toContain("Simpangan baku");
+
   // Same order as the API (BR-43), no total (BR-42).
   const order = [...html.matchAll(/<tr><td>([^<]+)<\/td>/g)].map((m) => m[1]);
   expect(order).toEqual(["Label noise", "Missing", "Duplikat eksak"]);
@@ -46,6 +52,16 @@ test("export is a self-contained attachment matching screen 03", async ({ page, 
   await page.setContent(html);
   await expect(page.getByTestId("kalimat-kondisi")).toBeVisible();
   await expect(page.getByRole("img", { name: /Interval ΔAUC terhadap ambang/ })).toBeVisible();
+});
+
+test("the export still downloads when the explanation fails", async ({ page, request }) => {
+  const { scanId } = await seedScan(request, "churn");
+  await finishScan(request, scanId);
+  await login(page);
+  await controlMock(request, { failExplanation: 1 });
+  const response = await page.request.get(`/scan/${scanId}/ekspor`);
+  expect(response.status()).toBe(200);
+  expect(await response.text()).toContain("Penjelasan hasil tidak bisa dimuat saat ekspor.");
 });
 
 test("tidak_yakin export shows the range without a point", async ({ page, request }) => {

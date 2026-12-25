@@ -123,6 +123,12 @@ function reset() {
     auditEvents: AUDIT_EVENTS,
     failMe: 0,
     failUserPatch: 0,
+    // Phase 24: next N reads of the explanation or the column profile answer 500;
+    // `columnProfile: false` is a scan from before Phase 24; `sessions` are other web sessions.
+    failExplanation: 0,
+    failColumns: 0,
+    columnProfile: true,
+    sessions: [],
   };
 }
 reset();
@@ -185,6 +191,75 @@ function report(scanId, scenario) {
     base.model.experimental = false;
   }
   return base;
+}
+
+/** `GET /columns` (BR-18): the numbers of Contoh 8 for `pendapatan`, the rest is illustrative. */
+const NO_STATS = { mean: null, std: null, q1: null, median: null, q3: null };
+const COLUMNS = [
+  { name: "customer_id", role: "dropped", kind: "numeric", dropped_reason: "id_column_dropped", missing_pct: 0, n_unique: 60, outlier_pct: null, ...NO_STATS, stats_hidden: "dropped", leakage_suspected: false },
+  { name: "pendapatan", role: "feature", kind: "numeric", dropped_reason: null, missing_pct: 16.666666666666668, n_unique: 25, outlier_pct: 4, mean: 16, std: 18.439088914585774, q1: 7, median: 13, q3: 19, stats_hidden: null, leakage_suspected: false },
+  { name: "jumlah_anak", role: "feature", kind: "numeric", dropped_reason: null, missing_pct: 8.2, n_unique: 5, outlier_pct: 0, ...NO_STATS, stats_hidden: "too_few_unique", leakage_suspected: false },
+  { name: "wilayah", role: "feature", kind: "categorical", dropped_reason: null, missing_pct: 0, n_unique: 34, outlier_pct: null, ...NO_STATS, stats_hidden: "not_numeric", leakage_suspected: false },
+  { name: "class", role: "target", kind: "categorical", dropped_reason: null, missing_pct: 0, n_unique: 2, outlier_pct: null, ...NO_STATS, stats_hidden: "target", leakage_suspected: false },
+];
+
+/** `GET /explanation` (BR-66), same order and codes as `server/ceteris_server/explain.py`. */
+function explanation(r, withColumns) {
+  const empty = { interval_90: null, threshold: null, noise_floor: null, minimum: null, issue_type: null, rows_affected_pct: null, observed_or_estimated: null, recovery_potential: null, column: null, columns: null, count: null, details: null };
+  const items = [];
+  const add = (section, code, values = {}) => items.push({ section, code, values: { ...empty, ...values } });
+  const warnings = r.input_warnings.map((w) => w.split(": "));
+  const { threshold, noise_floor_estimated: noise_floor } = r.status;
+  for (const code of r.status.reasons) {
+    const column = code === "target_leakage" ? (warnings.find(([c]) => c === "target_leakage_suspected")?.[1] ?? null) : null;
+    add("status", code, { interval_90: r.estimate.interval_90, threshold, column });
+  }
+  add("threshold", "threshold_minimum", { threshold, noise_floor, minimum: 0.01 });
+  const [top] = r.findings;
+  if (top) add("findings", "top_finding", { issue_type: top.issue_type, rows_affected_pct: top.rows_affected_pct, observed_or_estimated: top.observed_or_estimated, recovery_potential: top.recovery_potential });
+  else add("findings", "no_findings");
+  if (withColumns) {
+    add("columns", "most_missing", { columns: [{ name: "pendapatan", pct: 16.666666666666668 }, { name: "jumlah_anak", pct: 8.2 }] });
+    add("columns", "most_outliers", { columns: [{ name: "pendapatan", pct: 4 }] });
+  } else add("columns", "column_profile_unavailable");
+  for (const [code, detail] of warnings) if (code !== "target_leakage_suspected") add("limits", code, { count: 1, details: [detail] });
+  return { scan_id: r.scan_id, experimental: r.model.experimental, condition: r.condition, items };
+}
+
+const byName = (name) => (name.includes("anonim") ? null : name.includes("rekan") ? "analis@example.com" : "uji@example.com");
+
+/** `GET /v1/catalog` (BR-67): scans and time series in one list, newest first. */
+function catalogRows(params) {
+  const level = params.get("level");
+  const freshness = params.get("freshness");
+  const status = params.get("status");
+  const type = params.get("type");
+  const rows = [];
+  if (type !== "timeseries" && !level && !freshness) {
+    for (const d of state.datasets.values()) {
+      const scans = [...state.scans.values()].filter((s) => s.dataset_id === d.id).reverse();
+      const scan = scans.find((s) => s.status === "done") ?? scans[0];
+      if (!scan) continue;
+      const r = scan.status === "done" ? report(scan.id, scan.scenario) : null;
+      if (status && r?.status.value !== status) continue;
+      rows.push({ type: "scan", id: d.id, name: d.name, uploaded_by: byName(d.name), updated_at: scan.created_at, experimental: r?.model.experimental ?? true, scan: { scan_id: scan.id, scan_status: scan.status, status_value: r?.status.value ?? null }, timeseries: null });
+    }
+  }
+  if (type !== "scan" && !status) {
+    const ids = new Set([...state.assessments.values()].filter((a) => a.status === "done").map((a) => a.dataset_id));
+    for (const v of [...ids].map(datasetView)) {
+      if (level && !v.series.some((x) => x.trust.level === level)) continue;
+      if (freshness && !v.series.some((x) => x.freshness.value === freshness)) continue;
+      rows.push({ type: "timeseries", id: v.dataset_id, name: v.name, uploaded_by: byName(v.dataset_id), updated_at: v.last_assessed_at, experimental: true, scan: null, timeseries: { n_series: v.n_series, n_terlambat: v.n_terlambat, levels: v.levels } });
+    }
+  }
+  const q = (params.get("q") ?? "").toLowerCase();
+  const offset = Number(params.get("offset") ?? 0);
+  return rows
+    .filter((x) => x.id.toLowerCase().includes(q) || (x.name ?? "").toLowerCase().includes(q))
+    .filter((x) => params.get("mine") !== "true" || x.uploaded_by === "uji@example.com")
+    .sort((a, b) => b.updated_at.localeCompare(a.updated_at) || b.id.localeCompare(a.id))
+    .slice(offset, offset + Number(params.get("limit") ?? 50));
 }
 
 function finalScan(scan) {
@@ -471,10 +546,6 @@ function handleTimeSeries(req, res, text, path, url) {
     return a ? send(res, 200, assessmentOut(a)) : send(res, 404, err("not_found", "penilaian tidak ada"));
   }
   if (req.method === "GET" && path === "/v1/source-datasets") {
-    if (state.tsFailCatalog > 0) {
-      state.tsFailCatalog -= 1;
-      return send(res, 500, err("internal", "galat tiruan"));
-    }
     const q = (url.searchParams.get("q") ?? "").toLowerCase();
     const level = url.searchParams.get("level");
     const freshness = url.searchParams.get("freshness");
@@ -570,8 +641,8 @@ function handle(req, res, raw) {
   if (viewerRefused(req.method, path)) return send(res, 403, FORBIDDEN);
   if (path.startsWith("/v1/users") || path === "/v1/audit-events") return handleAdmin(req, res, json, path, url);
   if (path === "/v1/tokens" && req.method === "GET") {
-    const session = { id: "tok_1", name: "sesi web", prefix: "ctr_mock", kind: "session", created_at: iso(), expires_at: iso(12 * 3600 * 1000), last_used_at: iso() };
-    return send(res, 200, [session, ...state.tokens]);
+    const session = { id: "tok_1", name: "sesi web", prefix: "ctr_mock", kind: "session", created_at: iso(), expires_at: iso(12 * 3600 * 1000), last_used_at: iso(), current: true };
+    return send(res, 200, [session, ...state.sessions, ...state.tokens]);
   }
   if (path === "/v1/tokens" && req.method === "POST") {
     const body = json();
@@ -582,16 +653,25 @@ function handle(req, res, raw) {
     }
     const tokenId = id("tok");
     const secret = `ctr_${tokenId}_rahasia-uji`;
-    state.tokens.push({ id: tokenId, name: body.name, prefix: secret.slice(0, 12), kind: "api", created_at: iso(), expires_at: null, last_used_at: null });
+    state.tokens.push({ id: tokenId, name: body.name, prefix: secret.slice(0, 12), kind: "api", created_at: iso(), expires_at: null, last_used_at: null, current: false });
     return send(res, 201, { id: tokenId, token: secret, prefix: secret.slice(0, 12), kind: "api", expires_at: null });
   }
   let t = /^\/v1\/tokens\/([^/]+)$/.exec(path);
   if (t && req.method === "DELETE") {
-    const before = state.tokens.length;
-    state.tokens = state.tokens.filter((tok) => tok.id !== decodeURIComponent(t[1]));
-    if (state.tokens.length === before) return send(res, 404, err("not_found", "token tidak ada"));
+    const kept = (rows) => rows.filter((tok) => tok.id !== decodeURIComponent(t[1]));
+    const before = state.tokens.length + state.sessions.length;
+    state.tokens = kept(state.tokens);
+    state.sessions = kept(state.sessions);
+    if (state.tokens.length + state.sessions.length === before) return send(res, 404, err("not_found", "token tidak ada"));
     res.writeHead(204);
     return res.end();
+  }
+  if (req.method === "GET" && path === "/v1/catalog") {
+    if (state.tsFailCatalog > 0) {
+      state.tsFailCatalog -= 1;
+      return send(res, 500, err("internal", "galat tiruan"));
+    }
+    return send(res, 200, catalogRows(url.searchParams));
   }
   if (path.startsWith("/v1/assessments") || path.startsWith("/v1/source-datasets")) {
     if (handleTimeSeries(req, res, text, path, url) !== false) return;
@@ -678,7 +758,7 @@ function handle(req, res, raw) {
     state.scans.set(scan.id, scan);
     return send(res, 202, scanOut(scan));
   }
-  m = /^\/v1\/scans\/([^/]+)(\/report|\/feedback|\/priorities|\/simulate)?$/.exec(path);
+  m = /^\/v1\/scans\/([^/]+)(\/report|\/feedback|\/priorities|\/simulate|\/columns|\/explanation)?$/.exec(path);
   if (m) {
     const scan = state.scans.get(decodeURIComponent(m[1]));
     if (!scan) return send(res, 404, err("not_found", "scan tidak ada"));
@@ -708,6 +788,17 @@ function handle(req, res, raw) {
         return send(res, 409, err("not_ready", "scan berstatus running"));
       }
       return send(res, 200, report(scan.id, scan.scenario));
+    }
+    if ((m[2] === "/columns" || m[2] === "/explanation") && req.method === "GET") {
+      if (scan.status !== "done") return send(res, 409, err("not_ready", `scan berstatus ${scan.status}`));
+      const hook = m[2] === "/columns" ? "failColumns" : "failExplanation";
+      if (state[hook] > 0) {
+        state[hook] -= 1;
+        return send(res, 500, err("internal", "galat tiruan"));
+      }
+      if (m[2] === "/explanation") return send(res, 200, explanation(report(scan.id, scan.scenario), state.columnProfile));
+      if (!state.columnProfile) return send(res, 404, err("column_profile_unavailable", "profil kolom tidak tersedia untuk scan ini"));
+      return send(res, 200, { scan_id: scan.id, version: "c1", columns: COLUMNS });
     }
     if (m[2] === "/priorities" && req.method === "GET") {
       if (scan.status !== "done") return send(res, 409, err("not_ready", `scan berstatus ${scan.status}`));

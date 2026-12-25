@@ -6,6 +6,9 @@ Semua perubahan yang terlihat oleh operator atau pengguna dicatat di sini. Forma
 
 ### Ditambahkan
 
+- Pemahaman data (F-L20–F-L22, Phase 24): laporan scan mendapat kartu "Mengapa hasilnya begini" (BR-66, ikut di ekspor HTML) dan tab "Kolom" berisi profil agregat per kolom (BR-18). Katalog di `/katalog` menggabungkan dataset scan dan deret waktu dengan pencarian, filter, dan **email pengunggah yang terlihat oleh semua akun** (BR-67); `/deret-waktu` dialihkan ke sana. Layar Token API menampilkan sesi web aktif dan bisa mengakhirinya.
+- `/v1`: `GET /v1/scans/{id}/columns`, `GET /v1/scans/{id}/explanation`, `GET /v1/catalog`, dan `current` di `GET /v1/tokens`. `ScanReport` tetap 1.0.
+- Migrasi `0010`: tabel `scan_column_profile`. Scan lama tidak dihitung ulang, jadi tab "Kolom" hanya terisi untuk scan baru.
 - Peran dan audit log (F-L09, Phase 23): akun berperan `viewer`, `editor`, atau `admin`, dan setiap endpoint `/v1` menolak peran yang tidak berhak dengan `403 forbidden` (BR-74). `GET /v1/users`, `PATCH /v1/users/{id}`, dan `GET /v1/audit-events` khusus admin; `GET /v1/me` mendapat `role`. Tindakan penting tercatat di audit tanpa data mentah atau rahasia (BR-75), dan admin aktif terakhir tidak bisa dihilangkan (BR-76). Layar baru "Pengguna" dan "Audit"; viewer mendarat di katalog dataset.
 - Migrasi `0009`: **semua akun yang ada menjadi `editor`** dan tetap bisa melakukan semua yang bisa dilakukan sebelumnya. Setelah memperbarui, tunjuk admin dengan `python -m ceteris_server.auth set-role --email … --role admin`. `create-user` menerima `--role`, dan `list-users` menampilkan kolom peran sebelum ID.
 - Metrik `ceteris_gate_webhooks{status}`: webhook gate `sent`, `failed`, atau `blocked` dalam 24 jam terakhir.

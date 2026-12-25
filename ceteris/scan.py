@@ -16,6 +16,7 @@ CSV dibaca dengan tipe apa adanya; kolom integer bernilai unik sedikit diberi pe
 from __future__ import annotations
 
 import json
+import logging
 import os
 import sys
 import uuid
@@ -31,8 +32,10 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from ceteris.artifact import Artifact, ArtifactError, load_artifact
 from ceteris.dqprofile import (
     PROFILE_SEED,
+    ColumnProfile,
     InputContractError,
     ProfileConfig,
+    column_profile,
     compute_profile,
     estimate_noise_floor,
     noise_floor_seeds,
@@ -40,6 +43,8 @@ from ceteris.dqprofile import (
     prepare_input,
 )
 from ceteris.recovery import displayed_potential, missing_row_frac, ranked_findings
+
+log = logging.getLogger("ceteris.scan")
 
 SCHEMA_VERSION: Final = "1.0"
 CONDITION: Final = "dibanding model yang dilatih pada versi bersih dan dievaluasi pada data bersih"
@@ -248,17 +253,33 @@ def scan_with_profile(
         profile_schema_version=profile.schema_version,
         features=dict(profile.features),
         leakage_flagged=profile.leakage.flagged,
+        columns=_columns(
+            data, target, profile.leakage.feature if profile.leakage.flagged else None
+        ),
     )
     return report, stored
 
 
+def _columns(data: pd.DataFrame, target: str, leakage_feature: str | None) -> ColumnProfile | None:
+    """BR-18: profil kolom pelengkap; kegagalannya tidak menggagalkan scan."""
+    try:
+        return column_profile(data, target, leakage_feature=leakage_feature)
+    except Exception as err:  # teks galat bisa memuat nilai sel, jadi hanya kelasnya (AC-6)
+        log.warning("profil kolom gagal dihitung: %s", type(err).__name__)
+        return None
+
+
 @dataclass(frozen=True)
 class ScanProfile:
-    """Profil agregat sebuah scan (tanpa data mentah, AC-6), untuk estimasi ulang BR-62."""
+    """Profil agregat sebuah scan (tanpa data mentah, AC-6), untuk estimasi ulang BR-62.
+
+    `columns` adalah profil kolom (BR-18); kosong bila gagal dihitung.
+    """
 
     profile_schema_version: str
     features: dict[str, float]
     leakage_flagged: bool
+    columns: ColumnProfile | None = None
 
 
 def findings_for(

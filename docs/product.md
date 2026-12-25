@@ -130,7 +130,7 @@ Setiap fitur dipetakan ke kebutuhan (persona, RQ, atau user story), ke komponen 
 | F-L02 | Laporan HTML dan unggah lewat web | Scan | P1 · US1.2, US1.3 | Web UI, reporter | BR-06, BR-35, BR-72 | R1 |
 | F-L03 | Histori dan perbandingan antar-scan | Impact Engine | P1 · US2.1 | API, metadata store | BR-61, BR-62 | R1 |
 | F-L04 | Model registry dan versi model | Impact Engine | US2.2 | Model registry | BR-23, BR-63 | R1 |
-| F-L05 | Login (akun lokal dan token API; OIDC ditunda, dibahas lagi sebelum Phase 27) dan paket self-host | Platform | US8.1, US8.3 | API, deployment | BR-71 | R1 |
+| F-L05 | Login (akun lokal, token API, dan sesi web; OIDC ditunda, dibahas lagi sebelum Phase 27) dan paket self-host | Platform | US8.1, US8.3, US8.6 | API, deployment | BR-71 | R1 |
 | F-L06 | Gate CI, kebijakan per dataset, notifikasi | Control | P1 · US3.1–US3.3; M2 | API (gate), worker | BR-50–BR-54 | R2 |
 | F-L07 | Simulator what-if | Control | P1 · US4.1 | API, Impact Engine | BR-44, BR-47 | R2 |
 | F-L08 | Prioritizer (potensi pemulihan dan perkiraan effort) | Control | P2 · US4.2; M1 | `ceteris.recovery` + tabel effort | BR-41–BR-43, BR-46 | R2 |
@@ -152,9 +152,9 @@ ID di bawah disetujui pemilik repo di G9 09/12/2026 ([ADR 0034](decisions/0034-d
 | F-L17 | Anomali nilai deret waktu: lonjakan, pergeseran level, pencilan antarwilayah | Penilaian deret waktu | E1, E2, E3; M4 | `ceteris.timeseries` | BR-90–BR-93, BR-97 | G |
 | F-L18 | Kesegaran terhadap frekuensi seri | Penilaian deret waktu | E1–E3; M4 | `ceteris.timeseries` | BR-94 | G |
 | F-L19 | Trust signal per seri, dengan alasan | Trust | E1, E2 | `ceteris.timeseries`, API | BR-95, BR-96 | G |
-| F-L20 | Profil dataset yang terlihat (ringkasan per kolom berversi, dari `dqprofile`) | Scan | P1 | `ceteris.dqprofile`, Web UI | AC-1, AC-6 | I |
-| F-L21 | Penjelasan hasil deterministik (tanpa LLM) | Impact Engine, Penilaian deret waktu | P1, E1–E3 | API, Web UI | BR-06, BR-96 | I |
-| F-L22 | Katalog dataset berisi hasil penilaian, dengan pencarian dan filter | Platform | E1, E2 | API, Web UI | BR-95 | I |
+| F-L20 | Profil dataset yang terlihat (ringkasan per kolom berversi, dari `dqprofile`) | Scan | P1 (US1.5) | `ceteris.dqprofile`, API, Web UI | AC-1, AC-6, BR-18 | I |
+| F-L21 | Penjelasan hasil deterministik (tanpa LLM) | Impact Engine, Penilaian deret waktu | P1 (US1.6), E1–E3 | API, Web UI | BR-06, BR-66, BR-96 | I |
+| F-L22 | Katalog dataset berisi hasil penilaian, dengan pencarian dan filter | Platform | E1, E2 (US2.3) | API, Web UI | BR-67, BR-95 | I |
 | F-L23 | Penjadwalan penilaian berkala untuk sumber yang bisa dibaca ulang. **Ditunda** bersama adapter API (ADR 0035 K3.6) | Platform | E3 | Antrian, worker | BR-97 | Ditunda |
 | F-L24 | Drift antar-versi dari profil agregat tersimpan | Scan | P1 | `ceteris.dqprofile`, metadata store | AC-6 | I |
 | F-L25 | Deteksi kolom sensitif (PII), tanpa menyimpan nilainya | Scan | P1 | Worker | BR-71, BR-73 | I |
