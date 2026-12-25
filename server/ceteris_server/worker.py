@@ -51,6 +51,8 @@ class JobQueue(Protocol):
 
     def enqueue_assessment(self, assessment_id: str, trace_id: str) -> None: ...
 
+    def enqueue_webhook(self, gate_run_id: str) -> None: ...
+
 
 @dataclass
 class ServerContext:
@@ -103,6 +105,11 @@ class SyncQueue:
 
         run_assessment(assessment_id, trace_id)
 
+    def enqueue_webhook(self, gate_run_id: str) -> None:
+        from ceteris_server.gate import deliver_webhook
+
+        deliver_webhook(gate_run_id)
+
 
 class RecordingQueue:
     """Hanya mencatat job, tanpa menjalankannya (uji API yang tidak butuh hasil scan)."""
@@ -116,11 +123,15 @@ class RecordingQueue:
     def enqueue_assessment(self, assessment_id: str, trace_id: str) -> None:
         self.jobs.append((assessment_id, trace_id))
 
+    def enqueue_webhook(self, gate_run_id: str) -> None:
+        self.jobs.append((gate_run_id, "webhook"))
+
 
 class RQQueue:
     """Redis Queue: job `run_scan` dijalankan proses `rq worker scans`."""
 
     JOB_TIMEOUT = 3600
+    WEBHOOK_JOB_TIMEOUT = 60  # di atas 3 percobaan × 5 detik + jeda (`gate.WEBHOOK_DELAYS`)
     FAILURE_TTL = 7 * 24 * 3600
     RESULT_TTL = 24 * 3600
 
@@ -162,6 +173,17 @@ class RQQueue:
             meta={"trace_id": trace_id},
         )
 
+    def enqueue_webhook(self, gate_run_id: str) -> None:
+        """Webhook gate (F-L06); percobaan ulang ada di `gate.notify`, bukan di RQ."""
+        self.queue.enqueue(
+            "ceteris_server.gate.deliver_webhook",
+            gate_run_id,
+            job_id=f"webhook-{gate_run_id}",
+            job_timeout=self.WEBHOOK_JOB_TIMEOUT,
+            result_ttl=self.RESULT_TTL,
+            failure_ttl=self.FAILURE_TTL,
+        )
+
     def ping(self) -> None:
         self.connection.ping()
 
@@ -194,8 +216,22 @@ def transition(
 
 
 def run_scan(scan_id: str, trace_id: str = "") -> str:
-    """Job antrian: jalankan satu scan dan simpan hasilnya. Mengembalikan status akhir."""
+    """Job antrian: jalankan satu scan dan simpan hasilnya. Mengembalikan status akhir.
+
+    Setelah scan berakhir, keputusan gate run untuk scan ini ditulis dan webhook
+    diantrekan sebagai job terpisah (Phase 22). Job yang dicoba ulang (galat transien) belum
+    berakhir, jadi belum diputuskan.
+    """
     context = get_context()
+    result = _run_scan(context, scan_id, trace_id)
+    if result != "missing":
+        from ceteris_server.gate import settle_and_notify  # gate mengimpor services → worker
+
+        settle_and_notify(context, scan_id)
+    return result
+
+
+def _run_scan(context: ServerContext, scan_id: str, trace_id: str) -> str:
     extra = {"scan_id": scan_id, "trace_id": trace_id}
     with context.db.session() as session:
         scan = session.get(Scan, scan_id)

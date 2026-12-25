@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 import tempfile
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import timedelta
 from pathlib import Path
@@ -148,8 +149,12 @@ def create_scan(
     suffix: str,
     trace_id: str,
     user_id: str | None = None,
+    on_created: Callable[[Session, str], None] | None = None,
 ) -> str:
     """Simpan snapshot, buat baris scan, lalu antrekan job, dengan kompensasi (B-04).
+
+    `on_created(session, scan_id)` menambah baris lain di transaksi yang sama sebelum job
+    diantrekan (gate run Phase 22), sehingga worker selalu melihatnya.
 
     - Snapshot gagal disimpan: tidak ada baris yang dibuat.
     - Baris gagal disimpan: snapshot dihapus lagi.
@@ -179,6 +184,9 @@ def create_scan(
                     created_by=user_id,
                 )
             )
+            if on_created is not None:
+                session.flush()
+                on_created(session, scan_id)
     except Exception:
         _delete_object(ctx, key, scan_id)
         raise
@@ -211,6 +219,9 @@ def delete_scan(ctx: ServerContext, scan_id: str) -> None:
         scan = live_scan(session, scan_id)
         scan.deleted_at = now()
     _purge_snapshot(ctx, scan_id)
+    from ceteris_server.gate import settle_and_notify  # gate mengimpor modul ini
+
+    settle_and_notify(ctx, scan_id)
 
 
 def _delete_object(ctx: ServerContext, key: str, scan_id: str) -> bool:
@@ -296,6 +307,10 @@ def reap_stuck_scans(ctx: ServerContext, minutes: int | None = None) -> int:
             ):
                 log.warning("scan macet ditutup", extra={"scan_id": scan_id, "code": "internal"})
                 reaped += 1
+    from ceteris_server.gate import settle_and_notify  # gate mengimpor modul ini
+
+    for scan_id in ids:
+        settle_and_notify(ctx, scan_id)
     return reaped
 
 

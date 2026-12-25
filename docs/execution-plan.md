@@ -481,10 +481,11 @@ Sprint E tidak lagi ditutup oleh gerbang sendiri; G8 lama ("R1 stabil") dihapus 
 | | |
 | --- | --- |
 | Tujuan | Scan menjadi keputusan di pipeline, dengan kebijakan per dataset dan notifikasi |
-| Scope | F-L06 (BR-50–BR-54); hal terbuka `fail_mode` dan keputusan gate untuk scan ditolak (BR #8) |
+| Scope | F-L06 (BR-50–BR-56); hal terbuka `fail_mode` dan keputusan gate untuk scan ditolak (BR #8) ditutup 11/12/2026 sebagai BR-55 dan BR-56 ([usulan](design/reviews/phase22-usulan.md)) |
 | Deliverable | Keputusan `fail_mode` dan BR #8 ditulis di `business-rules.md` lebih dulu (AGENTS.md bagian 8). Endpoint gate dan kebijakan, klien CI (CLI atau action), dan notifikasi. Gate hanya memberi `warn` selama klaim interval belum dibuka (BR-51) |
 | Kriteria selesai | Uji tabel keputusan gate sesuai BR-50–BR-54; uji `fail_mode`; contoh pipeline lokal memakai gate end-to-end |
 | Bergantung | Phase 21 |
+| Status | **Kode selesai 11/12/2026:** BR-55, BR-56, migrasi 0008, `/v1/gate/*`, `/v1/datasets/{id}/gate-policy`, CLI `ceteris gate periksa`, webhook, dan contoh `examples/ci/` ([usulan](design/reviews/phase22-usulan.md) bagian 11). Contoh pipeline lokal diuji end-to-end di `tests/test_gate_cli.py` |
 
 ### Phase 23 — RBAC, audit log, dan OIDC
 

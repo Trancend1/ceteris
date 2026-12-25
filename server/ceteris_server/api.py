@@ -40,10 +40,11 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from ceteris.scan import SCHEMA_VERSION, ScanReport
 from ceteris.timeseries import AssessmentReport, Parameters, SeriesResult
-from ceteris_server import assessments, catalog, control, services
+from ceteris_server import assessments, catalog, control, gate, services
 from ceteris_server.auth import AuthError, authenticate, issue_token, resolve_token
 from ceteris_server.control import Priorities, SimulationIn, SimulationOut
-from ceteris_server.db import ApiToken, Assessment, Dataset, User, now
+from ceteris_server.db import ApiToken, Assessment, Dataset, User, new_id, now
+from ceteris_server.gate import GateCheckOut, GatePolicyIn, GatePolicyOut, GateRunOut
 from ceteris_server.history import DatasetHistory, dataset_history
 from ceteris_server.metrics import CONTENT_TYPE, Metrics
 from ceteris_server.ratelimit import LoginLimiter, login_limiter
@@ -656,6 +657,61 @@ def create_app(
         """F-L07: simulasi what-if berlabel "simulasi"; tidak disimpan (BR-44, BR-47)."""
         with ctx.db.session() as session:
             return control.simulate(session, ctx.registry, scan_id, body)
+
+    @v1.get("/datasets/{dataset_id}/gate-policy", response_model=GatePolicyOut)
+    def get_gate_policy(dataset_id: str) -> GatePolicyOut:
+        """F-L06: kebijakan gate dataset; kebijakan bawaan bila belum pernah diatur."""
+        with ctx.db.session() as session:
+            return gate.get_policy(session, dataset_id)
+
+    @v1.put("/datasets/{dataset_id}/gate-policy", response_model=GatePolicyOut)
+    def put_gate_policy(
+        dataset_id: str, body: GatePolicyIn, me: Principal = Depends(current_user)
+    ) -> GatePolicyOut:
+        """Ganti kebijakan (BR-50, BR-56); perubahan tercatat di audit (BR-54).
+
+        Rahasia webhook tampil sekali, pada `PUT` yang pertama mengisi `webhook_url`.
+        """
+        with ctx.db.session() as session:
+            return gate.put_policy(
+                session,
+                dataset_id,
+                body,
+                me.user_id,
+                me.token_id,
+                ctx.settings.webhook_allow_private,
+            )
+
+    @v1.post("/gate/check", response_model=GateCheckOut, status_code=202)
+    def gate_check(
+        request: Request,
+        dataset_id: Annotated[str, Form(min_length=1, max_length=40)],
+        file: Annotated[UploadFile, File(description="CSV atau Parquet (BR-10), ≤ 500 MB")],
+        me: Principal = Depends(current_user),
+    ) -> GateCheckOut:
+        """F-L06: buat scan dan gate run; keputusan dibaca lewat polling (architecture.md 5.2)."""
+        suffix = PurePosixPath(file.filename or "").suffix.lower()
+        if suffix not in ALLOWED_SUFFIXES:
+            raise ApiError(415, "input_contract", "BR-10 format_unsupported", [suffix or "?"])
+        run_id = new_id("gr")
+        scan_id = services.create_scan(
+            ctx,
+            dataset_id,
+            file.file,
+            suffix,
+            str(request.state.trace_id),
+            me.user_id,
+            on_created=lambda session, sid: gate.create_run(
+                session, run_id, dataset_id, sid, me.user_id
+            ),
+        )
+        return GateCheckOut(gate_run_id=run_id, scan_id=scan_id, status_url=f"/v1/gate/{run_id}")
+
+    @v1.get("/gate/{gate_run_id}", response_model=GateRunOut)
+    def gate_run(gate_run_id: str) -> GateRunOut:
+        """Keputusan gate dengan alasan dan tautan laporan (BR-51, BR-52, BR-55, BR-56)."""
+        with ctx.db.session() as session:
+            return gate.get_run(session, gate_run_id)
 
     @v1.post("/assessments", response_model=AssessmentOut, status_code=202)
     def create_assessment(
