@@ -13,6 +13,8 @@ Tanpa variabel `CETERIS_*`, server berjalan dalam mode pengembangan (`settings.p
 | Antrian | Sinkron di dalam proses API: unggahan menunggu scan selesai | `CETERIS_REDIS_URL` (kosong) |
 | Cache artefak | `runs/server/artifact-cache` | `CETERIS_ARTIFACT_CACHE` |
 | Tautan "Buka di sumber" di layar 08 | Kosong: tautan tidak tampil | `CETERIS_SOURCE_DATASET_URL`, templat dengan `{dataset_id}` |
+| Tautan laporan di webhook gate | Relatif (`/scan/{id}`) | `CETERIS_PUBLIC_URL`, alamat web instans |
+| Webhook gate ke localhost atau alamat privat | Diblokir | `CETERIS_WEBHOOK_ALLOW_PRIVATE=true` untuk mengizinkan |
 
 `runs/` diabaikan git. Menghapus `runs/server/` mengembalikan instans ke keadaan kosong.
 

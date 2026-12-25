@@ -97,9 +97,9 @@ Scan tidak boleh diam-diam menebak bentuk data. Setiap pelanggaran berakhir di *
 | BR-51 | Pemetaan status ke keputusan: `tidak_material` → **allow**; `tidak_yakin` → **warn**; `material` → **warn** sampai klaim interval (KL-02) dan status (KL-04) dibuka di register klaim, lalu **block**. H3 gagal di E1, sehingga setelah G3 `material` tetap **warn** ([ADR 0012](decisions/0012-phase-4-dan-gate-g3.md)). | Uji tabel keputusan |
 | BR-52 | Setiap keputusan gate menyertakan alasan dan tautan laporan. | Contract test `GET /gate/{id}` |
 | BR-53 | Gate tidak pernah mengubah data. Quarantine dan saran fix hanya dijalankan atas persetujuan; auto-apply hanya opt-in dan tercatat di audit log. | Uji integrasi: tidak ada operasi tulis ke sumber |
-| BR-54 | Perubahan kebijakan gate tercatat di audit log dengan aktor, waktu, dan nilai sebelum-sesudah. | Uji integrasi |
-
-**[T]** Keputusan gate untuk scan yang ditolak kontrak input. **[T]** Perilaku saat layanan gate tidak tersedia (`fail_mode`: warn atau block).
+| BR-54 | Perubahan kebijakan gate tercatat di audit log dengan aktor, waktu, dan nilai sebelum-sesudah. **[K]** (pemilik repo 11/12/2026): Phase 22 memakai tabel audit khusus perubahan kebijakan gate; Phase 23 memperluasnya untuk tindakan lain (F-L09). Rahasia webhook tidak pernah masuk nilai sebelum-sesudah. | Uji integrasi |
+| BR-55 | **[K]** (pemilik repo 11/12/2026) `fail_mode` ditentukan di klien CI, bukan di kebijakan dataset: `warn` (bawaan) atau `block`. Berlaku bila gate tidak memberi keputusan: layanan tidak terjangkau, waktu tunggu habis, galat 5xx, atau scan berakhir `failed` karena sebab di sisi Ceteris (kode selain `input_contract`). Dengan `warn` pipeline lanjut dan klien mencetak peringatan beserta sebabnya; dengan `block` pipeline berhenti. Gangguan layanan tidak pernah menghentikan pipeline lebih keras daripada data yang `material` kecuali pengguna memilih `block`. | Uji klien CI: tiap sebab × kedua mode |
+| BR-56 | **[K]** (pemilik repo 11/12/2026) Scan yang ditolak kontrak input (BR-10 sampai BR-14, kode `input_contract`) memberi keputusan **warn** dengan alasan `input_contract` dan alasan penolakannya. Kebijakan dataset boleh memilih **block** (`on_rejected`). Berbeda dengan BR-51, block di sini tidak menunggu register klaim karena penolakan adalah fakta kontrak input, bukan estimasi model. | Uji tabel keputusan |
 
 ## 7. Versi, histori, dan klaim
 
@@ -255,7 +255,7 @@ Seri bulanan, jeda rilis 30 hari, periode terakhir yang tersedia Agustus 2026, t
 | 5 | **Ditutup [K]**: interval tidak dipotong di nol ([ADR 0011](decisions/0011-phase-3-dan-gate-g2.md)) | BR-22 | — |
 | 6 | **Ditutup [K]**: probe kebocoran memakai pohon `max_depth` 4, `min_samples_leaf` 0,01, dan ambang tetap 0,99 ([ADR 0010](decisions/0010-gate-g1.md)) | BR-15 | — |
 | 7 | **Ditutup [K]**: data di luar rentang korpus (2.000–50.000 baris) diterima dalam batas BR-10 dengan peringatan `outside_corpus_range`; status mengikuti aturan biasa termasuk OOD ([ADR 0016](decisions/0016-paket-keputusan-pra-r1.md) K5) | BR-10 | — |
-| 8 | Keputusan gate untuk scan yang ditolak; `fail_mode` | BR-51 | Sebelum R2 |
+| 8 | **Ditutup [K] (pemilik repo 11/12/2026):** `fail_mode` di klien CI dengan bawaan warn (BR-55); scan ditolak memberi warn dan kebijakan boleh block (BR-56) | BR-51, BR-55, BR-56 | — |
 | 9 | **Ditutup [K] (pemilik repo 11/12/2026):** tingkat effort ordinal tanpa rasio (BR-46) | BR-43, BR-46 | — |
 | 10 | **Ditutup [K]**: estimator label noise memakai cleanlab `>=2.8.0,<3` ([ADR 0009](decisions/0009-paket-keputusan-g1.md)) | — (fitur F-S05) | — |
 | 11 | **Ditutup [K]**: keacakan learner acuan lewat bagging baris ([ADR 0009](decisions/0009-paket-keputusan-g1.md)) dengan `bagging_fraction` 0,8, dibekukan di G1 ([ADR 0010](decisions/0010-gate-g1.md)) | BR-03, BR-04 | — |
