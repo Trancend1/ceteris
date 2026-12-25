@@ -69,7 +69,7 @@ Sprint G  Platform data intelligence
 Sprint H  Control modul dampak (R2)
   Phase 21 Prioritizer dan simulator what-if
   Phase 22 Gate CI dan kebijakan per dataset
-  Phase 23 RBAC, audit log, dan OIDC              ──► G11  Control R2
+  Phase 23 RBAC dan audit log                     ──► G11  Control R2
 Sprint I  Pemantapan fitur platform
   Phase 24 Pemahaman data: profil, penjelasan, katalog
   Phase 25 Pemantauan berkala: jadwal, drift, PII
@@ -487,18 +487,19 @@ Sprint E tidak lagi ditutup oleh gerbang sendiri; G8 lama ("R1 stabil") dihapus 
 | Bergantung | Phase 21 |
 | Status | **Kode selesai 11/12/2026:** BR-55, BR-56, migrasi 0008, `/v1/gate/*`, `/v1/datasets/{id}/gate-policy`, CLI `ceteris gate periksa`, webhook, dan contoh `examples/ci/` ([usulan](design/reviews/phase22-usulan.md) bagian 11). Contoh pipeline lokal diuji end-to-end di `tests/test_gate_cli.py` |
 
-### Phase 23 — RBAC, audit log, dan OIDC
+### Phase 23 — RBAC dan audit log
 
 | | |
 | --- | --- |
 | Tujuan | Akses dibagi per peran dan setiap tindakan penting tercatat |
-| Scope | F-L09 (BR-54); OIDC dari F-L05 bagian R2; peran admin/editor/viewer dari draf Long-MVP (`backlog/r1.md` bagian perbandingan) |
-| Deliverable | Model peran dan izin, audit log tindakan (scan, hapus, kebijakan gate, token), dan login OIDC opsional di samping akun lokal. Layar kelola pengguna dan peran setelah revisi `ui-design.md` |
+| Scope | F-L09 (BR-54, BR-74–BR-76): peran admin/editor/viewer dan audit log. OIDC (F-L05 bagian R2) **ditunda** oleh pemilik repo 25/12/2026 dan diputuskan lagi sebelum Phase 27 |
+| Deliverable | Model peran dan izin, dan audit log tindakan (scan, hapus, kebijakan gate, token, akun, login). Layar 10 Pengguna dan 11 Audit setelah revisi `ui-design.md` |
 | Kriteria selesai | Uji izin per endpoint; audit log tanpa data mentah atau token (AC-6, NFR-5); akun lokal dan CLI akun tetap berjalan |
-| Di luar scope | Multi-tenant (R3) |
+| Di luar scope | OIDC; multi-tenant (R3); cakupan akses per dataset; membuat akun lewat web. Daftar sesi web aktif (ADR 0032 D-8) pindah ke Phase 24 |
 | Bergantung | Phase 22 |
+| Status | **Kode selesai 25/12/2026:** BR-74–BR-76, migrasi 0009, `/v1/users`, `/v1/audit-events`, CLI `set-role`, metrik `ceteris_gate_webhooks`, serta layar 10 dan 11 ([usulan](design/reviews/phase23-usulan.md) bagian 10) |
 
-**Gerbang G11 — Control R2 [T].** F-L06–F-L09 berjalan di lingkungan lokal dengan uji BR lulus. Tinjauan Critic selesai. Pemilik repo menyetujui. Kriteria keluar R2 (gate dipakai di ≥ 2 pipeline nyata) diukur di Phase 30.
+**Gerbang G11 — Control R2 [T].** F-L06–F-L09 berjalan di lingkungan lokal dengan uji BR lulus. OIDC tidak dinilai di gerbang ini (pemilik repo 25/12/2026). Tinjauan Critic selesai. Pemilik repo menyetujui. Kriteria keluar R2 (gate dipakai di ≥ 2 pipeline nyata) diukur di Phase 30.
 
 ---
 
@@ -511,7 +512,7 @@ Sprint E tidak lagi ditutup oleh gerbang sendiri; G8 lama ("R1 stabil") dihapus 
 | | |
 | --- | --- |
 | Tujuan | Pengguna tahu kondisi setiap kolom datasetnya, mengerti mengapa hasilnya seperti itu, dan menemukan dataset dengan cepat |
-| Scope | Calon ADR 0033: profil dataset yang terlihat, penjelasan hasil, katalog dataset dengan pencarian dan filter; ID dari G9 |
+| Scope | Calon ADR 0033: profil dataset yang terlihat, penjelasan hasil, katalog dataset dengan pencarian dan filter; ID dari G9. Ditambah daftar sesi web aktif (ADR 0032 D-8, pindah dari Phase 23) |
 | Deliverable | Statistik per kolom dari satu implementasi profil (AC-1, AGENTS.md butir 2); untuk data Terusan, kualitas struktural dibaca sebagai sinyal dan tidak dihitung ulang (AGENTS.md butir 13). Penjelasan hasil disusun dari field laporan dan hasil penilaian, bukan dihitung di UI; field baru di `ScanReport` hanya bertambah dengan `schema_version` naik (BR-60) dan disetujui pemilik repo. Katalog menyatukan daftar dataset unggahan (F-L03) dan katalog Terusan (Phase 20), dengan pemilik, sumber, dan kondisi terakhir. Revisi `ui-design.md` lebih dulu |
 | Kriteria selesai | Uji BR baru lulus persis; e2e katalog → dataset → profil → penjelasan; axe bersih; penjelasan memuat kalimat kondisi (BR-06) dan label eksperimental (BR-35); UI tidak menghitung status sendiri (uji statik) |
 | Di luar scope | Penjelasan kausal atau atribusi per baris; analisis tematik (Portal Terusan, ADR 0023 K5) |
@@ -654,7 +655,7 @@ Peta ini memastikan setiap area punya phase pemilik. Isi rinci ada di tabel phas
 
 | Area | F (15–16) | G (17–20) | H (21–23) | I (24–26) | J (27–30) |
 | --- | --- | --- | --- | --- | --- |
-| Fitur dan fungsionalitas | Perbandingan antar-scan, token, hapus scan | Impor ekspor Terusan, penilaian deret waktu, trust signal | Prioritizer, simulator, gate, RBAC, OIDC | Profil, penjelasan, katalog, jadwal, drift, PII, siklus hidup temuan, notifikasi | Uji pengguna |
+| Fitur dan fungsionalitas | Perbandingan antar-scan, token, hapus scan | Impor ekspor Terusan, penilaian deret waktu, trust signal | Prioritizer, simulator, gate, RBAC, audit log | Profil, penjelasan, katalog, jadwal, drift, PII, siklus hidup temuan, notifikasi | Uji pengguna |
 | Arsitektur | Penambahan `/v1` bila perlu | Modul penilaian baru, kontrak hasil penilaian, impor ekspor Terusan | Gate dan kebijakan, model peran | Hasil drift dan PII berversi, model temuan | Topologi Compose untuk semua layanan |
 | UI/UX | Revisi `ui-design.md`, layar baru, pembaca layar | Layar platform | Layar prioritas, simulasi, gate, pengguna | Layar katalog, profil, temuan; tinjauan alur kerja | — |
 | Kualitas | e2e, axe | Uji BR baru, uji kontrak Terusan, uji isolasi tulis | Uji BR-41–BR-54, uji izin | Uji BR baru, uji kebocoran PII, uji izin temuan | Trivy, integrasi, `e2e-stack`, DAST, beban |

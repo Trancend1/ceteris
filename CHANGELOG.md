@@ -6,6 +6,9 @@ Semua perubahan yang terlihat oleh operator atau pengguna dicatat di sini. Forma
 
 ### Ditambahkan
 
+- Peran dan audit log (F-L09, Phase 23): akun berperan `viewer`, `editor`, atau `admin`, dan setiap endpoint `/v1` menolak peran yang tidak berhak dengan `403 forbidden` (BR-74). `GET /v1/users`, `PATCH /v1/users/{id}`, dan `GET /v1/audit-events` khusus admin; `GET /v1/me` mendapat `role`. Tindakan penting tercatat di audit tanpa data mentah atau rahasia (BR-75), dan admin aktif terakhir tidak bisa dihilangkan (BR-76). Layar baru "Pengguna" dan "Audit"; viewer mendarat di katalog dataset.
+- Migrasi `0009`: **semua akun yang ada menjadi `editor`** dan tetap bisa melakukan semua yang bisa dilakukan sebelumnya. Setelah memperbarui, tunjuk admin dengan `python -m ceteris_server.auth set-role --email … --role admin`. `create-user` menerima `--role`, dan `list-users` menampilkan kolom peran sebelum ID.
+- Metrik `ceteris_gate_webhooks{status}`: webhook gate `sent`, `failed`, atau `blocked` dalam 24 jam terakhir.
 - Gate CI dan kebijakan per dataset (F-L06, Phase 22): `POST /v1/gate/check` dan `GET /v1/gate/{id}` memberi keputusan `allow`, `warn`, `block`, atau `error` dengan alasan dan tautan laporan (BR-50–BR-52, BR-55, BR-56); `GET` dan `PUT /v1/datasets/{id}/gate-policy` mengatur ambang, perlakuan scan ditolak, dan webhook bertanda tangan HMAC. Perubahan kebijakan tercatat di audit (BR-54). Selama klaim interval belum dibuka, data `material` tetap `warn` (BR-51).
 - CLI `ceteris gate periksa` untuk pipeline CI, dengan `--fail-mode warn|block` (BR-55) dan kode keluar 0, 1, 2, 3; contoh di `examples/ci/`. Hanya pustaka standar Python, tanpa dependensi baru.
 - Migrasi `0008`: tabel `gate_policy`, `gate_run`, `audit_event`. Variabel `CETERIS_PUBLIC_URL` untuk tautan laporan di webhook, dan `CETERIS_WEBHOOK_ALLOW_PRIVATE` (bawaan mati) untuk mengizinkan webhook ke localhost atau alamat privat.

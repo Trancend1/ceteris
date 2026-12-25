@@ -10,7 +10,7 @@ Gejala → diagnosis → tindakan untuk instans Ceteris self-host (Docker Compos
 | --- | --- | --- |
 | Liveness | `GET /v1/health` | Proses API hidup; tidak memeriksa dependensi |
 | Readiness | `GET /v1/health/ready` | 200 atau 503, dengan `checks.database`, `checks.object_store`, `checks.queue` berisi `ok` atau nama galatnya |
-| Metrik | `GET /metrics` dari dalam jaringan Compose | Tidak diteruskan Caddy (404 dari luar). `ceteris_http_request_duration_seconds`, `ceteris_scans{status}`, `ceteris_scans_failed_total{code}`, `ceteris_queue_depth`, `ceteris_scan_duration_seconds` |
+| Metrik | `GET /metrics` dari dalam jaringan Compose | Tidak diteruskan Caddy (404 dari luar). `ceteris_http_request_duration_seconds`, `ceteris_scans{status}`, `ceteris_scans_failed_total{code}`, `ceteris_queue_depth`, `ceteris_scan_duration_seconds`, `ceteris_gate_webhooks{status}` (`sent`, `failed`, `blocked`; 24 jam terakhir) |
 | Log | `docker compose logs <layanan>` | JSON satu baris dengan `trace_id` dan `scan_id`. Tidak memuat kata sandi, token, atau isi data (NFR-5, AC-6) |
 | Status kontainer | `docker compose ps` | Setiap layanan jangka panjang punya *healthcheck* |
 | KPI produk | `docker compose exec api python -m ceteris_server.kpi` | Jendela 30 hari, hanya agregat |
