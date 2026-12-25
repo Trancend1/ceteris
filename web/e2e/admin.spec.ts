@@ -11,6 +11,16 @@ import { addScan, controlMock, finishScan, login, resetMock, seedScan } from "./
 const NO_ACCESS = "Anda tidak punya akses ke halaman ini";
 
 async function axe(page: Page) {
+  // Dialogs and sheets fade in: text that is still half transparent fails the contrast rule. Wait for
+  // the running animations (not endless ones such as a spinner) before measuring.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   return results.violations.map((v) => ({ id: v.id, nodes: v.nodes.slice(0, 3).map((n) => n.target.join(" ")) }));
 }
