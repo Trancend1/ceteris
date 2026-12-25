@@ -6,10 +6,12 @@
 - Token `session` (hasil login Web UI) kedaluwarsa 12 jam. Token `api` (SDK, CI) berlaku sampai
   dicabut pemiliknya, atau selama `CETERIS_API_TOKEN_TTL_DAYS` hari bila diisi (S-03).
 - `last_used_at` ditulis paling sering sekali per `LAST_USED_RESOLUTION` (B-09).
-- Siklus hidup akun lewat CLI admin: buat, daftar, nonaktifkan, aktifkan, atur ulang kata sandi.
+- Siklus hidup akun lewat CLI admin: buat, daftar, atur peran, nonaktifkan, aktifkan, atur ulang
+  kata sandi. Peran dan status akun juga bisa diubah admin lewat `/v1/users` (F-L09).
   Menonaktifkan akun atau mengganti kata sandi mencabut semua token aktifnya (S-02).
 - Kata sandi dan token tidak pernah ditulis ke log (NFR-5, NFR-9).
-- Di R1 semua pengguna satu instans setara; RBAC dan OIDC menyusul di R2 (F-L09).
+- Peran akun (BR-74): `viewer`, `editor`, `admin`; bawaan `editor`. Admin aktif terakhir tidak bisa
+  diturunkan atau dinonaktifkan (BR-76). Perubahan akun dan token dicatat di audit (BR-75).
 """
 
 from __future__ import annotations
@@ -27,9 +29,12 @@ from typing import Literal
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
-from sqlalchemy import or_, select, update
-from sqlalchemy.orm import Session
+from sqlalchemy import and_, exists, or_, select, update
+from sqlalchemy.orm import Session, aliased
 
+from ceteris_server import audit
+from ceteris_server.access import ROLES, Role
+from ceteris_server.audit import CLI, Actor
 from ceteris_server.db import ApiToken, Database, User, new_id, now
 from ceteris_server.settings import Settings
 
@@ -46,6 +51,14 @@ TokenKind = Literal["session", "api"]
 
 class AuthError(RuntimeError):
     """Kredensial salah, token tidak sah, atau kata sandi terlalu lemah."""
+
+
+class UserNotFound(AuthError):
+    """Akun yang dirujuk tidak ada."""
+
+
+class LastAdminError(AuthError):
+    """BR-76: perubahan ini akan menghilangkan admin aktif terakhir."""
 
 
 @dataclass(frozen=True)
@@ -72,15 +85,20 @@ def _aware(value: datetime) -> datetime:
     return value if value.tzinfo else value.replace(tzinfo=UTC)
 
 
-def create_user(session: Session, email: str, password: str) -> User:
+def create_user(
+    session: Session, email: str, password: str, role: Role = "editor", actor: Actor = CLI
+) -> User:
     address = email.strip().lower()
+    if role not in ROLES:
+        raise AuthError("peran tidak dikenal")
     if "@" not in address:
         raise AuthError("email tidak sah")
     if session.scalar(select(User).where(User.email == address)) is not None:
         raise AuthError("email sudah terdaftar")
-    user = User(id=new_id("usr"), email=address, password_hash=hash_password(password))
+    user = User(id=new_id("usr"), email=address, password_hash=hash_password(password), role=role)
     session.add(user)
     session.flush()
+    audit.record(session, actor, "user.create", f"user:{user.id}", after={"role": role})
     return user
 
 
@@ -151,22 +169,71 @@ def revoke_all_tokens(session: Session, user_id: str) -> int:
 def _user(session: Session, email: str) -> User:
     user = session.scalar(select(User).where(User.email == email.strip().lower()))
     if user is None:
-        raise AuthError(f"pengguna {email} tidak ada")
+        raise UserNotFound(f"pengguna {email} tidak ada")
     return user
 
 
-def set_disabled(session: Session, email: str, disabled: bool) -> User:
-    user = _user(session, email)
-    user.disabled_at = now() if disabled else None
-    if disabled:
-        revoke_all_tokens(session, user.id)
+def update_user(
+    session: Session,
+    user_id: str,
+    actor: Actor,
+    role: Role | None = None,
+    disabled: bool | None = None,
+) -> User:
+    """Ubah peran dan status akun; nilai yang sama tidak ditulis dan tidak diaudit (BR-75).
+
+    BR-76 dijaga dua lapis agar dua permintaan bersamaan tidak menghapus admin terakhir: kunci
+    baris akun ini dan semua admin aktif (Postgres), dan `UPDATE` bersyarat bahwa admin aktif lain
+    masih ada (cukup sendiri di SQLite, yang mengabaikan `FOR UPDATE`).
+    """
+    active_admin = and_(User.role == "admin", User.disabled_at.is_(None))
+    locked = session.scalars(
+        select(User)
+        .where(or_(User.id == user_id, active_admin))
+        .order_by(User.id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    ).all()
+    user = next((row for row in locked if row.id == user_id), None)
+    if user is None:
+        raise UserNotFound(f"pengguna {user_id} tidak ada")
+    before = {"role": user.role, "disabled": user.disabled_at is not None}
+    after = {
+        "role": before["role"] if role is None else role,
+        "disabled": before["disabled"] if disabled is None else disabled,
+    }
+    if after == before:
+        return user
+    statement = update(User).where(User.id == user_id)
+    if before == {"role": "admin", "disabled": False}:
+        other = aliased(User)
+        statement = statement.where(
+            exists().where(other.id != user_id, other.role == "admin", other.disabled_at.is_(None))
+        )
+    values: dict[str, object] = {"role": after["role"]}
+    if after["disabled"] != before["disabled"]:
+        values["disabled_at"] = now() if after["disabled"] else None
+    result = session.execute(
+        statement.values(**values).execution_options(synchronize_session=False)
+    )
+    if result.rowcount != 1:  # type: ignore[attr-defined]
+        raise LastAdminError("instans harus punya minimal satu admin aktif")
+    if after["disabled"] and not before["disabled"]:
+        revoke_all_tokens(session, user_id)
+    audit.record(session, actor, "user.update", f"user:{user_id}", before, after)
+    session.refresh(user)
     return user
 
 
-def reset_password(session: Session, email: str, password: str) -> User:
+def set_disabled(session: Session, email: str, disabled: bool, actor: Actor = CLI) -> User:
+    return update_user(session, _user(session, email).id, actor, disabled=disabled)
+
+
+def reset_password(session: Session, email: str, password: str, actor: Actor = CLI) -> User:
     user = _user(session, email)
     user.password_hash = hash_password(password)
     revoke_all_tokens(session, user.id)
+    audit.record(session, actor, "user.password_reset", f"user:{user.id}")
     return user
 
 
@@ -195,7 +262,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     create = sub.add_parser("create-user", help="buat akun lokal")
     create.add_argument("--email", required=True)
     create.add_argument("--password-env", default="CETERIS_NEW_USER_PASSWORD", help=password_help)
-    sub.add_parser("list-users", help="daftar akun dan statusnya")
+    create.add_argument("--role", choices=ROLES, default="editor", help="peran akun (BR-74)")
+    set_role = sub.add_parser("set-role", help="ubah peran akun, termasuk menunjuk admin pertama")
+    set_role.add_argument("--email", required=True)
+    set_role.add_argument("--role", choices=ROLES, required=True)
+    sub.add_parser("list-users", help="daftar akun, status, dan perannya")
     for name, text in (
         ("disable-user", "nonaktifkan akun dan cabut tokennya"),
         ("enable-user", "aktifkan kembali akun"),
@@ -213,12 +284,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         with db.session() as session:
             if args.command == "create-user":
-                user = create_user(session, args.email, _password(args.password_env))
-                print(f"pengguna dibuat: {user.email} ({user.id})")
+                user = create_user(session, args.email, _password(args.password_env), args.role)
+                print(f"pengguna dibuat: {user.email} ({user.id}), peran {user.role}")
+            elif args.command == "set-role":
+                user = update_user(session, _user(session, args.email).id, CLI, role=args.role)
+                print(f"{user.email}: peran {user.role}")
             elif args.command == "list-users":
                 for row in session.scalars(select(User).order_by(User.created_at)):
                     state = "nonaktif" if row.disabled_at else "aktif"
-                    print(f"{row.email}	{state}	{row.id}")
+                    print(f"{row.email}\t{state}\t{row.role}\t{row.id}")
             elif args.command in {"disable-user", "enable-user"}:
                 user = set_disabled(session, args.email, args.command == "disable-user")
                 print(f"{user.email}: {'nonaktif' if user.disabled_at else 'aktif'}")

@@ -35,7 +35,9 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from ceteris.scan import MIN_THRESHOLD, decide_status
-from ceteris_server.db import AuditEvent, GatePolicy, GateRun, Scan, new_id, now
+from ceteris_server import audit
+from ceteris_server.audit import Actor
+from ceteris_server.db import GatePolicy, GateRun, Scan, now
 from ceteris_server.services import ServiceError, live_dataset
 from ceteris_server.webhook import LOCAL_HOSTS, WebhookBlocked, check_target, post
 
@@ -44,6 +46,7 @@ log = logging.getLogger("ceteris_server.gate")
 Decision = Literal["allow", "warn", "block", "error"]
 OnRejected = Literal["warn", "block"]
 Notifiable = Literal["allow", "warn", "block"]
+WebhookStatus = Literal["sent", "failed", "blocked"]
 DEFAULT_NOTIFY: list[Notifiable] = ["warn", "block"]
 WEBHOOK_TIMEOUT = 5.0
 WEBHOOK_DELAYS: Sequence[float] = (0.0, 2.0, 4.0)  # 3 percobaan dengan jeda bertambah
@@ -195,8 +198,7 @@ def put_policy(
     session: Session,
     dataset_id: str,
     body: GatePolicyIn,
-    actor_user_id: str,
-    actor_token_id: str | None,
+    actor: Actor,
     allow_private: bool = False,
 ) -> GatePolicyOut:
     """Ganti kebijakan. Perubahan nyata menulis satu baris audit; nilai sama tidak (BR-54)."""
@@ -226,19 +228,9 @@ def put_policy(
     row.webhook_url = body.webhook_url
     row.notify_on = list(body.notify_on)
     row.updated_at = now()
-    row.updated_by = actor_user_id
-    session.add(
-        AuditEvent(
-            id=new_id("aud"),
-            at=row.updated_at,
-            actor_user_id=actor_user_id,
-            actor_token_id=actor_token_id,
-            action="gate_policy.update",
-            target=f"dataset:{dataset_id}",
-            before=before if existed else None,
-            after=after,
-        )
-    )
+    row.updated_by = actor.user_id
+    target = f"dataset:{dataset_id}"
+    audit.record(session, actor, "gate_policy.update", target, before if existed else None, after)
     session.flush()
     return _policy_out(dataset_id, row, issued)
 
@@ -414,6 +406,14 @@ def _webhook(session: Session, run: GateRun) -> tuple[str, str] | None:
     return policy.webhook_url, policy.webhook_secret
 
 
+def _webhook_result(session_factory: Any, run_id: str, status: WebhookStatus) -> None:
+    values: dict[str, Any] = {"webhook_status": status}
+    if status == "sent":
+        values["notified_at"] = now()
+    with session_factory() as session:
+        session.execute(update(GateRun).where(GateRun.id == run_id).values(**values))
+
+
 def notify(session_factory: Any, run_id: str, public_url: str, allow_private: bool = False) -> bool:
     """Kirim webhook untuk satu run yang sudah diputuskan. Kegagalan hanya dicatat (US3.3)."""
     with session_factory() as session:
@@ -429,6 +429,7 @@ def notify(session_factory: Any, run_id: str, public_url: str, allow_private: bo
         "x-ceteris-signature": signature(secret, body),
     }
     extra = {"gate_run_id": run_id}
+    outcome: WebhookStatus = "failed"
     for attempt, delay in enumerate(WEBHOOK_DELAYS, start=1):
         if delay:
             time.sleep(delay)
@@ -436,20 +437,19 @@ def notify(session_factory: Any, run_id: str, public_url: str, allow_private: bo
             status = _post(url, body, headers, allow_private)
         except WebhookBlocked:
             log.warning("webhook gate diblokir", extra={**extra, "code": "webhook_blocked"})
+            outcome = "blocked"
             break
         except WEBHOOK_ERRORS as err:
             code = type(err).__name__
             log.warning("webhook gate gagal", extra={**extra, "code": code, "attempt": attempt})
             continue
         if 200 <= status < 300:
-            with session_factory() as session:
-                session.execute(
-                    update(GateRun).where(GateRun.id == run_id).values(notified_at=now())
-                )
+            _webhook_result(session_factory, run_id, "sent")
             return True
         rejected = {**extra, "code": str(status), "attempt": attempt}
         log.warning("webhook gate ditolak", extra=rejected)
     log.error("webhook gate tidak terkirim", extra=extra)
+    _webhook_result(session_factory, run_id, outcome)
     return False
 
 
@@ -484,3 +484,7 @@ def settle_and_notify(ctx: Any, scan_id: str) -> None:
             ctx.queue.enqueue_webhook(run_id)
         except Exception:
             log.exception("webhook gate gagal diantrekan", extra={"gate_run_id": run_id})
+            try:
+                _webhook_result(ctx.db.session, run_id, "failed")
+            except Exception:
+                log.exception("status webhook gagal ditulis", extra={"gate_run_id": run_id})

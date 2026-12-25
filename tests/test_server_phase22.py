@@ -105,7 +105,8 @@ def _dataset(client: TestClient) -> str:
 
 def _audit(context: ServerContext) -> list[AuditEvent]:
     with context.db.session() as session:
-        return list(session.query(AuditEvent).order_by(AuditEvent.at).all())
+        rows = session.query(AuditEvent).filter_by(action="gate_policy.update")
+        return list(rows.order_by(AuditEvent.at).all())
 
 
 def test_br50_policy_defaults_and_rejects_threshold_below_0_01(
