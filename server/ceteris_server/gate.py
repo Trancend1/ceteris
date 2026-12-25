@@ -12,7 +12,7 @@ Aturan:
   keputusan `error`; klien CI menerapkan `fail_mode`.
 - BR-56: scan ditolak kontrak input → warn, atau block bila kebijakan `on_rejected: block`.
 
-Keputusan ditulis sekali (idempoten) oleh worker saat scan berakhir, lalu webhook dikirim.
+Keputusan ditulis sekali (idempoten) saat scan berakhir, lalu webhook dikirim lewat job antrian.
 Webhook tidak memuat data mentah, profil, atau token (AC-6).
 """
 
@@ -402,17 +402,26 @@ def signature(secret: str, body: bytes) -> str:
     return "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
 
 
+def _webhook(session: Session, run: GateRun) -> tuple[str, str] | None:
+    """URL dan rahasia bila keputusan run ini perlu dikirim; `None` bila tidak."""
+    if run.decision is None or run.notified_at is not None:
+        return None
+    if run.decision != "error" and run.decision not in run.policy.get("notify_on", []):
+        return None
+    policy = session.get(GatePolicy, run.dataset_id)
+    if policy is None or not policy.webhook_url or not policy.webhook_secret:
+        return None
+    return policy.webhook_url, policy.webhook_secret
+
+
 def notify(session_factory: Any, run_id: str, public_url: str, allow_private: bool = False) -> bool:
     """Kirim webhook untuk satu run yang sudah diputuskan. Kegagalan hanya dicatat (US3.3)."""
     with session_factory() as session:
         run = session.get(GateRun, run_id)
-        if run is None or run.decision is None or run.notified_at is not None:
+        target = _webhook(session, run) if run is not None else None
+        if run is None or target is None:
             return False
-        policy = session.get(GatePolicy, run.dataset_id)
-        wanted = run.decision == "error" or run.decision in run.policy.get("notify_on", [])
-        if policy is None or not policy.webhook_url or not policy.webhook_secret or not wanted:
-            return False
-        url, secret = policy.webhook_url, policy.webhook_secret
+        url, secret = target
         body = json.dumps(payload(run, public_url), sort_keys=True).encode()
     headers = {
         "content-type": "application/json",
@@ -444,17 +453,34 @@ def notify(session_factory: Any, run_id: str, public_url: str, allow_private: bo
     return False
 
 
+def deliver_webhook(run_id: str) -> bool:
+    """Job antrian: kirim webhook satu gate run."""
+    from ceteris_server.worker import get_context
+
+    ctx = get_context()
+    return notify(
+        ctx.db.session, run_id, ctx.settings.public_url, ctx.settings.webhook_allow_private
+    )
+
+
 def settle_and_notify(ctx: Any, scan_id: str) -> None:
-    """Dipanggil worker dan reaper setelah scan berakhir. Tidak pernah menggagalkan job scan."""
+    """Tulis keputusan, lalu antrekan webhook. Tidak pernah menggagalkan pemanggilnya.
+
+    Dipanggil worker, reaper, dan penghapusan scan. Pengiriman ke alamat pilihan pengguna tidak
+    berjalan di sini, sehingga request API dan reaper tidak menunggu server webhook.
+    """
     try:
         with ctx.db.session() as session:
-            settled = settle(session, scan_id)
-        for run_id in settled:
-            notify(
-                ctx.db.session,
-                run_id,
-                ctx.settings.public_url,
-                ctx.settings.webhook_allow_private,
-            )
+            wanted = []
+            for run_id in settle(session, scan_id):
+                run = session.get(GateRun, run_id, populate_existing=True)
+                if run is not None and _webhook(session, run) is not None:
+                    wanted.append(run_id)
     except Exception:
         log.exception("keputusan gate gagal ditulis", extra={"scan_id": scan_id})
+        return
+    for run_id in wanted:
+        try:
+            ctx.queue.enqueue_webhook(run_id)
+        except Exception:
+            log.exception("webhook gate gagal diantrekan", extra={"gate_run_id": run_id})

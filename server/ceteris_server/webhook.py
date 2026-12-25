@@ -12,12 +12,16 @@ Redirect tidak diikuti dan proxy dari variabel lingkungan tidak dipakai.
 
 from __future__ import annotations
 
+import contextlib
 import http.client
 import ipaddress
 import socket
 import ssl
+import threading
+import time
 from urllib.parse import urlsplit
 
+MAX_ADDRESSES = 3  # alamat yang dicoba per pengiriman
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 # Prefiks IPv6 yang membungkus alamat IPv4 (NAT64, 6to4); bisa menunjuk ke alamat privat.
 EMBEDDED_IPV4 = (ipaddress.ip_network("64:ff9b::/96"), ipaddress.ip_network("2002::/16"))
@@ -62,11 +66,14 @@ def resolve(host: str, port: int, allow_private: bool) -> list[str]:
     return addresses
 
 
-def _connect(addresses: list[str], port: int, timeout: float) -> socket.socket:
+def _connect(addresses: list[str], port: int, deadline: float) -> socket.socket:
     error: OSError = OSError("host webhook tanpa alamat")
-    for address in addresses:
+    for address in addresses[:MAX_ADDRESSES]:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError("webhook melewati batas waktu")
         try:
-            return socket.create_connection((address, port), timeout=timeout)
+            return socket.create_connection((address, port), timeout=remaining)
         except OSError as err:
             error = err
     raise error
@@ -75,21 +82,49 @@ def _connect(addresses: list[str], port: int, timeout: float) -> socket.socket:
 def post(
     url: str, body: bytes, headers: dict[str, str], *, allow_private: bool, timeout: float
 ) -> int:
-    """Kirim `POST` dan kembalikan kode status; 3xx dikembalikan apa adanya."""
+    """Kirim `POST` dan kembalikan kode status; 3xx dikembalikan apa adanya.
+
+    `timeout` membatasi seluruh koneksi, TLS, dan respons, bukan tiap operasi soket, sehingga
+    server yang mengirim sedikit demi sedikit tidak menahan worker. Waktu DNS ikut dihitung,
+    tetapi kueri yang menggantung hanya dihentikan resolver sistem atau batas waktu job.
+    """
     check_target(url, allow_private)
     parts = urlsplit(url)
     secure = parts.scheme == "https"
     host = parts.hostname or ""
     port = parts.port or (443 if secure else 80)
-    sock = _connect(resolve(host, port, allow_private), port, timeout)
+    deadline = time.monotonic() + timeout
+    sock = _connect(resolve(host, port, allow_private), port, deadline)
+    expired = threading.Event()
+
+    def expire() -> None:
+        expired.set()
+        with contextlib.suppress(OSError):
+            # Metode dasar: `SSLSocket.shutdown` mengubah keadaan TLS yang sedang dipakai.
+            socket.socket.shutdown(sock, socket.SHUT_RDWR)
+
+    watchdog = threading.Timer(max(0.0, deadline - time.monotonic()), expire)
+    watchdog.daemon = True
     try:
         if secure:
-            sock = ssl.create_default_context().wrap_socket(sock, server_hostname=host)
+            context = ssl.create_default_context()
+            sock = context.wrap_socket(sock, server_hostname=host, do_handshake_on_connect=False)
+        watchdog.start()
+        if isinstance(sock, ssl.SSLSocket):
+            sock.do_handshake()
         kind = http.client.HTTPSConnection if secure else http.client.HTTPConnection
         connection = kind(host, port, timeout=timeout)
         connection.sock = sock  # sudah tersambung: http.client tidak membuka koneksi sendiri
         path = (parts.path or "/") + (f"?{parts.query}" if parts.query else "")
         connection.request("POST", path, body=body, headers=headers)
-        return int(connection.getresponse().status)
+        status = int(connection.getresponse().status)
+    except (OSError, ValueError, http.client.HTTPException) as err:
+        if expired.is_set():
+            raise TimeoutError("webhook melewati batas waktu") from err
+        raise
     finally:
+        watchdog.cancel()
         sock.close()
+    if expired.is_set():
+        raise TimeoutError("webhook melewati batas waktu")
+    return status

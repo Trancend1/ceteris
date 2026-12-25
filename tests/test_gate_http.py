@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import contextlib
 import threading
+import time
 from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -12,7 +14,7 @@ from typer.testing import CliRunner
 
 from ceteris import gate_client
 from ceteris.cli import app
-from ceteris_server import gate
+from ceteris_server import gate, webhook
 
 
 class _Server(HTTPServer):
@@ -31,6 +33,13 @@ class _Handler(BaseHTTPRequestHandler):
             self.send_header("location", "/lain")
             self.send_header("content-length", "0")
             self.end_headers()
+            return
+        if self.server.mode == "drip":  # satu byte per 0,1 detik: tiap operasi soket lolos
+            self.wfile.write(b"HTTP/1.1 200 OK\r\nx-lambat: ")
+            with contextlib.suppress(OSError):
+                for _ in range(80):
+                    self.wfile.write(b"a")
+                    time.sleep(0.1)
             return
         if self.server.mode == "garbage":
             self.wfile.write(b"bukan http\r\n\r\n")
@@ -108,3 +117,12 @@ def test_webhook_broken_response_is_a_transport_error(server: _Server) -> None:
     server.mode = "garbage"
     with pytest.raises(gate.WEBHOOK_ERRORS):
         gate._post(f"{_url(server)}/hook", b"{}", {}, allow_private=True)
+
+
+def test_webhook_timeout_bounds_the_whole_delivery(server: _Server) -> None:
+    """Server yang mengirim sedikit demi sedikit tidak menahan worker melewati batas waktu."""
+    server.mode = "drip"
+    start = time.monotonic()
+    with pytest.raises(TimeoutError):
+        webhook.post(f"{_url(server)}/hook", b"{}", {}, allow_private=True, timeout=0.5)
+    assert time.monotonic() - start < 3

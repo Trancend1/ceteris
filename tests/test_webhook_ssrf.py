@@ -3,14 +3,16 @@
 from __future__ import annotations
 
 import socket
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from ceteris_server import gate, webhook
-from ceteris_server.db import GatePolicy
+from ceteris_server import gate, services, webhook
+from ceteris_server.db import GatePolicy, Scan, now
 from ceteris_server.settings import Settings
+from ceteris_server.worker import RecordingQueue, RQQueue
 from tests.conftest import SmallPilot
 from tests.test_server import _context, authed_client
 from tests.test_server_phase22 import REJECTED, _check, _dataset
@@ -57,7 +59,7 @@ def test_connection_is_pinned_to_the_checked_address(monkeypatch: pytest.MonkeyP
     names: list[str] = []
 
     class FakeContext:
-        def wrap_socket(self, sock: Any, server_hostname: str) -> Any:
+        def wrap_socket(self, sock: Any, server_hostname: str, **_: Any) -> Any:
             names.append(server_hostname)
             raise OSError("berhenti di sini")
 
@@ -127,3 +129,50 @@ def test_blocked_target_is_not_retried_and_keeps_the_decision(
     monkeypatch.setattr(gate, "_post", counting)
     run = client.get(_check(client, dataset_id, REJECTED)["status_url"]).json()
     assert run["decision"] == "warn" and len(calls) == 1
+
+
+def test_delete_and_reaper_queue_the_webhook_instead_of_sending_it(
+    small_pilot: SmallPilot, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Request API dan reaper tidak menunggu server webhook; `manage` memakai antrian nyata."""
+    sent: list[str] = []
+    monkeypatch.setattr(gate, "_post", lambda url, *_: sent.append(url) or 204)
+    queue = RecordingQueue()
+    context = _context(tmp_path, small_pilot, queue=queue)
+    client = authed_client(context)
+    dataset_id = _dataset(client)
+    path = f"/v1/datasets/{dataset_id}/gate-policy"
+    assert client.put(path, json={"webhook_url": "https://hook.contoh/x"}).status_code == 200
+    deleted = _check(client, dataset_id, REJECTED)
+    client.delete(f"/v1/scans/{deleted['scan_id']}")
+    reaped = _check(client, dataset_id, REJECTED)
+    with context.db.session() as session:
+        scan = session.get(Scan, reaped["scan_id"])
+        assert scan is not None
+        scan.created_at = now() - timedelta(days=2)
+    assert services.reap_stuck_scans(context, minutes=1) == 1
+    queued = [run_id for run_id, kind in queue.jobs if kind == "webhook"]
+    assert queued == [deleted["gate_run_id"], reaped["gate_run_id"]] and sent == []
+    assert gate.deliver_webhook(queued[0]) is True and len(sent) == 1
+    assert gate.deliver_webhook(queued[0]) is False and len(sent) == 1  # sekali saja
+
+
+def test_unwanted_decisions_are_not_queued(small_pilot: SmallPilot, tmp_path: Path) -> None:
+    queue = RecordingQueue()
+    context = _context(tmp_path, small_pilot, queue=queue)
+    client = authed_client(context)
+    created = _check(client, _dataset(client), REJECTED)  # tanpa webhook di kebijakan
+    client.delete(f"/v1/scans/{created['scan_id']}")
+    assert not [job for job in queue.jobs if job[1] == "webhook"]
+
+
+def test_rq_webhook_job_has_a_short_timeout() -> None:
+    import fakeredis
+
+    queue = RQQueue("", connection=fakeredis.FakeStrictRedis())
+    queue.enqueue_webhook("gr_1")
+    job = queue.queue.fetch_job("webhook-gr_1")
+    assert job is not None and job.timeout == RQQueue.WEBHOOK_JOB_TIMEOUT
+    assert job.func is gate.deliver_webhook
+    worst = len(gate.WEBHOOK_DELAYS) * gate.WEBHOOK_TIMEOUT + sum(gate.WEBHOOK_DELAYS)
+    assert worst < job.timeout

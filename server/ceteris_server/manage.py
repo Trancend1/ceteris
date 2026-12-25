@@ -19,7 +19,7 @@ from collections.abc import Sequence
 
 from ceteris_server import assessments, services
 from ceteris_server.auth import purge_expired_tokens
-from ceteris_server.worker import RecordingQueue, ServerContext, build_context
+from ceteris_server.worker import ServerContext, build_context
 
 log = logging.getLogger("ceteris_server.manage")
 
@@ -44,7 +44,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     loop = sub.add_parser("loop", help="pemeliharaan berkala")
     loop.add_argument("--every", type=int, default=3600, help="jeda antarputaran (detik)")
     args = parser.parse_args(argv)
-    ctx = build_context(queue=RecordingQueue())  # pemeliharaan tidak pernah mengantrekan job
+    ctx = build_context()  # antrian dipakai reaper untuk webhook gate
     if args.command == "housekeeping":
         print(json.dumps(housekeeping(ctx)))
         return 0
