@@ -146,7 +146,7 @@ test.describe("global page states (W-01)", () => {
     const response = await page.goto("/tidak-ada-di-sini");
     expect(response?.status()).toBe(404);
     await expect(page.getByRole("heading", { level: 1, name: "Halaman tidak ditemukan" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Scan baru" })).toHaveAttribute("href", "/");
+    await expect(page.getByRole("link", { name: "Ke beranda" })).toHaveAttribute("href", "/");
     expect(await axe(page)).toEqual([]);
   });
 

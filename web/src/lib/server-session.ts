@@ -4,6 +4,7 @@
  */
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 
 import type { ApiFailure, ErrorBody } from "@/lib/api/call";
 import { serverApi } from "@/lib/api/client";
@@ -29,6 +30,17 @@ export function sessionExpired(path: string): never {
 export function expireOn401(path: string, ...results: ({ response: Response } | null | undefined)[]): void {
   if (results.some((result) => result?.response.status === 401)) sessionExpired(path);
 }
+
+/**
+ * The signed-in account from `GET /v1/me`, asked once per request (layout and page share it). `null`
+ * when the API did not answer: the role is then unknown (ui-design.md 4.15).
+ */
+export const loadMe = cache(async () => {
+  const { api, path } = await serverSession();
+  const me = await api.GET("/v1/me").catch(() => null);
+  expireOn401(path, me);
+  return me?.data ?? null;
+});
 
 /**
  * Failure of a server-side `/v1` call for `ApiAlert` (ui-design.md 3.2): no response is a network

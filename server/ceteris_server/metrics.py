@@ -6,6 +6,7 @@ Endpoint ini internal: Caddy tidak meneruskannya ke luar. Isinya:
   (bukan path mentah, agar ID scan tidak menjadi label);
 - `ceteris_scans{status}`: jumlah scan per status;
 - `ceteris_scans_failed_total{code}`: scan gagal per kode galat dalam 24 jam terakhir;
+- `ceteris_gate_webhooks{status}`: webhook gate per hasil pengiriman dalam 24 jam terakhir;
 - `ceteris_queue_depth`: job yang menunggu di antrian RQ (bila Redis dipakai);
 - `ceteris_scan_duration_seconds`: median durasi scan selesai dalam 24 jam terakhir.
 
@@ -25,7 +26,7 @@ from prometheus_client.core import GaugeMetricFamily
 from prometheus_client.registry import Collector
 from sqlalchemy import func, select
 
-from ceteris_server.db import SCAN_STATUSES, Scan, now
+from ceteris_server.db import SCAN_STATUSES, GateRun, Scan, now
 from ceteris_server.worker import ServerContext
 
 CONTENT_TYPE = "text/plain; version=0.0.4; charset=utf-8"
@@ -48,7 +49,19 @@ class ScanCollector(Collector):
         duration = GaugeMetricFamily(
             "ceteris_scan_duration_seconds", "median durasi scan selesai dalam 24 jam"
         )
+        webhooks = GaugeMetricFamily(
+            "ceteris_gate_webhooks", "webhook gate per hasil dalam 24 jam", labels=["status"]
+        )
         with self.ctx.db.session() as session:
+            sent = dict(
+                session.execute(
+                    select(GateRun.webhook_status, func.count())
+                    .where(GateRun.webhook_status.is_not(None), GateRun.decided_at >= since)
+                    .group_by(GateRun.webhook_status)
+                ).all()
+            )
+            for status in ("sent", "failed", "blocked"):
+                webhooks.add_metric([status], float(sent.get(status, 0)))
             counts = dict(
                 session.execute(
                     select(Scan.status, func.count())
@@ -79,6 +92,7 @@ class ScanCollector(Collector):
         yield by_status
         yield failed
         yield duration
+        yield webhooks
         queue = getattr(self.ctx.queue, "queue", None)
         if queue is not None:
             depth = GaugeMetricFamily("ceteris_queue_depth", "job menunggu di antrian RQ")

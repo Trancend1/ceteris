@@ -23,7 +23,7 @@ export function NotFoundState() {
       </EmptyHeader>
       <EmptyContent>
         <Button asChild className="max-md:min-h-11">
-          <Link href="/">Scan baru</Link>
+          <Link href="/">{PAGE_STATES.home}</Link>
         </Button>
       </EmptyContent>
     </Empty>

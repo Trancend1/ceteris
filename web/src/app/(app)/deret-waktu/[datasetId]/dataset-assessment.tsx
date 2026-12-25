@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation";
 
 import { ApiAlert } from "@/components/api-alert";
 import { ExperimentalBand } from "@/components/experimental-band";
+import { CanWrite } from "@/components/role-context";
 import { SiteHeader } from "@/components/site-header";
 import { FreshnessBadge, TrustLevelBadge } from "@/components/trust-badges";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -229,12 +230,14 @@ export function DatasetAssessment({
                 </a>
               </Button>
             ) : null}
-            <Button asChild size="sm" className="max-md:min-h-11">
-              <Link href={`/deret-waktu/unggah?dataset=${encodeURIComponent(detail.dataset_id)}`}>
-                <FileUp aria-hidden /> Unggah
-                <span className="sr-only"> data seri untuk dataset ini</span>
-              </Link>
-            </Button>
+            <CanWrite>
+              <Button asChild size="sm" className="max-md:min-h-11">
+                <Link href={`/deret-waktu/unggah?dataset=${encodeURIComponent(detail.dataset_id)}`}>
+                  <FileUp aria-hidden /> Unggah
+                  <span className="sr-only"> data seri untuk dataset ini</span>
+                </Link>
+              </Button>
+            </CanWrite>
           </>
         }
       />

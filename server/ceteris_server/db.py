@@ -148,13 +148,14 @@ class ScanProfileRow(Base):
 
 
 class User(Base):
-    """Akun lokal R1 (ADR 0016 K4). Kata sandi disimpan sebagai hash Argon2id."""
+    """Akun lokal (ADR 0016 K4). Kata sandi disimpan sebagai hash Argon2id; peran BR-74."""
 
     __tablename__ = "app_user"
 
     id: Mapped[str] = mapped_column(String(40), primary_key=True)
     email: Mapped[str] = mapped_column(String(320), unique=True)
     password_hash: Mapped[str] = mapped_column(Text)
+    role: Mapped[str] = mapped_column(String(16), default="editor", server_default="editor")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     disabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
@@ -265,11 +266,13 @@ class GateRun(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     notified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # `sent`, `failed`, atau `blocked`; kosong bila webhook tidak perlu atau belum dikirim.
+    webhook_status: Mapped[str | None] = mapped_column(String(8), nullable=True)
     created_by: Mapped[str | None] = mapped_column(ForeignKey("app_user.id"), nullable=True)
 
 
 class AuditEvent(Base):
-    """Audit perubahan kebijakan gate (BR-54); diperluas untuk tindakan lain di Phase 23."""
+    """Audit tindakan (BR-54, BR-75). Hanya ditulis lewat `audit.record`; tidak pernah diubah."""
 
     __tablename__ = "audit_event"
 
@@ -277,6 +280,7 @@ class AuditEvent(Base):
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
     actor_user_id: Mapped[str | None] = mapped_column(ForeignKey("app_user.id"), nullable=True)
     actor_token_id: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    via: Mapped[str] = mapped_column(String(8), default="api", server_default="api")
     action: Mapped[str] = mapped_column(String(64))
     target: Mapped[str] = mapped_column(String(80), index=True)
     before: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)

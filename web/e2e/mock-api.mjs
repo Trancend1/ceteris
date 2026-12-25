@@ -8,6 +8,59 @@ const TOKEN = "ctr_mock-session-token";
 const PASSWORD = "kata-sandi-uji-12";
 const CONDITION = "dibanding model yang dilatih pada versi bersih dan dievaluasi pada data bersih";
 
+/** Newest first, as the API lists them; IDs and roles only, never raw data (BR-75). */
+const AUDIT_ACTOR = { user_id: "usr_1", email: "uji@example.com", token_id: "tok_1" };
+const AUDIT_EVENTS = [
+  { id: "aud_4", at: "2026-12-20T04:00:00Z", via: "api", actor: AUDIT_ACTOR, action: "gate_policy.update", target: "dataset:ds_1", before: { action: "warn", threshold: 0.02 }, after: { action: "block", threshold: 0.02, checks: ["delta"] } },
+  { id: "aud_3", at: "2026-12-20T03:00:00Z", via: "api", actor: AUDIT_ACTOR, action: "scan.create", target: "scan:scn_1", before: null, after: { dataset_id: "ds_1" } },
+  { id: "aud_2", at: "2026-12-20T02:00:00Z", via: "cli", actor: null, action: "user.update", target: "user:usr_1", before: { role: "editor", disabled: false }, after: { role: "admin", disabled: false } },
+  { id: "aud_1", at: "2026-12-20T01:00:00Z", via: "cli", actor: null, action: "user.password_reset", target: "user:usr_2", before: null, after: null },
+];
+
+/** Phase 23 endpoints for admins (BR-74–BR-76). */
+function handleAdmin(req, res, json, path, url) {
+  if (state.role !== "admin") return send(res, 403, FORBIDDEN);
+  if (req.method === "GET" && path === "/v1/users") {
+    return send(res, 200, state.users.map((u) => (u.id === "usr_1" ? { ...u, role: state.role } : u)));
+  }
+  const m = /^\/v1\/users\/([^/]+)$/.exec(path);
+  if (req.method === "PATCH" && m) {
+    const user = state.users.find((u) => u.id === decodeURIComponent(m[1]));
+    if (!user) return send(res, 404, err("not_found", "akun tidak ada"));
+    if (state.failUserPatch > 0) {
+      state.failUserPatch -= 1;
+      return req.socket.destroy();
+    }
+    const body = json();
+    // BR-76, as the server decides it: some active admin must remain after the change.
+    const isAdmin = (u) => (u.id === "usr_1" ? state.role : u.role) === "admin" && !u.disabled_at;
+    const loses = (body.role && body.role !== "admin") || body.disabled === true;
+    if (isAdmin(user) && loses && !state.users.some((u) => u !== user && isAdmin(u))) {
+      return send(res, 409, err("last_admin", "instans harus punya minimal satu admin aktif"));
+    }
+    if (body.role) {
+      if (user.id === "usr_1") state.role = body.role;
+      else user.role = body.role;
+    }
+    if (typeof body.disabled === "boolean") user.disabled_at = body.disabled ? iso() : null;
+    return send(res, 200, { ...user, role: user.id === "usr_1" ? state.role : user.role });
+  }
+  if (req.method === "GET" && path === "/v1/audit-events") {
+    const action = url.searchParams.get("action");
+    const offset = Number(url.searchParams.get("offset") ?? 0);
+    const limit = Number(url.searchParams.get("limit") ?? 50);
+    const rows = state.auditEvents.filter((e) => !action || e.action === action);
+    return send(res, 200, rows.slice(offset, offset + limit));
+  }
+  return send(res, 404, err("not_found", "tidak ada"));
+}
+
+/** Writes a viewer may not make (BR-74); own tokens, feedback and simulations stay open. */
+function viewerRefused(method, path) {
+  if (state.role !== "viewer" || method === "GET") return false;
+  return !/^\/v1\/(auth\/logout|tokens(\/.*)?|scans\/[^/]+\/(feedback|simulate))$/.test(path);
+}
+
 let state;
 function reset() {
   state = {
@@ -59,6 +112,17 @@ function reset() {
     // error code (503 `model_unavailable` or 409 `profile_unavailable`).
     failPriorities: 0,
     simulateError: null,
+    // Phase 23 (screens 10 and 11): role of the test user, the other accounts and the audit events,
+    // and the next N `GET /v1/me` or `PATCH /v1/users/{id}` calls that get no answer.
+    role: "editor",
+    users: [
+      { id: "usr_1", email: "uji@example.com", created_at: "2026-12-01T02:00:00Z", disabled_at: null },
+      { id: "usr_2", email: "analis@example.com", role: "editor", created_at: "2026-12-02T02:00:00Z", disabled_at: null },
+      { id: "usr_3", email: "lama@example.com", role: "viewer", created_at: "2026-12-03T02:00:00Z", disabled_at: "2026-12-10T02:00:00Z" },
+    ],
+    auditEvents: AUDIT_EVENTS,
+    failMe: 0,
+    failUserPatch: 0,
   };
 }
 reset();
@@ -72,6 +136,7 @@ function send(res, status, body, headers = {}) {
 }
 const err = (code, message, details = []) => ({ error: { code, message, details } });
 const unauthorized = err("unauthorized", "butuh token bearer");
+const FORBIDDEN = err("forbidden", "peran akun tidak mengizinkan tindakan ini");
 
 /** BR-46 effort table (`ceteris.recovery.EFFORT`). */
 const EFFORT = { duplicate_exact: "rendah", missing: "sedang", duplicate_conflict: "sedang", outlier: "sedang", label_noise: "tinggi" };
@@ -496,8 +561,14 @@ function handle(req, res, raw) {
     return res.end();
   }
   if (req.method === "GET" && path === "/v1/me") {
-    return send(res, 200, { id: "usr_1", email: "uji@example.com" }, { "x-request-id": "mock" });
+    if (state.failMe > 0) {
+      state.failMe -= 1;
+      return req.socket.destroy(); // no HTTP response: the role stays unknown
+    }
+    return send(res, 200, { id: "usr_1", email: "uji@example.com", role: state.role }, { "x-request-id": "mock" });
   }
+  if (viewerRefused(req.method, path)) return send(res, 403, FORBIDDEN);
+  if (path.startsWith("/v1/users") || path === "/v1/audit-events") return handleAdmin(req, res, json, path, url);
   if (path === "/v1/tokens" && req.method === "GET") {
     const session = { id: "tok_1", name: "sesi web", prefix: "ctr_mock", kind: "session", created_at: iso(), expires_at: iso(12 * 3600 * 1000), last_used_at: iso() };
     return send(res, 200, [session, ...state.tokens]);

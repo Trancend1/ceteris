@@ -20,6 +20,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from ceteris.scan import ScanReport, scan_file
+from ceteris_server.access import Role
 from ceteris_server.api import create_app
 from ceteris_server.db import Base, Finding, ImpactEstimate, Scan
 from ceteris_server.objects import LocalObjectStore, ObjectStoreError
@@ -68,15 +69,17 @@ def _context(
 PASSWORD = "kata-sandi-uji-12"
 
 
-def authed_client(context: ServerContext, email: str = "uji@example.com") -> TestClient:
-    """Klien API yang sudah membawa token API pengguna uji (US8.1)."""
+def authed_client(
+    context: ServerContext, email: str = "uji@example.com", role: Role = "editor"
+) -> TestClient:
+    """Klien API yang sudah membawa token API pengguna uji (US8.1) dengan peran `role` (BR-74)."""
     from ceteris_server.auth import create_user, issue_token
     from ceteris_server.db import User
 
     with context.db.session() as session:
         user = session.query(User).filter_by(email=email).one_or_none()
         if user is None:
-            user = create_user(session, email, PASSWORD)
+            user = create_user(session, email, PASSWORD, role)
         token = issue_token(session, user, "api", "uji").token
     client = TestClient(create_app(context))
     client.headers["Authorization"] = f"Bearer {token}"
@@ -315,6 +318,9 @@ def test_report_contract_matches_the_frozen_schema(small_pilot: SmallPilot, tmp_
         "/v1/source-datasets",
         "/v1/source-datasets/{dataset_id}",
         "/v1/source-datasets/{dataset_id}/assessments",
+        "/v1/users",  # Phase 23 F-L09, disetujui 25/12/2026
+        "/v1/users/{user_id}",
+        "/v1/audit-events",
     }
 
 

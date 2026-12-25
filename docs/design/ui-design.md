@@ -10,6 +10,8 @@
 
 Dokumen ini adalah sumber kebenaran desain UI. Wireframe di `exports/` hanya lampiran. Aturan angka dan status tetap di `business-rules.md`; dokumen ini hanya mengatur cara menampilkannya.
 
+- **Revisi Phase 23 (25/12/2026, disetujui pemilik repo):** layar 10 Pengguna dan 11 Audit untuk admin, aksi yang mengikuti peran, dan halaman awal viewer (F-L09, BR-74–BR-76; [phase23-usulan.md](reviews/phase23-usulan.md)). Bagian yang berubah: 1 (K-21), 3, 4.8, 4.9, serta 4.13–4.15.
+
 ## 1. Keputusan yang ditutup di Phase 9
 
 K-1 sampai K-3 diputuskan pemilik repo pada 15/11/2026. K-4 sampai K-11 diputuskan pada 04/12/2026; alasan dan alternatifnya ada di [ADR 0026](../decisions/0026-keputusan-desain-phase-9.md).
@@ -36,7 +38,7 @@ K-1 sampai K-3 diputuskan pemilik repo pada 15/11/2026. K-4 sampai K-11 diputusk
 | K-18 | Penambahan non-merusak `/v1`: `ScanSummary.status_reasons` dan `ScanPoint.status_reasons` (D-7). `ScanReport` tetap 1.0. | BR-65, K-12 |
 | K-19 | Layar 06 Token API: buat, lihat sekali, dan cabut token API; hanya `kind = api` yang tampil (D-8, [ADR 0032](../decisions/0032-kelola-token-dan-hapus-scan-di-web.md)). | US8.1, K-8 |
 | K-20 | Aksi "Hapus scan" hanya di `SiteHeader` layar 02 dan 03, dengan `AlertDialog` (D-9). | U-1 |
-| K-21 | Semua akun di instans boleh menghapus scan, sesuai API; izin per pengguna menunggu RBAC Phase 23 (D-10). | U-1, ADR 0028 D-4 |
+| K-21 | Semua akun di instans boleh menghapus scan, sesuai API; izin per pengguna menunggu RBAC Phase 23 (D-10). **Direvisi 25/12/2026 (Phase 23, BR-74):** editor dan admin boleh menghapus scan siapa pun; viewer tidak. | U-1, ADR 0028 D-4 |
 
 Label status di UI (K-1):
 
@@ -78,6 +80,8 @@ Status tidak pernah dibedakan hanya dengan warna: ikon dan teks selalu tampil be
 | `/deret-waktu` (Phase 17) | 07 Katalog dataset dengan trust signal | Endpoint penilaian `/v1` baru (dirancang di Phase 18–20; `architecture.md` 6.6) |
 | `/deret-waktu/{dataset_id}` (Phase 17) | 08 Hasil penilaian dataset | Penilaian terbaru per seri dari semua `AssessmentReport` dataset itu (ADR 0035 K4) |
 | `/deret-waktu/unggah` (Phase 17) | 09 Unggah data seri | Endpoint unggah penilaian `/v1` baru (dirancang di Phase 18; `architecture.md` 6.6) |
+| `/pengguna` | 10 Pengguna (admin, Phase 23) | `GET /v1/users`, `PATCH /v1/users/{id}` |
+| `/audit` | 11 Audit (admin, Phase 23) | `GET /v1/audit-events` |
 
 Lebar minimum 390 px; di bawah 768 px sidebar menjadi `Sheet` (perilaku bawaan komponen `sidebar`) dan tabel berubah menjadi kartu bertumpuk.
 
@@ -124,7 +128,7 @@ Berlaku di semua layar setelah masuk. Teksnya ada di katalog teks (bagian 6.1).
 | Jaringan putus | Permintaan gagal tanpa respons HTTP | `Alert` di atas isi halaman "Tidak dapat menghubungi server Ceteris." dengan tombol "Coba lagi". Data yang sudah tampil tidak dihapus |
 | Galat tak terduga | Respons 5xx | `Alert` dengan `error.message` dan kode galat; tombol "Coba lagi" |
 | Validasi permintaan | Respons 422 `validation` | Pesan per bidang dari `error.details[].loc` dan `msg` di bawah `Field` yang bersangkutan |
-| Halaman tidak ditemukan, galat render, memuat **[K]** revisi 07/12/2026 (W-01) | URL tidak dikenal; galat saat server atau klien merender halaman; halaman server sedang dimuat | `Empty` "Halaman tidak ditemukan" dengan tautan "Scan baru" (404). `Empty` `role="alert"` "Halaman ini gagal ditampilkan" dengan kode galat (*digest*, sama dengan log server) dan tombol "Coba lagi"; pesan galat server tidak ditampilkan. `Skeleton` di dalam kerangka aplikasi saat memuat |
+| Halaman tidak ditemukan, galat render, memuat **[K]** revisi 07/12/2026 (W-01) | URL tidak dikenal; galat saat server atau klien merender halaman; halaman server sedang dimuat | `Empty` "Halaman tidak ditemukan" dengan tautan "Ke beranda" (404). `Empty` `role="alert"` "Halaman ini gagal ditampilkan" dengan kode galat (*digest*, sama dengan log server) dan tombol "Coba lagi"; pesan galat server tidak ditampilkan. `Skeleton` di dalam kerangka aplikasi saat memuat |
 
 ### 3.3 Tema **[K]**
 
@@ -409,7 +413,7 @@ Pengguna menghapus scan dari web lewat `DELETE /v1/scans/{id}` yang sudah ada (U
 - **Konfirmasi:** `AlertDialog` "Hapus scan ini?" dengan teks "Scan hilang dari daftar dan histori dataset, dan berkas unggahannya dihapus sekarang. Ringkasan hasilnya tetap tersimpan untuk audit. Tindakan ini tidak bisa dibatalkan." Untuk scan `queued` atau `running` ditambah "Scan yang sedang berjalan dihentikan." Tombol "Hapus scan" (`variant="destructive"`) dan "Batal" (fokus awal).
 - **Setelah 204:** pengguna diarahkan ke `/dataset/{dataset_id}?dihapus=1`. Layar 04 menampilkan `Alert` `role="status"` "Scan dihapus." sekali; parameter dibuang dari URL dengan `router.replace`. Bila dataset itu kini tanpa scan, layar 04 menampilkan `Empty` "Belum ada scan untuk dataset ini" (lihat di bawah).
 - **Galat:** 404 berarti scan sudah dihapus atau tidak ada: arahkan ke layar 04 dengan pesan yang sama. Galat lain mengikuti bagian 3.2, dan `AlertDialog` tetap terbuka.
-- **Siapa:** semua akun di instans boleh menghapus scan, mengikuti API dan cakupan instans ADR 0028 D-4 (K-21). Peran dan izin per pengguna menunggu RBAC (Phase 23).
+- **Siapa:** semua akun di instans boleh menghapus scan, mengikuti API dan cakupan instans ADR 0028 D-4 (K-21). Sejak Phase 23 hanya editor dan admin; aksi tidak tampil untuk viewer (BR-74).
 
 | Komponen shadcn/ui | Dipakai untuk | Alasan |
 | --- | --- | --- |
@@ -425,7 +429,7 @@ Jawaban pemilik repo 09/12/2026 ([ADR 0034](../decisions/0034-discovery-ekosiste
 
 - **Sidebar:** `NavMain` dipecah menjadi dua `SidebarGroup` dengan `SidebarGroupLabel`: **Scan** ("Scan baru", "Daftar scan") dan **Deret waktu** ("Katalog dataset", "Unggah data seri"). Label grup semula "Ekosistem" (A1.6) diganti agar tidak merujuk ke satu ekosistem atau sistem sumber (ADR 0035 K5). "Token API" pindah ke menu `NavUser` karena berlaku untuk kedua grup.
 - **Netral sumber [K, pemilik repo 09/12/2026]:** teks yang tampil di layar 07–09 tidak menyebut Terusan atau sistem sumber lain, karena Ceteris tidak dibuat hanya untuk satu sumber (ADR 0035 K5). Sumber disebut umum ("sumber", "sumber data"); tautan ke sumber memakai label "Buka di sumber". Nama sistem sumber tetap tercatat di kontrak dan dokumen internal.
-- **Halaman awal:** sampai RBAC (Phase 23) tidak ada peran per pengguna, jadi halaman awal tetap 01 Unggah dan grup Ekosistem tampil untuk semua akun ([ADR 0034](../decisions/0034-discovery-ekosistem-phase-17.md) A4.3). Setelah RBAC, peran ekosistem diarahkan ke 07.
+- **Halaman awal:** sampai RBAC (Phase 23) tidak ada peran per pengguna, jadi halaman awal tetap 01 Unggah dan grup Ekosistem tampil untuk semua akun ([ADR 0034](../decisions/0034-discovery-ekosistem-phase-17.md) A4.3). **Sejak Phase 23 (25/12/2026):** viewer diarahkan dari `/` ke 07, karena layar 01 adalah unggahan; editor dan admin tetap di 01.
 
 | Komponen shadcn/ui | Dipakai untuk | Alasan |
 | --- | --- | --- |
@@ -530,6 +534,52 @@ Jalur masuk data deret waktu sejak [ADR 0035](../decisions/0035-terusan-terpisah
 - ID dataset diperiksa di klien dengan aturan API (diawali huruf atau angka; `unggah` ditolak karena menutupi halaman ini).
 - Antrean penilaian yang mati (503) punya teks sendiri; batas ukuran (413) menyebut batas seluruh unggahan.
 - Di bawah 768 px pratinjau seri tampil sebagai kartu.
+
+### 4.13 `10-pengguna` (Phase 23, [K])
+
+Khusus admin (US8.4). Rute `/pengguna`, sumber data `GET /v1/users` dan `PATCH /v1/users/{id}`.
+
+- **Isi:** keterangan bahwa akun baru dibuat operator lewat CLI, lalu tabel dengan kolom email, peran, status, dibuat, dan aksi. Akun sendiri diberi `Badge` "Anda".
+- **Mengubah peran:** memilih peran di `Select` membuka `AlertDialog` yang menyebut email, peran lama, dan peran baru; peran berubah hanya setelah dikonfirmasi. "Nonaktifkan" memakai `AlertDialog` yang menyebut bahwa semua token akun itu dicabut. "Aktifkan" langsung dikerjakan.
+- **Galat:** `409 last_admin` tampil sebagai `Alert` "Instans harus punya minimal satu admin aktif." di dalam dialog, dan dialog tetap terbuka. Galat lain mengikuti 3.2.
+- Setelah berhasil, daftar dimuat ulang dan `role="status"` mengumumkan perubahannya.
+
+| Komponen shadcn/ui | Dipakai untuk | Alasan |
+| --- | --- | --- |
+| `Table`; kartu `<ul>` di bawah 768 px | Daftar akun | Pola W5-A9 |
+| `Select` | Peran akun | Pilihan tunggal yang pendek, sama dengan pemilih lain |
+| `AlertDialog` | Konfirmasi perubahan | Akibatnya langsung ke akses orang lain |
+| `Badge` | Status akun dan "Anda" | Label singkat dengan teks |
+| `Alert`, `Skeleton` | Galat, memuat | Keadaan lintas layar (3.2) |
+
+### 4.14 `11-audit` (Phase 23, [K])
+
+Khusus admin (US8.5). Rute `/audit`, sumber data `GET /v1/audit-events`.
+
+- **Isi:** filter tindakan, lalu tabel dengan kolom waktu, pelaku (email, atau "CLI operator"), tindakan, target, dan tombol "Rincian". `Sheet` rincian menampilkan ID peristiwa, asal, token, serta nilai sebelum dan sesudah per field.
+- **Halaman:** 50 baris; UI meminta satu baris lebih untuk mengetahui ada halaman berikutnya. Filter dan halaman disimpan di URL (`tindakan`, `halaman`).
+- **Keadaan:** tanpa hasil → `Empty` "Belum ada peristiwa" atau "Tidak ada peristiwa yang cocok" dengan tombol hapus filter.
+
+| Komponen shadcn/ui | Dipakai untuk | Alasan |
+| --- | --- | --- |
+| `Table`; kartu `<ul>` di bawah 768 px | Daftar peristiwa | Pola W5-A9 |
+| `Select` | Filter tindakan | Pola filter layar 07 |
+| `Sheet` | Rincian peristiwa | Pembaca tidak kehilangan posisi di daftar |
+| `Pagination` | Halaman | Pola layar 07 |
+| `Empty`, `Alert`, `Skeleton` | Kosong, galat, memuat | Keadaan lintas layar (3.2) |
+
+### 4.15 Aksi menurut peran (Phase 23, [K])
+
+Server selalu menegakkan izin (BR-74); UI hanya menyembunyikan aksi yang akan ditolak, memakai `role` dari `GET /v1/me`.
+
+| Tempat | Viewer | Editor | Admin |
+| --- | --- | --- | --- |
+| Sidebar "Scan baru" dan "Unggah data seri" | Tidak tampil | Tampil | Tampil |
+| Sidebar grup "Administrasi" ("Pengguna", "Audit") | Tidak tampil | Tidak tampil | Tampil |
+| "Scan baru untuk dataset ini", "Hapus scan", tombol unggah di keadaan kosong | Tidak tampil | Tampil | Tampil |
+| `/` | Diarahkan ke 07 | 01 Unggah | 01 Unggah |
+
+Halaman yang dibuka langsung tanpa izin menampilkan `Empty` "Anda tidak punya akses ke halaman ini". Bila `GET /v1/me` gagal karena jaringan, peran dianggap tidak diketahui: aksi tulis tetap tampil dan ditolak server bila perlu, sedangkan menu admin tidak tampil.
 
 ## 5. Spesifikasi grafik (ECharts lewat `<CeterisChart>`)
 

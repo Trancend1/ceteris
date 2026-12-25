@@ -1,6 +1,6 @@
 # Keamanan instans Ceteris
 
-Ringkasan kontrol keamanan R1 produksi dan batasnya. Keputusan dasarnya: ADR 0016 K4 (akun lokal), ADR 0020 (token), ADR 0028 D-3 (sesi web BFF), dan [ADR 0029](decisions/0029-paket-keputusan-pra-produksi.md) KP-3. RBAC, OIDC, dan audit log adalah R2 (F-L09).
+Ringkasan kontrol keamanan R1 produksi dan batasnya. Keputusan dasarnya: ADR 0016 K4 (akun lokal), ADR 0020 (token), ADR 0028 D-3 (sesi web BFF), dan [ADR 0029](decisions/0029-paket-keputusan-pra-produksi.md) KP-3. Peran dan audit log ditambahkan di Phase 23 (F-L09); OIDC ditunda.
 
 ## 1. Permukaan dan kontrolnya **[F]**
 
@@ -13,6 +13,7 @@ Ringkasan kontrol keamanan R1 produksi dan batasnya. Keputusan dasarnya: ADR 001
 | Unggahan | Hanya CSV/Parquet (BR-10), ≤ 500 MB di API dan 520 MB di Caddy, disalin ke berkas sementara lalu object store; nama berkas pengguna tidak dipakai sebagai kunci objek | `services.py` |
 | Unggahan deret waktu | Hanya CSV; ≤ 500 MB total per unggahan (pesan 413 menyebut batas total); ID dataset diawali huruf atau angka, bukan `.`/`..` dan bukan `unggah`; nama dataset tanpa karakter kendali. Berkas disimpan di object store sampai penilaian berstatus akhir, lalu dihapus; alasan penolakan tidak mengutip isi sel (AC-6, G10). Pratinjau dibaca di proses API, ≤ `CETERIS_PREVIEW_MAX_BYTES` (20 MB bawaan), di folder sementara yang dihapus sebelum respons, tanpa menyimpan apa pun (pengecualian AC-6) | `assessments.py`, `api.py` |
 | Gate dan webhook (Phase 22) | Klien CI membaca token dari `CETERIS_TOKEN`, bukan argumen. Webhook hanya `https://` ke alamat publik, diperiksa saat disimpan dan saat dikirim, dengan koneksi dikunci ke alamat yang sudah diperiksa; `CETERIS_WEBHOOK_ALLOW_PRIVATE` (bawaan mati) mengizinkan localhost dan alamat privat. Webhook tanpa kredensial di URL; klien dan webhook tidak mengikuti redirect; isi tanpa data mentah, profil, atau token; ditandatangani HMAC SHA-256. Rahasia webhook disimpan apa adanya di metadata store (keputusan pemilik repo 11/12/2026, setara kredensial object store), tampil sekali, dan tidak masuk log atau audit. Perubahan kebijakan tercatat di `audit_event` (BR-54) | `gate.py`, `webhook.py`, `ceteris/gate_client.py` |
+| Peran dan audit (Phase 23) | Peran minimum per endpoint di satu tabel, bawaan tolak (BR-74); peran dibaca dari akun pada setiap permintaan; admin aktif terakhir dijaga (BR-76). Audit ditulis di transaksi yang sama dengan tindakannya, tanpa data mentah, kata sandi, token, atau rahasia webhook (BR-75) | `access.py`, `audit.py`, `auth.py` |
 | Data mentah | Hanya di object store, dihapus setelah 30 hari atau saat scan dihapus; metadata store hanya agregat (AC-6); data sumber tidak pernah ditulis (BR-70) | `services.py`, ADR 0029 KP-8 |
 | Jaringan | Hanya Caddy yang membuka port. `backend` internal tanpa akses keluar; `/metrics` 404 dari luar; API hanya memercayai `X-Forwarded-For` dari subnet `edge` | `compose.yaml` |
 | Object store | Identitas S3 aplikasi hanya berhak atas bucketnya sendiri, bukan Admin | `docker/objectstore/` |
@@ -24,6 +25,7 @@ Ringkasan kontrol keamanan R1 produksi dan batasnya. Keputusan dasarnya: ADR 001
 
 ```bash
 docker compose exec api python -m ceteris_server.auth create-user --email nama@contoh.id
+docker compose exec api python -m ceteris_server.auth set-role --email nama@contoh.id --role admin
 docker compose exec api python -m ceteris_server.auth list-users
 docker compose exec api python -m ceteris_server.auth disable-user --email nama@contoh.id
 docker compose exec api python -m ceteris_server.auth enable-user --email nama@contoh.id
@@ -31,13 +33,15 @@ docker compose exec -e CETERIS_NEW_USER_PASSWORD api \
   python -m ceteris_server.auth reset-password --email nama@contoh.id
 ```
 
+`create-user` menerima `--role viewer|editor|admin` (bawaan `editor`). Admin pertama ditunjuk dengan `set-role`; sesudah itu admin bisa mengatur peran dan menonaktifkan akun di layar "Pengguna".
+
 Kata sandi dibaca dari `CETERIS_NEW_USER_PASSWORD` atau diminta interaktif, tidak pernah dari argumen baris perintah.
 
 ## 3. Batas yang diketahui
 
-- Semua akun di satu instans setara: setiap akun melihat semua dataset dan scan (ADR 0028 D-4). Pembagian akses menunggu RBAC R2.
-- Audit log baru mencatat perubahan kebijakan gate (Phase 22); tindakan lain menyusul di Phase 23.
-- Rahasia webhook tidak dienkripsi saat tersimpan: siapa pun yang bisa membaca metadata store bisa memalsukan tanda tangan webhook. Bila `CETERIS_WEBHOOK_ALLOW_PRIVATE` diaktifkan, setiap akun bisa mengarahkan worker ke host internal sampai RBAC Phase 23.
+- Peran membatasi tindakan, bukan data: setiap akun, termasuk viewer, melihat semua dataset dan scan di instans (ADR 0028 D-4), serta kebijakan gate termasuk URL webhook-nya. Jangan memakai URL webhook yang memuat rahasia bila tidak semua akun boleh melihatnya; URL itu juga tercatat di audit log.
+- Audit log tidak bisa diubah lewat Ceteris, tetapi siapa pun yang bisa menulis langsung ke metadata store bisa mengubahnya. Logout dan login gagal tidak dicatat (BR-75). Retensinya belum dibatasi **[T]** (Phase 29).
+- Rahasia webhook tidak dienkripsi saat tersimpan: siapa pun yang bisa membaca metadata store bisa memalsukan tanda tangan webhook. Bila `CETERIS_WEBHOOK_ALLOW_PRIVATE` diaktifkan, setiap editor dan admin bisa mengarahkan worker ke host internal.
 - `pip-audit` di CI mengecualikan CVE-2026-92786 (`lightgbm` ≤ 4.7.0, penulisan di luar batas memori saat menghitung SHAP dari berkas model berbahaya) atas persetujuan pemilik repo 25/12/2026. Belum ada versi perbaikan; kode Ceteris tidak menghitung SHAP, dan registry memeriksa SHA-256 setiap berkas artefak. Pengecualian dihapus saat versi perbaikan terbit, dan SHAP tidak boleh dipakai sebelum itu.
 - Lalu lintas S3 dan filer SeaweedFS di jaringan internal tidak terenkripsi dan filer tidak berautentikasi; keduanya hanya terjangkau dari jaringan `backend`.
 - Pengaturan GitHub yang tidak bisa dibuat dari kode **[T]**: *secret scanning* dan *push protection*, *branch protection* `main` dengan CODEOWNERS wajib, dan *required reviewer* untuk environment `production`.

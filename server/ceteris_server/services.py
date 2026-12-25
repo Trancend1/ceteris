@@ -18,10 +18,12 @@ from datetime import timedelta
 from pathlib import Path
 from typing import IO, Any
 
-from sqlalchemy import func, select, text
+from sqlalchemy import func, select, text, update
 from sqlalchemy.dialects import postgresql, sqlite
 from sqlalchemy.orm import Session
 
+from ceteris_server import audit
+from ceteris_server.audit import Actor
 from ceteris_server.db import Dataset, Scan, ScanFeedback, new_id, now
 from ceteris_server.objects import ObjectStoreError
 from ceteris_server.worker import ACTIVE, ServerContext, transition
@@ -87,10 +89,11 @@ def dataset_rows(
     return [DatasetRow(row, last) for row, last in session.execute(query)]
 
 
-def create_dataset(session: Session, name: str, target: str) -> Dataset:
+def create_dataset(session: Session, name: str, target: str, actor: Actor) -> Dataset:
     row = Dataset(id=new_id("ds"), name=name, target=target)
     session.add(row)
     session.flush()
+    audit.record(session, actor, "dataset.create", f"dataset:{row.id}")
     return row
 
 
@@ -148,7 +151,7 @@ def create_scan(
     upload: IO[bytes],
     suffix: str,
     trace_id: str,
-    user_id: str | None = None,
+    actor: Actor,
     on_created: Callable[[Session, str], None] | None = None,
 ) -> str:
     """Simpan snapshot, buat baris scan, lalu antrekan job, dengan kompensasi (B-04).
@@ -181,8 +184,11 @@ def create_scan(
                     snapshot_key=key,
                     snapshot_uri=ctx.store.uri(key),
                     trace_id=trace_id,
-                    created_by=user_id,
+                    created_by=actor.user_id,
                 )
+            )
+            audit.record(
+                session, actor, "scan.create", f"scan:{scan_id}", after={"dataset_id": dataset_id}
             )
             if on_created is not None:
                 session.flush()
@@ -210,14 +216,22 @@ def create_scan(
     return scan_id
 
 
-def delete_scan(ctx: ServerContext, scan_id: str) -> None:
+def delete_scan(ctx: ServerContext, scan_id: str, actor: Actor) -> None:
     """U-1: soft delete. Snapshot dihapus segera; laporan agregat dibiarkan untuk audit.
 
     Scan yang sedang berjalan dilewati worker begitu `deleted_at` terisi.
     """
     with ctx.db.session() as session:
-        scan = live_scan(session, scan_id)
-        scan.deleted_at = now()
+        dataset_id = live_scan(session, scan_id).dataset_id
+        deleted = session.execute(
+            update(Scan)
+            .where(Scan.id == scan_id, Scan.deleted_at.is_(None))
+            .values(deleted_at=now())
+        )
+        if deleted.rowcount != 1:  # type: ignore[attr-defined]  # kalah dari permintaan lain
+            raise ServiceError(404, "not_found", f"scan {scan_id} tidak ada")
+        before = {"dataset_id": dataset_id}
+        audit.record(session, actor, "scan.delete", f"scan:{scan_id}", before=before)
     _purge_snapshot(ctx, scan_id)
     from ceteris_server.gate import settle_and_notify  # gate mengimpor modul ini
 

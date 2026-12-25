@@ -137,7 +137,8 @@ export function retentionNotice(days: number): string {
 /** Global page states (W-01): `not-found.tsx`, `error.tsx`, `global-error.tsx`. */
 export const PAGE_STATES = {
   notFoundTitle: "Halaman tidak ditemukan",
-  notFoundText: "Alamat ini tidak ada di Ceteris. Periksa tautan, atau mulai dari halaman scan baru.",
+  notFoundText: "Alamat ini tidak ada di Ceteris. Periksa tautan, atau mulai lagi dari beranda.",
+  home: "Ke beranda",
   errorTitle: "Halaman ini gagal ditampilkan",
   errorText: "Coba lagi. Bila galat berulang, hubungi operator instans dan sebutkan kode galat di bawah.",
   errorCode: "Kode galat:",

@@ -15,6 +15,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { CeterisChart } from "@/components/ceteris-chart";
 import { DeleteScanButton } from "@/components/delete-scan";
 import { ExperimentalBand } from "@/components/experimental-band";
+import { CanWrite } from "@/components/role-context";
 import { SiteHeader } from "@/components/site-header";
 import { StatusValueBadge } from "@/components/status-badges";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -81,13 +82,15 @@ function HeaderActions({ scanId, datasetId }: { scanId: string; datasetId: strin
           <span className="max-md:sr-only">Ekspor HTML</span>
         </a>
       </Button>
-      <Button asChild variant="outline" size="sm" className={icon}>
-        <Link href={`/?dataset=${encodeURIComponent(datasetId)}`}>
-          <ScanSearch aria-hidden />
-          <span className="max-md:sr-only">Scan baru untuk dataset ini</span>
-        </Link>
-      </Button>
-      <DeleteScanButton scanId={scanId} datasetId={datasetId} running={false} />
+      <CanWrite>
+        <Button asChild variant="outline" size="sm" className={icon}>
+          <Link href={`/?dataset=${encodeURIComponent(datasetId)}`}>
+            <ScanSearch aria-hidden />
+            <span className="max-md:sr-only">Scan baru untuk dataset ini</span>
+          </Link>
+        </Button>
+        <DeleteScanButton scanId={scanId} datasetId={datasetId} running={false} />
+      </CanWrite>
     </>
   );
 }

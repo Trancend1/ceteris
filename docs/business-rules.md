@@ -9,7 +9,7 @@ Dokumen ini adalah satu-satunya sumber untuk aturan yang menentukan **angka dan 
 
   | Tingkat | Berlaku untuk | Aturan |
   | --- | --- | --- |
-  | **Platform** | Semua modul Ceteris | BR-64, BR-65 (bagian 7); BR-70–BR-73 (bagian 8) |
+  | **Platform** | Semua modul Ceteris | BR-64, BR-65 (bagian 7); BR-70–BR-73 (bagian 8); BR-74–BR-76 (bagian 8.1) |
   | **Modul dampak** | Mesin estimasi ΔAUC mode *learned* dan turunannya (status, potensi pemulihan, gate) | BR-01–BR-07; BR-10–BR-17; BR-20–BR-24; BR-30–BR-35; BR-40–BR-45; BR-50–BR-54; BR-60–BR-63 |
   | **Riset** | Eksperimen, epoch, dan skripsi | BR-80–BR-86 (bagian 9) |
   | **Modul penilaian deret waktu** (**[K]** sejak G9 09/12/2026) | Anomali nilai, kesegaran, dan trust signal untuk seri Terusan | BR-90–BR-97 (bagian 9A) |
@@ -97,7 +97,7 @@ Scan tidak boleh diam-diam menebak bentuk data. Setiap pelanggaran berakhir di *
 | BR-51 | Pemetaan status ke keputusan: `tidak_material` → **allow**; `tidak_yakin` → **warn**; `material` → **warn** sampai klaim interval (KL-02) dan status (KL-04) dibuka di register klaim, lalu **block**. H3 gagal di E1, sehingga setelah G3 `material` tetap **warn** ([ADR 0012](decisions/0012-phase-4-dan-gate-g3.md)). | Uji tabel keputusan |
 | BR-52 | Setiap keputusan gate menyertakan alasan dan tautan laporan. | Contract test `GET /gate/{id}` |
 | BR-53 | Gate tidak pernah mengubah data. Quarantine dan saran fix hanya dijalankan atas persetujuan; auto-apply hanya opt-in dan tercatat di audit log. | Uji integrasi: tidak ada operasi tulis ke sumber |
-| BR-54 | Perubahan kebijakan gate tercatat di audit log dengan aktor, waktu, dan nilai sebelum-sesudah. **[K]** (pemilik repo 11/12/2026): Phase 22 memakai tabel audit khusus perubahan kebijakan gate; Phase 23 memperluasnya untuk tindakan lain (F-L09). Rahasia webhook tidak pernah masuk nilai sebelum-sesudah. | Uji integrasi |
+| BR-54 | Perubahan kebijakan gate tercatat di audit log dengan aktor, waktu, dan nilai sebelum-sesudah. **[K]** (pemilik repo 11/12/2026): Phase 22 memakai tabel audit khusus perubahan kebijakan gate; Phase 23 memperluasnya untuk tindakan lain (F-L09, BR-75). Rahasia webhook tidak pernah masuk nilai sebelum-sesudah. | Uji integrasi |
 | BR-55 | **[K]** (pemilik repo 11/12/2026) `fail_mode` ditentukan di klien CI, bukan di kebijakan dataset: `warn` (bawaan) atau `block`. Berlaku bila gate tidak memberi keputusan: layanan tidak terjangkau, waktu tunggu habis, galat 5xx, atau scan berakhir `failed` karena sebab di sisi Ceteris (kode selain `input_contract`). Dengan `warn` pipeline lanjut dan klien mencetak peringatan beserta sebabnya; dengan `block` pipeline berhenti. Gangguan layanan tidak pernah menghentikan pipeline lebih keras daripada data yang `material` kecuali pengguna memilih `block`. | Uji klien CI: tiap sebab × kedua mode |
 | BR-56 | **[K]** (pemilik repo 11/12/2026) Scan yang ditolak kontrak input (BR-10 sampai BR-14, kode `input_contract`) memberi keputusan **warn** dengan alasan `input_contract` dan alasan penolakannya. Kebijakan dataset boleh memilih **block** (`on_rejected`). Berbeda dengan BR-51, block di sini tidak menunggu register klaim karena penolakan adalah fakta kontrak input, bukan estimasi model. | Uji tabel keputusan |
 
@@ -120,6 +120,14 @@ Scan tidak boleh diam-diam menebak bentuk data. Setiap pelanggaran berakhir di *
 | BR-71 | Default eksekusi adalah lokal atau self-host: data mentah tidak meninggalkan lingkungan pengguna. | Scan berjalan tanpa akses jaringan keluar |
 | BR-72 | Pada mode hosted, data mentah dihapus paling lambat 24 jam setelah scan selesai. | Uji retensi otomatis |
 | BR-73 | Profil hanya dikirim keluar bila diaktifkan pengguna; kolom yang terdeteksi sebagai PII tidak pernah ikut. | Uji unit ekspor profil |
+
+### 8.1 Akses dan audit **[K]** (pemilik repo 25/12/2026, F-L09)
+
+| ID | Aturan | Verifikasi |
+| --- | --- | --- |
+| BR-74 | **Izin per peran.** Setiap akun punya satu peran: `viewer`, `editor`, atau `admin`. Viewer membaca, menjalankan simulasi, memberi umpan balik, dan mengelola token sendiri; editor juga membuat, mengunggah, menghapus scan, dan mengubah kebijakan gate; admin juga mengatur akun dan membaca audit log. Izin ditegakkan server pada setiap permintaan memakai peran akun saat itu, termasuk untuk token API yang sudah terbit. Endpoint tanpa peran yang dinyatakan ditolak untuk semua peran. | Uji matriks: setiap endpoint di OpenAPI × tiga peran |
+| BR-75 | **Audit tindakan.** Membuat dataset, scan, dan penilaian; menghapus scan; mengubah kebijakan gate; membuat dan mencabut token; membuat dan mengubah akun; mengatur ulang kata sandi; dan login yang berhasil masing-masing menulis tepat satu peristiwa di transaksi yang sama dengan tindakannya. Perubahan tanpa beda nilai tidak dicatat. Peristiwa tidak memuat data mentah, nama berkas, kata sandi, teks token, atau rahasia webhook. Login gagal tidak dicatat karena kolom email bisa berisi kata sandi yang salah ketik. | Uji satu peristiwa per tindakan, pembatalan bila audit gagal, dan isi tanpa rahasia |
+| BR-76 | **Admin terakhir.** Instans yang sudah punya admin aktif tidak bisa kehilangan admin aktif terakhirnya lewat API atau CLI, termasuk oleh dua permintaan bersamaan. | Uji API, CLI, dan permintaan bersamaan |
 
 **[F]** cleanlab, pustaka estimasi label noise, berlisensi Apache-2.0 sejak versi 2.8.0 (08/01/2026); versi sampai 2.7.1 berlisensi AGPL-3.0 (dicek 12/11/2026 di PyPI dan GitHub; catatan 04/11/2026 sebelumnya hanya menyebut AGPL-3.0). **[K]** F-S05 memakai cleanlab `>=2.8.0,<3` dengan probabilitas out-of-fold 5 lipatan dari learner acuan ([ADR 0009](decisions/0009-paket-keputusan-g1.md)).
 

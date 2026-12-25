@@ -17,6 +17,10 @@ tulis ada di `services.py` (B-10); route di sini hanya memvalidasi dan membentuk
 Penambahan Phase 18 (F-L16, ADR 0035 K3; non-merusak, AC-10): `POST /v1/assessments` (unggah
 berkas halaman ekspor deret waktu satu dataset sumber), `GET /v1/assessments/{id}`, dan
 `GET /v1/source-datasets/{dataset_id}/assessments`. Logika tulis dan job ada di `assessments.py`.
+
+Penambahan Phase 23 (F-L09, BR-74–BR-76; non-merusak, AC-10): setiap endpoint punya peran minimum di
+`access.MIN_ROLE` (`403 forbidden`), `role` di `GET /v1/me`, `GET /v1/users`,
+`PATCH /v1/users/{id}`, dan `GET /v1/audit-events`.
 """
 
 from __future__ import annotations
@@ -36,12 +40,24 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import update
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from ceteris.scan import SCHEMA_VERSION, ScanReport
 from ceteris.timeseries import AssessmentReport, Parameters, SeriesResult
-from ceteris_server import assessments, catalog, control, gate, services
-from ceteris_server.auth import AuthError, authenticate, issue_token, resolve_token
+from ceteris_server import access as permissions
+from ceteris_server import assessments, audit, catalog, control, gate, services
+from ceteris_server.access import Role
+from ceteris_server.audit import Actor
+from ceteris_server.auth import (
+    AuthError,
+    LastAdminError,
+    UserNotFound,
+    authenticate,
+    issue_token,
+    resolve_token,
+    update_user,
+)
 from ceteris_server.control import Priorities, SimulationIn, SimulationOut
 from ceteris_server.db import ApiToken, Assessment, Dataset, User, new_id, now
 from ceteris_server.gate import GateCheckOut, GatePolicyIn, GatePolicyOut, GateRunOut
@@ -157,12 +173,56 @@ class TokenOut(BaseModel):
 class MeOut(BaseModel):
     id: str
     email: str
+    role: Role = Field(description="peran akun saat ini (BR-74)")
+
+
+class UserOut(BaseModel):
+    id: str
+    email: str
+    role: Role
+    created_at: datetime
+    disabled_at: datetime | None = Field(description="kosong bila akun aktif")
+
+
+class UserPatch(BaseModel):
+    """Hanya field yang diisi yang berubah."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    role: Role | None = None
+    disabled: bool | None = Field(
+        default=None, description="`true` juga mencabut semua token akun ini"
+    )
+
+
+class AuditActorOut(BaseModel):
+    user_id: str
+    email: str | None
+    token_id: str | None
+
+
+class AuditEventOut(BaseModel):
+    """Satu tindakan (BR-75), tanpa data mentah, token, atau rahasia (AC-6, NFR-5)."""
+
+    id: str
+    at: datetime
+    via: Literal["api", "cli"]
+    actor: AuditActorOut | None = Field(description="kosong untuk tindakan lewat CLI")
+    action: str
+    target: str
+    before: dict[str, Any] | None
+    after: dict[str, Any] | None
 
 
 class Principal(BaseModel):
     user_id: str
     email: str
     token_id: str
+    role: str
+
+    @property
+    def actor(self) -> Actor:
+        return Actor(self.user_id, self.token_id)
 
 
 class AssessmentFileOut(BaseModel):
@@ -319,7 +379,8 @@ def _error(status: int, code: str, message: str, details: list[Any] | None = Non
 
 
 ERRORS: dict[int | str, dict[str, Any]] = {
-    code: {"model": ErrorResponse} for code in (400, 401, 404, 409, 413, 415, 422, 500, 501, 503)
+    code: {"model": ErrorResponse}
+    for code in (400, 401, 403, 404, 409, 413, 415, 422, 500, 501, 503)
 }
 _BEARER = HTTPBearer(auto_error=False, description="Token `ctr_...` dari login atau token API")
 
@@ -423,7 +484,13 @@ def create_app(
                 user, token = resolve_token(session, credentials.credentials)
             except AuthError as err:
                 raise ApiError(401, "unauthorized", str(err)) from err
-            return Principal(user_id=user.id, email=user.email, token_id=token.id)
+            return Principal(user_id=user.id, email=user.email, token_id=token.id, role=user.role)
+
+    def authorize(request: Request, me: Principal = Depends(current_user)) -> None:
+        """BR-74: peran akun saat ini harus memenuhi peran minimum endpoint."""
+        route = str(getattr(request.scope.get("route"), "path", ""))
+        if not permissions.allowed(me.role, request.method, route):
+            raise ApiError(403, "forbidden", "peran akun Anda tidak mengizinkan tindakan ini")
 
     @app.get("/v1/health", response_model=Health)
     def health() -> Health:
@@ -473,11 +540,13 @@ def create_app(
                 raise ApiError(401, "unauthorized", str(err)) from err
             attempts.reset(keys[0])
             issued = issue_token(session, user, "session", "login")
+            actor = Actor(user.id, issued.id)
+            audit.record(session, actor, "auth.login", f"user:{user.id}")
             return IssuedTokenOut(**issued.__dict__)
 
     # Endpoint yang memakai `me` mendapat Principal yang sama dari cache dependensi FastAPI,
     # sehingga token hanya diresolusi sekali per permintaan (B-09).
-    v1 = APIRouter(prefix="/v1", dependencies=[Depends(current_user)], responses=ERRORS)
+    v1 = APIRouter(prefix="/v1", dependencies=[Depends(authorize)], responses=ERRORS)
 
     @v1.post("/auth/logout", status_code=204)
     def logout(me: Principal = Depends(current_user)) -> Response:
@@ -489,7 +558,7 @@ def create_app(
 
     @v1.get("/me", response_model=MeOut)
     def whoami(me: Principal = Depends(current_user)) -> MeOut:
-        return MeOut(id=me.user_id, email=me.email)
+        return MeOut(id=me.user_id, email=me.email, role=me.role)  # type: ignore[arg-type]
 
     @v1.post("/tokens", response_model=IssuedTokenOut, status_code=201)
     def create_token(body: TokenIn, me: Principal = Depends(current_user)) -> IssuedTokenOut:
@@ -498,6 +567,8 @@ def create_app(
             if user is None:
                 raise ApiError(401, "unauthorized", "pengguna tidak ada")
             issued = issue_token(session, user, "api", body.name, cfg.api_token_ttl_days)
+            after = {"name": body.name, "kind": "api"}
+            audit.record(session, me.actor, "token.create", f"token:{issued.id}", after=after)
             return IssuedTokenOut(**issued.__dict__)
 
     @v1.get("/tokens", response_model=list[TokenOut])
@@ -531,7 +602,16 @@ def create_app(
             token = session.get(ApiToken, token_id)
             if token is None or token.user_id != me.user_id or token.revoked_at is not None:
                 raise ApiError(404, "not_found", f"token {token_id} tidak ada")
-            token.revoked_at = now()
+            # Bersyarat: dari dua pencabutan bersamaan hanya satu yang berlaku dan diaudit (BR-75).
+            revoked = session.execute(
+                update(ApiToken)
+                .where(ApiToken.id == token_id, ApiToken.revoked_at.is_(None))
+                .values(revoked_at=now())
+            )
+            if revoked.rowcount != 1:  # type: ignore[attr-defined]
+                raise ApiError(404, "not_found", f"token {token_id} tidak ada")
+            before = {"name": token.name, "kind": token.kind}
+            audit.record(session, me.actor, "token.revoke", f"token:{token_id}", before=before)
         return Response(status_code=204)
 
     @v1.get("/datasets", response_model=list[DatasetSummary])
@@ -559,9 +639,9 @@ def create_app(
         return result.model_copy(update={"scans": result.scans[offset:end]})
 
     @v1.post("/datasets", response_model=DatasetOut, status_code=201)
-    def create_dataset(body: DatasetIn) -> DatasetOut:
+    def create_dataset(body: DatasetIn, me: Principal = Depends(current_user)) -> DatasetOut:
         with ctx.db.session() as session:
-            row = services.create_dataset(session, body.name, body.target)
+            row = services.create_dataset(session, body.name, body.target, me.actor)
             return DatasetOut(
                 id=row.id, name=row.name, target=row.target, created_at=row.created_at
             )
@@ -578,7 +658,7 @@ def create_app(
         if suffix not in ALLOWED_SUFFIXES:
             raise ApiError(415, "input_contract", "BR-10 format_unsupported", [suffix or "?"])
         trace_id = str(request.state.trace_id)
-        scan_id = services.create_scan(ctx, dataset_id, file.file, suffix, trace_id, me.user_id)
+        scan_id = services.create_scan(ctx, dataset_id, file.file, suffix, trace_id, me.actor)
         return _scan_out(ctx, scan_id)
 
     @v1.get("/scans/{scan_id}", response_model=ScanOut)
@@ -586,9 +666,9 @@ def create_app(
         return _scan_out(ctx, scan_id)
 
     @v1.delete("/scans/{scan_id}", status_code=204)
-    def delete_scan(scan_id: str) -> Response:
+    def delete_scan(scan_id: str, me: Principal = Depends(current_user)) -> Response:
         """U-1: soft delete. Scan hilang dari daftar dan histori; snapshot dihapus segera."""
-        services.delete_scan(ctx, scan_id)
+        services.delete_scan(ctx, scan_id, me.actor)
         return Response(status_code=204)
 
     @v1.get(
@@ -677,8 +757,7 @@ def create_app(
                 session,
                 dataset_id,
                 body,
-                me.user_id,
-                me.token_id,
+                me.actor,
                 ctx.settings.webhook_allow_private,
             )
 
@@ -700,7 +779,7 @@ def create_app(
             file.file,
             suffix,
             str(request.state.trace_id),
-            me.user_id,
+            me.actor,
             on_created=lambda session, sid: gate.create_run(
                 session, run_id, dataset_id, sid, me.user_id
             ),
@@ -753,7 +832,7 @@ def create_app(
         )
         uploads = [assessments.UploadFile(f.filename or "", f.file) for f in files]
         trace_id = str(request.state.trace_id)
-        assessment_id = assessments.create_assessment(ctx, uploads, meta, trace_id, me.user_id)
+        assessment_id = assessments.create_assessment(ctx, uploads, meta, trace_id, me.actor)
         with ctx.db.session() as session:
             return _assessment_out(assessments.live_assessment(session, assessment_id))
 
@@ -826,6 +905,40 @@ def create_app(
             rows = assessments.assessments_for(session, dataset_id, limit, offset)
             return [_assessment_out(row) for row in rows]
 
+    @v1.get("/users", response_model=list[UserOut])
+    def list_users() -> list[UserOut]:
+        """Layar 10 (admin): semua akun di instans."""
+        with ctx.db.session() as session:
+            rows = session.query(User).order_by(User.created_at, User.id)
+            return [_user_out(row) for row in rows]
+
+    @v1.patch("/users/{user_id}", response_model=UserOut)
+    def patch_user(user_id: str, body: UserPatch, me: Principal = Depends(current_user)) -> UserOut:
+        """Ubah peran atau status akun (admin); admin aktif terakhir dijaga (BR-76)."""
+        with ctx.db.session() as session:
+            try:
+                user = update_user(session, user_id, me.actor, body.role, body.disabled)
+            except UserNotFound as err:
+                raise ApiError(404, "not_found", str(err)) from err
+            except LastAdminError as err:
+                raise ApiError(409, "last_admin", str(err)) from err
+            return _user_out(user)
+
+    @v1.get("/audit-events", response_model=list[AuditEventOut])
+    def list_audit_events(
+        action: Annotated[audit.Action | None, Query()] = None,
+        actor_user_id: Annotated[str | None, Query(max_length=40)] = None,
+        target: Annotated[
+            str | None, Query(max_length=80, description="misalnya `dataset:ds_...`")
+        ] = None,
+        limit: Annotated[int, Query(ge=1, le=200)] = 50,
+        offset: Offset = 0,
+    ) -> list[AuditEventOut]:
+        """Layar 11 (admin): peristiwa audit, terbaru lebih dulu (BR-75)."""
+        with ctx.db.session() as session:
+            rows = audit.events(session, action, actor_user_id, target, limit, offset)
+            return [_audit_out(row) for row in rows]
+
     def _source_dataset_out(view: catalog.DatasetView) -> SourceDatasetOut:
         template = ctx.settings.source_dataset_url
         url = (
@@ -845,6 +958,35 @@ def create_app(
 
     app.include_router(v1)
     return app
+
+
+def _user_out(row: User) -> UserOut:
+    return UserOut(
+        id=row.id,
+        email=row.email,
+        role=row.role,  # type: ignore[arg-type]
+        created_at=row.created_at,
+        disabled_at=row.disabled_at,
+    )
+
+
+def _audit_out(row: audit.EventRow) -> AuditEventOut:
+    event = row.event
+    actor = None
+    if event.actor_user_id is not None:
+        actor = AuditActorOut(
+            user_id=event.actor_user_id, email=row.actor_email, token_id=event.actor_token_id
+        )
+    return AuditEventOut(
+        id=event.id,
+        at=event.at,
+        via=event.via,  # type: ignore[arg-type]
+        actor=actor,
+        action=event.action,
+        target=event.target,
+        before=event.before,
+        after=event.after,
+    )
 
 
 def _assessment_out(row: Assessment) -> AssessmentOut:

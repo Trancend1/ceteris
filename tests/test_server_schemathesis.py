@@ -34,7 +34,7 @@ def api_schema(tmp_path_factory: pytest.TempPathFactory) -> schemathesis.Schema:
     from ceteris_server.auth import create_user, issue_token
 
     with context.db.session() as session:
-        user = create_user(session, "st@example.com", "kata-sandi-uji-12")
+        user = create_user(session, "st@example.com", "kata-sandi-uji-12", "admin")
         TOKEN["value"] = issue_token(session, user, "api", "schemathesis").token
     return schemathesis.openapi.from_asgi("/openapi.json", create_app(context))
 

@@ -4,13 +4,16 @@
  */
 import type { Metadata } from "next";
 
+import { NoAccess } from "@/components/no-access";
 import { SiteHeader } from "@/components/site-header";
+import { loadMe } from "@/lib/server-session";
 
 import { SeriesUploadForm } from "./series-upload-form";
 
 export const metadata: Metadata = { title: "Unggah data seri · Ceteris" };
 
 export default async function SeriesUploadPage({ searchParams }: PageProps<"/deret-waktu/unggah">) {
+  if ((await loadMe())?.role === "viewer") return <NoAccess title="Unggah data seri" />;
   const dataset = (await searchParams).dataset;
   return (
     <>

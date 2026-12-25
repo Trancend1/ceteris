@@ -130,11 +130,11 @@ Setiap fitur dipetakan ke kebutuhan (persona, RQ, atau user story), ke komponen 
 | F-L02 | Laporan HTML dan unggah lewat web | Scan | P1 · US1.2, US1.3 | Web UI, reporter | BR-06, BR-35, BR-72 | R1 |
 | F-L03 | Histori dan perbandingan antar-scan | Impact Engine | P1 · US2.1 | API, metadata store | BR-61, BR-62 | R1 |
 | F-L04 | Model registry dan versi model | Impact Engine | US2.2 | Model registry | BR-23, BR-63 | R1 |
-| F-L05 | Login (akun lokal dan token API; OIDC di R2) dan paket self-host | Platform | US8.1, US8.3 | API, deployment | BR-71 | R1 |
+| F-L05 | Login (akun lokal dan token API; OIDC ditunda, dibahas lagi sebelum Phase 27) dan paket self-host | Platform | US8.1, US8.3 | API, deployment | BR-71 | R1 |
 | F-L06 | Gate CI, kebijakan per dataset, notifikasi | Control | P1 · US3.1–US3.3; M2 | API (gate), worker | BR-50–BR-54 | R2 |
 | F-L07 | Simulator what-if | Control | P1 · US4.1 | API, Impact Engine | BR-44, BR-47 | R2 |
 | F-L08 | Prioritizer (potensi pemulihan dan perkiraan effort) | Control | P2 · US4.2; M1 | `ceteris.recovery` + tabel effort | BR-41–BR-43, BR-46 | R2 |
-| F-L09 | RBAC dan audit log; multi-tenant menyusul di R3 | Platform | US8.1, US8.2 | API, metadata store | BR-54 | R2–R3 |
+| F-L09 | RBAC dan audit log; multi-tenant menyusul di R3 | Platform | US8.1, US8.2, US8.4, US8.5 | API, metadata store, Web UI | BR-54, BR-74–BR-76 | R2–R3 |
 | F-L10 | Konektor warehouse/lake dan impor temuan Soda/GX | Scan | P2 · US5.1, US5.2 | Adapter worker | BR-70 | R3 |
 | F-L11 | Promotion gate, quarantine, saran fix SQL/dbt | Control | P2 · US5.3, US5.4 | API (gate), worker | BR-53 | R3 |
 | F-L12 | Mode exact (dampak ke metrik bisnis) | Impact Engine | P3 · US7.1; M3 | Exact engine | BR-64 | R4 |

@@ -34,6 +34,8 @@ from ceteris.terusan import (
     summarize,
 )
 from ceteris.timeseries import assess
+from ceteris_server import audit
+from ceteris_server.audit import Actor
 from ceteris_server.db import Assessment, new_id, now
 from ceteris_server.objects import ObjectStoreError
 from ceteris_server.services import ServiceError, _copy_limited
@@ -161,7 +163,7 @@ def create_assessment(
     files: list[UploadFile],
     meta: UploadMeta,
     trace_id: str,
-    user_id: str | None = None,
+    actor: Actor,
 ) -> str:
     """Simpan berkas, buat baris, lalu antrekan job, dengan kompensasi seperti `create_scan` (B-04).
 
@@ -194,9 +196,12 @@ def create_assessment(
                     status="queued",
                     files=stored,
                     trace_id=trace_id,
-                    created_by=user_id,
+                    created_by=actor.user_id,
                 )
             )
+            after = {"dataset_id": meta.dataset_id}
+            target = f"assessment:{assessment_id}"
+            audit.record(session, actor, "assessment.create", target, after=after)
     except Exception:
         for entry in stored:
             _delete_object(ctx, entry["key"], assessment_id)

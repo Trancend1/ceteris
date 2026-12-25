@@ -33,11 +33,12 @@ uv sync --all-extras
    uv run python -m ceteris_server.registry list
    ```
 
-2. **Buat akun.** Kata sandi dibaca dari variabel lingkungan atau diminta secara interaktif, tidak pernah dari argumen:
+2. **Buat akun.** Kata sandi dibaca dari variabel lingkungan atau diminta secara interaktif, tidak pernah dari argumen. Akun baru berperan `editor`; `set-role` menunjuk admin yang bisa membuka layar "Pengguna" dan "Audit" (BR-74):
 
    ```powershell
    $env:CETERIS_NEW_USER_PASSWORD = "<minimal 12 karakter>"
    uv run python -m ceteris_server.auth create-user --email nama@contoh.id --password-env CETERIS_NEW_USER_PASSWORD
+   uv run python -m ceteris_server.auth set-role --email nama@contoh.id --role admin
    ```
 
 3. **Jalankan API** di `http://localhost:8000` (OpenAPI di `/docs`):

@@ -1,13 +1,14 @@
 /**
  * 01 Unggah (ui-design.md 4.2), the first screen after login. `/?dataset={id}` starts a new scan
  * for an existing dataset with name and target locked (K-13); `?nama=&target=` refills the form
- * after an input-contract rejection (4.3).
+ * after an input-contract rejection (4.3). A viewer cannot scan and lands on the catalogue (4.15).
  */
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
 import { SiteHeader } from "@/components/site-header";
 import { retentionDays } from "@/lib/env";
-import { expireOn401, serverSession } from "@/lib/server-session";
+import { expireOn401, loadMe, serverSession } from "@/lib/server-session";
 
 import { UploadForm, type LockedDataset } from "./upload-form";
 
@@ -18,6 +19,7 @@ function first(value: string | string[] | undefined): string | undefined {
 }
 
 export default async function UploadPage({ searchParams }: PageProps<"/">) {
+  if ((await loadMe())?.role === "viewer") redirect("/deret-waktu");
   const params = await searchParams;
   const datasetId = first(params.dataset);
   let locked: LockedDataset | null = null;
