@@ -38,6 +38,7 @@ Kata sandi dibaca dari `CETERIS_NEW_USER_PASSWORD` atau diminta interaktif, tida
 - Semua akun di satu instans setara: setiap akun melihat semua dataset dan scan (ADR 0028 D-4). Pembagian akses menunggu RBAC R2.
 - Audit log baru mencatat perubahan kebijakan gate (Phase 22); tindakan lain menyusul di Phase 23.
 - Rahasia webhook tidak dienkripsi saat tersimpan: siapa pun yang bisa membaca metadata store bisa memalsukan tanda tangan webhook. Bila `CETERIS_WEBHOOK_ALLOW_PRIVATE` diaktifkan, setiap akun bisa mengarahkan worker ke host internal sampai RBAC Phase 23.
+- `pip-audit` di CI mengecualikan CVE-2026-92786 (`lightgbm` ≤ 4.7.0, penulisan di luar batas memori saat menghitung SHAP dari berkas model berbahaya) atas persetujuan pemilik repo 25/12/2026. Belum ada versi perbaikan; kode Ceteris tidak menghitung SHAP, dan registry memeriksa SHA-256 setiap berkas artefak. Pengecualian dihapus saat versi perbaikan terbit, dan SHAP tidak boleh dipakai sebelum itu.
 - Lalu lintas S3 dan filer SeaweedFS di jaringan internal tidak terenkripsi dan filer tidak berautentikasi; keduanya hanya terjangkau dari jaringan `backend`.
 - Pengaturan GitHub yang tidak bisa dibuat dari kode **[T]**: *secret scanning* dan *push protection*, *branch protection* `main` dengan CODEOWNERS wajib, dan *required reviewer* untuk environment `production`.
 - DAST terhadap staging dan uji pembaca layar belum dijalankan; keduanya butuh staging (KP-2).

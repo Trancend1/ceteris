@@ -43,9 +43,11 @@ jobs:
       - name: SAST (Semgrep)
         run: uvx --from semgrep semgrep scan --config p/python --error --exclude tests ceteris server
       - name: Audit dependensi (pip-audit)
+        # CVE-2026-92786 (lightgbm, SHAP pada model berbahaya): belum ada versi perbaikan dan SHAP
+        # tidak dipakai. Hapus pengecualian saat perbaikan terbit (docs/security.md bagian 3).
         run: |
           uv export --frozen --all-extras --no-dev --no-emit-project --format requirements-txt > requirements.txt
-          uvx pip-audit --strict --disable-pip -r requirements.txt
+          uvx pip-audit --strict --disable-pip --ignore-vuln CVE-2026-92786 -r requirements.txt
       - name: Lisensi dependensi (tolak GPL/AGPL, ADR 0016 K3)
         # Dikunci ke 5.5.5: sejak 6.0.0 `--from=mixed` ikut memuat teks lisensi penuh, sehingga
         # `--partial-match` tersandung pemberitahuan pustaka yang dibundel wheel scipy (BSD-3-Clause).
