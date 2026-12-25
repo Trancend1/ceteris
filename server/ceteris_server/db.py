@@ -1,5 +1,6 @@
 """Metadata store online (architecture.md 6.3): dataset, scan, finding, impact_estimate,
-model_version, scan_profile, app_user, api_token, scan_feedback, assessment.
+model_version, scan_profile, app_user, api_token, scan_feedback, assessment, gate_policy,
+gate_run, audit_event.
 
 Postgres di Docker Compose dan produksi; SQLite untuk pengembangan dan uji. Store ini tidak
 menyimpan data mentah yang dipindai (AC-6): snapshot hanya di object store, dirujuk lewat
@@ -227,6 +228,59 @@ class Assessment(Base):
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_by: Mapped[str | None] = mapped_column(ForeignKey("app_user.id"), nullable=True)
     files_purged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class GatePolicy(Base):
+    """Kebijakan gate per dataset (F-L06, BR-50, BR-56; Phase 22).
+
+    `webhook_secret` disimpan apa adanya (keputusan pemilik repo 11/12/2026, pilihan a), setara
+    kredensial object store: tampil sekali saat dibuat dan tidak pernah dikembalikan lagi.
+    """
+
+    __tablename__ = "gate_policy"
+
+    dataset_id: Mapped[str] = mapped_column(ForeignKey("dataset.id"), primary_key=True)
+    threshold: Mapped[float | None] = mapped_column(Float, nullable=True)
+    on_rejected: Mapped[str] = mapped_column(String(8), default="warn")
+    webhook_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    webhook_secret: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    notify_on: Mapped[list[str]] = mapped_column(JSON)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    updated_by: Mapped[str | None] = mapped_column(ForeignKey("app_user.id"), nullable=True)
+
+
+class GateRun(Base):
+    """Satu permintaan keputusan gate (architecture.md 5.2). Kebijakan disalin saat dibuat."""
+
+    __tablename__ = "gate_run"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    dataset_id: Mapped[str] = mapped_column(ForeignKey("dataset.id"), index=True)
+    scan_id: Mapped[str] = mapped_column(ForeignKey("scan.id"), index=True)
+    policy: Mapped[dict[str, Any]] = mapped_column(JSON)
+    decision: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    reasons: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON, nullable=True)
+    status: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    threshold_gate: Mapped[float | None] = mapped_column(Float, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    notified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_by: Mapped[str | None] = mapped_column(ForeignKey("app_user.id"), nullable=True)
+
+
+class AuditEvent(Base):
+    """Audit perubahan kebijakan gate (BR-54); diperluas untuk tindakan lain di Phase 23."""
+
+    __tablename__ = "audit_event"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+    actor_user_id: Mapped[str | None] = mapped_column(ForeignKey("app_user.id"), nullable=True)
+    actor_token_id: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    action: Mapped[str] = mapped_column(String(64))
+    target: Mapped[str] = mapped_column(String(80), index=True)
+    before: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    after: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
 
 
 class Database:

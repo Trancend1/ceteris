@@ -194,8 +194,21 @@ def transition(
 
 
 def run_scan(scan_id: str, trace_id: str = "") -> str:
-    """Job antrian: jalankan satu scan dan simpan hasilnya. Mengembalikan status akhir."""
+    """Job antrian: jalankan satu scan dan simpan hasilnya. Mengembalikan status akhir.
+
+    Setelah scan berakhir, keputusan gate run untuk scan ini ditulis dan webhook dikirim
+    (Phase 22). Job yang dicoba ulang (galat transien) belum berakhir, jadi belum diputuskan.
+    """
     context = get_context()
+    result = _run_scan(context, scan_id, trace_id)
+    if result != "missing":
+        from ceteris_server.gate import settle_and_notify  # gate mengimpor services → worker
+
+        settle_and_notify(context, scan_id)
+    return result
+
+
+def _run_scan(context: ServerContext, scan_id: str, trace_id: str) -> str:
     extra = {"scan_id": scan_id, "trace_id": trace_id}
     with context.db.session() as session:
         scan = session.get(Scan, scan_id)

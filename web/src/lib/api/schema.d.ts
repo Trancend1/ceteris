@@ -156,6 +156,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/datasets/{dataset_id}/gate-policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Gate Policy
+         * @description F-L06: kebijakan gate dataset; kebijakan bawaan bila belum pernah diatur.
+         */
+        get: operations["get_gate_policy_v1_datasets__dataset_id__gate_policy_get"];
+        /**
+         * Put Gate Policy
+         * @description Ganti kebijakan (BR-50, BR-56); perubahan tercatat di audit (BR-54).
+         *
+         *     Rahasia webhook tampil sekali, pada `PUT` yang pertama mengisi `webhook_url`.
+         */
+        put: operations["put_gate_policy_v1_datasets__dataset_id__gate_policy_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/datasets/{dataset_id}/scans": {
         parameters: {
             query?: never;
@@ -168,6 +194,46 @@ export interface paths {
          * @description `limit`/`offset` hanya memotong daftar `scans`; perbandingan tetap dua scan terbaru.
          */
         get: operations["history_v1_datasets__dataset_id__scans_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/gate/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Gate Check
+         * @description F-L06: buat scan dan gate run; keputusan dibaca lewat polling (architecture.md 5.2).
+         */
+        post: operations["gate_check_v1_gate_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/gate/{gate_run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Gate Run
+         * @description Keputusan gate dengan alasan dan tautan laporan (BR-51, BR-52, BR-55, BR-56).
+         */
+        get: operations["gate_run_v1_gate__gate_run_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -638,6 +704,16 @@ export interface components {
              */
             file: string;
         };
+        /** Body_gate_check_v1_gate_check_post */
+        Body_gate_check_v1_gate_check_post: {
+            /** Dataset Id */
+            dataset_id: string;
+            /**
+             * File
+             * @description CSV atau Parquet (BR-10), ≤ 500 MB
+             */
+            file: string;
+        };
         /** Body_preview_assessment_v1_assessments_preview_post */
         Body_preview_assessment_v1_assessments_preview_post: {
             /**
@@ -882,6 +958,126 @@ export interface components {
              * @enum {string}
              */
             value: "segar" | "terlambat" | "tidak_dinilai";
+        };
+        /** GateCheckOut */
+        GateCheckOut: {
+            /** Gate Run Id */
+            gate_run_id: string;
+            /** Scan Id */
+            scan_id: string;
+            /** Status Url */
+            status_url: string;
+        };
+        /**
+         * GatePolicyIn
+         * @description Isi lengkap kebijakan (`PUT` mengganti seluruhnya); field yang tidak diisi memakai bawaan.
+         */
+        GatePolicyIn: {
+            /**
+             * Notify On
+             * @description keputusan yang dikirim ke webhook; `error` selalu dikirim
+             */
+            notify_on?: ("allow" | "warn" | "block")[];
+            /**
+             * On Rejected
+             * @description keputusan untuk scan yang ditolak kontrak input (BR-56)
+             * @default warn
+             * @enum {string}
+             */
+            on_rejected: "warn" | "block";
+            /**
+             * Threshold
+             * @description ambang ΔAUC kebijakan; kosong berarti `T` scan (BR-50: ≥ 0.01)
+             */
+            threshold?: number | null;
+            /** Webhook Url */
+            webhook_url?: string | null;
+        };
+        /** GatePolicyOut */
+        GatePolicyOut: {
+            /** Dataset Id */
+            dataset_id: string;
+            /** Notify On */
+            notify_on: ("allow" | "warn" | "block")[];
+            /**
+             * On Rejected
+             * @enum {string}
+             */
+            on_rejected: "warn" | "block";
+            /** Threshold */
+            threshold: number | null;
+            /**
+             * Updated At
+             * @description kosong bila dataset memakai kebijakan bawaan
+             */
+            updated_at: string | null;
+            /** Updated By */
+            updated_by: string | null;
+            /**
+             * Webhook Secret
+             * @description rahasia HMAC; hanya tampil sekali, pada `PUT` yang pertama mengisi webhook
+             */
+            webhook_secret?: string | null;
+            /** Webhook Url */
+            webhook_url: string | null;
+        };
+        /** GatePolicySnapshot */
+        GatePolicySnapshot: {
+            /** Notify On */
+            notify_on: ("allow" | "warn" | "block")[];
+            /**
+             * On Rejected
+             * @enum {string}
+             */
+            on_rejected: "warn" | "block";
+            /** Threshold */
+            threshold: number | null;
+        };
+        /** GateReason */
+        GateReason: {
+            /** Code */
+            code: string;
+            /** Details */
+            details?: string[];
+            /** Message */
+            message: string;
+        };
+        /** GateRunOut */
+        GateRunOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Dataset Id */
+            dataset_id: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decision */
+            decision: ("allow" | "warn" | "block" | "error") | null;
+            /**
+             * Experimental
+             * @description angka mode learned berlabel eksperimental (BR-35)
+             */
+            experimental: boolean;
+            /** Id */
+            id: string;
+            policy: components["schemas"]["GatePolicySnapshot"];
+            /** Reasons */
+            reasons: components["schemas"]["GateReason"][];
+            /** Report Url */
+            report_url: string | null;
+            /** Scan Id */
+            scan_id: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "pending" | "decided";
+            /** Status */
+            status: ("material" | "tidak_material" | "tidak_yakin") | null;
+            /** Threshold Gate */
+            threshold_gate: number | null;
         };
         /** Health */
         Health: {
@@ -2484,6 +2680,234 @@ export interface operations {
             };
         };
     };
+    get_gate_policy_v1_datasets__dataset_id__gate_policy_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GatePolicyOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    put_gate_policy_v1_datasets__dataset_id__gate_policy_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GatePolicyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GatePolicyOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     history_v1_datasets__dataset_id__scans_get: {
         parameters: {
             query?: {
@@ -2507,6 +2931,232 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DatasetHistory"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    gate_check_v1_gate_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_gate_check_v1_gate_check_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GateCheckOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    gate_run_v1_gate__gate_run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gate_run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GateRunOut"];
                 };
             };
             /** @description Bad Request */
