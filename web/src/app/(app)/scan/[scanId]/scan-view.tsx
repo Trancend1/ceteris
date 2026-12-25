@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import { ApiAlert } from "@/components/api-alert";
 import { DeleteScanButton } from "@/components/delete-scan";
 import { ReportView } from "@/components/report/report-view";
+import { CanWrite } from "@/components/role-context";
 import { SiteHeader } from "@/components/site-header";
 import { ExecStatusBadge } from "@/components/status-badges";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -95,11 +96,13 @@ export function ScanView({ scanId }: { scanId: string }) {
         title="Status scan"
         actions={
           scan ? (
-            <DeleteScanButton
-              scanId={scan.id}
-              datasetId={scan.dataset_id}
-              running={scan.status === "queued" || scan.status === "running"}
-            />
+            <CanWrite>
+              <DeleteScanButton
+                scanId={scan.id}
+                datasetId={scan.dataset_id}
+                running={scan.status === "queued" || scan.status === "running"}
+              />
+            </CanWrite>
           ) : null
         }
       />
@@ -195,11 +198,13 @@ function FailedAlert({ scan, dataset }: { scan: ScanOut; dataset: Dataset | null
           </ul>
           <p>{CONTRACT_REJECTION_FOOTER}</p>
           <p>Tidak ada estimasi yang dibuat untuk data ini.</p>
-          <Button asChild variant="outline" size="sm" className="mt-2 max-md:min-h-11">
-            <Link href={reupload}>
-              <RotateCcw aria-hidden /> Unggah ulang
-            </Link>
-          </Button>
+          <CanWrite>
+            <Button asChild variant="outline" size="sm" className="mt-2 max-md:min-h-11">
+              <Link href={reupload}>
+                <RotateCcw aria-hidden /> Unggah ulang
+              </Link>
+            </Button>
+          </CanWrite>
         </AlertDescription>
       </Alert>
     );
@@ -216,11 +221,13 @@ function FailedAlert({ scan, dataset }: { scan: ScanOut; dataset: Dataset | null
           </p>
         ) : null}
         {hint ? <p>{hint}</p> : null}
-        <Button asChild variant="outline" size="sm" className="mt-2 max-md:min-h-11">
-          <Link href="/">
-            <Upload aria-hidden /> Scan baru
-          </Link>
-        </Button>
+        <CanWrite>
+          <Button asChild variant="outline" size="sm" className="mt-2 max-md:min-h-11">
+            <Link href="/">
+              <Upload aria-hidden /> Scan baru
+            </Link>
+          </Button>
+        </CanWrite>
       </AlertDescription>
     </Alert>
   );
@@ -236,11 +243,13 @@ function NotFound() {
         <EmptyTitle>Scan tidak ditemukan</EmptyTitle>
         <EmptyDescription>{API_ERRORS.notFound}</EmptyDescription>
       </EmptyHeader>
-      <EmptyContent>
-        <Button asChild className="max-md:min-h-11">
-          <Link href="/">Scan baru</Link>
-        </Button>
-      </EmptyContent>
+      <CanWrite>
+        <EmptyContent>
+          <Button asChild className="max-md:min-h-11">
+            <Link href="/">Scan baru</Link>
+          </Button>
+        </EmptyContent>
+      </CanWrite>
     </Empty>
   );
 }

@@ -3,15 +3,16 @@
 /**
  * App sidebar from the `dashboard-01` block (ui-design.md 3.1, 4.9): brand, two labelled groups
  * "Scan" ("Scan baru", "Daftar scan") and "Deret waktu" ("Katalog dataset", "Unggah data seri"),
- * "Dokumentasi", and `NavUser` in the footer, which now holds "Token API" because it serves both
+ * "Administrasi" ("Pengguna", "Audit") for admins (4.15), "Dokumentasi", and `NavUser` in the footer, which now holds "Token API" because it serves both
  * groups. shadcn/ui `Sidebar`, `SidebarGroup` and `SidebarGroupLabel` are used whole so collapse
  * and mobile `Sheet` behaviour is not rebuilt. Labels never name a source system (ADR 0035 K5).
  */
-import { BookOpen, CirclePlus, FileUp, LibraryBig, List, ScanSearch, type LucideIcon } from "lucide-react";
+import { BookOpen, CirclePlus, FileUp, LibraryBig, List, ScanSearch, ScrollText, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { NavUser } from "@/components/nav-user";
+import { CanWrite, useRole } from "@/components/role-context";
 import {
   Sidebar,
   SidebarContent,
@@ -42,6 +43,7 @@ function NavLink({ href, label, icon: Icon, active }: { href: string; label: str
 
 export function AppSidebar({ email, ...props }: { email: string | null } & React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname();
+  const role = useRole();
   const upload = pathname === "/deret-waktu/unggah";
   return (
     <Sidebar collapsible="offcanvas" variant="inset" {...props}>
@@ -61,20 +63,22 @@ export function AppSidebar({ email, ...props }: { email: string | null } & React
         <SidebarGroup>
           <SidebarGroupLabel>Scan</SidebarGroupLabel>
           <SidebarGroupContent className="flex flex-col gap-2">
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  asChild
-                  tooltip="Scan baru"
-                  className="min-w-8 bg-primary text-primary-foreground duration-200 ease-linear hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground max-md:min-h-11"
-                >
-                  <Link href="/">
-                    <CirclePlus aria-hidden />
-                    <span>Scan baru</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
+            <CanWrite>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    tooltip="Scan baru"
+                    className="min-w-8 bg-primary text-primary-foreground duration-200 ease-linear hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground max-md:min-h-11"
+                  >
+                    <Link href="/">
+                      <CirclePlus aria-hidden />
+                      <span>Scan baru</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </CanWrite>
             <SidebarMenu>
               <NavLink href="/dataset" label="Daftar scan" icon={List} active={pathname.startsWith("/dataset")} />
             </SidebarMenu>
@@ -90,10 +94,23 @@ export function AppSidebar({ email, ...props }: { email: string | null } & React
                 icon={LibraryBig}
                 active={pathname.startsWith("/deret-waktu") && !upload}
               />
-              <NavLink href="/deret-waktu/unggah" label="Unggah data seri" icon={FileUp} active={upload} />
+              <CanWrite>
+                <NavLink href="/deret-waktu/unggah" label="Unggah data seri" icon={FileUp} active={upload} />
+              </CanWrite>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+        {role === "admin" ? (
+          <SidebarGroup>
+            <SidebarGroupLabel>Administrasi</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <NavLink href="/pengguna" label="Pengguna" icon={Users} active={pathname === "/pengguna"} />
+                <NavLink href="/audit" label="Audit" icon={ScrollText} active={pathname === "/audit"} />
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ) : null}
         <SidebarGroup className="mt-auto">
           <SidebarGroupContent>
             <SidebarMenu>

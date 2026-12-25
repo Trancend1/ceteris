@@ -21,6 +21,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { ExperimentalBand } from "@/components/experimental-band";
+import { CanWrite } from "@/components/role-context";
 import { SiteHeader } from "@/components/site-header";
 import { ExecStatusBadge, StatusValueBadge } from "@/components/status-badges";
 import { Alert, AlertTitle } from "@/components/ui/alert";
@@ -122,11 +123,13 @@ export function NoDatasets() {
             <EmptyTitle>Belum ada dataset</EmptyTitle>
             <EmptyDescription>Dataset muncul di sini setelah scan pertamanya dimulai.</EmptyDescription>
           </EmptyHeader>
-          <EmptyContent>
-            <Button asChild className="max-md:min-h-11">
-              <Link href="/">Scan baru</Link>
-            </Button>
-          </EmptyContent>
+          <CanWrite>
+            <EmptyContent>
+              <Button asChild className="max-md:min-h-11">
+                <Link href="/">Scan baru</Link>
+              </Button>
+            </EmptyContent>
+          </CanWrite>
         </Empty>
       </div>
     </>
@@ -175,12 +178,14 @@ export function ScanList({
       <SiteHeader
         title={`Daftar scan · ${dataset.name}`}
         actions={
-          <Button asChild size="sm" className="max-md:size-11 max-md:px-0">
-            <Link href={`/?dataset=${encodeURIComponent(dataset.id)}`}>
-              <ScanSearch aria-hidden />
-              <span className="max-md:sr-only">Scan baru untuk dataset ini</span>
-            </Link>
-          </Button>
+          <CanWrite>
+            <Button asChild size="sm" className="max-md:size-11 max-md:px-0">
+              <Link href={`/?dataset=${encodeURIComponent(dataset.id)}`}>
+                <ScanSearch aria-hidden />
+                <span className="max-md:sr-only">Scan baru untuk dataset ini</span>
+              </Link>
+            </Button>
+          </CanWrite>
         }
       />
       <div className="flex flex-1 flex-col gap-6 p-4 lg:p-6">
@@ -236,11 +241,13 @@ export function ScanList({
             <EmptyHeader>
               <EmptyTitle>Belum ada scan untuk dataset ini</EmptyTitle>
             </EmptyHeader>
-            <EmptyContent>
-              <Button asChild className="max-md:min-h-11">
-                <Link href={`/?dataset=${encodeURIComponent(dataset.id)}`}>Scan baru untuk dataset ini</Link>
-              </Button>
-            </EmptyContent>
+            <CanWrite>
+              <EmptyContent>
+                <Button asChild className="max-md:min-h-11">
+                  <Link href={`/?dataset=${encodeURIComponent(dataset.id)}`}>Scan baru untuk dataset ini</Link>
+                </Button>
+              </EmptyContent>
+            </CanWrite>
           </Empty>
         ) : (
           <>

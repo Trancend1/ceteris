@@ -13,6 +13,7 @@ import { useId, useRef } from "react";
 
 import { ApiAlert } from "@/components/api-alert";
 import { ExperimentalBand } from "@/components/experimental-band";
+import { CanWrite } from "@/components/role-context";
 import { SiteHeader } from "@/components/site-header";
 import { TrustLevelBadge } from "@/components/trust-badges";
 import { Button } from "@/components/ui/button";
@@ -103,9 +104,11 @@ export function CatalogView({
       <SiteHeader
         title="Katalog dataset"
         actions={
-          <Button asChild size="sm" className="max-md:min-h-11">
-            <Link href="/deret-waktu/unggah">Unggah data seri</Link>
-          </Button>
+          <CanWrite>
+            <Button asChild size="sm" className="max-md:min-h-11">
+              <Link href="/deret-waktu/unggah">Unggah data seri</Link>
+            </Button>
+          </CanWrite>
         }
       />
       <div className="flex flex-1 flex-col gap-6 p-4 lg:p-6">
@@ -199,11 +202,13 @@ export function CatalogView({
               </EmptyTitle>
               <EmptyDescription>{TS_TEXT.catalogEmptyText}</EmptyDescription>
             </EmptyHeader>
-            <EmptyContent>
-              <Button asChild className="max-md:min-h-11">
-                <Link href="/deret-waktu/unggah">Unggah data seri</Link>
-              </Button>
-            </EmptyContent>
+            <CanWrite>
+              <EmptyContent>
+                <Button asChild className="max-md:min-h-11">
+                  <Link href="/deret-waktu/unggah">Unggah data seri</Link>
+                </Button>
+              </EmptyContent>
+            </CanWrite>
           </Empty>
         ) : rows.length === 0 ? (
           <p className="text-sm text-muted-foreground" role="status">
