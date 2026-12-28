@@ -113,12 +113,38 @@ test('time-series UI text never names the source system or says "terpercaya", "v
 });
 
 test("explanation texts name no cause and show no ΔAUC (BR-66, Phase 24)", () => {
-  const files = ["lib/explanation.ts", "components/report/explanation-card.tsx", "components/report/columns-panel.tsx"];
+  const files = ["lib/explanation.ts", "components/report/explanation-card.tsx", "components/report/columns-panel.tsx", "lib/pii.ts", "lib/drift.ts", "app/(app)/dataset/column-drift.tsx"];
   for (const name of files) {
     const text = sources.find(({ path }) => path === name)?.text;
     expect(text, name).toBeDefined();
     const code = (text ?? "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
     expect(code, name).not.toMatch(/\b(penyebab|menyebabkan|disebabkan|akibat|mengakibatkan|estimate\.delta)\b/i);
+  }
+});
+
+test("drift texts carry no direction words and the UI computes no difference (BR-68, K-16, Phase 25)", () => {
+  for (const name of ["lib/drift.ts", "app/(app)/dataset/column-drift.tsx"]) {
+    const text = sources.find(({ path }) => path === name)?.text ?? "";
+    const code = text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+    expect(code, name).not.toBe("");
+    expect(code, name).not.toMatch(/\b(membaik|memburuk|naik|turun)\b/i);
+    expect(code, name).not.toMatch(/(missing_pct|median|q1|q3|n_unique)\s*[-/<>]/);
+  }
+});
+
+test("every PII, drift and hidden-statistics code of the API has a text (6.1, Phase 25)", () => {
+  const schema = readFileSync(join(process.cwd(), "../tests/contracts/openapi_v1.json"), "utf8");
+  const { PiiMark, ColumnDrift, ColumnSummary } = JSON.parse(schema).components.schemas;
+  const cases: [string[], string][] = [
+    [PiiMark.properties.kind.enum, "lib/pii.ts"],
+    [ColumnDrift.properties.changes.items.enum, "lib/drift.ts"],
+    [ColumnDrift.properties.notes.items.enum, "lib/drift.ts"],
+    [ColumnSummary.properties.stats_hidden.anyOf[0].enum, "lib/explanation.ts"],
+  ];
+  for (const [codes, file] of cases) {
+    const text = sources.find(({ path }) => path === file)?.text ?? "";
+    expect(codes.length).toBeGreaterThan(0);
+    for (const code of codes) expect(text, `${file}: ${code}`).toMatch(new RegExp(`^  ${code}: "`, "m"));
   }
 });
 

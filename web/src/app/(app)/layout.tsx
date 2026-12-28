@@ -29,7 +29,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           Lewati ke konten
         </a>
         <AppSidebar email={me?.email ?? null} />
-        <SidebarInset id="konten" tabIndex={-1} className="outline-none">
+        <SidebarInset id="konten" tabIndex={-1} className="min-w-0 outline-none">
           {children}
         </SidebarInset>
       </SidebarProvider>

@@ -1,7 +1,8 @@
 """ceteris.dqprofile: kontrak input dan quality profile v1, dihitung dari data kotor saja.
 
 Fitur: F-S04 (profil dan kontrak input), F-S05 (estimator label noise), F-S06 (noise floor
-estimasi), F-L20 (profil kolom berversi sendiri, BR-18). Jalur: riset **dan** scan, satu
+estimasi), F-L20 (profil kolom berversi sendiri, BR-18), F-L25 (tanda PII
+di profil kolom, BR-77). Jalur: riset **dan** scan, satu
 implementasi (AC-1); modul ini tidak mengimpor kode eksperimen (AC-3). Aturan: BR-03 (probe =
 learner acuan), BR-10–BR-17 (kontrak input), BR-20 (hanya data kotor), BR-12 (sampel); keputusan di
 ADR 0005, 0007, dan 0009.
@@ -21,6 +22,7 @@ import numpy as np
 import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field
 
+from ceteris.pii import PiiMark, detect
 from ceteris.seeding import derive_seed, sub_seed
 from ceteris.train import LearnerSpec, auc_score, feature_importance, oof_predict_proba
 
@@ -752,7 +754,8 @@ def _encode_by_rate(
 
 # --- profil kolom (F-L20, BR-18) ---
 
-COLUMN_PROFILE_VERSION: Final = "c1"
+# c2 (Phase 25): tanda PII per kolom, dan kolom bertanda tanpa angka sebaran (BR-77).
+COLUMN_PROFILE_VERSION: Final = "c2"
 # Batas angka sebaran agar nilai asli tidak mudah terbaca dari agregat (BR-18, P24-2).
 MIN_STAT_VALUES = 20
 MAX_HIDDEN_UNIQUE = 20
@@ -767,6 +770,7 @@ StatsHidden = Literal[
     "too_few_unique",
     "non_finite",
     "quartile_at_extreme",
+    "pii",
 ]
 
 
@@ -789,6 +793,9 @@ class ColumnSummary(BaseModel):
     q3: float | None
     stats_hidden: StatsHidden | None = Field(description="alasan angka sebaran tidak diisi")
     leakage_suspected: bool = Field(description="ditunjuk probe kebocoran target (BR-15)")
+    pii: list[PiiMark] | None = Field(
+        None, description="tanda PII (BR-77); null berarti belum diperiksa (profil `c1`)"
+    )
 
 
 class ColumnProfile(BaseModel):
@@ -796,7 +803,7 @@ class ColumnProfile(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
-    version: Literal["c1"] = COLUMN_PROFILE_VERSION
+    version: Literal["c2"] = COLUMN_PROFILE_VERSION
     columns: list[ColumnSummary]
 
 
@@ -841,6 +848,7 @@ def _column_summary(
         kind = "numeric" if _is_numeric(source) else "categorical"
     rows = source if role == "target" else labelled
     n_unique = int(rows.nunique(dropna=True))
+    pii = detect(name, source)
     outlier_pct: float | None = None
     stats: dict[str, float] = {}
     hidden: StatsHidden | None
@@ -859,6 +867,8 @@ def _column_summary(
         hidden, stats = (
             _distribution(values, n_unique) if kind == "numeric" else ("not_numeric", {})
         )
+        if pii and kind == "numeric":
+            hidden, stats = "pii", {}
     return ColumnSummary(
         name=name,
         role=role,
@@ -874,6 +884,7 @@ def _column_summary(
         q3=stats.get("q3"),
         stats_hidden=hidden,
         leakage_suspected=role == "feature" and name == leakage_feature,
+        pii=pii,
     )
 
 

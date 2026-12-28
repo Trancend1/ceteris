@@ -156,8 +156,8 @@ ID di bawah disetujui pemilik repo di G9 09/12/2026 ([ADR 0034](decisions/0034-d
 | F-L21 | Penjelasan hasil deterministik (tanpa LLM) | Impact Engine, Penilaian deret waktu | P1 (US1.6), E1–E3 | API, Web UI | BR-06, BR-66, BR-96 | I |
 | F-L22 | Katalog dataset berisi hasil penilaian, dengan pencarian dan filter | Platform | E1, E2 (US2.3) | API, Web UI | BR-67, BR-95 | I |
 | F-L23 | Penjadwalan penilaian berkala untuk sumber yang bisa dibaca ulang. **Ditunda** bersama adapter API (ADR 0035 K3.6) | Platform | E3 | Antrian, worker | BR-97 | Ditunda |
-| F-L24 | Drift antar-versi dari profil agregat tersimpan | Scan | P1 | `ceteris.dqprofile`, metadata store | AC-6 | I |
-| F-L25 | Deteksi kolom sensitif (PII), tanpa menyimpan nilainya | Scan | P1 | Worker | BR-71, BR-73 | I |
+| F-L24 | Drift antar-versi dari profil agregat tersimpan | Scan | P1 | `ceteris.drift`, API, metadata store | BR-68, AC-6 | I |
+| F-L25 | Deteksi kolom sensitif (PII), tanpa menyimpan nilainya | Scan | P1 | `ceteris.pii`, worker | BR-77, BR-71, BR-73 | I |
 | F-L26 | Siklus hidup temuan (status, penanggung jawab, catatan) | Control | E1–E3; ukuran 6.3 | API, metadata store | — (BR baru di Sprint I) | I |
 | F-L27 | Notifikasi dan webhook di luar F-L06 | Control | E3 | Worker | BR-70, BR-71 | I |
 

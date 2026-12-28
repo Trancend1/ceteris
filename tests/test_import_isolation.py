@@ -9,7 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-SCAN_PATH = ["scan", "dqprofile", "uncertainty", "recovery", "artifact"]
+SCAN_PATH = ["scan", "dqprofile", "uncertainty", "recovery", "artifact", "pii", "drift"]
 # `experiment` mengimpor corpus dan corrupt, sehingga jalur scan juga tidak boleh mengimpornya.
 # `metamodel` adalah kode pelatihan; jalur scan hanya memuat artefak (AC-4, execution-plan Phase 3).
 EXPERIMENT = ["corpus", "corrupt", "evaluate", "experiment", "metamodel", "validation"]
@@ -82,7 +82,7 @@ def test_ac3_server_runtime_does_not_load_experiment_modules() -> None:
 
 # AC-13 (ADR 0034 D-2): modul platform deret waktu terpisah dari modul dampak, dua arah.
 PLATFORM = ["terusan", "timeseries"]
-IMPACT = ["dqprofile", "metamodel", "artifact", "uncertainty", "recovery", "scan"]
+IMPACT = ["dqprofile", "metamodel", "artifact", "uncertainty", "recovery", "scan", "pii", "drift"]
 
 
 def test_ac13_platform_modules_do_not_import_impact_or_experiment_code() -> None:

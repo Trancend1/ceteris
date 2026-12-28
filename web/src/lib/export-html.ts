@@ -10,7 +10,7 @@ import { AriaComponent, GridComponent, MarkLineComponent } from "echarts/compone
 import { SVGRenderer } from "echarts/renderers";
 
 import type { Schemas } from "@/lib/api/client";
-import { EXPLANATION_TEXT, explanationSections, type Explanation, type TextPart } from "@/lib/explanation";
+import { EXPLANATION_TEXT, explanationSections, withoutPiiColumns, type Explanation, type TextPart } from "@/lib/explanation";
 import { formatDateTime } from "@/lib/format";
 import { g1Option } from "@/lib/g1";
 import {
@@ -134,7 +134,7 @@ const partHtml = (part: TextPart) => (typeof part === "string" ? e(part) : `<cod
 /** Same sections and texts as the card on screen 03 (4.4, BR-66). */
 function explanationHtml(explanation: Explanation | null): string {
   if (!explanation) return `<p>${e(EXPLANATION_TEXT.exportFailed)}</p>`;
-  return explanationSections(explanation)
+  return explanationSections(withoutPiiColumns(explanation))
     .map(
       (s) =>
         `<h3>${e(s.title)}</h3><ul>${s.lines

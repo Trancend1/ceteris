@@ -310,6 +310,7 @@ def test_report_contract_matches_the_frozen_schema(small_pilot: SmallPilot, tmp_
         "/v1/scans/{scan_id}/simulate",  # Phase 21 F-L07, disetujui 11/12/2026
         "/v1/scans/{scan_id}/columns",  # Phase 24 F-L20, disetujui 25/12/2026
         "/v1/scans/{scan_id}/explanation",  # Phase 24 F-L21, disetujui 25/12/2026
+        "/v1/scans/{scan_id}/drift",  # Phase 25 F-L24, disetujui 29/12/2026
         "/v1/catalog",  # Phase 24 F-L22, disetujui 25/12/2026
         "/v1/datasets/{dataset_id}/gate-policy",  # Phase 22 F-L06, disetujui 11/12/2026
         "/v1/gate/check",
