@@ -40,6 +40,9 @@ Kata sandi dibaca dari `CETERIS_NEW_USER_PASSWORD` atau diminta interaktif, tida
 ## 3. Batas yang diketahui
 
 - Peran membatasi tindakan, bukan data: setiap akun, termasuk viewer, melihat semua dataset dan scan di instans (ADR 0028 D-4), serta kebijakan gate termasuk URL webhook-nya. Jangan memakai URL webhook yang memuat rahasia bila tidak semua akun boleh melihatnya; URL itu juga tercatat di audit log.
+- Email pengunggah terlihat oleh semua akun di katalog dataset, termasuk viewer (keputusan pemilik repo 25/12/2026, P24-4).
+- Profil kolom menyimpan nama kolom dan agregat, tanpa minimum, maksimum, atau nilai kategori (BR-18). Kuartil tetap bisa sama persis dengan nilai salah satu baris. Kolom identitas numerik yang tidak dikenali BR-13 (rasio nilai unik < 0,95) masih mendapat angka sebaran sampai deteksi PII ada di Phase 25.
+- Sesi web hanya bisa dibedakan dari waktunya: alamat IP dan nama perangkat tidak dicatat.
 - Audit log tidak bisa diubah lewat Ceteris, tetapi siapa pun yang bisa menulis langsung ke metadata store bisa mengubahnya. Logout dan login gagal tidak dicatat (BR-75). Retensinya belum dibatasi **[T]** (Phase 29).
 - Rahasia webhook tidak dienkripsi saat tersimpan: siapa pun yang bisa membaca metadata store bisa memalsukan tanda tangan webhook. Bila `CETERIS_WEBHOOK_ALLOW_PRIVATE` diaktifkan, setiap editor dan admin bisa mengarahkan worker ke host internal.
 - `pip-audit` di CI mengecualikan CVE-2026-92786 (`lightgbm` ≤ 4.7.0, penulisan di luar batas memori saat menghitung SHAP dari berkas model berbahaya) atas persetujuan pemilik repo 25/12/2026. Belum ada versi perbaikan; kode Ceteris tidak menghitung SHAP, dan registry memeriksa SHA-256 setiap berkas artefak. Pengecualian dihapus saat versi perbaikan terbit, dan SHAP tidak boleh dipakai sebelum itu.

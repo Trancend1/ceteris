@@ -24,7 +24,7 @@ export function NoAccess({ title }: { title: string }) {
           </EmptyHeader>
           <EmptyContent>
             <Button asChild className="max-md:min-h-11">
-              <Link href="/deret-waktu">Katalog dataset</Link>
+              <Link href="/katalog">Katalog dataset</Link>
             </Button>
           </EmptyContent>
         </Empty>

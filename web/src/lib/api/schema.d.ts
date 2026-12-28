@@ -138,6 +138,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Catalog
+         * @description F-L22, layar 07: dataset scan dan deret waktu, terbaru lebih dulu (BR-67).
+         */
+        get: operations["get_catalog_v1_catalog_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/datasets": {
         parameters: {
             query?: never;
@@ -355,6 +375,46 @@ export interface paths {
          * @description U-1: soft delete. Scan hilang dari daftar dan histori; snapshot dihapus segera.
          */
         delete: operations["delete_scan_v1_scans__scan_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/scans/{scan_id}/columns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Columns
+         * @description F-L20: profil kolom; 404 `column_profile_unavailable` untuk scan tanpa profil (BR-18).
+         */
+        get: operations["get_columns_v1_scans__scan_id__columns_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/scans/{scan_id}/explanation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Explanation
+         * @description F-L21: mengapa hasilnya begini, deterministik dari laporan tersimpan (BR-66).
+         */
+        get: operations["get_explanation_v1_scans__scan_id__explanation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -826,6 +886,133 @@ export interface components {
             frequency?: ("annual" | "quarterly" | "monthly" | "daily") | null;
         };
         /**
+         * CatalogItem
+         * @description Satu dataset di katalog gabungan; tepat satu dari `scan` dan `timeseries` terisi.
+         */
+        CatalogItem: {
+            /** Experimental */
+            experimental: boolean;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string | null;
+            scan?: components["schemas"]["CatalogScan"] | null;
+            timeseries?: components["schemas"]["CatalogTimeseries"] | null;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "scan" | "timeseries";
+            /**
+             * Updated At
+             * Format: date-time
+             * @description penilaian selesai terakhir, atau scan terakhir dibuat
+             */
+            updated_at: string;
+            /**
+             * Uploaded By
+             * @description email pengunggah; kosong bila tidak tercatat
+             */
+            uploaded_by: string | null;
+        };
+        /**
+         * CatalogScan
+         * @description Scan selesai terbaru; bila belum ada yang selesai, scan terbaru dan statusnya.
+         */
+        CatalogScan: {
+            /** Scan Id */
+            scan_id: string;
+            /**
+             * Scan Status
+             * @enum {string}
+             */
+            scan_status: "queued" | "running" | "done" | "failed";
+            /**
+             * Status Value
+             * @description kosong bila belum ada scan selesai
+             */
+            status_value: ("material" | "tidak_material" | "tidak_yakin") | null;
+        };
+        /** CatalogTimeseries */
+        CatalogTimeseries: {
+            levels: components["schemas"]["TrustCounts"];
+            /** N Series */
+            n_series: number;
+            /** N Terlambat */
+            n_terlambat: number;
+        };
+        /** ColumnShare */
+        ColumnShare: {
+            /** Name */
+            name: string;
+            /** Pct */
+            pct: number;
+        };
+        /**
+         * ColumnSummary
+         * @description Agregat satu kolom; tanpa minimum, maksimum, nilai kategori, atau nilai target (BR-18).
+         */
+        ColumnSummary: {
+            /** Dropped Reason */
+            dropped_reason: ("id_column_dropped" | "text_column_dropped") | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "numeric" | "categorical" | "datetime" | "text";
+            /**
+             * Leakage Suspected
+             * @description ditunjuk probe kebocoran target (BR-15)
+             */
+            leakage_suspected: boolean;
+            /** Mean */
+            mean: number | null;
+            /** Median */
+            median: number | null;
+            /**
+             * Missing Pct
+             * @description persen baris kosong, 0–100
+             */
+            missing_pct: number;
+            /** N Unique */
+            n_unique: number;
+            /** Name */
+            name: string;
+            /**
+             * Outlier Pct
+             * @description persen nilai terisi di luar pagar 1,5 × IQR
+             */
+            outlier_pct: number | null;
+            /** Q1 */
+            q1: number | null;
+            /** Q3 */
+            q3: number | null;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "target" | "feature" | "dropped";
+            /**
+             * Stats Hidden
+             * @description alasan angka sebaran tidak diisi
+             */
+            stats_hidden: ("target" | "dropped" | "not_numeric" | "too_few_values" | "too_few_unique" | "non_finite" | "quartile_at_extreme") | null;
+            /** Std */
+            std: number | null;
+        };
+        /**
+         * ColumnsOut
+         * @description Profil kolom satu scan (BR-18).
+         */
+        ColumnsOut: {
+            /** Columns */
+            columns: components["schemas"]["ColumnSummary"][];
+            /** Scan Id */
+            scan_id: string;
+            /** Version */
+            version: string;
+        };
+        /**
          * Comparison
          * @description Scan selesai terbaru dibandingkan scan selesai sebelumnya.
          */
@@ -981,6 +1168,82 @@ export interface components {
             metric: "auc";
             /** Ood Score */
             ood_score: number;
+        };
+        /** ExplanationItem */
+        ExplanationItem: {
+            /** Code */
+            code: string;
+            /**
+             * Section
+             * @enum {string}
+             */
+            section: "status" | "threshold" | "findings" | "columns" | "limits";
+            values: components["schemas"]["ExplanationValues"];
+        };
+        /**
+         * ExplanationOut
+         * @description Penjelasan satu laporan, selalu dengan kalimat kondisi (BR-06) dan label (BR-35).
+         */
+        ExplanationOut: {
+            /** Condition */
+            condition: string;
+            /** Experimental */
+            experimental: boolean;
+            /** Items */
+            items: components["schemas"]["ExplanationItem"][];
+            /** Scan Id */
+            scan_id: string;
+        };
+        /**
+         * ExplanationValues
+         * @description Nilai yang dipakai teks butir; field yang tidak berlaku bernilai null.
+         */
+        ExplanationValues: {
+            /**
+             * Column
+             * @description kolom yang diduga membocorkan target (BR-15)
+             */
+            column?: string | null;
+            /** Columns */
+            columns?: components["schemas"]["ColumnShare"][] | null;
+            /**
+             * Count
+             * @description jumlah peringatan dengan kode ini
+             */
+            count?: number | null;
+            /**
+             * Details
+             * @description rincian peringatan, paling banyak tiga
+             */
+            details?: string[] | null;
+            /** Interval 90 */
+            interval_90?: [
+                number,
+                number
+            ] | null;
+            /** Issue Type */
+            issue_type?: string | null;
+            /**
+             * Minimum
+             * @description batas bawah ambang T (BR-05)
+             */
+            minimum?: number | null;
+            /** Noise Floor */
+            noise_floor?: number | null;
+            /**
+             * Observed Or Estimated
+             * @description sumber persen baris temuan
+             */
+            observed_or_estimated?: ("observed" | "estimated") | null;
+            /**
+             * Recovery Potential
+             * @description potensi pemulihan ideal; null bila ≤ 0 (BR-45)
+             */
+            recovery_potential?: number | null;
+            /** Rows Affected Pct */
+            rows_affected_pct?: number | null;
+            /** Threshold */
+            threshold?: number | null;
         };
         /**
          * FeedbackIn
@@ -1716,6 +1979,11 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Current
+             * @description token yang dipakai permintaan ini
+             */
+            current: boolean;
             /** Expires At */
             expires_at: string | null;
             /** Id */
@@ -2560,6 +2828,139 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_catalog_v1_catalog_get: {
+        parameters: {
+            query?: {
+                /** @description ID atau nama dataset */
+                q?: string | null;
+                /** @description jenis dataset */
+                type?: ("scan" | "timeseries") | null;
+                /** @description hanya yang terakhir saya unggah */
+                mine?: boolean;
+                /** @description status scan */
+                status?: ("material" | "tidak_material" | "tidak_yakin") | null;
+                level?: ("perlu_ditinjau" | "tidak_dinilai" | "tanpa_temuan") | null;
+                freshness?: ("segar" | "terlambat" | "tidak_dinilai") | null;
+                limit?: number;
+                /** @description lewati sejumlah butir pertama */
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogItem"][];
+                };
             };
             /** @description Bad Request */
             400: {
@@ -4113,6 +4514,248 @@ export interface operations {
                 };
             };
             /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_columns_v1_scans__scan_id__columns_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ColumnsOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description scan belum selesai */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_explanation_v1_scans__scan_id__explanation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExplanationOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description scan belum selesai */
             409: {
                 headers: {
                     [name: string]: unknown;

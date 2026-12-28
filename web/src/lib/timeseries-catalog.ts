@@ -122,8 +122,12 @@ export const TS_TEXT = {
   experimentalTitle: "Eksperimental: temuan dan tingkat belum dibuka sebagai klaim",
   experimentalText:
     "Temuan dan tingkat di sini disusun dengan aturan versi awal dan nilai parameter usulan yang belum ditinjau dengan data uji coba (register klaim 1A, KT-01–KT-04).",
-  catalogEmpty: "Belum ada dataset yang dinilai",
-  catalogEmptyText: "Katalog hanya berisi dataset yang pernah diunggah dan selesai dinilai.",
+  // Screen 07 lists both types since Phase 24 (BR-67).
+  catalogExperimentalTitle: "Eksperimental: status dan tingkat belum dibuka sebagai klaim",
+  catalogExperimentalText:
+    "Status scan mengikuti register klaim KL-02 dan KL-04; tingkat deret waktu mengikuti KT-01–KT-04. Keduanya dinilai dengan aturan yang berbeda dan tidak bisa dibandingkan langsung.",
+  catalogEmpty: "Belum ada dataset",
+  catalogEmptyText: "Katalog berisi dataset yang pernah dipindai dan deret waktu yang selesai dinilai.",
   catalogNoMatch: "Tidak ada dataset yang cocok dengan pencarian atau filter ini.",
   noValues: "Ceteris tidak menyimpan nilai seri. Buka seri di sumbernya untuk melihat grafiknya.",
   pending: "Unggahan sedang dinilai. Halaman ini diperbarui sendiri saat selesai.",

@@ -138,7 +138,7 @@ for (const dark of [false, true]) {
     await expect(page.getByTestId("tabel-seri")).toBeVisible({ timeout: 20_000 });
     await page.getByRole("button", { name: /sint-ekspor/ }).click();
     expect(await axe(page)).toEqual([]);
-    await page.goto("/deret-waktu");
+    await page.goto("/katalog");
     await expect(page.getByTestId("tabel-katalog")).toBeVisible();
     expect(await axe(page)).toEqual([]);
   });
@@ -152,7 +152,7 @@ for (const dark of [false, true]) {
     expect(await axe(page)).toEqual([]);
     // `setDark` reloads the page, so the one-shot 500 is armed after it.
     await controlMock(request, { tsFailCatalog: 1 });
-    await page.goto("/deret-waktu");
+    await page.goto("/katalog");
     await expect(page.getByText("Kode galat")).toBeVisible();
     expect(await axe(page)).toEqual([]);
   });

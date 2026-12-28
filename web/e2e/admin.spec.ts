@@ -193,7 +193,7 @@ test.describe("actions per role (4.15)", () => {
     await controlMock(request, { role: "viewer" });
     await login(page);
     await page.goto("/");
-    await expect(page).toHaveURL(/\/deret-waktu$/);
+    await expect(page).toHaveURL(/\/katalog$/);
     await expect(page.getByRole("link", { name: "Daftar scan" })).toBeVisible();
     for (const name of ["Scan baru", "Unggah data seri", "Pengguna", "Audit"]) {
       await expect(page.getByRole("link", { name })).toHaveCount(0);
@@ -248,8 +248,8 @@ test.describe("actions per role (4.15)", () => {
     await controlMock(request, { role: "admin" });
     await login(page);
     await controlMock(request, { failMe: 20 });
-    await page.goto("/deret-waktu");
-    await expect(page.getByRole("link", { name: "Scan baru" })).toBeVisible();
+    await page.goto("/katalog");
+    await expect(page.locator('[data-sidebar="menu"]').getByRole("link", { name: "Scan baru" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Audit" })).toHaveCount(0);
   });
 });

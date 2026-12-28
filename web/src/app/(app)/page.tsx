@@ -19,7 +19,7 @@ function first(value: string | string[] | undefined): string | undefined {
 }
 
 export default async function UploadPage({ searchParams }: PageProps<"/">) {
-  if ((await loadMe())?.role === "viewer") redirect("/deret-waktu");
+  if ((await loadMe())?.role === "viewer") redirect("/katalog");
   const params = await searchParams;
   const datasetId = first(params.dataset);
   let locked: LockedDataset | null = null;

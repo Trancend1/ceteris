@@ -516,6 +516,7 @@ Sprint E tidak lagi ditutup oleh gerbang sendiri; G8 lama ("R1 stabil") dihapus 
 | Deliverable | Statistik per kolom dari satu implementasi profil (AC-1, AGENTS.md butir 2); untuk data Terusan, kualitas struktural dibaca sebagai sinyal dan tidak dihitung ulang (AGENTS.md butir 13). Penjelasan hasil disusun dari field laporan dan hasil penilaian, bukan dihitung di UI; field baru di `ScanReport` hanya bertambah dengan `schema_version` naik (BR-60) dan disetujui pemilik repo. Katalog menyatukan daftar dataset unggahan (F-L03) dan katalog Terusan (Phase 20), dengan pemilik, sumber, dan kondisi terakhir. Revisi `ui-design.md` lebih dulu |
 | Kriteria selesai | Uji BR baru lulus persis; e2e katalog → dataset → profil → penjelasan; axe bersih; penjelasan memuat kalimat kondisi (BR-06) dan label eksperimental (BR-35); UI tidak menghitung status sendiri (uji statik) |
 | Di luar scope | Penjelasan kausal atau atribusi per baris; analisis tematik (Portal Terusan, ADR 0023 K5) |
+| Status | **Kode selesai 25/12/2026:** BR-18, BR-66, BR-67, migrasi 0010, `/v1/scans/{id}/columns`, `/v1/scans/{id}/explanation`, `/v1/catalog`, serta perubahan layar 03, 06, dan 07 ([usulan](design/reviews/phase24-usulan.md) bagian 11). `ScanReport` tetap 1.0 |
 | Bergantung | G11; G9 untuk ID fitur |
 
 ### Phase 25 — Pemantauan berkala: jadwal, drift, PII

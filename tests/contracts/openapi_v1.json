@@ -631,6 +631,359 @@
         "title": "Body_preview_assessment_v1_assessments_preview_post",
         "type": "object"
       },
+      "CatalogItem": {
+        "description": "Satu dataset di katalog gabungan; tepat satu dari `scan` dan `timeseries` terisi.",
+        "properties": {
+          "experimental": {
+            "title": "Experimental",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "scan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CatalogScan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeseries": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CatalogTimeseries"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "enum": [
+              "scan",
+              "timeseries"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "updated_at": {
+            "description": "penilaian selesai terakhir, atau scan terakhir dibuat",
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "uploaded_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "email pengunggah; kosong bila tidak tercatat",
+            "title": "Uploaded By"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "name",
+          "uploaded_by",
+          "updated_at",
+          "experimental"
+        ],
+        "title": "CatalogItem",
+        "type": "object"
+      },
+      "CatalogScan": {
+        "description": "Scan selesai terbaru; bila belum ada yang selesai, scan terbaru dan statusnya.",
+        "properties": {
+          "scan_id": {
+            "title": "Scan Id",
+            "type": "string"
+          },
+          "scan_status": {
+            "enum": [
+              "queued",
+              "running",
+              "done",
+              "failed"
+            ],
+            "title": "Scan Status",
+            "type": "string"
+          },
+          "status_value": {
+            "anyOf": [
+              {
+                "enum": [
+                  "material",
+                  "tidak_material",
+                  "tidak_yakin"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "kosong bila belum ada scan selesai",
+            "title": "Status Value"
+          }
+        },
+        "required": [
+          "scan_id",
+          "scan_status",
+          "status_value"
+        ],
+        "title": "CatalogScan",
+        "type": "object"
+      },
+      "CatalogTimeseries": {
+        "properties": {
+          "levels": {
+            "$ref": "#/components/schemas/TrustCounts"
+          },
+          "n_series": {
+            "title": "N Series",
+            "type": "integer"
+          },
+          "n_terlambat": {
+            "title": "N Terlambat",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "n_series",
+          "n_terlambat",
+          "levels"
+        ],
+        "title": "CatalogTimeseries",
+        "type": "object"
+      },
+      "ColumnShare": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pct": {
+            "title": "Pct",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "pct"
+        ],
+        "title": "ColumnShare",
+        "type": "object"
+      },
+      "ColumnSummary": {
+        "description": "Agregat satu kolom; tanpa minimum, maksimum, nilai kategori, atau nilai target (BR-18).",
+        "properties": {
+          "dropped_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "id_column_dropped",
+                  "text_column_dropped"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dropped Reason"
+          },
+          "kind": {
+            "enum": [
+              "numeric",
+              "categorical",
+              "datetime",
+              "text"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "leakage_suspected": {
+            "description": "ditunjuk probe kebocoran target (BR-15)",
+            "title": "Leakage Suspected",
+            "type": "boolean"
+          },
+          "mean": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean"
+          },
+          "median": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median"
+          },
+          "missing_pct": {
+            "description": "persen baris kosong, 0–100",
+            "title": "Missing Pct",
+            "type": "number"
+          },
+          "n_unique": {
+            "title": "N Unique",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "outlier_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "persen nilai terisi di luar pagar 1,5 × IQR",
+            "title": "Outlier Pct"
+          },
+          "q1": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Q1"
+          },
+          "q3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Q3"
+          },
+          "role": {
+            "enum": [
+              "target",
+              "feature",
+              "dropped"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "stats_hidden": {
+            "anyOf": [
+              {
+                "enum": [
+                  "target",
+                  "dropped",
+                  "not_numeric",
+                  "too_few_values",
+                  "too_few_unique",
+                  "non_finite",
+                  "quartile_at_extreme"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "alasan angka sebaran tidak diisi",
+            "title": "Stats Hidden"
+          },
+          "std": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Std"
+          }
+        },
+        "required": [
+          "name",
+          "role",
+          "kind",
+          "dropped_reason",
+          "missing_pct",
+          "n_unique",
+          "outlier_pct",
+          "mean",
+          "std",
+          "q1",
+          "median",
+          "q3",
+          "stats_hidden",
+          "leakage_suspected"
+        ],
+        "title": "ColumnSummary",
+        "type": "object"
+      },
+      "ColumnsOut": {
+        "description": "Profil kolom satu scan (BR-18).",
+        "properties": {
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/ColumnSummary"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "scan_id": {
+            "title": "Scan Id",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scan_id",
+          "version",
+          "columns"
+        ],
+        "title": "ColumnsOut",
+        "type": "object"
+      },
       "Comparison": {
         "description": "Scan selesai terbaru dibandingkan scan selesai sebelumnya.",
         "properties": {
@@ -1079,6 +1432,232 @@
           "ood_score"
         ],
         "title": "Estimate",
+        "type": "object"
+      },
+      "ExplanationItem": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "section": {
+            "enum": [
+              "status",
+              "threshold",
+              "findings",
+              "columns",
+              "limits"
+            ],
+            "title": "Section",
+            "type": "string"
+          },
+          "values": {
+            "$ref": "#/components/schemas/ExplanationValues"
+          }
+        },
+        "required": [
+          "section",
+          "code",
+          "values"
+        ],
+        "title": "ExplanationItem",
+        "type": "object"
+      },
+      "ExplanationOut": {
+        "description": "Penjelasan satu laporan, selalu dengan kalimat kondisi (BR-06) dan label (BR-35).",
+        "properties": {
+          "condition": {
+            "title": "Condition",
+            "type": "string"
+          },
+          "experimental": {
+            "title": "Experimental",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ExplanationItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "scan_id": {
+            "title": "Scan Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scan_id",
+          "experimental",
+          "condition",
+          "items"
+        ],
+        "title": "ExplanationOut",
+        "type": "object"
+      },
+      "ExplanationValues": {
+        "description": "Nilai yang dipakai teks butir; field yang tidak berlaku bernilai null.",
+        "properties": {
+          "column": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "kolom yang diduga membocorkan target (BR-15)",
+            "title": "Column"
+          },
+          "columns": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ColumnShare"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Columns"
+          },
+          "count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "jumlah peringatan dengan kode ini",
+            "title": "Count"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "rincian peringatan, paling banyak tiga",
+            "title": "Details"
+          },
+          "interval_90": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interval 90"
+          },
+          "issue_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issue Type"
+          },
+          "minimum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "batas bawah ambang T (BR-05)",
+            "title": "Minimum"
+          },
+          "noise_floor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Noise Floor"
+          },
+          "observed_or_estimated": {
+            "anyOf": [
+              {
+                "enum": [
+                  "observed",
+                  "estimated"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "sumber persen baris temuan",
+            "title": "Observed Or Estimated"
+          },
+          "recovery_potential": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "potensi pemulihan ideal; null bila ≤ 0 (BR-45)",
+            "title": "Recovery Potential"
+          },
+          "rows_affected_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rows Affected Pct"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold"
+          }
+        },
+        "title": "ExplanationValues",
         "type": "object"
       },
       "FeedbackIn": {
@@ -3053,6 +3632,11 @@
             "title": "Created At",
             "type": "string"
           },
+          "current": {
+            "description": "token yang dipakai permintaan ini",
+            "title": "Current",
+            "type": "boolean"
+          },
           "expires_at": {
             "anyOf": [
               {
@@ -3105,7 +3689,8 @@
           "kind",
           "created_at",
           "expires_at",
-          "last_used_at"
+          "last_used_at",
+          "current"
         ],
         "title": "TokenOut",
         "type": "object"
@@ -4341,6 +4926,289 @@
           }
         ],
         "summary": "Logout"
+      }
+    },
+    "/v1/catalog": {
+      "get": {
+        "description": "F-L22, layar 07: dataset scan dan deret waktu, terbaru lebih dulu (BR-67).",
+        "operationId": "get_catalog_v1_catalog_get",
+        "parameters": [
+          {
+            "description": "ID atau nama dataset",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ID atau nama dataset",
+              "title": "Q"
+            }
+          },
+          {
+            "description": "jenis dataset",
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "scan",
+                    "timeseries"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "jenis dataset",
+              "title": "Type"
+            }
+          },
+          {
+            "description": "hanya yang terakhir saya unggah",
+            "in": "query",
+            "name": "mine",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "hanya yang terakhir saya unggah",
+              "title": "Mine",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "status scan",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "material",
+                    "tidak_material",
+                    "tidak_yakin"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "status scan",
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "level",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "perlu_ditinjau",
+                    "tidak_dinilai",
+                    "tanpa_temuan"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Level"
+            }
+          },
+          {
+            "in": "query",
+            "name": "freshness",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "segar",
+                    "terlambat",
+                    "tidak_dinilai"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Freshness"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "lewati sejumlah butir pertama",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "description": "lewati sejumlah butir pertama",
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogItem"
+                  },
+                  "title": "Response Get Catalog V1 Catalog Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Catalog"
       }
     },
     "/v1/datasets": {
@@ -6169,6 +7037,296 @@
           }
         ],
         "summary": "Get Scan"
+      }
+    },
+    "/v1/scans/{scan_id}/columns": {
+      "get": {
+        "description": "F-L20: profil kolom; 404 `column_profile_unavailable` untuk scan tanpa profil (BR-18).",
+        "operationId": "get_columns_v1_scans__scan_id__columns_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scan_id",
+            "required": true,
+            "schema": {
+              "title": "Scan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ColumnsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "scan belum selesai"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Columns"
+      }
+    },
+    "/v1/scans/{scan_id}/explanation": {
+      "get": {
+        "description": "F-L21: mengapa hasilnya begini, deterministik dari laporan tersimpan (BR-66).",
+        "operationId": "get_explanation_v1_scans__scan_id__explanation_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scan_id",
+            "required": true,
+            "schema": {
+              "title": "Scan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExplanationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "scan belum selesai"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Explanation"
       }
     },
     "/v1/scans/{scan_id}/feedback": {

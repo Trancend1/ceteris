@@ -56,6 +56,11 @@ def now() -> datetime:
     return datetime.now(UTC)
 
 
+def as_utc(value: datetime) -> datetime:
+    """SQLite mengembalikan waktu tanpa zona; semua waktu disimpan dalam UTC (`now`)."""
+    return value if value.tzinfo else value.replace(tzinfo=UTC)
+
+
 class Base(DeclarativeBase):
     pass
 
@@ -145,6 +150,16 @@ class ScanProfileRow(Base):
     profile_schema_version: Mapped[str] = mapped_column(String(32))
     features: Mapped[dict[str, float]] = mapped_column(JSON)
     leakage_flagged: Mapped[bool] = mapped_column(Boolean)
+
+
+class ScanColumnProfileRow(Base):
+    """Profil kolom sebuah scan (F-L20, BR-18): agregat per kolom, bukan baris data (AC-6)."""
+
+    __tablename__ = "scan_column_profile"
+
+    scan_id: Mapped[str] = mapped_column(ForeignKey("scan.id"), primary_key=True)
+    version: Mapped[str] = mapped_column(String(16))
+    columns: Mapped[list[dict[str, Any]]] = mapped_column(JSON)
 
 
 class User(Base):

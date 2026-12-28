@@ -11,6 +11,7 @@ import { relativeRedirect } from "@/lib/bff";
 import { API_ERRORS } from "@/lib/catalog";
 import { exportZone } from "@/lib/env";
 import { buildExportHtml, exportErrorHtml } from "@/lib/export-html";
+import type { Explanation } from "@/lib/explanation";
 import type { ScanReport } from "@/lib/report-display";
 import { loginUrl, SESSION_COOKIE } from "@/lib/session";
 
@@ -28,11 +29,13 @@ export async function GET(request: NextRequest, context: RouteContext<"/scan/[sc
   const api = serverApi(request.cookies.get(SESSION_COOKIE)?.value);
   const path = { params: { path: { scan_id: scanId } } };
 
-  let scanResult, reportResult;
+  let scanResult, reportResult, explanationResult;
   try {
-    [scanResult, reportResult] = await Promise.all([
+    [scanResult, reportResult, explanationResult] = await Promise.all([
       api.GET("/v1/scans/{scan_id}", path),
       api.GET("/v1/scans/{scan_id}/report", path),
+      // The report is still worth downloading without its explanation (4.6).
+      api.GET("/v1/scans/{scan_id}/explanation", path).catch(() => null),
     ]);
   } catch {
     return errorPage(503, "Ekspor gagal", API_ERRORS.network);
@@ -54,6 +57,7 @@ export async function GET(request: NextRequest, context: RouteContext<"/scan/[sc
 
   const html = buildExportHtml({
     report: reportResult.data as ScanReport,
+    explanation: (explanationResult?.data as Explanation | undefined) ?? null,
     scan: scanResult.data,
     datasetName: scanResult.data.dataset_name || null,
     exportedAt: new Date().toISOString(),

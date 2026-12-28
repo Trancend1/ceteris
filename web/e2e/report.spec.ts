@@ -64,7 +64,7 @@ test("Contoh 2 kasus D: tidak material, no band when not experimental, empty fin
   await openReport(page, request, "data-bersih");
   await expect(page.getByTestId("kartu-delta").locator("[data-status-value]")).toHaveText("Tidak material");
   await expect(page.getByTestId("pita-eksperimental")).toHaveCount(0);
-  await expect(page.getByText("Tidak ada temuan yang dilaporkan")).toBeVisible();
+  await expect(page.getByText("Tidak ada temuan yang dilaporkan", { exact: true })).toBeVisible();
 });
 
 test("target leakage shows an alert outside the tabs and unknown warnings stay raw", async ({ page, request }) => {
@@ -110,8 +110,10 @@ test("tabs work with the keyboard and the warning count has screen-reader text",
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("tab", { name: "Simulasi" })).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("tab", { name: "Kolom" })).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("tab", { name: /Peringatan input/ })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByText("Kolom dikeluarkan karena terdeteksi sebagai kolom ID:")).toBeVisible();
+  await expect(page.getByRole("tabpanel").getByText("Kolom dikeluarkan karena terdeteksi sebagai kolom ID:")).toBeVisible();
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("tabpanel")).toContainText("learned-2026.11");
 });

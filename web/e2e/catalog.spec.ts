@@ -14,7 +14,8 @@ import {
   STATUS_REASONS,
   translate,
 } from "../src/lib/catalog";
-import { formatDelta, formatInterval, formatPercent, formatThreshold } from "../src/lib/format";
+import { EXPLANATIONS, STATS_HIDDEN } from "../src/lib/explanation";
+import { formatDelta, formatInterval, formatPercent, formatStat, formatThreshold } from "../src/lib/format";
 
 const ROOT = join(__dirname, "..", "..");
 const source = (path: string) => readFileSync(join(ROOT, path), "utf-8");
@@ -49,6 +50,16 @@ test("every failure code in worker.py has an alert title", () => {
   for (const code of found) expect(SCAN_ERROR_TITLES, code).toHaveProperty(code);
 });
 
+test("every explanation and stats_hidden code has a text (BR-66, BR-18)", () => {
+  const found = codes(source("server/ceteris_server/explain.py"), /"((?:threshold|top|most|no|column)_[a-z_]+)"/g);
+  expect(found.size).toBeGreaterThanOrEqual(7);
+  for (const code of found) expect(EXPLANATIONS, code).toHaveProperty(code);
+  const literal = /StatsHidden = Literal\[([^\]]+)\]/.exec(source("ceteris/dqprofile.py"))?.[1] ?? "";
+  const hidden = codes(literal, /"([a-z_]+)"/g);
+  expect(hidden.size).toBe(7);
+  for (const code of hidden) expect(STATS_HIDDEN, code).toHaveProperty(code);
+});
+
 test("codes split at the first colon, rule tags are kept, unknown codes stay raw", () => {
   expect(translate("id_column_dropped: customer_id", INPUT_WARNINGS)).toMatchObject({
     code: "id_column_dropped",
@@ -72,4 +83,7 @@ test("display formats follow ui-design.md 6 (K-2)", () => {
   expect(formatInterval([0.008, 0.041])).toBe("[+0,008; +0,041]");
   expect(formatThreshold(0.01)).toBe("0,010");
   expect(formatPercent(12.44)).toBe("12,4%");
+  // Column statistics: four significant digits (BR-18, Contoh 8).
+  expect(formatStat(18.439088914585774)).toBe("18,44");
+  expect(formatStat(-1234.5)).toBe("−1.235");
 });

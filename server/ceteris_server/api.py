@@ -58,8 +58,10 @@ from ceteris_server.auth import (
     resolve_token,
     update_user,
 )
+from ceteris_server.catalog import CatalogItem, CatalogType, StatusValue, TrustCounts
 from ceteris_server.control import Priorities, SimulationIn, SimulationOut
-from ceteris_server.db import ApiToken, Assessment, Dataset, User, new_id, now
+from ceteris_server.db import ApiToken, Assessment, Dataset, User, as_utc, new_id, now
+from ceteris_server.explain import ColumnsOut, ExplanationOut, columns_out, explanation
 from ceteris_server.gate import GateCheckOut, GatePolicyIn, GatePolicyOut, GateRunOut
 from ceteris_server.history import DatasetHistory, dataset_history
 from ceteris_server.metrics import CONTENT_TYPE, Metrics
@@ -168,6 +170,7 @@ class TokenOut(BaseModel):
     created_at: datetime
     expires_at: datetime | None
     last_used_at: datetime | None
+    current: bool = Field(description="token yang dipakai permintaan ini")
 
 
 class MeOut(BaseModel):
@@ -290,14 +293,6 @@ class AssessmentPreviewOut(BaseModel):
     files: list[AssessmentPreviewFileOut]
     duplicates_dropped: int
     series: list[SeriesSummaryOut]
-
-
-class TrustCounts(BaseModel):
-    """Jumlah seri per tingkat trust signal; tidak ada tingkat gabungan per dataset (BR-95)."""
-
-    perlu_ditinjau: int
-    tidak_dinilai: int
-    tanpa_temuan: int
 
 
 class SourceDatasetOut(BaseModel):
@@ -589,9 +584,10 @@ def create_app(
                     name=r.name,
                     prefix=r.prefix,
                     kind=r.kind,  # type: ignore[arg-type]
-                    created_at=r.created_at,
-                    expires_at=r.expires_at,
-                    last_used_at=r.last_used_at,
+                    created_at=as_utc(r.created_at),
+                    expires_at=as_utc(r.expires_at) if r.expires_at else None,
+                    last_used_at=as_utc(r.last_used_at) if r.last_used_at else None,
+                    current=r.id == me.token_id,
                 )
                 for r in rows
             ]
@@ -737,6 +733,55 @@ def create_app(
         """F-L07: simulasi what-if berlabel "simulasi"; tidak disimpan (BR-44, BR-47)."""
         with ctx.db.session() as session:
             return control.simulate(session, ctx.registry, scan_id, body)
+
+    @v1.get(
+        "/scans/{scan_id}/columns",
+        response_model=ColumnsOut,
+        responses={409: {"model": ErrorResponse, "description": "scan belum selesai"}},
+    )
+    def get_columns(scan_id: str) -> ColumnsOut:
+        """F-L20: profil kolom; 404 `column_profile_unavailable` untuk scan tanpa profil (BR-18)."""
+        with ctx.db.session() as session:
+            return columns_out(session, scan_id)
+
+    @v1.get(
+        "/scans/{scan_id}/explanation",
+        response_model=ExplanationOut,
+        responses={409: {"model": ErrorResponse, "description": "scan belum selesai"}},
+    )
+    def get_explanation(scan_id: str) -> ExplanationOut:
+        """F-L21: mengapa hasilnya begini, deterministik dari laporan tersimpan (BR-66)."""
+        with ctx.db.session() as session:
+            return explanation(session, scan_id)
+
+    @v1.get("/catalog", response_model=list[CatalogItem])
+    def get_catalog(
+        q: Annotated[str | None, Query(max_length=200, description="ID atau nama dataset")] = None,
+        type: Annotated[CatalogType | None, Query(description="jenis dataset")] = None,
+        mine: Annotated[bool, Query(description="hanya yang terakhir saya unggah")] = False,
+        status: Annotated[StatusValue | None, Query(description="status scan")] = None,
+        level: Annotated[
+            Literal["perlu_ditinjau", "tidak_dinilai", "tanpa_temuan"] | None, Query()
+        ] = None,
+        freshness: Annotated[Literal["segar", "terlambat", "tidak_dinilai"] | None, Query()] = None,
+        limit: Annotated[int, Query(ge=1, le=200)] = 50,
+        offset: Offset = 0,
+        me: Principal = Depends(current_user),
+    ) -> list[CatalogItem]:
+        """F-L22, layar 07: dataset scan dan deret waktu, terbaru lebih dulu (BR-67)."""
+        with ctx.db.session() as session:
+            return catalog.unified(
+                session,
+                user_id=me.user_id,
+                q=q,
+                kind=type,
+                mine=mine,
+                status=status,
+                level=level,
+                freshness=freshness,
+                limit=limit,
+                offset=offset,
+            )
 
     @v1.get("/datasets/{dataset_id}/gate-policy", response_model=GatePolicyOut)
     def get_gate_policy(dataset_id: str) -> GatePolicyOut:

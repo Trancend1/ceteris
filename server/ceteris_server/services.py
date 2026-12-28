@@ -60,6 +60,14 @@ def live_scan(session: Session, scan_id: str) -> Scan:
     return scan
 
 
+def done_scan(session: Session, scan_id: str) -> tuple[Scan, dict[str, Any]]:
+    """Scan selesai beserta laporannya; 409 `not_ready` bila belum selesai."""
+    scan = live_scan(session, scan_id)
+    if scan.status != "done" or scan.report is None:
+        raise ServiceError(409, "not_ready", f"scan berstatus {scan.status}")
+    return scan, dict(scan.report)
+
+
 def dataset_rows(
     session: Session,
     dataset_id: str | None = None,

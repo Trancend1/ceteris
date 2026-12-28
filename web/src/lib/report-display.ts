@@ -161,7 +161,7 @@ export function recoveryText(finding: FindingRow): string | null {
   return finding.recovery_potential == null ? null : `hingga ${formatDelta(finding.recovery_potential)}`;
 }
 
-export function sourceLabel(finding: FindingRow): string {
+export function sourceLabel(finding: Pick<FindingRow, "observed_or_estimated">): string {
   return finding.observed_or_estimated === "observed" ? "Diamati" : "Diestimasi";
 }
 

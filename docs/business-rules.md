@@ -44,6 +44,7 @@ Scan tidak boleh diam-diam menebak bentuk data. Setiap pelanggaran berakhir di *
 | BR-15 | Fitur yang sendirian memprediksi target dengan AUC macro one-vs-rest ≥ 0,99 (pohon keputusan satu fitur per kelas dengan kedalaman maksimum 4 dan daun minimum 1% baris lipatan latih, validasi silang 5 lipatan berstrata pada sampel BR-12, seed tetap, hanya dari data kotor) ditandai sebagai kebocoran target; status scan menjadi **tidak yakin**. | Peringatan + status |
 | BR-16 | Praproses BR-13 sampai BR-15 adalah bagian dari `ceteris.dqprofile`, sehingga korpus riset dan scan pengguna diproses dengan kode yang sama. | Uji konsistensi jalur (E4): profil identik |
 | BR-17 | Hanya partisi latih yang dipindai; laporan menyatakan ΔAUC relatif terhadap test set bersih hipotetis. | Teks laporan |
+| BR-18 | **Profil kolom [K] (pemilik repo 25/12/2026, F-L20).** Satu entri per kolom berkas, dihitung `ceteris.dqprofile` dari data kotor saja, dengan versi sendiri (`c1`) yang terpisah dari skema profil v1 dan `ScanReport`. Isinya agregat: peran, jenis, persen kosong, jumlah nilai unik, dan persen pencilan (pagar 1,5 × IQR yang sama dengan profil v1). Rata-rata, simpangan baku populasi, dan kuartil hanya diisi untuk fitur numerik dengan ≥ 20 nilai terisi dan > 20 nilai unik yang kuartilnya tidak sama dengan nilai terkecil atau terbesar; selain itu kosong dengan alasannya. Persen pencilan juga dihitung untuk kolom tanggal, sama dengan profil v1. Minimum, maksimum, nilai kategori, dan nilai target tidak pernah disimpan. | Contoh 8; uji bahwa nilai yang ditanam tidak muncul di profil, respons, atau log |
 
 **[K]** Rincian implementasi kontrak input (Phase 2, dibekukan di G1): baris dengan target kosong dikeluarkan dan dicatat sebagai peringatan, bukan ditolak; untuk BR-13, kolom float yang semua nilainya bilangan bulat (integer yang menjadi float karena ada nilai kosong) diperlakukan sebagai integer; kolom teks bebas (BR-14) = kolom non-numerik dengan median jumlah kata ≥ 5 (usulan awal); kolom datetime diubah menjadi jumlah hari sejak 01/01/1970; sampel BR-12 diambil berstrata menurut kelas. Rinciannya di `architecture.md` bagian 6.5. **[K]** Ambang BR-13 dan BR-15 ditetapkan di [ADR 0005](decisions/0005-ambang-kolom-id-dan-kebocoran-target.md) sebagai usulan awal, dikalibrasi pada prototipe Phase 2 dan dibekukan di G1. **[K]** Pohon probe memakai `max_depth` 4 dan `min_samples_leaf` 0,01 dengan ambang tetap 0,99 ([ADR 0007](decisions/0007-opsi-ambang-kebocoran-adaptif.md) Opsi A). Keputusan diambil pemilik repo pada 12/11/2026 berdasarkan kalibrasi di [ADR 0010](decisions/0010-gate-g1.md). Keterbatasannya: fitur yang menyalin label tercatat tetap terdeteksi, tetapi fitur yang menyalin label sebenarnya tidak terdeteksi bila label noise ≥ 0,1. **[T]** Korpus riset hanya berisi 2.000–50.000 baris dengan split acak, sedangkan BR-10 menerima sampai 1 juta baris; data di luar rentang korpus diperkirakan sering berstatus tidak yakin (lihat BR-33).
 
@@ -111,6 +112,8 @@ Scan tidak boleh diam-diam menebak bentuk data. Setiap pelanggaran berakhir di *
 | BR-63 | Artefak model baru hanya boleh dirilis bila tidak lebih buruk dari laporan akurasi artefak sebelumnya pada set uji regresi. | Gate CI rilis artefak |
 | BR-64 | Produk hanya menampilkan klaim yang tercatat di register klaim beserta buktinya. Klaim akurasi dan interval baru boleh tampil setelah G3; akurasi pada data nyata setelah G4. | Tinjauan rilis terhadap register klaim |
 | BR-65 | Klaim "interval 90%" berlaku untuk data di dalam distribusi korpus; karena itu flag OOD wajib tampil bersama interval. | Pemeriksaan laporan |
+| BR-66 | **Penjelasan hasil [K] (pemilik repo 25/12/2026, F-L21).** Disusun server secara deterministik, tanpa LLM, dari laporan dan profil kolom yang tersimpan: alasan status, asal ambang (BR-05), temuan pertama menurut BR-43, kolom dengan persen kosong dan pencilan tertinggi, lalu peringatan input. Selalu disertai kalimat kondisi (BR-06) dan label eksperimental (BR-35). Penjelasan tidak menyatakan sebab per kolom atau per baris. | Uji urutan dan nilai; setiap kode punya teks di katalog; uji statis kata sebab-akibat |
+| BR-67 | **Katalog [K] (pemilik repo 25/12/2026, F-L22).** Dataset scan dan deret waktu tampil dalam satu daftar, terbaru lebih dulu, masing-masing dengan kondisi terakhir menurut aturannya sendiri: status scan selesai terbaru, atau jumlah seri per tingkat (BR-95). Tidak ada skor gabungan dan tidak ada ΔAUC. Pengunggah adalah pembuat scan yang ditampilkan, atau pembuat penilaian dengan tanggal data terbaru untuk deret waktu. | Uji penggabungan, filter, scan yang dihapus, dan pengunggah kosong |
 
 ## 8. Data dan privasi
 
@@ -251,6 +254,15 @@ Seri bulanan, jeda rilis 30 hari, periode terakhir yang tersedia Agustus 2026, t
 
 - Tanggal penilaian − jeda rilis = 09/11/2026. Periode bulanan terakhir yang berakhir paling lambat pada tanggal itu adalah Oktober 2026.
 - *Lag* = Oktober − Agustus = 2 periode → `terlambat` (`lag_periods` = 2), dan trust signal seri ini `perlu_ditinjau` dengan alasan `stale` berperiode `2026-10`, yaitu periode yang diharapkan (BR-95, BR-96).
+
+### Contoh 8 — Profil kolom (BR-18) — **ilustrasi**
+
+Satu fitur numerik dengan 60 baris: nilai 1 sampai 24 dan nilai 100 masing-masing muncul dua kali, dan 10 baris kosong.
+
+- Persen kosong = 10 / 60 = 16,7%. Nilai terisi 50 (≥ 20) dan nilai unik 25 (> 20), jadi angka sebaran diisi.
+- Rata-rata = (2 × 300 + 2 × 100) / 50 = 16. Simpangan baku populasi = √340 ≈ 18,44.
+- Q1 = 7, median = 13, Q3 = 19. Pagar pencilan = [7 − 18; 19 + 18] = [−11; 37], jadi hanya dua nilai 100 yang di luar pagar: 2 / 50 = 4%.
+- Nilai terkecil (1) dan terbesar (100) tidak disimpan.
 
 ## 11. Daftar hal terbuka
 

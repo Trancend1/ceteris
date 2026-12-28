@@ -34,6 +34,7 @@ from ceteris_server.db import (
     ImpactEstimate,
     ModelVersion,
     Scan,
+    ScanColumnProfileRow,
     ScanProfileRow,
     new_id,
     now,
@@ -390,6 +391,14 @@ def _store_report(
                 leakage_flagged=profile.leakage_flagged,
             )
         )
+        if profile.columns is not None:
+            session.add(
+                ScanColumnProfileRow(
+                    scan_id=scan_id,
+                    version=profile.columns.version,
+                    columns=[c.model_dump(mode="json") for c in profile.columns.columns],
+                )
+            )
         for rank, item in enumerate(report.findings):
             session.add(
                 Finding(

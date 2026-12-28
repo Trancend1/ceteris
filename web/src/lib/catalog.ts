@@ -203,6 +203,7 @@ export const FIXED_TEXT = {
   comparisonUnavailable: "Perbandingan tidak tersedia:",
   trendEmpty: "Tren muncul setelah dua scan selesai dengan versi model yang sama.",
   // Screen 06 and scan deletion, Phase 16 (ui-design.md 4.7, 4.8, 6.1; ADR 0032).
+  sessionIntro: "Setiap kali Anda masuk lewat browser, satu sesi dibuat dan berlaku 12 jam.",
   tokenIntro:
     "Token API dipakai SDK, CLI, dan CI untuk memanggil Ceteris atas nama Anda. Token hanya tampil sekali saat dibuat.",
   tokenOnce: "Token ini hanya tampil sekali. Simpan sekarang; Ceteris tidak bisa menampilkannya lagi.",
