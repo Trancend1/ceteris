@@ -158,8 +158,8 @@ ID di bawah disetujui pemilik repo di G9 09/12/2026 ([ADR 0034](decisions/0034-d
 | F-L23 | Penjadwalan penilaian berkala untuk sumber yang bisa dibaca ulang. **Ditunda** bersama adapter API (ADR 0035 K3.6) | Platform | E3 | Antrian, worker | BR-97 | Ditunda |
 | F-L24 | Drift antar-versi dari profil agregat tersimpan | Scan | P1 | `ceteris.drift`, API, metadata store | BR-68, AC-6 | I |
 | F-L25 | Deteksi kolom sensitif (PII), tanpa menyimpan nilainya | Scan | P1 | `ceteris.pii`, worker | BR-77, BR-71, BR-73 | I |
-| F-L26 | Siklus hidup temuan (status, penanggung jawab, catatan) | Control | E1–E3; ukuran 6.3 | API, metadata store | — (BR baru di Sprint I) | I |
-| F-L27 | Notifikasi dan webhook di luar F-L06 | Control | E3 | Worker | BR-70, BR-71 | I |
+| F-L26 | Siklus hidup temuan (status, penanggung jawab, catatan) | Control | E1–E3 (US3.4); ukuran 6.3 | API, worker, metadata store, Web UI | BR-57, BR-58, BR-75 | I |
+| F-L27 | Pemberitahuan tugas di dalam aplikasi. Kanal keluar di luar webhook F-L06 (Slack, email, sistem tiket) dan event drift atau PII dicatat sebagai R3+ (pemilik repo 29/12/2026) | Control | E3 (US3.5) | API, Web UI | BR-57 | I |
 
 F-L20, F-L24, dan F-L25 hanya bertumpu pada P1 dan menjadi yang pertama ditinjau bila Sprint I perlu dipangkas (ADR 0034 bagian B). Aturan atau kontrak data buatan pengguna tetap di F-L13 (ADR 0033 K3, usulan ADR 0034 B-13).
 

@@ -22,7 +22,7 @@ Empat prinsip menurunkan semua keputusan di bawah:
 | Peneliti | Menjalankan pipeline eksperimen dan merilis artefak model | R0 |
 | ML engineer (P1) | `ceteris scan` dari notebook atau CI; membaca laporan | R0 |
 | Sistem CI (GitHub Actions, GitLab CI) | Memanggil gate sebelum training atau deploy | R2 |
-| Kanal notifikasi (Slack, email) | Menerima peringatan gate | R2 |
+| Kanal notifikasi (Slack, email) | Menerima peringatan gate | R3+ (ditunda, Phase 26) |
 | Identity provider | Login pengguna (OIDC). R1 memakai akun lokal dan token API ([ADR 0016](decisions/0016-paket-keputusan-pra-r1.md) K4) | R2 |
 | Data engineer (P2) | Mendaftarkan koneksi, mengatur promotion gate | R3 |
 | Warehouse/lake (BigQuery, Snowflake, Postgres, S3/Parquet) | Sumber data yang dipindai, **read-only** | R3 |
@@ -191,7 +191,7 @@ Metadata wajib setiap artefak model: `profile_schema_version`, `learner_spec_ver
 | Store | Isi | Teknologi | Mulai |
 | --- | --- | --- | --- |
 | Run store (offline) | `corpus_dataset`, `experiment_config`, `corruption_run`, `noise_floor` (satu baris per seed, terukur atau estimasi; Phase 3), `baseline_d_run` (baseline (d) per run; Phase 3), `ablation_run` (satu baris per run campuran dan jenis yang dipulihkan; Phase 4), `lodo_result` (prediksi, interval, dan skor OOD LODO bersarang, satu berkas per metode dan dataset uji; Phase 4), `run_log`; berkas pendamping `lodo_recovery.parquet` dan `lodo_timing.parquet` | Parquet + DuckDB | R0 |
-| Metadata store (online) | `dataset`, `scan`, `finding`, `impact_estimate`, `model_version`, `scan_profile` (fitur profil agregat untuk BR-62), `app_user`, `api_token` (R1); `assessment` (jejak unggahan ekspor deret waktu dan ringkasan seri tanpa nilai, Phase 18; sejak migrasi 0006 di Phase 20 ada kolom `source_dataset_name` opsional, dan `release_lag_days` boleh kosong; migrasi 0007 di G10 menambah indeks `status`); `gate_policy`, `gate_run`, `audit_event` (migrasi 0008, Phase 22); `app_user.role`, `audit_event.via`, dan `gate_run.webhook_status` (migrasi 0009, Phase 23; BR-74, BR-75); `scan_column_profile` (migrasi 0010, Phase 24; agregat per kolom dengan versi sendiri, BR-18); simulasi what-if tidak disimpan (BR-47); `source_connection` (R3); `feedback`, `trust_signal`, `data_contract` (R4); `cost_model` (R5). Skema lewat migrasi Alembic (ADR 0020) | Postgres | R1 |
+| Metadata store (online) | `dataset`, `scan`, `finding`, `impact_estimate`, `model_version`, `scan_profile` (fitur profil agregat untuk BR-62), `app_user`, `api_token` (R1); `assessment` (jejak unggahan ekspor deret waktu dan ringkasan seri tanpa nilai, Phase 18; sejak migrasi 0006 di Phase 20 ada kolom `source_dataset_name` opsional, dan `release_lag_days` boleh kosong; migrasi 0007 di G10 menambah indeks `status`); `gate_policy`, `gate_run`, `audit_event` (migrasi 0008, Phase 22); `app_user.role`, `audit_event.via`, dan `gate_run.webhook_status` (migrasi 0009, Phase 23; BR-74, BR-75); `scan_column_profile` (migrasi 0010, Phase 24; agregat per kolom dengan versi sendiri, BR-18); `followup`, `followup_event` (migrasi 0011, Phase 26; tindak lanjut temuan dan riwayatnya, BR-57); simulasi what-if tidak disimpan (BR-47); `source_connection` (R3); `feedback`, `trust_signal`, `data_contract` (R4); `cost_model` (R5). Skema lewat migrasi Alembic (ADR 0020) | Postgres | R1 |
 | Object store | Snapshot data yang dipindai (dirujuk lewat `snapshot_uri`), laporan HTML; berkas unggahan deret waktu di `assessments/<id>/` sampai penilaiannya berstatus akhir, lalu dihapus (ADR 0035 K3.5; sejak audit G10 tidak dihapus sebelum status akhir tersimpan agar job ulang bisa membacanya) | S3-compatible | R1 |
 
 `impact_estimate.finding_id = null` berarti estimasi total scan. Estimasi dipertahankan untuk audit, sehingga scan dihapus lewat *soft delete* (`deleted_at`).
@@ -223,6 +223,8 @@ Semua endpoint di bawah `/v1` memakai bearer token (sesi login atau token API; `
 | `GET /scans/{id}/drift` | **[K] (pemilik repo 29/12/2026, Phase 25)** Perubahan kolom terhadap scan `against`, bawaannya scan selesai sebelumnya (BR-68); dihitung saat diminta. `404 drift_no_previous` tanpa pembanding, `404 column_profile_unavailable` bila salah satu scan tanpa profil, `422 drift_not_comparable` bila pembanding belum selesai atau dari dataset lain | F-L24 | R2 |
 | `GET /scans/{id}/explanation` | **[K] (pemilik repo 25/12/2026, Phase 24)** Butir penjelasan terurut `{section, code, values}` dengan `condition` dan `experimental` (BR-66). `ScanReport` tetap 1.0 | F-L21 | R2 |
 | `GET /catalog` | **[K] (pemilik repo 25/12/2026, Phase 24)** Dataset scan dan deret waktu dalam satu daftar (BR-67); filter `q`, `type`, `mine`, `status`, `level`, `freshness`, serta `limit` (bawaan 50, maksimum 200) dan `offset` | F-L22 | R2 |
+| `GET /followups` · `GET /followups/{id}` | **[K] (pemilik repo 29/12/2026, Phase 26)** Tindak lanjut temuan (BR-57), yang terakhir terlihat lebih dulu; filter `source`, `dataset_id`, `scan_id`, `kind`, `status`, `assignee` (`me`, `none`, atau ID), serta `limit` (bawaan 50, maksimum 500) dan `offset`, dengan `total`. Rincian memuat riwayat dan catatan | F-L26, F-L27 | R2 |
+| `PATCH /followups/{id}` · `GET /followups/assignees` | **[K] (pemilik repo 29/12/2026, Phase 26)** Editor ke atas: mengubah status, penanggung jawab, atau menambah catatan dengan `version` yang terakhir dibaca (`409 followup_changed`, `422 assignee_invalid`); dan daftar akun yang bisa ditugasi | F-L26 | R2 |
 | `POST /findings/import` · `POST /sources` | Impor temuan Soda/GX; mendaftarkan koneksi | F-L10 | R3 |
 | `POST /scans/{id}/feedback` | Melaporkan hasil aktual | F-L14 | R4 |
 | `GET /trust/{table_ref}` | Trust signal per tabel | F-L13 | R4 |
@@ -349,7 +351,7 @@ Untuk R0 berlaku tambahan **reprodusibilitas**: seed turunan ([BR-84](business-r
 | --- | --- | --- | --- | --- |
 | OpenML | Keluar | Unduhan dataset OpenML-CC18 | Hash dan lisensi dicatat; unduhan ulang idempoten | R0 |
 | Sistem CI | Masuk | `POST /v1/gate/check`, token layanan | Asinkron + polling | R2 |
-| Slack / email | Keluar | Webhook, SMTP | Hanya keputusan dan tautan; tanpa data mentah | R2 |
+| Slack / email | Keluar | Webhook, SMTP | Hanya keputusan dan tautan; tanpa data mentah | R3+ **[K]** (pemilik repo 29/12/2026); R2 hanya webhook gate |
 | Identity provider | Masuk | OIDC | — | R2 |
 | Warehouse/lake | Keluar | Driver resmi per vendor; S3 API | Read-only (AC-7); kredensial terenkripsi | R3 |
 | Terusan | — | **Tidak ada hubungan API sejak 09/12/2026** ([ADR 0035](decisions/0035-terusan-terpisah-impor-manual.md) K1): dataset masuk sebagai berkas ekspor yang diunggah pengguna lewat Web UI, API, atau CLI Ceteris. Jalur API `/v1` dengan akun layanan (ADR 0023 K2) ditunda ke ADR baru | Tidak ada token Terusan di Ceteris; berkas unggahan diperlakukan seperti snapshot scan dan dihapus setelah dinilai (AC-6); tidak ada jalur tulis ke Terusan (AC-7) | Belum ditetapkan (ADR 0025 A-07) |

@@ -22,6 +22,7 @@ Action = Literal[
     "scan.delete",
     "assessment.create",
     "gate_policy.update",
+    "followup.update",
     "token.create",
     "token.revoke",
     "user.create",

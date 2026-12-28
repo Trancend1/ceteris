@@ -12,9 +12,11 @@
 import { CircleAlert, ExternalLink, FileUp, FileX, LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 import { ApiAlert } from "@/components/api-alert";
 import { ExperimentalBand } from "@/components/experimental-band";
+import { FollowupButton } from "@/components/followup/followup-panel";
 import { CanWrite } from "@/components/role-context";
 import { SiteHeader } from "@/components/site-header";
 import { FreshnessBadge, TrustLevelBadge } from "@/components/trust-badges";
@@ -29,6 +31,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import type { ApiFailure } from "@/lib/api/call";
 import type { Schemas } from "@/lib/api/client";
 import { API_ERRORS, translate } from "@/lib/catalog";
+import { findingKey, FOLLOWUP_TEXT, type Followup } from "@/lib/followups";
 import { formatDate, formatDateTime } from "@/lib/format";
 import {
   ASSESSMENT_ERROR_TITLES,
@@ -86,7 +89,10 @@ function reasonText(code: string): string {
   return FINDING_KINDS[code]?.label ?? TRUST_REASONS[code]?.text ?? code;
 }
 
-function SeriesReasons({ series }: { series: Series }) {
+/** Status button of the task a finding became, or nothing (Phase 26, BR-57). */
+type RenderTask = (series: Series, kind: string, period?: string | null) => React.ReactNode;
+
+function SeriesReasons({ series, task }: { series: Series; task: RenderTask }) {
   return (
     <div className="flex flex-col gap-4 text-sm">
       <div>
@@ -96,13 +102,14 @@ function SeriesReasons({ series }: { series: Series }) {
         ) : (
           <ul className="flex flex-col gap-1.5">
             {series.trust.reasons.map((reason, index) => (
-              <li key={`${reason.code}-${index}`} className="flex flex-wrap items-baseline gap-x-2">
+              <li key={`${reason.code}-${index}`} className="flex flex-wrap items-baseline gap-2">
                 <span>{reasonText(reason.code)}</span>
                 {reason.period ? <span className="font-mono">{reason.period}</span> : null}
                 <span className="text-muted-foreground">
                   · {REASON_SOURCE[reason.source] ?? reason.source}
                   {TRUST_REASONS[reason.code]?.rule ? ` · ${TRUST_REASONS[reason.code].rule}` : null}
                 </span>
+                {reason.code === "stale" ? task(series, reason.code) : null}
               </li>
             ))}
           </ul>
@@ -121,6 +128,7 @@ function SeriesReasons({ series }: { series: Series }) {
                 <TableHead scope="col" className="text-right">
                   Besar pergeseran
                 </TableHead>
+                <TableHead scope="col">Tindak lanjut</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -134,6 +142,7 @@ function SeriesReasons({ series }: { series: Series }) {
                   <TableCell className="text-right tabular-nums">
                     {finding.kind === "level_shift" ? formatShift(finding.shift) : "—"}
                   </TableCell>
+                  <TableCell>{task(series, finding.kind, finding.period) ?? "—"}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -199,11 +208,14 @@ function UploadProblem({ upload }: { upload: Upload }) {
 
 export function DatasetAssessment({
   detail,
+  followups,
   uploads,
   uploadsFailure,
   highlight,
 }: {
   detail: Detail;
+  /** `null` when they could not be read. */
+  followups: Followup[] | null;
   uploads: Upload[] | null;
   uploadsFailure: ApiFailure | null;
   highlight: string | null;
@@ -211,10 +223,21 @@ export function DatasetAssessment({
   const router = useRouter();
   const list = uploads ?? [];
   const pending = list.filter((u) => u.status === "queued" || u.status === "running");
-  const { failures, finished } = useUploadPolling(detail.dataset_id, pending.length > 0);
+  // A refresh can replace the row an open follow-up panel belongs to, and its note with it.
+  const [panelOpen, setPanelOpen] = useState(false);
+  const { failures, finished } = useUploadPolling(detail.dataset_id, pending.length > 0 && !panelOpen);
   const watched = highlight ? list.find((u) => u.id === highlight) : undefined;
   const failed = watched?.status === "failed" ? watched : list[0]?.status === "failed" ? list[0] : undefined;
   const title = detail.name ?? detail.dataset_id;
+  const tasks = new Map(
+    (followups ?? []).flatMap((f) => (f.series ? [[findingKey(f.series, f.kind, f.period), f] as const] : [])),
+  );
+  const task: RenderTask = (series, kind, period) => {
+    const followup = tasks.get(findingKey(series.series_key, kind, period));
+    return followup ? (
+      <FollowupButton followup={followup} onChanged={() => router.refresh()} onOpenChange={setPanelOpen} />
+    ) : null;
+  };
 
   return (
     <>
@@ -373,6 +396,11 @@ export function DatasetAssessment({
               <h2 id="judul-alasan" className="text-base font-medium">
                 Alasan per seri
               </h2>
+              {followups === null ? (
+                <p className="text-sm text-muted-foreground" role="status">
+                  {FOLLOWUP_TEXT.loadFailed}
+                </p>
+              ) : null}
               <Accordion type="multiple" className="rounded-lg border px-4" data-testid="alasan-seri">
                 {detail.series.map((series) => (
                   <AccordionItem key={seriesId(series)} value={seriesId(series)}>
@@ -384,7 +412,7 @@ export function DatasetAssessment({
                       </span>
                     </AccordionTrigger>
                     <AccordionContent>
-                      <SeriesReasons series={series} />
+                      <SeriesReasons series={series} task={task} />
                     </AccordionContent>
                   </AccordionItem>
                 ))}

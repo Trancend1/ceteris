@@ -1,6 +1,6 @@
 """Metadata store online (architecture.md 6.3): dataset, scan, finding, impact_estimate,
 model_version, scan_profile, app_user, api_token, scan_feedback, assessment, gate_policy,
-gate_run, audit_event.
+gate_run, audit_event, followup, followup_event.
 
 Postgres di Docker Compose dan produksi; SQLite untuk pengembangan dan uji. Store ini tidak
 menyimpan data mentah yang dipindai (AC-6): snapshot hanya di object store, dirujuk lewat
@@ -286,6 +286,53 @@ class GateRun(Base):
     created_by: Mapped[str | None] = mapped_column(ForeignKey("app_user.id"), nullable=True)
 
 
+class Followup(Base):
+    """Tindak lanjut satu temuan sebuah dataset (F-L26, BR-57), lintas scan dan penilaian.
+
+    `key` mengenali temuannya (`followups.scan_key`, `followups.series_key`). `dataset_id` adalah
+    ID dataset scan atau ID dataset sumber, menurut `source`.
+    """
+
+    __tablename__ = "followup"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    key: Mapped[str] = mapped_column(String(64), unique=True)
+    source: Mapped[str] = mapped_column(String(8))  # `scan` atau `series`
+    dataset_id: Mapped[str] = mapped_column(String(64), index=True)
+    kind: Mapped[str] = mapped_column(String(64))
+    series: Mapped[dict[str, Any] | None] = mapped_column(JSON(none_as_null=True), nullable=True)
+    period: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    status: Mapped[str] = mapped_column(String(16), default="open", index=True)
+    assignee_id: Mapped[str | None] = mapped_column(
+        ForeignKey("app_user.id"), nullable=True, index=True
+    )
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    # Hasil terakhir yang memuat temuan ini, dan apakah hasil terbaru masih memuatnya.
+    last_result_id: Mapped[str] = mapped_column(String(40))
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    present: Mapped[bool] = mapped_column(Boolean, default=True)
+    rows_affected_pct: Mapped[float | None] = mapped_column(Float, nullable=True)
+    reopened_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class FollowupEvent(Base):
+    """Riwayat tindak lanjut (BR-57): hanya ditambah. Tanpa pelaku berarti dibuka lagi sistem."""
+
+    __tablename__ = "followup_event"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    followup_id: Mapped[str] = mapped_column(ForeignKey("followup.id"), index=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    actor_user_id: Mapped[str | None] = mapped_column(ForeignKey("app_user.id"), nullable=True)
+    status_before: Mapped[str] = mapped_column(String(16))
+    status_after: Mapped[str] = mapped_column(String(16))
+    assignee_before: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    assignee_after: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    note: Mapped[str | None] = mapped_column(String(500), nullable=True)
+
+
 class AuditEvent(Base):
     """Audit tindakan (BR-54, BR-75). Hanya ditulis lewat `audit.record`; tidak pernah diubah."""
 
@@ -308,7 +355,8 @@ class Database:
     def __init__(self, url: str) -> None:
         if url.startswith("sqlite:///") and not url.startswith("sqlite:///:memory:"):
             Path(url.removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
-        kwargs: dict[str, Any] = {"pool_pre_ping": True}  # B-08
+        # Isi parameter SQL (catatan BR-57, hash token) tidak boleh ikut di pesan galat dan log.
+        kwargs: dict[str, Any] = {"pool_pre_ping": True, "hide_parameters": True}  # B-08
         if url.startswith("sqlite"):
             kwargs["connect_args"] = {"check_same_thread": False}
         else:

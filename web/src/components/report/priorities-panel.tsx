@@ -9,6 +9,7 @@
 import { useEffect, useState } from "react";
 
 import { ApiAlert } from "@/components/api-alert";
+import { useScanFollowups } from "@/components/followup/use-scan-followups";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -27,6 +28,7 @@ export function PrioritiesPanel({ scanId, findings }: { scanId: string; findings
   const [rows, setRows] = useState<Schemas["PriorityFinding"][] | null>(null);
   const [failure, setFailure] = useState<ApiFailure | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const followups = useScanFollowups(scanId);
 
   useEffect(() => {
     let alive = true;
@@ -55,7 +57,7 @@ export function PrioritiesPanel({ scanId, findings }: { scanId: string; findings
       <div className="flex flex-col gap-3">
         <ApiAlert failure={failure} onRetry={() => setAttempt((n) => n + 1)} />
         <p className="text-sm text-muted-foreground">{FIXED_TEXT.effortUnavailable}</p>
-        <FindingsTable findings={findings} />
+        <FindingsTable findings={findings} followups={followups} />
       </div>
     );
   }
@@ -84,7 +86,7 @@ export function PrioritiesPanel({ scanId, findings }: { scanId: string; findings
       {rows === null ? (
         <Skeleton className="h-32 w-full" />
       ) : rows.length ? (
-        <FindingsTable findings={rows} />
+        <FindingsTable findings={rows} followups={followups} />
       ) : (
         <Empty className="border">
           <EmptyHeader>

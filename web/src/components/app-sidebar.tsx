@@ -2,15 +2,16 @@
 
 /**
  * App sidebar from the `dashboard-01` block (ui-design.md 3.1, 4.9): brand, "Katalog dataset" for
- * both types (Phase 24), the groups "Scan" ("Scan baru", "Daftar scan") and "Deret waktu" ("Unggah data seri"),
+ * both types (Phase 24), "Tindak lanjut" with the number of own tasks (Phase 26), the groups "Scan" ("Scan baru", "Daftar scan") and "Deret waktu" ("Unggah data seri"),
  * "Administrasi" ("Pengguna", "Audit") for admins (4.15), "Dokumentasi", and `NavUser` in the footer, which now holds "Token API" because it serves both
  * groups. shadcn/ui `Sidebar`, `SidebarGroup` and `SidebarGroupLabel` are used whole so collapse
  * and mobile `Sheet` behaviour is not rebuilt. Labels never name a source system (ADR 0035 K5).
  */
-import { BookOpen, CirclePlus, FileUp, LibraryBig, List, ScanSearch, ScrollText, Users, type LucideIcon } from "lucide-react";
+import { BookOpen, CirclePlus, FileUp, LibraryBig, List, ListChecks, ScanSearch, ScrollText, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { MyTaskCount } from "@/components/followup/my-task-count";
 import { NavUser } from "@/components/nav-user";
 import { CanWrite, useRole } from "@/components/role-context";
 import {
@@ -28,7 +29,19 @@ import {
 
 const DOCS_URL = "https://github.com/Trancend1/ceteris/blob/main/docs/self-host.md";
 
-function NavLink({ href, label, icon: Icon, active }: { href: string; label: string; icon: LucideIcon; active: boolean }) {
+function NavLink({
+  href,
+  label,
+  icon: Icon,
+  active,
+  children,
+}: {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  active: boolean;
+  children?: React.ReactNode;
+}) {
   return (
     <SidebarMenuItem>
       <SidebarMenuButton asChild tooltip={label} isActive={active} className="max-md:min-h-11">
@@ -37,6 +50,7 @@ function NavLink({ href, label, icon: Icon, active }: { href: string; label: str
           <span>{label}</span>
         </Link>
       </SidebarMenuButton>
+      {children}
     </SidebarMenuItem>
   );
 }
@@ -69,6 +83,9 @@ export function AppSidebar({ email, ...props }: { email: string | null } & React
                 icon={LibraryBig}
                 active={pathname === "/katalog" || (pathname.startsWith("/deret-waktu/") && !upload)}
               />
+              <NavLink href="/tindak-lanjut" label="Tindak lanjut" icon={ListChecks} active={pathname === "/tindak-lanjut"}>
+                <MyTaskCount />
+              </NavLink>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

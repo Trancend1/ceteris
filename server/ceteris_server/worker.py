@@ -360,6 +360,8 @@ def _store_report(
     context: ServerContext, scan_id: str, report: ScanReport, profile: ScanProfile
 ) -> bool:
     """Simpan hasil bila scan masih `running`; `False` bila reaper atau penghapusan mendahului."""
+    from ceteris_server import followups  # `services` mengimpor modul ini
+
     payload = report.model_dump(mode="json")
     model = report.model
     with context.db.session() as session:
@@ -412,6 +414,7 @@ def _store_report(
                     rank=rank,
                 )
             )
+        followups.sync_scan(session, scan_id)
         lo, hi = report.estimate.interval_90
         session.add(
             ImpactEstimate(

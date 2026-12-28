@@ -27,7 +27,7 @@ test("findings show effort in report order and the filter is applied by the serv
   const table = page.getByTestId("tabel-temuan");
   await expect(table.locator("thead")).toContainText("Perkiraan effort");
   await expect(table.locator("tbody tr td:first-child")).toHaveText(["Label noise", "Missing", "Duplikat eksak"]);
-  await expect(table.locator("tbody tr td:last-child")).toHaveText(["Tinggi", "Sedang", "Rendah"]);
+  await expect(table.locator("tbody tr td:nth-child(5)")).toHaveText(["Tinggi", "Sedang", "Rendah"]);
   await expect(page.getByText("Perkiraan effort adalah perkiraan umum per jenis temuan, bukan hasil scan (BR-46).")).toBeVisible();
 
   const filter = page.getByRole("toolbar", { name: "Saring menurut perkiraan effort" });
