@@ -128,6 +128,16 @@ export function explanationSections(explanation: Explanation): ExplanationSectio
   return sections;
 }
 
+/** The explanation without the names of columns marked as PII, for the HTML export (BR-73). */
+export function withoutPiiColumns(explanation: Explanation): Explanation {
+  const items = explanation.items.flatMap((item) => {
+    if (!item.values.columns) return [item];
+    const columns = item.values.columns.filter((c) => !c.pii);
+    return columns.length ? [{ ...item, values: { ...item.values, columns } }] : [];
+  });
+  return { ...explanation, items };
+}
+
 export const COLUMN_KINDS: Record<ColumnSummary["kind"], string> = {
   numeric: "Angka",
   categorical: "Kategori",
@@ -144,6 +154,7 @@ export const STATS_HIDDEN: Record<string, string> = {
   too_few_unique: "Nilai unik terlalu sedikit",
   non_finite: "Kolom memuat nilai tak hingga",
   quartile_at_extreme: "Kuartil sama dengan nilai terkecil atau terbesar",
+  pii: "Tidak disimpan karena kolom ditandai PII",
 };
 
 /** Statistics of one column, or the text that says why they are not shown. */

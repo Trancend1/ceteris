@@ -37,6 +37,7 @@ class ColumnsOut(BaseModel):
 class ColumnShare(BaseModel):
     name: str
     pct: float
+    pii: bool = Field(description="kolom bertanda PII (BR-77); tidak ikut di ekspor (BR-73)")
 
 
 class ExplanationValues(BaseModel):
@@ -145,7 +146,10 @@ def _top(columns: list[dict[str, Any]], field: str) -> list[ColumnShare]:
     """Fitur dengan persen terbesar di atas nol; nilai sama mengikuti urutan berkas."""
     features = [c for c in columns if c["role"] == "feature" and (c[field] or 0.0) > 0.0]
     features.sort(key=lambda c: -float(c[field]))
-    return [ColumnShare(name=c["name"], pct=c[field]) for c in features[:TOP_COLUMNS]]
+    return [
+        ColumnShare(name=c["name"], pct=c[field], pii=bool(c.get("pii")))
+        for c in features[:TOP_COLUMNS]
+    ]
 
 
 def columns_out(session: Session, scan_id: str) -> ColumnsOut:

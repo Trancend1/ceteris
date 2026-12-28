@@ -128,6 +128,11 @@ function reset() {
     failExplanation: 0,
     failColumns: 0,
     columnProfile: true,
+    // Phase 25: PII marks per column (`null` is a profile from before Phase 25), next N drift reads
+    // that answer 500, and `drift: "none"` for two scans without a marked column.
+    pii: { customer_id: [{ kind: "nik", basis: "content" }], wilayah: [{ kind: "address", basis: "name" }] },
+    failDrift: 0,
+    drift: "some",
     sessions: [],
   };
 }
@@ -203,6 +208,37 @@ const COLUMNS = [
   { name: "class", role: "target", kind: "categorical", dropped_reason: null, missing_pct: 0, n_unique: 2, outlier_pct: null, ...NO_STATS, stats_hidden: "target", leakage_suspected: false },
 ];
 
+const marks = (name) => (state.pii ? (state.pii[name] ?? []) : null);
+const columnsWithPii = () =>
+  COLUMNS.map((c) => {
+    const pii = marks(c.name);
+    return pii?.length && c.kind === "numeric" && c.role === "feature" ? { ...c, ...NO_STATS, stats_hidden: "pii", pii } : { ...c, pii };
+  });
+
+/** `GET /drift` (BR-68): Contoh 9 for `pendapatan`, the rest is illustrative; marked columns first. */
+function drift(scan, before) {
+  const of = (name, values = {}) => ({ ...COLUMNS.find((c) => c.name === name), name, pii: [], ...values });
+  const row = (name, a, b, changes, notes = [], numbers = {}) => ({
+    name, before: a, after: b, changes, notes, missing_diff: a && b ? b.missing_pct - a.missing_pct : null, median_shift: null, iqr_ratio: null, ...numbers,
+  });
+  const same = (name, notes) => row(name, of(name), of(name), [], notes);
+  const base = { missing_pct: 10, q1: 4, median: 6, q3: 8 };
+  const changed = state.drift === "some";
+  const columns = changed
+    ? [
+        row("pendapatan", of("pendapatan", base), of("pendapatan", { missing_pct: 16, q1: 5, median: 9, q3: 10 }), ["missing_changed", "median_shifted"], [], { median_shift: 0.75, iqr_ratio: 1.25 }),
+        row("kode_pos", null, of("wilayah", { name: "kode_pos", missing_pct: 0, n_unique: 12 }), ["column_added"]),
+        same("customer_id", ["distribution_unavailable"]),
+        same("jumlah_anak", ["distribution_unavailable"]),
+        row("tanggal_daftar", of("wilayah", { name: "tanggal_daftar", kind: "datetime" }), of("wilayah", { name: "tanggal_daftar", kind: "datetime" }), [], ["missing_only"]),
+        same("wilayah", []),
+        same("class", []),
+      ]
+    : [same("customer_id", ["distribution_unavailable"]), same("pendapatan", []), same("wilayah", []), same("class", [])];
+  const side = (s, n_rows) => ({ scan_id: s.id, created_at: s.created_at, n_rows, column_profile_version: "c2" });
+  return { dataset_id: scan.dataset_id, drift_version: "d1", before: side(before, 2000), after: side(scan, 2100), n_changed: changed ? 2 : 0, columns };
+}
+
 /** `GET /explanation` (BR-66), same order and codes as `server/ceteris_server/explain.py`. */
 function explanation(r, withColumns) {
   const empty = { interval_90: null, threshold: null, noise_floor: null, minimum: null, issue_type: null, rows_affected_pct: null, observed_or_estimated: null, recovery_potential: null, column: null, columns: null, count: null, details: null };
@@ -218,9 +254,10 @@ function explanation(r, withColumns) {
   const [top] = r.findings;
   if (top) add("findings", "top_finding", { issue_type: top.issue_type, rows_affected_pct: top.rows_affected_pct, observed_or_estimated: top.observed_or_estimated, recovery_potential: top.recovery_potential });
   else add("findings", "no_findings");
+  const share = (name, pct) => ({ name, pct, pii: Boolean(marks(name)?.length) });
   if (withColumns) {
-    add("columns", "most_missing", { columns: [{ name: "pendapatan", pct: 16.666666666666668 }, { name: "jumlah_anak", pct: 8.2 }] });
-    add("columns", "most_outliers", { columns: [{ name: "pendapatan", pct: 4 }] });
+    add("columns", "most_missing", { columns: [share("pendapatan", 16.666666666666668), share("jumlah_anak", 8.2)] });
+    add("columns", "most_outliers", { columns: [share("pendapatan", 4)] });
   } else add("columns", "column_profile_unavailable");
   for (const [code, detail] of warnings) if (code !== "target_leakage_suspected") add("limits", code, { count: 1, details: [detail] });
   return { scan_id: r.scan_id, experimental: r.model.experimental, condition: r.condition, items };
@@ -758,7 +795,7 @@ function handle(req, res, raw) {
     state.scans.set(scan.id, scan);
     return send(res, 202, scanOut(scan));
   }
-  m = /^\/v1\/scans\/([^/]+)(\/report|\/feedback|\/priorities|\/simulate|\/columns|\/explanation)?$/.exec(path);
+  m = /^\/v1\/scans\/([^/]+)(\/report|\/feedback|\/priorities|\/simulate|\/columns|\/explanation|\/drift)?$/.exec(path);
   if (m) {
     const scan = state.scans.get(decodeURIComponent(m[1]));
     if (!scan) return send(res, 404, err("not_found", "scan tidak ada"));
@@ -798,7 +835,22 @@ function handle(req, res, raw) {
       }
       if (m[2] === "/explanation") return send(res, 200, explanation(report(scan.id, scan.scenario), state.columnProfile));
       if (!state.columnProfile) return send(res, 404, err("column_profile_unavailable", "profil kolom tidak tersedia untuk scan ini"));
-      return send(res, 200, { scan_id: scan.id, version: "c1", columns: COLUMNS });
+      return send(res, 200, { scan_id: scan.id, version: state.pii ? "c2" : "c1", columns: columnsWithPii() });
+    }
+    if (m[2] === "/drift" && req.method === "GET") {
+      if (scan.status !== "done") return send(res, 409, err("not_ready", `scan berstatus ${scan.status}`));
+      if (state.failDrift > 0) {
+        state.failDrift -= 1;
+        return send(res, 500, err("internal", "galat tiruan"));
+      }
+      const against = url.searchParams.get("against");
+      const done = [...state.scans.values()]
+        .filter((s) => s.dataset_id === scan.dataset_id && s.status === "done" && s.id !== scan.id)
+        .sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id));
+      const before = against ? done.find((s) => s.id === against) : done[0];
+      if (!before) return send(res, 404, err("drift_no_previous", "belum ada scan selesai sebelum scan ini"));
+      if (!state.columnProfile) return send(res, 404, err("column_profile_unavailable", "profil kolom tidak tersedia"));
+      return send(res, 200, drift(scan, before));
     }
     if (m[2] === "/priorities" && req.method === "GET") {
       if (scan.status !== "done") return send(res, 409, err("not_ready", `scan berstatus ${scan.status}`));

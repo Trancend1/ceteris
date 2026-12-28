@@ -776,6 +776,113 @@
         "title": "CatalogTimeseries",
         "type": "object"
       },
+      "ColumnDrift": {
+        "description": "Satu kolom: angka sebelum dan sesudah, perubahan yang ditandai, dan catatannya.",
+        "properties": {
+          "after": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ColumnSummary"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "scan yang dibuka; null bila kolom hilang"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ColumnSummary"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "scan pembanding; null bila kolom baru"
+          },
+          "changes": {
+            "items": {
+              "enum": [
+                "column_added",
+                "column_removed",
+                "kind_changed",
+                "role_changed",
+                "missing_changed",
+                "median_shifted",
+                "spread_changed",
+                "unique_changed"
+              ],
+              "type": "string"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "iqr_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "IQR scan ini / IQR pembanding",
+            "title": "Iqr Ratio"
+          },
+          "median_shift": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "|selisih median| / IQR pembanding",
+            "title": "Median Shift"
+          },
+          "missing_diff": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "selisih persen kosong, dalam poin",
+            "title": "Missing Diff"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "notes": {
+            "description": "alasan sebagian perbandingan tidak dinilai",
+            "items": {
+              "enum": [
+                "too_few_rows",
+                "distribution_unavailable",
+                "zero_spread",
+                "missing_only"
+              ],
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "before",
+          "after",
+          "changes",
+          "notes"
+        ],
+        "title": "ColumnDrift",
+        "type": "object"
+      },
       "ColumnShare": {
         "properties": {
           "name": {
@@ -785,11 +892,17 @@
           "pct": {
             "title": "Pct",
             "type": "number"
+          },
+          "pii": {
+            "description": "kolom bertanda PII (BR-77); tidak ikut di ekspor (BR-73)",
+            "title": "Pii",
+            "type": "boolean"
           }
         },
         "required": [
           "name",
-          "pct"
+          "pct",
+          "pii"
         ],
         "title": "ColumnShare",
         "type": "object"
@@ -874,6 +987,21 @@
             "description": "persen nilai terisi di luar pagar 1,5 × IQR",
             "title": "Outlier Pct"
           },
+          "pii": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PiiMark"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "tanda PII (BR-77); null berarti belum diperiksa (profil `c1`)",
+            "title": "Pii"
+          },
           "q1": {
             "anyOf": [
               {
@@ -915,7 +1043,8 @@
                   "too_few_values",
                   "too_few_unique",
                   "non_finite",
-                  "quartile_at_extreme"
+                  "quartile_at_extreme",
+                  "pii"
                 ],
                 "type": "string"
               },
@@ -1345,6 +1474,76 @@
           "last_scan_at"
         ],
         "title": "DatasetSummary",
+        "type": "object"
+      },
+      "DriftOut": {
+        "description": "Perubahan kolom antara dua scan dataset yang sama; kolom yang berubah lebih dulu.",
+        "properties": {
+          "after": {
+            "$ref": "#/components/schemas/DriftScan"
+          },
+          "before": {
+            "$ref": "#/components/schemas/DriftScan"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/ColumnDrift"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "dataset_id": {
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "drift_version": {
+            "title": "Drift Version",
+            "type": "string"
+          },
+          "n_changed": {
+            "title": "N Changed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dataset_id",
+          "drift_version",
+          "before",
+          "after",
+          "n_changed",
+          "columns"
+        ],
+        "title": "DriftOut",
+        "type": "object"
+      },
+      "DriftScan": {
+        "properties": {
+          "column_profile_version": {
+            "title": "Column Profile Version",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "n_rows": {
+            "description": "baris dengan target terisi",
+            "title": "N Rows",
+            "type": "integer"
+          },
+          "scan_id": {
+            "title": "Scan Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scan_id",
+          "created_at",
+          "n_rows",
+          "column_profile_version"
+        ],
+        "title": "DriftScan",
         "type": "object"
       },
       "ErrorBody": {
@@ -2426,6 +2625,39 @@
           }
         },
         "title": "Parameters",
+        "type": "object"
+      },
+      "PiiMark": {
+        "description": "Satu jenis PII di sebuah kolom, tanpa contoh nilai.",
+        "properties": {
+          "basis": {
+            "description": "`content`: pola isi; `name`: dugaan dari nama kolom",
+            "enum": [
+              "content",
+              "name"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "nik",
+              "npwp",
+              "email",
+              "phone",
+              "person_name",
+              "address",
+              "birth_date"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "basis"
+        ],
+        "title": "PiiMark",
         "type": "object"
       },
       "Priorities": {
@@ -7182,6 +7414,170 @@
           }
         ],
         "summary": "Get Columns"
+      }
+    },
+    "/v1/scans/{scan_id}/drift": {
+      "get": {
+        "description": "F-L24: kolom yang berubah sejak scan pembanding (BR-68).",
+        "operationId": "get_drift_v1_scans__scan_id__drift_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scan_id",
+            "required": true,
+            "schema": {
+              "title": "Scan Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "scan pembanding; bawaan scan selesai sebelumnya",
+            "in": "query",
+            "name": "against",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "scan pembanding; bawaan scan selesai sebelumnya",
+              "title": "Against"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "tanpa pembanding atau profil kolom"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "scan belum selesai"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "pembanding tidak sah"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Drift"
       }
     },
     "/v1/scans/{scan_id}/explanation": {

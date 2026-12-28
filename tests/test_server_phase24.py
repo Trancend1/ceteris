@@ -44,7 +44,7 @@ def test_br18_columns_endpoint_serves_the_stored_profile(
     frame, _ = _dirty_frame(small_pilot, 0)
     scan_id = _upload(client, frame)["id"]
     body = client.get(f"/v1/scans/{scan_id}/columns").json()
-    assert body["scan_id"] == scan_id and body["version"] == "c1"
+    assert body["scan_id"] == scan_id and body["version"] == "c2"
     assert [c["name"] for c in body["columns"]] == list(frame.columns)
     with context.db.session() as session:
         row = session.get(ScanColumnProfileRow, scan_id)

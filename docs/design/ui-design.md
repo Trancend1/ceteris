@@ -12,6 +12,7 @@ Dokumen ini adalah sumber kebenaran desain UI. Wireframe di `exports/` hanya lam
 
 - **Revisi Phase 23 (25/12/2026, disetujui pemilik repo):** layar 10 Pengguna dan 11 Audit untuk admin, aksi yang mengikuti peran, dan halaman awal viewer (F-L09, BR-74–BR-76; [phase23-usulan.md](reviews/phase23-usulan.md)). Bagian yang berubah: 1 (K-21), 3, 4.8, 4.9, serta 4.13–4.15.
 - **Revisi Phase 24 (25/12/2026, disetujui pemilik repo):** kartu penjelasan dan tab "Kolom" di layar 03, katalog gabungan di `/katalog`, dan sesi web aktif di layar 06 (F-L20, F-L21, F-L22; BR-18, BR-66, BR-67; [phase24-usulan.md](reviews/phase24-usulan.md)). Bagian yang berubah: 1 (K-19, K-22), 3, 4.4, 4.6, 4.7, 4.9, 4.10, 4.15, 6.1, dan 8.
+- **Revisi Phase 25 (29/12/2026, disetujui pemilik repo):** bagian "Perubahan kolom" di layar 04 dan tanda PII di tab "Kolom" layar 03 (F-L24, F-L25; BR-68, BR-77; [phase25-usulan.md](reviews/phase25-usulan.md)). Bagian yang berubah: 4.4, 4.5, 4.6, 6.1, dan 8.
 
 ## 1. Keputusan yang ditutup di Phase 9
 
@@ -280,6 +281,8 @@ Tabel temuan, satu baris per `Finding`:
 - Daftar tab membungkus ke baris berikutnya di bawah 768 px agar tidak meluber pada 390 px.
 - Komponen baru: `Slider` (wrapper diberi prop `thumbLabel` karena Radix menaruh `role="slider"` pada thumb) dan `ToggleGroup`, dipasang lewat CLI shadcn.
 
+**Revisi Phase 25, tanda PII (F-L25, BR-77; [K] pemilik repo 29/12/2026):** tab "Kolom" diawali `Alert` ringkasan: jumlah kolom yang ditandai, "tidak ada pola yang dikenali", atau "belum diperiksa" untuk profil `c1`. Tidak ada tanda tidak pernah ditulis sebagai "tidak ada PII". Kolom bertanda mendapat satu `Badge` per jenis di samping namanya; dasar `name` diawali "Dugaan:".
+
 **Revisi Phase 24 (F-L20, F-L21; [K] pemilik repo 25/12/2026):**
 
 - **Kartu "Mengapa hasilnya begini"** tampil di antara `SectionCards` dan G1. Isinya butir dari `GET /v1/scans/{id}/explanation` dalam urutan API, dikelompokkan menurut `section` dengan judul h3. UI menerjemahkan `code` lewat katalog 6.1 dan mengisi `values`; kode yang tidak dikenal tampil apa adanya. Kaki kartu memuat kalimat kondisi (BR-06) dan flag OOD, karena kartu ini menyebut interval (BR-65). Kartu tidak menampilkan ΔAUC.
@@ -360,6 +363,14 @@ Di rute `/dataset` tanpa ID, layar memakai dataset pertama dari `GET /v1/dataset
 | Estimasi ulang gagal (`unavailable`) | `Alert` dengan `note`; kartu scan terbaru tetap |
 | Galat memuat atau jaringan putus | Keadaan lintas layar (bagian 3.2) |
 
+**Revisi Phase 25, "Perubahan kolom" (F-L24, BR-68; [K] pemilik repo 29/12/2026):**
+
+- **Tempat:** di bawah kartu perbandingan, hanya bila ada ≥ 2 scan selesai. Scan yang dibuka selalu scan selesai terbaru. `Select` "Bandingkan dengan" berisi scan selesai lain; bawaannya pilihan server, yaitu scan selesai sebelumnya.
+- **Isi:** jumlah kolom yang ditandai, tanggal dan jumlah baris kedua scan, lalu tabel: kolom; perubahan (`Badge` per kode, lalu catatan); kosong; nilai unik; median; Q1 – Q3. Angka ditulis "sebelum → sesudah". Median dan kuartil mendapat angka penting tambahan bila empat angka membuat dua nilai berbeda tampak sama. Urutannya dari API. Bawaan hanya kolom yang ditandai; tombol "Tampilkan semua kolom" membuka sisanya.
+- **Bukan "tidak berubah":** kolom yang tidak bisa dinilai menampilkan catatannya, dan jumlahnya disebut di ringkasan, juga saat tidak ada kolom yang ditandai.
+- Kaki bagian ini menyebut batasnya: proporsi antarkategori tidak dibandingkan, dan tanda ini tidak menjelaskan mengapa ΔAUC berbeda. Kata yang dilarang K-16 tetap berlaku. UI tidak menghitung selisih atau tanda.
+- **Komponen:** `Select`, `Table` (menjadi kartu di bawah 768 px), `Badge`, `Button`, `Empty`, dan `Skeleton`. Semua sudah terpasang.
+
 ### 4.6 `05-ekspor-html` **[K]**
 
 Ekspor laporan dibuat oleh web UI, bukan oleh API (K-9, ADR 0026 K6). Hasilnya berkas yang diunduh, bukan layar di aplikasi.
@@ -374,7 +385,7 @@ Ekspor laporan dibuat oleh web UI, bukan oleh API (K-9, ADR 0026 K6). Hasilnya b
 | Aturan tampil | Sama persis dengan layar 03 dan bagian 6: kalimat kondisi (BR-06), flag OOD bersama interval (BR-65), label eksperimental (BR-35), tabel temuan tanpa total dan tanpa urut ulang (BR-41–BR-45), `tidak_yakin` tanpa titik |
 | Nilai `null` | "Potensi pemulihan ideal" bernilai `null` tampil "—" dengan penanda catatan kaki "tidak ditampilkan (BR-45)", karena `Tooltip` butuh JavaScript (W4-04) |
 | Aksesibilitas dan cetak (W5-A11) | `<html lang="id">`, `<title>`, h1 nama dataset dan h2 per bagian; SVG G1 dengan `role="img"`, `<title>`, dan `<desc>` berisi padanan teks; penanda catatan kaki sebagai tautan dua arah; `@media print` dengan `Badge` ber-border (makna tidak dari isian warna), `break-inside: avoid` untuk grafik dan baris, `thead` berulang |
-| Tidak disertakan | Profil kolom (Phase 24), navigasi aplikasi, pertanyaan satu klik, tombol, data mentah pengguna |
+| Tidak disertakan | Profil kolom (Phase 24), nama kolom bertanda PII di bagian "Kolom yang perlu dilihat" (Phase 25, BR-73; nama itu masih bisa muncul di peringatan input dari `ScanReport`), navigasi aplikasi, pertanyaan satu klik, tombol, data mentah pengguna |
 | Tampilan | Mode terang saja; tata letak satu kolom yang tetap terbaca saat dicetak (`@media print`) dan mulai lebar 390 px |
 | Galat | Scan belum `done` (409) atau tidak ada (404): route mengembalikan halaman galat singkat, bukan berkas kosong. 401 mengikuti "Sesi habis" (bagian 3.2) |
 | API | `GET /v1/scans/{id}/report?format=html` tetap mengembalikan 501. Kontrak `/v1` tidak berubah |
@@ -813,6 +824,28 @@ Semua teks yang berasal dari kode API ada di sini. Daftar kode diambil dari kode
 | `too_few_unique` | Nilai unik terlalu sedikit |
 | `non_finite` | Kolom memuat nilai tak hingga |
 | `quartile_at_extreme` | Kuartil sama dengan nilai terkecil atau terbesar |
+| `pii` | Tidak disimpan karena kolom ditandai PII |
+
+**`columns[].pii`** (`ceteris/pii.py`, Phase 25, BR-77)
+
+| Kode | Teks |
+| --- | --- |
+| `nik` / `npwp` / `email` / `phone` | NIK / NPWP / Email / Nomor telepon |
+| `person_name` / `address` / `birth_date` | Nama orang / Alamat / Tanggal lahir |
+
+**`columns[].changes` dan `notes` drift** (`ceteris/drift.py`, Phase 25, BR-68)
+
+| Kode | Teks |
+| --- | --- |
+| `column_added` / `column_removed` | Kolom baru / Kolom hilang |
+| `kind_changed` / `role_changed` | Jenis berubah / Peran berubah |
+| `missing_changed` | Persen kosong berubah |
+| `median_shifted` / `spread_changed` | Median bergeser / Rentang kuartil berubah |
+| `unique_changed` | Jumlah kategori berubah |
+| `too_few_rows` | Data terlalu sedikit untuk ditandai |
+| `distribution_unavailable` | Sebaran tidak bisa dibandingkan: angkanya tidak tersedia di salah satu atau kedua scan |
+| `missing_only` | Hanya persen kosong yang dibandingkan |
+| `zero_spread` | Sebaran tidak bisa dibandingkan: Q1 sama dengan Q3 di scan pembanding |
 
 **Berkas yang tidak terbaca** (W5-K4). Worker memetakan galat baca berkas ke `error.code = internal` dengan `message` berupa nama kelas galat **[F]** (`worker.py`, `run_scan`). Untuk `message` ∈ {`ParserError`, `UnicodeDecodeError`, `EmptyDataError`, `ArrowInvalid`}, judul `Alert` menjadi "Berkas tidak dapat dibaca sebagai CSV atau Parquet" dengan saran "Pastikan pemisah kolom adalah koma dan encoding UTF-8." Teks `target_missing` ditambah "Bila semua kolom terbaca sebagai satu kolom, periksa pemisah CSV." Kode `input_contract` khusus (`unreadable`) di worker dicatat sebagai *carry-forward* Phase 10. **[K]** Revisi 07/12/2026 (U-4): worker sekarang mengirim `error.code = unreadable` (`message` = nama kelas galat, `details` kosong karena teks pembaca berkas bisa memuat nilai sel mentah, AC-6); judul dan saran di atas dipakai untuk kode ini, dan pemetaan lama (`internal` + nama kelas) tetap berlaku untuk scan lama.
 
@@ -870,6 +903,8 @@ Ketentuan tambahan dari tinjauan W5 ([reviews/w5-tinjauan.md](reviews/w5-tinjaua
 | Uji statik: teks token tidak ditulis ke `localStorage`, `sessionStorage`, atau URL | Bagian 4.7 |
 | Playwright Phase 24: katalog → laporan → penjelasan → tab "Kolom"; filter katalog, pengunggah kosong, pengalihan `/deret-waktu`; akhiri sesi; ekspor memuat penjelasan tanpa profil kolom; axe di 390 px dan 1280 px | Bagian 4.4, 4.6, 4.7, 4.10; BR-18, BR-66, BR-67 |
 | Uji katalog dan statik Phase 24: setiap kode `explain.py` dan `stats_hidden` punya teks; tidak ada kata sebab-akibat di teks penjelasan | Bagian 6.1; BR-66 |
+| Playwright Phase 25: drift bawaan dan pilihan pembanding, tanpa kolom bertanda, tanpa profil, coba lagi; tanda PII terdeteksi, dugaan, tidak ada, dan belum diperiksa; ekspor tanpa nama kolom PII di penjelasan; axe di 390 px dan 1280 px | Bagian 4.4, 4.5, 4.6; BR-68, BR-73, BR-77 |
+| Uji katalog Phase 25: setiap kode `drift.py` dan `pii.py` punya teks | Bagian 6.1 |
 | Uji pembaca layar manual (NVDA) pada layar 00–06, catatan di `reviews/` | Bagian 7; U-5 |
 | Uji statik W-09 diperluas: tidak ada pengurangan antar-`delta` dan tidak ada perbandingan `delta` atau `interval_90` dengan angka di kode layar 04 | UI tidak menghitung status atau selisih |
 

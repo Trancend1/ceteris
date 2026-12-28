@@ -41,6 +41,7 @@ import type { Schemas } from "@/lib/api/client";
 import { FIXED_TEXT } from "@/lib/catalog";
 import { formatDateTime, formatDelta, formatInterval } from "@/lib/format";
 
+import { ColumnDrift } from "./column-drift";
 import { ComparisonCards, OodBadge, TrendCard, type Comparison, type ScanSummary } from "./history";
 
 type Dataset = Schemas["DatasetSummary"];
@@ -231,6 +232,8 @@ export function ScanList({
             <ComparisonCards comparison={comparison} scans={scans} />
           </section>
         ) : null}
+
+        {comparison ? <ColumnDrift key={comparison.latest.scan_id} scans={scans} /> : null}
 
         {scans.length ? <TrendCard scans={scans} /> : null}
 

@@ -54,6 +54,7 @@ MATRIX = {
     ("post", "/v1/scans/{scan_id}/simulate"): VIEWER,
     ("get", "/v1/scans/{scan_id}/columns"): VIEWER,  # Phase 24
     ("get", "/v1/scans/{scan_id}/explanation"): VIEWER,
+    ("get", "/v1/scans/{scan_id}/drift"): VIEWER,
     ("get", "/v1/catalog"): VIEWER,
     ("get", "/v1/datasets/{dataset_id}/gate-policy"): VIEWER,
     ("put", "/v1/datasets/{dataset_id}/gate-policy"): EDITOR,

@@ -38,6 +38,16 @@ export function formatStat(value: number): string {
   return STAT.format(value).replace("-", MINUS);
 }
 
+/** Two statistics to compare: more digits only when four would make different values look the same. */
+export function formatStatPair(a: number, b: number): [string, string] {
+  for (let digits = 4; digits < 15; digits += 1) {
+    const format = new Intl.NumberFormat("id-ID", { maximumSignificantDigits: digits });
+    const texts = [a, b].map((v) => format.format(v).replace("-", MINUS)) as [string, string];
+    if (a === b || texts[0] !== texts[1]) return texts;
+  }
+  return [formatStat(a), formatStat(b)];
+}
+
 /** Full value for the popover when rounding looks at odds with the status (ui-design.md 6). */
 export function formatFull(value: number): string {
   const text = String(value).replace(".", ",");

@@ -528,6 +528,7 @@ Sprint E tidak lagi ditutup oleh gerbang sendiri; G8 lama ("R1 stabil") dihapus 
 | Deliverable | *(Ditunda, ADR 0035 K3.6:* penjadwal di dalam worker yang ada, tanpa layanan atau infrastruktur baru (prinsip 5); jadwal per dataset dengan seed dan hasil deterministik (BR-84, AC-12).*)* Drift antar-versi membandingkan sebaran kolom antar-scan dataset yang sama, terpisah dari anomali deret waktu Phase 19. Deteksi PII menandai kolom (misalnya NIK, nama, alamat) tanpa menampilkan, menyimpan, atau mencatat nilai contohnya, dan tidak mengirim data keluar lingkungan pengguna. Aturan BR untuk drift dan PII dengan contoh perhitungan sebagai *fixture* |
 | Kriteria selesai | Uji BR baru lulus persis; uji bahwa nilai PII tidak muncul di log, respons, atau ekspor; hasil scan modul dampak tidak berubah (AC-5, BR-16) |
 | Di luar scope | Masking atau penghapusan PII di data sumber (BR-70, AC-7); penjadwal eksternal (cron OS, layanan terkelola) |
+| Status | **Kode selesai 29/12/2026:** BR-68, BR-77, profil kolom `c2`, `/v1/scans/{id}/drift`, serta perubahan layar 03 dan 04 ([usulan](design/reviews/phase25-usulan.md) bagian 11). Tanpa migrasi; `ScanReport` tetap 1.0 |
 | Bergantung | Phase 24 (katalog dan profil yang menampilkan hasilnya) |
 
 ### Phase 26 — Tindak lanjut temuan dan konsolidasi

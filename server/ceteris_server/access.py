@@ -32,6 +32,7 @@ MIN_ROLE: dict[tuple[str, str], Role] = {
     ("POST", "/v1/scans/{scan_id}/simulate"): "viewer",
     ("GET", "/v1/scans/{scan_id}/columns"): "viewer",
     ("GET", "/v1/scans/{scan_id}/explanation"): "viewer",
+    ("GET", "/v1/scans/{scan_id}/drift"): "viewer",
     ("GET", "/v1/catalog"): "viewer",
     ("GET", "/v1/datasets/{dataset_id}/gate-policy"): "viewer",
     ("PUT", "/v1/datasets/{dataset_id}/gate-policy"): "editor",

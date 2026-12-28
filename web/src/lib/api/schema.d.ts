@@ -400,6 +400,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/scans/{scan_id}/drift": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Drift
+         * @description F-L24: kolom yang berubah sejak scan pembanding (BR-68).
+         */
+        get: operations["get_drift_v1_scans__scan_id__drift_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/scans/{scan_id}/explanation": {
         parameters: {
             query?: never;
@@ -941,12 +961,51 @@ export interface components {
             /** N Terlambat */
             n_terlambat: number;
         };
+        /**
+         * ColumnDrift
+         * @description Satu kolom: angka sebelum dan sesudah, perubahan yang ditandai, dan catatannya.
+         */
+        ColumnDrift: {
+            /** @description scan yang dibuka; null bila kolom hilang */
+            after: components["schemas"]["ColumnSummary"] | null;
+            /** @description scan pembanding; null bila kolom baru */
+            before: components["schemas"]["ColumnSummary"] | null;
+            /** Changes */
+            changes: ("column_added" | "column_removed" | "kind_changed" | "role_changed" | "missing_changed" | "median_shifted" | "spread_changed" | "unique_changed")[];
+            /**
+             * Iqr Ratio
+             * @description IQR scan ini / IQR pembanding
+             */
+            iqr_ratio?: number | null;
+            /**
+             * Median Shift
+             * @description |selisih median| / IQR pembanding
+             */
+            median_shift?: number | null;
+            /**
+             * Missing Diff
+             * @description selisih persen kosong, dalam poin
+             */
+            missing_diff?: number | null;
+            /** Name */
+            name: string;
+            /**
+             * Notes
+             * @description alasan sebagian perbandingan tidak dinilai
+             */
+            notes: ("too_few_rows" | "distribution_unavailable" | "zero_spread" | "missing_only")[];
+        };
         /** ColumnShare */
         ColumnShare: {
             /** Name */
             name: string;
             /** Pct */
             pct: number;
+            /**
+             * Pii
+             * @description kolom bertanda PII (BR-77); tidak ikut di ekspor (BR-73)
+             */
+            pii: boolean;
         };
         /**
          * ColumnSummary
@@ -983,6 +1042,11 @@ export interface components {
              * @description persen nilai terisi di luar pagar 1,5 × IQR
              */
             outlier_pct: number | null;
+            /**
+             * Pii
+             * @description tanda PII (BR-77); null berarti belum diperiksa (profil `c1`)
+             */
+            pii?: components["schemas"]["PiiMark"][] | null;
             /** Q1 */
             q1: number | null;
             /** Q3 */
@@ -996,7 +1060,7 @@ export interface components {
              * Stats Hidden
              * @description alasan angka sebaran tidak diisi
              */
-            stats_hidden: ("target" | "dropped" | "not_numeric" | "too_few_values" | "too_few_unique" | "non_finite" | "quartile_at_extreme") | null;
+            stats_hidden: ("target" | "dropped" | "not_numeric" | "too_few_values" | "too_few_unique" | "non_finite" | "quartile_at_extreme" | "pii") | null;
             /** Std */
             std: number | null;
         };
@@ -1135,6 +1199,39 @@ export interface components {
             name: string;
             /** Target */
             target: string;
+        };
+        /**
+         * DriftOut
+         * @description Perubahan kolom antara dua scan dataset yang sama; kolom yang berubah lebih dulu.
+         */
+        DriftOut: {
+            after: components["schemas"]["DriftScan"];
+            before: components["schemas"]["DriftScan"];
+            /** Columns */
+            columns: components["schemas"]["ColumnDrift"][];
+            /** Dataset Id */
+            dataset_id: string;
+            /** Drift Version */
+            drift_version: string;
+            /** N Changed */
+            n_changed: number;
+        };
+        /** DriftScan */
+        DriftScan: {
+            /** Column Profile Version */
+            column_profile_version: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * N Rows
+             * @description baris dengan target terisi
+             */
+            n_rows: number;
+            /** Scan Id */
+            scan_id: string;
         };
         /** ErrorBody */
         ErrorBody: {
@@ -1535,6 +1632,23 @@ export interface components {
              * @default 3.5
              */
             z_threshold: number;
+        };
+        /**
+         * PiiMark
+         * @description Satu jenis PII di sebuah kolom, tanpa contoh nilai.
+         */
+        PiiMark: {
+            /**
+             * Basis
+             * @description `content`: pola isi; `name`: dugaan dari nama kolom
+             * @enum {string}
+             */
+            basis: "content" | "name";
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "nik" | "npwp" | "email" | "phone" | "person_name" | "address" | "birth_date";
         };
         /**
          * Priorities
@@ -4662,6 +4776,130 @@ export interface operations {
                 };
             };
             /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_drift_v1_scans__scan_id__drift_get: {
+        parameters: {
+            query?: {
+                /** @description scan pembanding; bawaan scan selesai sebelumnya */
+                against?: string | null;
+            };
+            header?: never;
+            path: {
+                scan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriftOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description tanpa pembanding atau profil kolom */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description scan belum selesai */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description pembanding tidak sah */
             422: {
                 headers: {
                     [name: string]: unknown;

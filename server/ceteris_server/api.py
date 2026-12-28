@@ -59,6 +59,7 @@ from ceteris_server.auth import (
     update_user,
 )
 from ceteris_server.catalog import CatalogItem, CatalogType, StatusValue, TrustCounts
+from ceteris_server.column_drift import DriftOut, drift
 from ceteris_server.control import Priorities, SimulationIn, SimulationOut
 from ceteris_server.db import ApiToken, Assessment, Dataset, User, as_utc, new_id, now
 from ceteris_server.explain import ColumnsOut, ExplanationOut, columns_out, explanation
@@ -753,6 +754,26 @@ def create_app(
         """F-L21: mengapa hasilnya begini, deterministik dari laporan tersimpan (BR-66)."""
         with ctx.db.session() as session:
             return explanation(session, scan_id)
+
+    @v1.get(
+        "/scans/{scan_id}/drift",
+        response_model=DriftOut,
+        responses={
+            404: {"model": ErrorResponse, "description": "tanpa pembanding atau profil kolom"},
+            409: {"model": ErrorResponse, "description": "scan belum selesai"},
+            422: {"model": ErrorResponse, "description": "pembanding tidak sah"},
+        },
+    )
+    def get_drift(
+        scan_id: str,
+        against: Annotated[
+            str | None,
+            Query(max_length=40, description="scan pembanding; bawaan scan selesai sebelumnya"),
+        ] = None,
+    ) -> DriftOut:
+        """F-L24: kolom yang berubah sejak scan pembanding (BR-68)."""
+        with ctx.db.session() as session:
+            return drift(session, scan_id, against)
 
     @v1.get("/catalog", response_model=list[CatalogItem])
     def get_catalog(

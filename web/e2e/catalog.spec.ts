@@ -15,7 +15,7 @@ import {
   translate,
 } from "../src/lib/catalog";
 import { EXPLANATIONS, STATS_HIDDEN } from "../src/lib/explanation";
-import { formatDelta, formatInterval, formatPercent, formatStat, formatThreshold } from "../src/lib/format";
+import { formatDelta, formatInterval, formatPercent, formatStat, formatStatPair, formatThreshold } from "../src/lib/format";
 
 const ROOT = join(__dirname, "..", "..");
 const source = (path: string) => readFileSync(join(ROOT, path), "utf-8");
@@ -56,7 +56,7 @@ test("every explanation and stats_hidden code has a text (BR-66, BR-18)", () => 
   for (const code of found) expect(EXPLANATIONS, code).toHaveProperty(code);
   const literal = /StatsHidden = Literal\[([^\]]+)\]/.exec(source("ceteris/dqprofile.py"))?.[1] ?? "";
   const hidden = codes(literal, /"([a-z_]+)"/g);
-  expect(hidden.size).toBe(7);
+  expect(hidden.size).toBe(8);
   for (const code of hidden) expect(STATS_HIDDEN, code).toHaveProperty(code);
 });
 
@@ -86,4 +86,8 @@ test("display formats follow ui-design.md 6 (K-2)", () => {
   // Column statistics: four significant digits (BR-18, Contoh 8).
   expect(formatStat(18.439088914585774)).toBe("18,44");
   expect(formatStat(-1234.5)).toBe("−1.235");
+  // A marked change never shows the same number twice (BR-68).
+  expect(formatStatPair(6, 9)).toEqual(["6", "9"]);
+  expect(formatStatPair(106.821, 106.842)).toEqual(["106,82", "106,84"]);
+  expect(formatStatPair(106.821, 106.821)).toEqual(["106,8", "106,8"]);
 });

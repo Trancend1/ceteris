@@ -66,7 +66,7 @@ def test_br18_columns_keep_file_order_and_roles() -> None:
         }
     )
     profile = column_profile(frame, "class", leakage_feature="x")
-    assert profile.version == COLUMN_PROFILE_VERSION == "c1"
+    assert profile.version == COLUMN_PROFILE_VERSION == "c2"
     assert [c.name for c in profile.columns] == list(frame.columns)
     got = {c.name: (c.role, c.kind, c.dropped_reason, c.stats_hidden) for c in profile.columns}
     assert got == {

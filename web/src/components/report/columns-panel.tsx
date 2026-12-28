@@ -4,11 +4,13 @@
  * Tab "Kolom" (ui-design.md 4.4, Phase 24; F-L20, BR-18): the stored column profile from
  * `GET /v1/scans/{id}/columns` in file order. shadcn `Table` with `<ul>` cards below 768 px, the
  * same pattern as the findings; `Badge` for the role; `Empty` for scans made before Phase 24, which
- * are not recomputed (BR-61). Aggregates only: the API sends no minimum, maximum or category name.
+ * are not recomputed (BR-61). An `Alert` sums up the PII marks and each mark is a `Badge` (Phase 25,
+ * F-L25, BR-77); no mark never reads as "no PII". Aggregates only: the API sends no minimum, maximum or category name.
  */
 import { useEffect, useState } from "react";
 
 import { ApiAlert } from "@/components/api-alert";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -17,6 +19,7 @@ import { call, type ApiFailure } from "@/lib/api/call";
 import { browserApi } from "@/lib/api/client";
 import { COLUMN_KINDS, columnStats, EXPLANATION_TEXT, type ColumnSummary } from "@/lib/explanation";
 import { formatPercent } from "@/lib/format";
+import { piiLabel, piiSummary } from "@/lib/pii";
 
 const outliers = (c: ColumnSummary) => (c.outlier_pct == null ? "—" : formatPercent(c.outlier_pct));
 const unique = (c: ColumnSummary) => c.n_unique.toLocaleString("id-ID");
@@ -28,6 +31,11 @@ function ColumnName({ column }: { column: ColumnSummary }) {
       {column.role === "target" ? <Badge variant="secondary">Target</Badge> : null}
       {column.role === "dropped" ? <Badge variant="outline">Dikeluarkan</Badge> : null}
       {column.leakage_suspected ? <Badge variant="outline">Diduga membocorkan target</Badge> : null}
+      {(column.pii ?? []).map((mark) => (
+        <Badge key={mark.kind} variant="outline" data-pii={mark.kind}>
+          {piiLabel(mark)}
+        </Badge>
+      ))}
     </span>
   );
 }
@@ -114,8 +122,15 @@ export function ColumnsPanel({ scanId }: { scanId: string }) {
   if (failure) return <ApiAlert failure={failure} onRetry={() => setAttempt((n) => n + 1)} />;
   if (!columns) return <Skeleton className="h-48 w-full" />;
 
+  const pii = piiSummary(columns);
   return (
     <div className="flex flex-col gap-3">
+      <Alert data-testid="ringkasan-pii">
+        <AlertTitle>{pii.title}</AlertTitle>
+        <AlertDescription>
+          <p>{pii.text}</p>
+        </AlertDescription>
+      </Alert>
       <p className="text-sm text-muted-foreground">
         Angka agregat per kolom, dalam urutan berkas. Nilai asli, minimum, dan maksimum tidak disimpan (BR-18).
       </p>

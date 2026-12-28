@@ -99,6 +99,8 @@ Istilah teknis berbahasa Inggris dipertahankan bila itu bentuk yang dipakai di k
 | **Kesegaran** | *Phase 17 [K], sejak G9.* Jarak antara periode terakhir yang tersedia dan periode yang seharusnya sudah tersedia menurut frekuensi dan jeda rilis seri: `segar` atau `terlambat`. | BR-94 |
 | **Trust signal** | Ringkasan penilaian terkini per tabel, dataset, atau seri untuk konsumen data: status dan estimasi dampak bila modul dampak berlaku, dan untuk data Terusan gabungan sinyal kualitas dengan penilaian Ceteris ([ADR 0023](../decisions/0023-batas-terusan-dan-ceteris.md) K1). *Sejak G9 [K]:* untuk seri, tingkatnya `perlu_ditinjau`, `tanpa_temuan`, atau `tidak_dinilai`, selalu dengan alasan; tanpa skor angka. | BR-95, BR-96 |
 | **Health score** | Roll-up estimasi dampak per tabel; bukan jumlah rule gagal. | — |
+| **Drift antar-versi** | Perubahan kolom antara dua scan dataset yang sama, dibaca dari profil kolom tersimpan. Berbeda dengan pergeseran level deret waktu (BR-92), dan tidak menyatakan sebab perubahan ΔAUC. | BR-68 |
+| **PII** (data pribadi) | Data yang bisa menunjuk orang tertentu, misalnya NIK atau email. Ceteris hanya menandai kolomnya: "terdeteksi" dari pola isi atau "dugaan" dari nama kolom. | BR-77 |
 | **Register klaim** | Daftar klaim produk beserta bukti yang dibutuhkan dan gerbang setelah klaim itu boleh tampil. | BR-64 |
 
 ## 5. Riset
