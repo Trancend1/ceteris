@@ -34,7 +34,7 @@ from ceteris.terusan import (
     summarize,
 )
 from ceteris.timeseries import assess
-from ceteris_server import audit
+from ceteris_server import audit, followups
 from ceteris_server.audit import Actor
 from ceteris_server.db import Assessment, new_id, now
 from ceteris_server.objects import ObjectStoreError
@@ -355,6 +355,8 @@ def _read_and_store(
             report=report.model_dump(mode="json"),
             error=None,
         )
+        if written:
+            followups.sync_assessment(session, assessment_id)
     if not written:
         log.warning("penilaian ditutup selama berjalan; hasil dibuang", extra=extra)
         return "discarded"

@@ -21,6 +21,8 @@ berkas halaman ekspor deret waktu satu dataset sumber), `GET /v1/assessments/{id
 Penambahan Phase 23 (F-L09, BR-74–BR-76; non-merusak, AC-10): setiap endpoint punya peran minimum di
 `access.MIN_ROLE` (`403 forbidden`), `role` di `GET /v1/me`, `GET /v1/users`,
 `PATCH /v1/users/{id}`, dan `GET /v1/audit-events`.
+
+Penambahan Phase 26 (F-L26, BR-57; non-merusak, AC-10): `/v1/followups`.
 """
 
 from __future__ import annotations
@@ -46,7 +48,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from ceteris.scan import SCHEMA_VERSION, ScanReport
 from ceteris.timeseries import AssessmentReport, Parameters, SeriesResult
 from ceteris_server import access as permissions
-from ceteris_server import assessments, audit, catalog, control, gate, services
+from ceteris_server import assessments, audit, catalog, control, followups, gate, services
 from ceteris_server.access import Role
 from ceteris_server.audit import Actor
 from ceteris_server.auth import (
@@ -63,6 +65,12 @@ from ceteris_server.column_drift import DriftOut, drift
 from ceteris_server.control import Priorities, SimulationIn, SimulationOut
 from ceteris_server.db import ApiToken, Assessment, Dataset, User, as_utc, new_id, now
 from ceteris_server.explain import ColumnsOut, ExplanationOut, columns_out, explanation
+from ceteris_server.followups import (
+    FollowupDetailOut,
+    FollowupListOut,
+    FollowupPatch,
+    PersonOut,
+)
 from ceteris_server.gate import GateCheckOut, GatePolicyIn, GatePolicyOut, GateRunOut
 from ceteris_server.history import DatasetHistory, dataset_history
 from ceteris_server.metrics import CONTENT_TYPE, Metrics
@@ -970,6 +978,62 @@ def create_app(
         with ctx.db.session() as session:
             rows = assessments.assessments_for(session, dataset_id, limit, offset)
             return [_assessment_out(row) for row in rows]
+
+    @v1.get("/followups", response_model=FollowupListOut)
+    def list_followups(
+        source: Annotated[followups.Source | None, Query()] = None,
+        dataset_id: Annotated[str | None, Query(max_length=64)] = None,
+        scan_id: Annotated[
+            str | None, Query(max_length=40, description="hanya temuan di scan ini")
+        ] = None,
+        kind: Annotated[list[followups.Kind] | None, Query()] = None,
+        status: Annotated[list[followups.Status] | None, Query()] = None,
+        assignee: Annotated[
+            str | None, Query(max_length=40, description="`me`, `none`, atau ID akun")
+        ] = None,
+        limit: Annotated[int, Query(ge=1, le=MAX_PAGE)] = 50,
+        offset: Offset = 0,
+        me: Principal = Depends(current_user),
+    ) -> FollowupListOut:
+        """Tindak lanjut temuan, yang terakhir terlihat lebih dulu (F-L26, BR-57)."""
+        with ctx.db.session() as session:
+            return followups.find(
+                session,
+                me.user_id,
+                source=source,
+                dataset_id=dataset_id,
+                scan_id=scan_id,
+                kinds=kind or (),
+                statuses=status or (),
+                assignee=assignee,
+                limit=limit,
+                offset=offset,
+            )
+
+    @v1.get("/followups/assignees", response_model=list[PersonOut])
+    def list_assignees() -> list[PersonOut]:
+        """Akun aktif yang bisa menjadi penanggung jawab (BR-57)."""
+        with ctx.db.session() as session:
+            return followups.assignees(session)
+
+    @v1.get("/followups/{followup_id}", response_model=FollowupDetailOut)
+    def get_followup(followup_id: str) -> FollowupDetailOut:
+        """Satu tindak lanjut beserta riwayat dan catatannya."""
+        with ctx.db.session() as session:
+            return followups.detail(session, followup_id)
+
+    @v1.patch("/followups/{followup_id}", response_model=FollowupDetailOut)
+    def patch_followup(
+        followup_id: str, body: FollowupPatch, me: Principal = Depends(current_user)
+    ) -> FollowupDetailOut:
+        """Ubah status atau penanggung jawab, atau tambah catatan (BR-57).
+
+        `409 followup_changed` bila `version` bukan yang terbaru.
+        """
+        with ctx.db.session() as session:
+            followups.change(session, followup_id, body, me.actor)
+        with ctx.db.session() as session:
+            return followups.detail(session, followup_id)
 
     @v1.get("/users", response_model=list[UserOut])
     def list_users() -> list[UserOut]:

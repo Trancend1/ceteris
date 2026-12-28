@@ -6,6 +6,10 @@ Semua perubahan yang terlihat oleh operator atau pengguna dicatat di sini. Forma
 
 ### Ditambahkan
 
+- Tindak lanjut temuan (F-L26, F-L27, Phase 26): setiap temuan scan, temuan deret waktu terbaru, dan seri terlambat punya status, penanggung jawab, catatan, dan riwayat yang melekat ke dataset (BR-57). Layar baru "Tindak lanjut", kolom tindak lanjut di laporan scan dan penilaian dataset, dan jumlah tugas pengguna di sidebar. Pemberitahuan hanya di dalam aplikasi. **Catatan terbaca semua akun.**
+- `/v1`: `GET /v1/followups`, `GET` dan `PATCH /v1/followups/{id}`, `GET /v1/followups/assignees`; tindakan audit `followup.update`. `ScanReport` dan `AssessmentReport` tidak berubah.
+- Laporan KPI memuat bagian tindak lanjut yang ditangani dan ketepatan temuan, terpisah untuk deret waktu dan scan (BR-58).
+- Migrasi `0011`: tabel `followup` dan `followup_event`, diisi dari scan dan penilaian selesai terbaru setiap dataset.
 - Perubahan kolom antar-scan (F-L24, Phase 25): layar daftar scan menandai kolom baru, hilang, atau berubah terhadap scan pembanding, dengan angka sebelum dan sesudah (BR-68). Pergeseran proporsi kategori tidak terdeteksi.
 - Tanda PII per kolom (F-L25, Phase 25): NIK, NPWP, email, dan nomor seluler dari pola isi; nama orang, alamat, dan tanggal lahir sebagai dugaan dari nama kolom (BR-77). Kolom bertanda tidak lagi mendapat angka sebaran. Kolom nominal berisi bilangan 9–12 digit berawalan 81–89 bisa ikut ditandai sebagai nomor telepon. Deteksi ini bantuan, bukan jaminan. Ekspor HTML scan lama tidak lagi menyebut kolom dengan persen kosong atau pencilan tertinggi, karena kolomnya belum diperiksa. **Scan lama tidak diperiksa ulang**, dan kuartil kolom sensitif yang sudah tersimpan tetap ada sampai scannya dihapus.
 - `/v1`: `GET /v1/scans/{id}/drift`; `pii` di `GET /v1/scans/{id}/columns` dan `GET /v1/scans/{id}/explanation`. Nilai baru `version = c2` dan `stats_hidden = pii`: klien yang memvalidasi enum secara ketat perlu disesuaikan. `ScanReport` tetap 1.0, tanpa migrasi.

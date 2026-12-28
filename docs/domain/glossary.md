@@ -83,6 +83,7 @@ Istilah teknis berbahasa Inggris dipertahankan bila itu bentuk yang dipakai di k
 | **Scan** | Satu kali penilaian sebuah dataset: kontrak input → profil → estimasi → status → laporan. | — |
 | **Kontrak input** | Syarat bentuk data agar bisa dipindai, beserta praproses yang diterapkan. | BR-10–BR-17 |
 | **Temuan (finding)** | Satu masalah kualitas pada dataset atau kolom, dengan `issue_type`, `rows_affected_pct`, dan sumbernya (`internal`, `soda`, `gx`). | — |
+| **Tindak lanjut** | Catatan penanganan satu temuan sebuah dataset lintas hasil: status, penanggung jawab, catatan, dan riwayat. Tidak mengubah hasil penilaian. | BR-57 |
 | **Status** | Kesimpulan satu scan: `material`, `tidak_material`, atau `tidak_yakin`. | BR-30–BR-34 |
 | **Eksperimental** | Label pada semua angka mode learned sebelum gerbang G3. | BR-35 |
 | **Potensi pemulihan ideal** | Selisih estimasi saat ini dengan estimasi setelah fitur satu temuan dinormalkan. Kontrafaktual model, bukan efek kausal cleaning. | BR-40–BR-42 |

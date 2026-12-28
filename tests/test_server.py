@@ -322,6 +322,9 @@ def test_report_contract_matches_the_frozen_schema(small_pilot: SmallPilot, tmp_
         "/v1/source-datasets",
         "/v1/source-datasets/{dataset_id}",
         "/v1/source-datasets/{dataset_id}/assessments",
+        "/v1/followups",  # Phase 26 F-L26, disetujui 29/12/2026
+        "/v1/followups/assignees",
+        "/v1/followups/{followup_id}",
         "/v1/users",  # Phase 23 F-L09, disetujui 25/12/2026
         "/v1/users/{user_id}",
         "/v1/audit-events",

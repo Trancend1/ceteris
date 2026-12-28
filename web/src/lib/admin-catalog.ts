@@ -21,6 +21,7 @@ export const AUDIT_ACTIONS: Record<AuditAction, string> = {
   "scan.delete": "Menghapus scan",
   "assessment.create": "Mengunggah data seri",
   "gate_policy.update": "Mengubah kebijakan gate",
+  "followup.update": "Mengubah tindak lanjut",
   "token.create": "Membuat token",
   "token.revoke": "Mencabut token",
   "user.create": "Membuat akun",

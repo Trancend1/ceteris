@@ -55,6 +55,54 @@ function handleAdmin(req, res, json, path, url) {
   return send(res, 404, err("not_found", "tidak ada"));
 }
 
+/** Phase 26 endpoints (BR-57). Rows are full `FollowupDetailOut` objects. */
+function handleFollowups(req, res, json, path, url) {
+  const people = [...state.users].filter((u) => !u.disabled_at && (u.id === "usr_1" ? state.role : u.role) !== "viewer");
+  const person = (userId) => people.map(({ id, email }) => ({ id, email })).find((u) => u.id === userId);
+  if (req.method === "GET" && path === "/v1/followups/assignees") {
+    if (state.role === "viewer") return send(res, 403, FORBIDDEN);
+    return send(res, 200, people.map(({ id, email }) => ({ id, email })));
+  }
+  if (req.method === "GET" && path === "/v1/followups") {
+    const q = url.searchParams;
+    const mine = q.get("assignee");
+    if (state.failFollowups > 0 && mine !== "me") {
+      state.failFollowups -= 1;
+      return send(res, 500, err("internal", "galat tiruan"));
+    }
+    if (mine !== "me" || q.get("limit") !== "1") state.lastFollowupQuery = url.search;
+    const scan = q.get("scan_id") && state.scans.get(q.get("scan_id"));
+    const rows = state.followups.filter(
+      (f) =>
+        (!q.get("source") || f.source === q.get("source")) &&
+        (!q.get("dataset_id") || f.dataset_id === q.get("dataset_id")) &&
+        (!q.get("scan_id") || (f.source === "scan" && f.dataset_id === scan?.dataset_id)) &&
+        (!q.has("status") || q.getAll("status").includes(f.status)) &&
+        (!q.has("kind") || q.getAll("kind").includes(f.kind)) &&
+        (!mine || (mine === "none" ? !f.assignee : f.assignee?.id === (mine === "me" ? "usr_1" : mine))),
+    );
+    const offset = Number(q.get("offset") ?? 0);
+    const items = rows.slice(offset, offset + Number(q.get("limit") ?? 50)).map((f) => ({ ...f, events: undefined }));
+    return send(res, 200, { total: rows.length, items });
+  }
+  const f = state.followups.find((x) => path === `/v1/followups/${x.id}`);
+  if (!f) return send(res, 404, err("not_found", "tindak lanjut tidak ada"));
+  if (req.method === "GET") return send(res, 200, f);
+  if (req.method !== "PATCH") return send(res, 404, err("not_found", "tidak ada"));
+  const body = json();
+  if (body.version !== f.version) return send(res, 409, err("followup_changed", "tindak lanjut sudah diubah; muat ulang dulu"));
+  const before = { status: f.status, assignee: f.assignee };
+  if ("assignee_id" in body) {
+    if (body.assignee_id && !person(body.assignee_id)) return send(res, 422, err("assignee_invalid", "penanggung jawab harus akun editor atau admin yang aktif"));
+    f.assignee = body.assignee_id ? { ...person(body.assignee_id), can_act: true } : null;
+  }
+  if (body.status && body.status !== f.status) Object.assign(f, { status: body.status, reopened: false });
+  f.version += 1;
+  f.updated_at = iso();
+  f.events.unshift({ at: iso(), actor: { id: "usr_1", email: "uji@example.com" }, status_before: before.status, status_after: f.status, assignee_before: before.assignee, assignee_after: f.assignee, note: body.note ?? null });
+  return send(res, 200, f);
+}
+
 /** Writes a viewer may not make (BR-74); own tokens, feedback and simulations stay open. */
 function viewerRefused(method, path) {
   if (state.role !== "viewer" || method === "GET") return false;
@@ -134,6 +182,11 @@ function reset() {
     failDrift: 0,
     drift: "some",
     sessions: [],
+    // Phase 26: follow-ups are set by the tests (see `followup` in helpers.ts); next N reads of the
+    // list answer 500, and the filters of the last list read.
+    followups: [],
+    failFollowups: 0,
+    lastFollowupQuery: null,
   };
 }
 reset();
@@ -641,6 +694,7 @@ function handle(req, res, raw) {
       datasetReads: state.datasetReads,
       lastRequestId: state.lastRequestId,
       lastForwardedFor: state.lastForwardedFor,
+      lastFollowupQuery: state.lastFollowupQuery,
     });
   }
 
@@ -676,6 +730,7 @@ function handle(req, res, raw) {
     return send(res, 200, { id: "usr_1", email: "uji@example.com", role: state.role }, { "x-request-id": "mock" });
   }
   if (viewerRefused(req.method, path)) return send(res, 403, FORBIDDEN);
+  if (path.startsWith("/v1/followups")) return handleFollowups(req, res, json, path, url);
   if (path.startsWith("/v1/users") || path === "/v1/audit-events") return handleAdmin(req, res, json, path, url);
   if (path === "/v1/tokens" && req.method === "GET") {
     const session = { id: "tok_1", name: "sesi web", prefix: "ctr_mock", kind: "session", created_at: iso(), expires_at: iso(12 * 3600 * 1000), last_used_at: iso(), current: true };

@@ -242,6 +242,72 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/followups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Followups
+         * @description Tindak lanjut temuan, yang terakhir terlihat lebih dulu (F-L26, BR-57).
+         */
+        get: operations["list_followups_v1_followups_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/followups/assignees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Assignees
+         * @description Akun aktif yang bisa menjadi penanggung jawab (BR-57).
+         */
+        get: operations["list_assignees_v1_followups_assignees_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/followups/{followup_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Followup
+         * @description Satu tindak lanjut beserta riwayat dan catatannya.
+         */
+        get: operations["get_followup_v1_followups__followup_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Patch Followup
+         * @description Ubah status atau penanggung jawab, atau tambah catatan (BR-57).
+         *
+         *     `409 followup_changed` bila `version` bukan yang terbaru.
+         */
+        patch: operations["patch_followup_v1_followups__followup_id__patch"];
+        trace?: never;
+    };
     "/v1/gate/check": {
         parameters: {
             query?: never;
@@ -782,6 +848,18 @@ export interface components {
              * Format: date-time
              */
             uploaded_at: string;
+        };
+        /** AssigneeOut */
+        AssigneeOut: {
+            /**
+             * Can Act
+             * @description false bila akunnya nonaktif atau tidak lagi editor
+             */
+            can_act: boolean;
+            /** Email */
+            email: string;
+            /** Id */
+            id: string;
         };
         /** AuditActorOut */
         AuditActorOut: {
@@ -1405,6 +1483,198 @@ export interface components {
             /** Issue Type */
             issue_type: string;
         };
+        /** FollowupDetailOut */
+        FollowupDetailOut: {
+            assignee: components["schemas"]["AssigneeOut"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Dataset Id */
+            dataset_id: string;
+            /** Dataset Name */
+            dataset_name: string | null;
+            /**
+             * Events
+             * @description terbaru lebih dulu
+             */
+            events: components["schemas"]["FollowupEventOut"][];
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "missing" | "duplicate_exact" | "duplicate_conflict" | "outlier" | "label_noise" | "spike" | "level_shift" | "cross_region_outlier" | "stale";
+            /**
+             * Last Scan Id
+             * @description scan terakhir yang memuatnya, bila masih ada
+             */
+            last_scan_id: string | null;
+            /**
+             * Last Seen At
+             * Format: date-time
+             */
+            last_seen_at: string;
+            /** Period */
+            period: string | null;
+            /**
+             * Present
+             * @description false bila hasil terbaru tidak lagi memuat temuan ini
+             */
+            present: boolean;
+            /**
+             * Reopened
+             * @description dibuka lagi karena muncul lagi setelah selesai
+             */
+            reopened: boolean;
+            /**
+             * Rows Affected Pct
+             * @description porsi baris di hasil terakhir; scan saja
+             */
+            rows_affected_pct: number | null;
+            series: components["schemas"]["ReportSeriesKey"] | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "scan" | "series";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "in_progress" | "reported" | "accepted" | "resolved" | "false_alarm";
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * Version
+             * @description kirim kembali saat mengubah; berbeda berarti sudah berubah
+             */
+            version: number;
+        };
+        /** FollowupEventOut */
+        FollowupEventOut: {
+            /** @description kosong bila dibuka lagi oleh sistem */
+            actor: components["schemas"]["PersonOut"] | null;
+            assignee_after: components["schemas"]["PersonOut"] | null;
+            assignee_before: components["schemas"]["PersonOut"] | null;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Note */
+            note: string | null;
+            /**
+             * Status After
+             * @enum {string}
+             */
+            status_after: "open" | "in_progress" | "reported" | "accepted" | "resolved" | "false_alarm";
+            /**
+             * Status Before
+             * @enum {string}
+             */
+            status_before: "open" | "in_progress" | "reported" | "accepted" | "resolved" | "false_alarm";
+        };
+        /** FollowupListOut */
+        FollowupListOut: {
+            /** Items */
+            items: components["schemas"]["FollowupOut"][];
+            /**
+             * Total
+             * @description jumlah yang cocok dengan filter, tanpa batas halaman
+             */
+            total: number;
+        };
+        /**
+         * FollowupOut
+         * @description Satu tindak lanjut (BR-57).
+         */
+        FollowupOut: {
+            assignee: components["schemas"]["AssigneeOut"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Dataset Id */
+            dataset_id: string;
+            /** Dataset Name */
+            dataset_name: string | null;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "missing" | "duplicate_exact" | "duplicate_conflict" | "outlier" | "label_noise" | "spike" | "level_shift" | "cross_region_outlier" | "stale";
+            /**
+             * Last Scan Id
+             * @description scan terakhir yang memuatnya, bila masih ada
+             */
+            last_scan_id: string | null;
+            /**
+             * Last Seen At
+             * Format: date-time
+             */
+            last_seen_at: string;
+            /** Period */
+            period: string | null;
+            /**
+             * Present
+             * @description false bila hasil terbaru tidak lagi memuat temuan ini
+             */
+            present: boolean;
+            /**
+             * Reopened
+             * @description dibuka lagi karena muncul lagi setelah selesai
+             */
+            reopened: boolean;
+            /**
+             * Rows Affected Pct
+             * @description porsi baris di hasil terakhir; scan saja
+             */
+            rows_affected_pct: number | null;
+            series: components["schemas"]["ReportSeriesKey"] | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "scan" | "series";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "in_progress" | "reported" | "accepted" | "resolved" | "false_alarm";
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * Version
+             * @description kirim kembali saat mengubah; berbeda berarti sudah berubah
+             */
+            version: number;
+        };
+        /**
+         * FollowupPatch
+         * @description Hanya field yang dikirim yang berubah; `assignee_id: null` mengosongkannya.
+         */
+        FollowupPatch: {
+            /** Assignee Id */
+            assignee_id?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Status */
+            status?: ("open" | "in_progress" | "reported" | "accepted" | "resolved" | "false_alarm") | null;
+            /** Version */
+            version: number;
+        };
         /** Freshness */
         Freshness: {
             /** Lag Periods */
@@ -1632,6 +1902,13 @@ export interface components {
              * @default 3.5
              */
             z_threshold: number;
+        };
+        /** PersonOut */
+        PersonOut: {
+            /** Email */
+            email: string;
+            /** Id */
+            id: string;
         };
         /**
          * PiiMark
@@ -2671,7 +2948,7 @@ export interface operations {
     list_audit_events_v1_audit_events_get: {
         parameters: {
             query?: {
-                action?: ("dataset.create" | "scan.create" | "scan.delete" | "assessment.create" | "gate_policy.update" | "token.create" | "token.revoke" | "user.create" | "user.update" | "user.password_reset" | "auth.login") | null;
+                action?: ("dataset.create" | "scan.create" | "scan.delete" | "assessment.create" | "gate_policy.update" | "followup.update" | "token.create" | "token.revoke" | "user.create" | "user.update" | "user.password_reset" | "auth.login") | null;
                 actor_user_id?: string | null;
                 /** @description misalnya `dataset:ds_...` */
                 target?: string | null;
@@ -3814,6 +4091,502 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DatasetHistory"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_followups_v1_followups_get: {
+        parameters: {
+            query?: {
+                source?: ("scan" | "series") | null;
+                dataset_id?: string | null;
+                /** @description hanya temuan di scan ini */
+                scan_id?: string | null;
+                kind?: ("missing" | "duplicate_exact" | "duplicate_conflict" | "outlier" | "label_noise" | "spike" | "level_shift" | "cross_region_outlier" | "stale")[] | null;
+                status?: ("open" | "in_progress" | "reported" | "accepted" | "resolved" | "false_alarm")[] | null;
+                /** @description `me`, `none`, atau ID akun */
+                assignee?: string | null;
+                limit?: number;
+                /** @description lewati sejumlah butir pertama */
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowupListOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_assignees_v1_followups_assignees_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonOut"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_followup_v1_followups__followup_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                followup_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowupDetailOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Implemented */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    patch_followup_v1_followups__followup_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                followup_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FollowupPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowupDetailOut"];
                 };
             };
             /** @description Bad Request */

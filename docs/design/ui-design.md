@@ -13,6 +13,7 @@ Dokumen ini adalah sumber kebenaran desain UI. Wireframe di `exports/` hanya lam
 - **Revisi Phase 23 (25/12/2026, disetujui pemilik repo):** layar 10 Pengguna dan 11 Audit untuk admin, aksi yang mengikuti peran, dan halaman awal viewer (F-L09, BR-74–BR-76; [phase23-usulan.md](reviews/phase23-usulan.md)). Bagian yang berubah: 1 (K-21), 3, 4.8, 4.9, serta 4.13–4.15.
 - **Revisi Phase 24 (25/12/2026, disetujui pemilik repo):** kartu penjelasan dan tab "Kolom" di layar 03, katalog gabungan di `/katalog`, dan sesi web aktif di layar 06 (F-L20, F-L21, F-L22; BR-18, BR-66, BR-67; [phase24-usulan.md](reviews/phase24-usulan.md)). Bagian yang berubah: 1 (K-19, K-22), 3, 4.4, 4.6, 4.7, 4.9, 4.10, 4.15, 6.1, dan 8.
 - **Revisi Phase 25 (29/12/2026, disetujui pemilik repo):** bagian "Perubahan kolom" di layar 04 dan tanda PII di tab "Kolom" layar 03 (F-L24, F-L25; BR-68, BR-77; [phase25-usulan.md](reviews/phase25-usulan.md)). Bagian yang berubah: 4.4, 4.5, 4.6, 6.1, dan 8.
+- **Revisi Phase 26 (29/12/2026, disetujui pemilik repo):** layar 12 Tindak lanjut, panel tindak lanjut di layar 03 dan 08, dan jumlah tugas di sidebar (F-L26, F-L27; BR-57; [phase26-usulan.md](reviews/phase26-usulan.md)). Bagian yang berubah: 3, 4.4, 4.9, 4.11, 4.15, 4.16, 6.1, dan 8.
 
 ## 1. Keputusan yang ditutup di Phase 9
 
@@ -86,6 +87,7 @@ Status tidak pernah dibedakan hanya dengan warna: ikon dan teks selalu tampil be
 | `/deret-waktu/unggah` (Phase 17) | 09 Unggah data seri | Endpoint unggah penilaian `/v1` baru (dirancang di Phase 18; `architecture.md` 6.6) |
 | `/pengguna` | 10 Pengguna (admin, Phase 23) | `GET /v1/users`, `PATCH /v1/users/{id}` |
 | `/audit` | 11 Audit (admin, Phase 23) | `GET /v1/audit-events` |
+| `/tindak-lanjut` (Phase 26) | 12 Tindak lanjut temuan | `GET /v1/followups`, `GET`/`PATCH /v1/followups/{id}`, `GET /v1/followups/assignees` |
 
 Lebar minimum 390 px; di bawah 768 px sidebar menjadi `Sheet` (perilaku bawaan komponen `sidebar`) dan tabel berubah menjadi kartu bertumpuk.
 
@@ -290,6 +292,8 @@ Tabel temuan, satu baris per `Finding`:
 - **Tab "Kolom"** mengambil `GET /v1/scans/{id}/columns` saat dibuka. Kolom tabel: nama kolom dengan `Badge` peran ("Target", "Dikeluarkan") dan "Diduga membocorkan target"; jenis; kosong; nilai unik; pencilan; rata-rata ± simpangan baku; Q1 / median / Q3. Urutan mengikuti berkas dan tidak bisa diubah. Bila angka sebaran disembunyikan, alasannya (`stats_hidden`) tampil di tempatnya. Di bawah 768 px tabel menjadi kartu (W5-A9).
 - **Komponen:** `Card` (penjelasan, satu wadah dengan kaki untuk kalimat kondisi), `Tabs` dan `Table` (pola tab temuan), `Badge` (peran kolom), `Skeleton`, `Alert`, dan `Empty` (keadaan). Semua sudah terpasang.
 
+**Revisi Phase 26 (F-L26; [K] pemilik repo 29/12/2026):** tabel temuan mendapat kolom "Tindak lanjut" berisi tombol dengan status tugasnya, yang membuka panel 4.16. Datanya dari `GET /v1/followups?scan_id=`. Tindak lanjut melekat ke dataset, jadi scan lama menampilkan status saat ini, dan panel menyebutkannya. Bila gagal dimuat, kolom berisi "—" dengan keterangan dan tombol "Coba lagi". Kolom ini tidak ikut di ekspor HTML.
+
 | Keadaan | Tampilan |
 | --- | --- |
 | Memuat | `Skeleton` untuk ringkasan, grafik, dan tabel |
@@ -466,6 +470,8 @@ Jawaban pemilik repo 09/12/2026 ([ADR 0034](../decisions/0034-discovery-ekosiste
 | `SidebarGroup`, `SidebarGroupLabel` (bagian `sidebar`, sudah terpasang) | Dua grup navigasi | Pengelompokan bawaan block `dashboard-01`; tidak perlu komponen baru |
 | `DropdownMenu` (sudah terpasang) | Butir "Token API" di `NavUser` | Menu akun yang sudah ada |
 
+- **Revisi Phase 26 ([K] 29/12/2026):** butir "Tindak lanjut" di bawah "Katalog dataset", dengan jumlah tugas `open` dan `in_progress` milik pengguna (F-L27). Jumlah nol tidak ditampilkan. Jumlah dimuat ulang saat berpindah halaman dan setelah tugas diubah; bila gagal dimuat, butir tampil tanpa jumlah.
+
 ### 4.10 `07-katalog-dataset` (Phase 17, [K])
 
 Untuk E1 dan E2 yang mencari seri pengganti: daftar dataset yang **sudah dinilai Ceteris**, dengan tingkat trust signal terkini. Bukan salinan katalog sumber (ADR 0023 K5): metadata sumber hanya nama dataset, tautan ke sumber, dan tanggal data.
@@ -533,6 +539,8 @@ Hasil penilaian satu dataset: penilaian terbaru per seri dari semua `AssessmentR
 - Di bawah 768 px daftar seri tampil sebagai kartu.
 - Rincian per seri menambah rentang periode yang diunggah dan versi aturan unggahan asalnya; besar pergeseran diformat sesuai besarnya, tidak dibulatkan seperti skor.
 - Kalimat metode memuat ambang pergeseran level (`shift_threshold`) dan menjelaskan bahwa hanya temuan di N periode terakhir yang membuat seri perlu ditinjau.
+
+**Revisi Phase 26 (F-L26; [K] pemilik repo 29/12/2026):** temuan yang menjadi tugas menampilkan tombol statusnya di kolom "Tindak lanjut" pada tabel temuan per seri, dan seri `terlambat` di samping alasannya. Tombol membuka panel 4.16. Temuan di luar jendela periode terbaru berisi "—" karena tidak menjadi tugas (BR-57).
 
 ### 4.12 `09-unggah-data-seri` (Phase 17, [K])
 
@@ -616,10 +624,33 @@ Server selalu menegakkan izin (BR-74); UI hanya menyembunyikan aksi yang akan di
 | --- | --- | --- | --- |
 | Sidebar "Scan baru" dan "Unggah data seri" | Tidak tampil | Tampil | Tampil |
 | Sidebar grup "Administrasi" ("Pengguna", "Audit") | Tidak tampil | Tidak tampil | Tampil |
+| Formulir perubahan di panel tindak lanjut (4.16) | Tidak tampil; rincian dan riwayat terbaca | Tampil | Tampil |
 | "Scan baru untuk dataset ini", "Hapus scan", tombol unggah di keadaan kosong | Tidak tampil | Tampil | Tampil |
 | `/` | Diarahkan ke 07 (`/katalog`) | 01 Unggah | 01 Unggah |
 
 Halaman yang dibuka langsung tanpa izin menampilkan `Empty` "Anda tidak punya akses ke halaman ini". Bila `GET /v1/me` gagal karena jaringan, peran dianggap tidak diketahui: aksi tulis tetap tampil dan ditolak server bila perlu, sedangkan menu admin tidak tampil.
+
+### 4.16 `12-tindak-lanjut` (Phase 26, [K])
+
+Rute `/tindak-lanjut`, untuk semua akun (US3.4, US3.5). Sumber data `GET /v1/followups`.
+
+- **Daftar:** temuan, dataset (dengan seri dan periode untuk deret waktu), status, penanggung jawab, terakhir terlihat, dan tombol "Rincian". `Badge` "Muncul lagi" dan "Tidak muncul di hasil terbaru" tampil di samping temuan. Urutan dari API: yang terakhir terlihat lebih dulu.
+- **Filter di URL:** `status` (bawaan "Belum selesai": `open` dan `in_progress`), `untuk` (`saya`, `kosong`), `jenis` (`scan`, `deret-waktu`), `temuan`, `dataset`, dan `halaman`. Nilai yang tidak dikenal diabaikan. 50 baris per halaman, dengan jumlah total.
+- **Panel (`Sheet`), dipakai juga di layar 03 dan 08:** rincian temuan dan tautan ke hasil terakhir; formulir status, penanggung jawab, dan catatan (editor dan admin); lalu riwayat, terbaru lebih dulu. Catatan paling panjang 500 karakter, dengan peringatan agar tidak menempelkan data mentah atau data pribadi.
+- **Setelah menyimpan** panel tetap terbuka dan `role="status"` mengumumkannya. Daftar baru dimuat ulang saat panel ditutup, supaya panel tidak hilang ketika tugasnya keluar dari filter; fokus lalu pindah ke jumlah tugas.
+- **Selama menyimpan** isian terkunci dan panel tidak bisa ditutup, supaya galat dan catatan tidak hilang; permintaan berhenti setelah 30 detik. Di layar 08, pemuatan ulang otomatis menunggu sampai panel ditutup.
+- **`409 followup_changed`:** panel memuat keadaan terbaru, catatan yang sudah diketik tetap ada, dan `Alert` meminta pengguna memeriksa lalu menyimpan lagi.
+- **Penanggung jawab yang nonaktif atau bukan editor lagi** tetap tampil dengan keterangan.
+- Layar tidak menampilkan persentase ketepatan (BR-58, KT-02) dan tidak menghitung status.
+
+| Komponen shadcn/ui | Dipakai untuk | Alasan |
+| --- | --- | --- |
+| `Table`; kartu `<ul>` di bawah 768 px | Daftar tugas | Pola W5-A9 |
+| `Select` | Filter, status, dan penanggung jawab | Pilihan tunggal yang pendek |
+| `Sheet` | Rincian, formulir, dan riwayat | Pembaca tidak kehilangan posisi di daftar atau laporan |
+| `Textarea`, `Label` | Catatan | Teks bebas beberapa baris |
+| `Badge` | Status dan tanda | Label singkat dengan teks |
+| `Pagination`, `Empty`, `Alert`, `Skeleton` | Halaman dan keadaan | Pola layar 11 dan 3.2 |
 
 ## 5. Spesifikasi grafik (ECharts lewat `<CeterisChart>`)
 
@@ -859,6 +890,19 @@ Semua teks yang berasal dari kode API ada di sini. Daftar kode diambil dari kode
 | `outlier` | Outlier |
 | `duplicate_exact` | Duplikat eksak |
 
+**Tindak lanjut** (`server/ceteris_server/followups.py`, Phase 26, BR-57)
+
+| Kode | Teks |
+| --- | --- |
+| `open` / `in_progress` | Terbuka / Dikerjakan |
+| `reported` / `accepted` | Dilaporkan ke sumber / Diterima apa adanya |
+| `resolved` / `false_alarm` | Selesai / Alarm palsu |
+| `stale` (jenis temuan) | Seri terlambat |
+| `reopened` | Muncul lagi |
+| `present = false` | Tidak muncul di hasil terbaru |
+| `followup_changed` (409) | Tugas ini baru saja diubah orang lain |
+| `assignee_invalid` (422) | Penanggung jawab harus akun editor atau admin yang aktif |
+
 ## 7. Aksesibilitas
 
 - Semua alur dapat dijalankan dengan papan ketik; urutan fokus mengikuti urutan baca; fokus terlihat.
@@ -905,6 +949,7 @@ Ketentuan tambahan dari tinjauan W5 ([reviews/w5-tinjauan.md](reviews/w5-tinjaua
 | Uji katalog dan statik Phase 24: setiap kode `explain.py` dan `stats_hidden` punya teks; tidak ada kata sebab-akibat di teks penjelasan | Bagian 6.1; BR-66 |
 | Playwright Phase 25: drift bawaan dan pilihan pembanding, tanpa kolom bertanda, tanpa profil, coba lagi; tanda PII terdeteksi, dugaan, tidak ada, dan belum diperiksa; ekspor tanpa nama kolom PII di penjelasan; axe di 390 px dan 1280 px | Bagian 4.4, 4.5, 4.6; BR-68, BR-73, BR-77 |
 | Uji katalog Phase 25: setiap kode `drift.py` dan `pii.py` punya teks | Bagian 6.1 |
+| Playwright Phase 26: laporan → panel → selesai; filter dan halaman di URL; tugas saya di sidebar; viewer tanpa formulir; konflik 409 dengan catatan yang tetap ada; layar 08; axe di 390 px dan 1280 px | Bagian 4.4, 4.9, 4.11, 4.16; BR-57 |
 | Uji pembaca layar manual (NVDA) pada layar 00–06, catatan di `reviews/` | Bagian 7; U-5 |
 | Uji statik W-09 diperluas: tidak ada pengurangan antar-`delta` dan tidak ada perbandingan `delta` atau `interval_90` dengan angka di kode layar 04 | UI tidak menghitung status atau selisih |
 

@@ -4,12 +4,18 @@
  * Findings table (ui-design.md 4.4): shadcn `Table` + TanStack Table, one row per `Finding` in the
  * API's order. No sorting, no total row, no share of ΔAUC (BR-41–BR-43); `null` potential shows
  * no number with a visible footnote (BR-45). Below 768 px rows become a list of cards (W5-A9).
+ * The last column opens the follow-up panel of the finding (Phase 26, 4.16).
  * Rows from `GET /v1/scans/{id}/priorities` carry an effort level, shown as its own column (BR-46).
  */
 import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-table";
 
+import { FollowupButton } from "@/components/followup/followup-panel";
+import type { useScanFollowups } from "@/components/followup/use-scan-followups";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { FOLLOWUP_TEXT } from "@/lib/followups";
 import {
   effortLabel,
   FIXED_TEXT,
@@ -70,7 +76,16 @@ const effortColumns = helper.columns([
   }),
 ]);
 
-export function FindingsTable({ findings }: { findings: FindingRow[] }) {
+/** Follow-ups by issue type (Phase 26, BR-57); `null` while loading. */
+export type FindingFollowups = ReturnType<typeof useScanFollowups>;
+
+function FollowupCell({ finding, state }: { finding: FindingRow; state: FindingFollowups }) {
+  if (state.followups === null) return <Skeleton className="h-8 w-24" />;
+  const followup = state.followups.get(finding.issue_type);
+  return followup ? <FollowupButton followup={followup} onChanged={state.reload} /> : "—";
+}
+
+export function FindingsTable({ findings, followups }: { findings: FindingRow[]; followups: FindingFollowups }) {
   const withEffort = findings.length > 0 && findings.every((f) => f.effort);
   const table = useTable({ features, columns: withEffort ? effortColumns : baseColumns, data: findings });
   const hasNull = findings.some((f) => f.recovery_potential == null);
@@ -89,6 +104,7 @@ export function FindingsTable({ findings }: { findings: FindingRow[] }) {
                     {header.isPlaceholder ? null : <table.FlexRender header={header} />}
                   </TableHead>
                 ))}
+                <TableHead scope="col">Tindak lanjut</TableHead>
               </TableRow>
             ))}
           </TableHeader>
@@ -100,6 +116,9 @@ export function FindingsTable({ findings }: { findings: FindingRow[] }) {
                     <table.FlexRender cell={cell} />
                   </TableCell>
                 ))}
+                <TableCell>
+                  <FollowupCell finding={row.original} state={followups} />
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -125,11 +144,23 @@ export function FindingsTable({ findings }: { findings: FindingRow[] }) {
                   <dd>{effortLabel(finding.effort)}</dd>
                 </>
               ) : null}
+              <dt className="self-center text-muted-foreground">Tindak lanjut</dt>
+              <dd>
+                <FollowupCell finding={finding} state={followups} />
+              </dd>
             </dl>
           </li>
         ))}
       </ul>
 
+      {followups.failed ? (
+        <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground" role="status">
+          {FOLLOWUP_TEXT.loadFailed}
+          <Button variant="outline" size="sm" className="max-md:min-h-11" onClick={followups.reload}>
+            Coba lagi
+          </Button>
+        </div>
+      ) : null}
       {hasNull ? (
         <p id={FOOTNOTE_ID} className="text-sm text-muted-foreground">
           ¹ {FIXED_TEXT.recoveryNullFootnote}

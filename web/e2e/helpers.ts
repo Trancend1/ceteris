@@ -23,6 +23,7 @@ export async function mockTrace(request: APIRequestContext): Promise<{
   datasetReads: number;
   lastRequestId: string | null;
   lastForwardedFor: string | null;
+  lastFollowupQuery: string | null;
 }> {
   return (await request.get(`${MOCK_API}/__state`)).json();
 }
@@ -76,4 +77,29 @@ export async function addScan(request: APIRequestContext, datasetId: string, fin
   ).json();
   if (finish) await finishScan(request, scan.id);
   return scan.id;
+}
+
+/** One follow-up for `controlMock(request, { followups: [...] })` (Phase 26, BR-57). */
+export function followup(id: string, values: Record<string, unknown> = {}) {
+  return {
+    id,
+    source: "scan",
+    dataset_id: "ds_x",
+    dataset_name: "churn",
+    kind: "missing",
+    series: null,
+    period: null,
+    status: "open",
+    assignee: null,
+    version: 1,
+    present: true,
+    reopened: false,
+    rows_affected_pct: 18,
+    last_seen_at: "2026-12-20T03:00:00Z",
+    last_scan_id: null,
+    created_at: "2026-12-20T03:00:00Z",
+    updated_at: "2026-12-20T03:00:00Z",
+    events: [],
+    ...values,
+  };
 }

@@ -21,6 +21,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ceteris_server.db import Database, Scan, ScanFeedback, User, now
+from ceteris_server.followups import measures
 from ceteris_server.settings import Settings
 
 
@@ -70,6 +71,9 @@ def compute(session: Session, days: int = 30) -> dict[str, Any]:
         "ood_rate": _share(ood, len(done)),
         "input_rejection_rate": _share(rejected, len(finished)),
         "median_time_to_report_seconds": statistics.median(durations) if durations else None,
+        # Status saat ini, tanpa jendela waktu (BR-58).
+        "followups_series": measures(session, "series"),
+        "followups_scan": measures(session, "scan"),
         "note": "scan sebelum Sprint E tidak punya created_by dan tidak dihitung di aktivasi",
     }
 

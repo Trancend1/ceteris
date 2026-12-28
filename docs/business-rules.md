@@ -102,6 +102,13 @@ Scan tidak boleh diam-diam menebak bentuk data. Setiap pelanggaran berakhir di *
 | BR-55 | **[K]** (pemilik repo 11/12/2026) `fail_mode` ditentukan di klien CI, bukan di kebijakan dataset: `warn` (bawaan) atau `block`. Berlaku bila gate tidak memberi keputusan: layanan tidak terjangkau, waktu tunggu habis, galat 5xx, atau scan berakhir `failed` karena sebab di sisi Ceteris (kode selain `input_contract`). Dengan `warn` pipeline lanjut dan klien mencetak peringatan beserta sebabnya; dengan `block` pipeline berhenti. Gangguan layanan tidak pernah menghentikan pipeline lebih keras daripada data yang `material` kecuali pengguna memilih `block`. | Uji klien CI: tiap sebab × kedua mode |
 | BR-56 | **[K]** (pemilik repo 11/12/2026) Scan yang ditolak kontrak input (BR-10 sampai BR-14, kode `input_contract`) memberi keputusan **warn** dengan alasan `input_contract` dan alasan penolakannya. Kebijakan dataset boleh memilih **block** (`on_rejected`). Berbeda dengan BR-51, block di sini tidak menunggu register klaim karena penolakan adalah fakta kontrak input, bukan estimasi model. | Uji tabel keputusan |
 
+### 6.1 Tindak lanjut temuan **[K]** (pemilik repo 29/12/2026, F-L26)
+
+| ID | Aturan | Verifikasi |
+| --- | --- | --- |
+| BR-57 | **Siklus hidup temuan.** Tindak lanjut melekat ke dataset: untuk scan dikenali dari dataset dan jenis temuan; untuk deret waktu dari dataset sumber, kunci seri, jenis, dan periode; untuk seri terlambat (BR-94) dari dataset sumber, kunci seri, dan `stale`. Semua temuan scan mendapat tindak lanjut; untuk deret waktu hanya temuan di jendela periode terbaru BR-95 dan seri `terlambat`. Statusnya `open`, `in_progress`, `reported`, `accepted`, `resolved`, atau `false_alarm`, dan boleh berpindah ke mana pun. Saat hasil baru selesai: temuan baru dibuat `open`; `resolved` yang muncul lagi di temuan yang memenuhi syarat di atas kembali `open` dengan tanda muncul lagi; status lain tetap; temuan yang tidak ada di hasil terbaru diberi keterangan dan tidak ditutup otomatis. Hasil yang lebih lama daripada hasil selesai lain yang belum dihapus tidak mengubah apa pun: untuk scan menurut waktu unggah, untuk deret waktu per seri menurut tanggal data lalu waktu unggah (ADR 0035 K4). Penanggung jawab adalah akun aktif berperan editor atau admin, atau kosong. Setiap perubahan menambah satu riwayat yang tidak diubah; catatan ≤ 500 karakter dan tidak masuk audit log atau log. Tindak lanjut tidak mengubah ΔAUC, status scan, urutan temuan, gate, atau trust signal. | Contoh 11; uji tiap transisi, hasil yang selesai tidak berurutan, dan perubahan bersamaan |
+| BR-58 | **Ukuran tindak lanjut** (ADR 0034 A2.2, A2.3). Dari status saat ini, terpisah untuk deret waktu dan scan: *ditindaklanjuti* = (`reported` + `accepted` + `resolved` + `false_alarm`) / semua tindak lanjut; *ketepatan* = 1 − `false_alarm` / (`reported` + `accepted` + `resolved` + `false_alarm`). Pembagi nol memberi kosong. Keduanya hanya di laporan KPI operator; ketepatan tidak tampil di UI sebelum KT-02 dibuka. | Contoh 12; pembagi nol |
+
 ## 7. Versi, histori, dan klaim
 
 | ID | Aturan | Verifikasi |
@@ -131,7 +138,7 @@ Scan tidak boleh diam-diam menebak bentuk data. Setiap pelanggaran berakhir di *
 | ID | Aturan | Verifikasi |
 | --- | --- | --- |
 | BR-74 | **Izin per peran.** Setiap akun punya satu peran: `viewer`, `editor`, atau `admin`. Viewer membaca, menjalankan simulasi, memberi umpan balik, dan mengelola token sendiri; editor juga membuat, mengunggah, menghapus scan, dan mengubah kebijakan gate; admin juga mengatur akun dan membaca audit log. Izin ditegakkan server pada setiap permintaan memakai peran akun saat itu, termasuk untuk token API yang sudah terbit. Endpoint tanpa peran yang dinyatakan ditolak untuk semua peran. | Uji matriks: setiap endpoint di OpenAPI × tiga peran |
-| BR-75 | **Audit tindakan.** Membuat dataset, scan, dan penilaian; menghapus scan; mengubah kebijakan gate; membuat dan mencabut token; membuat dan mengubah akun; mengatur ulang kata sandi; dan login yang berhasil masing-masing menulis tepat satu peristiwa di transaksi yang sama dengan tindakannya. Perubahan tanpa beda nilai tidak dicatat. Peristiwa tidak memuat data mentah, nama berkas, kata sandi, teks token, atau rahasia webhook. Login gagal tidak dicatat karena kolom email bisa berisi kata sandi yang salah ketik. | Uji satu peristiwa per tindakan, pembatalan bila audit gagal, dan isi tanpa rahasia |
+| BR-75 | **Audit tindakan.** Membuat dataset, scan, dan penilaian; menghapus scan; mengubah kebijakan gate; mengubah tindak lanjut temuan (BR-57); membuat dan mencabut token; membuat dan mengubah akun; mengatur ulang kata sandi; dan login yang berhasil masing-masing menulis tepat satu peristiwa di transaksi yang sama dengan tindakannya. Perubahan tanpa beda nilai tidak dicatat. Peristiwa tidak memuat data mentah, nama berkas, kata sandi, teks token, atau rahasia webhook. Login gagal tidak dicatat karena kolom email bisa berisi kata sandi yang salah ketik. | Uji satu peristiwa per tindakan, pembatalan bila audit gagal, dan isi tanpa rahasia |
 | BR-76 | **Admin terakhir.** Instans yang sudah punya admin aktif tidak bisa kehilangan admin aktif terakhirnya lewat API atau CLI, termasuk oleh dua permintaan bersamaan. | Uji API, CLI, dan permintaan bersamaan |
 
 **[F]** cleanlab, pustaka estimasi label noise, berlisensi Apache-2.0 sejak versi 2.8.0 (08/01/2026); versi sampai 2.7.1 berlisensi AGPL-3.0 (dicek 12/11/2026 di PyPI dan GitHub; catatan 04/11/2026 sebelumnya hanya menyebut AGPL-3.0). **[K]** F-S05 memakai cleanlab `>=2.8.0,<3` dengan probabilitas out-of-fold 5 lipatan dari learner acuan ([ADR 0009](decisions/0009-paket-keputusan-g1.md)).
@@ -279,6 +286,15 @@ Kedua scan punya 2.000 baris. Kolom `pendapatan`: persen kosong 10% menjadi 16%;
 - Kolom `kontak` dengan 25 nilai terisi, 5 di antaranya email: 5 / 25 = 20% dan 5 nilai → `email`, terdeteksi. Dengan 4 email dari 20 nilai (20%, tetapi hanya 4 nilai) → tidak ditandai.
 - `1111114101900001`: dua digit awal 11, hari 41 (perempuan, tanggal 1), bulan 01, akhir 0001 → cocok dengan pola NIK. `1111113213900001` tidak cocok karena hari 32 dan bulan 13 tidak sah.
 - Kolom `nama_lengkap` → `person_name`, dugaan. Kolom `nama_produk` → tidak ditandai.
+
+### Contoh 11 — Siklus hidup temuan (BR-57) — **ilustrasi**
+
+- Scan 1 menemukan `missing` dan `outlier` → keduanya `open`. Pengguna menandai `missing` `resolved` dan `outlier` `accepted`.
+- Scan 2 menemukan `missing`, `outlier`, dan `duplicate_exact` → `missing` kembali `open` dengan tanda muncul lagi, `outlier` tetap `accepted`, `duplicate_exact` `open`.
+
+### Contoh 12 — Ukuran tindak lanjut (BR-58) — **ilustrasi**
+
+- Dari 10 tindak lanjut deret waktu: 4 `open`, 1 `in_progress`, 1 `reported`, 1 `accepted`, 2 `resolved`, 1 `false_alarm`. Ditindaklanjuti = 5 / 10 = 50%. Ketepatan = 1 − 1 / 5 = 80%.
 
 ## 11. Daftar hal terbuka
 
