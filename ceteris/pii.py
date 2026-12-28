@@ -75,6 +75,8 @@ NAME_HINTS: Final[dict[PiiKind, frozenset[str]]] = {
 _EMAIL = re.compile(r"[^@\s,;]+@[^@\s,;]+\.[A-Za-z]{2,}")
 _NPWP = re.compile(r"\d{2}\.\d{3}\.\d{3}\.\d-\d{3}\.\d{3}")
 _PHONE = re.compile(r"(?:\+?62|0)8\d{7,11}")
+# Nomor seluler di kolom angka: CSV membuang 0 di depan.
+_PHONE_NUMBER = re.compile(r"8[1-9]\d{7,10}")
 _NIK = re.compile(r"[1-9]\d{5}(\d{2})(\d{2})\d{2}(\d{4})", re.ASCII)
 _PHONE_SEPARATORS = str.maketrans("", "", " -.()")
 
@@ -108,10 +110,13 @@ def detect(name: str, column: pd.Series) -> list[PiiMark]:
     """BR-77: jenis PII sebuah kolom, urut menurut `NAME_HINTS`; isi mengalahkan nama."""
     texts = _texts(column)
     compact = _compact(name)
+    numeric = pd.api.types.is_numeric_dtype(column.dtype)
     marks: list[PiiMark] = []
     for kind in NAME_HINTS:
         matches = _CONTENT.get(kind)
         hits = sum(map(matches, texts)) if matches is not None else 0
+        if kind == "phone" and numeric:
+            hits += sum(_PHONE_NUMBER.fullmatch(text) is not None for text in texts)
         if hits >= MIN_MATCHES and hits >= MIN_SHARE * len(texts):
             marks.append(PiiMark(kind=kind, basis="content"))
         elif compact in _COMPACT_HINTS[kind]:

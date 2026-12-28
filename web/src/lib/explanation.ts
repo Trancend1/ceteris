@@ -128,11 +128,14 @@ export function explanationSections(explanation: Explanation): ExplanationSectio
   return sections;
 }
 
-/** The explanation without the names of columns marked as PII, for the HTML export (BR-73). */
+/**
+ * The explanation for the HTML export (BR-73): only columns that were checked and carry no PII mark.
+ * `pii` is null for a scan from before Phase 25, whose columns were never checked.
+ */
 export function withoutPiiColumns(explanation: Explanation): Explanation {
   const items = explanation.items.flatMap((item) => {
     if (!item.values.columns) return [item];
-    const columns = item.values.columns.filter((c) => !c.pii);
+    const columns = item.values.columns.filter((c) => c.pii === false);
     return columns.length ? [{ ...item, values: { ...item.values, columns } }] : [];
   });
   return { ...explanation, items };

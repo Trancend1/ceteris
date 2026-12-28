@@ -37,7 +37,10 @@ class ColumnsOut(BaseModel):
 class ColumnShare(BaseModel):
     name: str
     pct: float
-    pii: bool = Field(description="kolom bertanda PII (BR-77); tidak ikut di ekspor (BR-73)")
+    pii: bool | None = Field(
+        description="kolom bertanda PII (BR-77); null bila belum diperiksa. "
+        "Hanya false yang ikut di ekspor (BR-73)"
+    )
 
 
 class ExplanationValues(BaseModel):
@@ -147,7 +150,9 @@ def _top(columns: list[dict[str, Any]], field: str) -> list[ColumnShare]:
     features = [c for c in columns if c["role"] == "feature" and (c[field] or 0.0) > 0.0]
     features.sort(key=lambda c: -float(c[field]))
     return [
-        ColumnShare(name=c["name"], pct=c[field], pii=bool(c.get("pii")))
+        ColumnShare(
+            name=c["name"], pct=c[field], pii=None if c.get("pii") is None else bool(c["pii"])
+        )
         for c in features[:TOP_COLUMNS]
     ]
 

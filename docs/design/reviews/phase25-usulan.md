@@ -175,9 +175,11 @@ Semua butir bagian 10 dibangun sesuai usulan. Tinjauan independen menemukan hal 
 | Drift menampilkan kuartil dari profil `c1` untuk kolom yang sudah ditandai PII di scan baru | Tanda di satu scan menutup angka sebaran kedua scan |
 | Jumlah baris target dihitung dua kali tanpa baris kosong, sehingga tanda hilang | n dihitung dari semua baris |
 | Kolom tanggal, teks, dan kategori > 20 nilai tertulis "Tidak ditandai" | Catatan `missing_only` |
+| Nomor telepon yang dibaca CSV sebagai angka terlewat (tinjauan keamanan) | Di kolom angka, pola tanpa 0 di depan ikut diterima (disetujui pemilik repo 29/12/2026) |
+| Ekspor scan lama menyebut kolom yang belum diperiksa (tinjauan keamanan) | `pii` null; hanya kolom yang sudah diperiksa dan tidak bertanda yang ikut |
 | Teks kosong, spasi khusus, dan format telepon lain menyembunyikan PII | Teks dibersihkan sebelum dicocokkan; daftar nama ditambah |
 | "106,8 → 106,8" di samping "Median bergeser" | Angka penting ditambah sampai kedua nilai berbeda |
 
 Pengukuran di mesin pengembangan: profil kolom 100.000 baris × 100 kolom butuh 6,4 detik dengan deteksi PII dan 4,5 detik tanpanya. Endpoint drift dengan 500 kolom: p95 104 ms di dalam proses dengan SQLite (NFR-2: 300 ms).
 
-**Batas yang tersisa:** nomor telepon yang terbaca sebagai angka hanya dikenali dari nama kolom; kuartil kolom sensitif di scan lama tetap tersimpan dan tampil di tab "Kolom" scan itu; Postgres belum diuji.
+**Batas yang tersisa:** kolom nominal berisi bilangan 9–12 digit berawalan 81–89 bisa ikut ditandai sebagai nomor telepon; kuartil kolom sensitif di scan lama tetap tersimpan dan tampil di tab "Kolom" scan itu; Postgres belum diuji.

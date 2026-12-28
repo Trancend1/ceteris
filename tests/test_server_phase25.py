@@ -239,3 +239,21 @@ def test_br68_phase_24_profiles_can_be_compared(
     _, first, second, _ = _pair(context, small_pilot, client)
     _downgrade(context, first)
     assert client.get(f"/v1/scans/{second}/drift").json()["n_changed"] == 1
+
+
+def test_br73_unchecked_columns_are_not_reported_as_free_of_pii(
+    context: ServerContext, small_pilot: SmallPilot
+) -> None:
+    """Profil `c1` belum diperiksa: `pii` null, bukan false, agar ekspor bisa mengeluarkannya."""
+    client = authed_client(context)
+    frame, _ = _dirty_frame(small_pilot, 0)
+    scan = _upload(client, _with_pii(frame))
+
+    def marks() -> set[bool | None]:
+        items = client.get(f"/v1/scans/{scan['id']}/explanation").json()["items"]
+        return {c["pii"] for item in items for c in item["values"]["columns"] or []}
+
+    checked = marks()
+    assert checked and None not in checked
+    _downgrade(context, scan["id"])
+    assert marks() == {None}

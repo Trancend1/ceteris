@@ -1003,9 +1003,9 @@ export interface components {
             pct: number;
             /**
              * Pii
-             * @description kolom bertanda PII (BR-77); tidak ikut di ekspor (BR-73)
+             * @description kolom bertanda PII (BR-77); null bila belum diperiksa. Hanya false yang ikut di ekspor (BR-73)
              */
-            pii: boolean;
+            pii: boolean | null;
         };
         /**
          * ColumnSummary

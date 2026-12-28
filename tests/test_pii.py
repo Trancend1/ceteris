@@ -223,3 +223,21 @@ def test_br16_the_v1_profile_does_not_depend_on_pii(
     before = compute_profile(frame, "class", learner=fast_learner, seed=1)
     monkeypatch.setattr("ceteris.dqprofile.detect", lambda *_: 1 / 0)
     assert compute_profile(frame, "class", learner=fast_learner, seed=1) == before
+
+
+@pytest.mark.parametrize("dtype", ["int64", "float64"])
+def test_br77_phone_numbers_read_as_numbers(dtype: str) -> None:
+    """CSV membuang 0 di depan: 081230000001 dibaca 81230000001."""
+    phones = pd.Series([81_230_000_000 + i for i in range(50)]).astype(dtype)
+    assert [(m.kind, m.basis) for m in detect("kontak", phones)] == [("phone", "content")]
+    with_blanks = pd.concat([phones.astype("float64"), pd.Series([float("nan")] * 50)])
+    assert [(m.kind, m.basis) for m in detect("kontak", with_blanks)] == [("phone", "content")]
+
+
+@pytest.mark.parametrize("start", [80_000_000_000, 71_230_000_000, 81_230_000, 8_123_000_000_000])
+def test_br77_other_numbers_are_not_phones(start: int) -> None:
+    assert detect("kontak", pd.Series([start + i for i in range(50)])) == []
+
+
+def test_br77_text_without_the_leading_zero_is_not_a_phone() -> None:
+    assert detect("kode", pd.Series([str(81_230_000_000 + i) for i in range(50)])) == []

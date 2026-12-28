@@ -20,6 +20,17 @@ async function openDataset(page: Page, request: APIRequestContext, scans = 2, co
   return ids;
 }
 
+async function exportHtml(page: Page, scanId: string): Promise<string> {
+  const waiting = page.waitForEvent("download");
+  await page.evaluate((path) => {
+    const a = document.createElement("a");
+    a.href = path;
+    a.download = "";
+    a.click();
+  }, `/scan/${scanId}/ekspor`);
+  return readFile(await (await waiting).path(), "utf8");
+}
+
 async function openColumns(page: Page, request: APIRequestContext) {
   const { scanId } = await seedScan(request, "churn");
   await finishScan(request, scanId);
@@ -133,18 +144,19 @@ test.describe("03 tanda PII", () => {
     await controlMock(request, { pii: { pendapatan: [{ kind: "phone", basis: "content" }] } });
     const scanId = await openColumns(page, request);
     await expect(page.getByTestId("kartu-penjelasan")).toContainText("pendapatan");
-    const waiting = page.waitForEvent("download");
-    await page.evaluate((path) => {
-      const a = document.createElement("a");
-      a.href = path;
-      a.download = "";
-      a.click();
-    }, `/scan/${scanId}/ekspor`);
-    const html = await readFile(await (await waiting).path(), "utf8");
+    const html = await exportHtml(page, scanId);
     expect(html).toContain("jumlah_anak");
     expect(html).toContain("Persen kosong tertinggi");
     expect(html).not.toContain("pendapatan");
     expect(html).not.toContain("Persen pencilan tertinggi");
+  });
+
+  test("the HTML export names no column of a scan that was never checked (BR-73)", async ({ page, request }) => {
+    await controlMock(request, { pii: null });
+    const html = await exportHtml(page, await openColumns(page, request));
+    expect(html).toContain("Mengapa hasilnya begini");
+    expect(html).not.toContain("jumlah_anak");
+    expect(html).not.toContain("Persen kosong tertinggi");
   });
 });
 

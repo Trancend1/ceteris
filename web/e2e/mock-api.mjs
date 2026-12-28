@@ -254,7 +254,7 @@ function explanation(r, withColumns) {
   const [top] = r.findings;
   if (top) add("findings", "top_finding", { issue_type: top.issue_type, rows_affected_pct: top.rows_affected_pct, observed_or_estimated: top.observed_or_estimated, recovery_potential: top.recovery_potential });
   else add("findings", "no_findings");
-  const share = (name, pct) => ({ name, pct, pii: Boolean(marks(name)?.length) });
+  const share = (name, pct) => ({ name, pct, pii: state.pii ? Boolean(marks(name)?.length) : null });
   if (withColumns) {
     add("columns", "most_missing", { columns: [share("pendapatan", 16.666666666666668), share("jumlah_anak", 8.2)] });
     add("columns", "most_outliers", { columns: [share("pendapatan", 4)] });

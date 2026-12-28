@@ -34,7 +34,7 @@ export function piiSummary(columns: ColumnSummary[]): { title: string; text: str
   if (!marked) {
     return {
       title: "Tidak ada pola PII yang dikenali",
-      text: "Pemeriksaan hanya mengenali NIK, NPWP, email, nomor seluler, dan nama kolom tertentu, jadi data pribadi lain masih mungkin ada. Nomor telepon yang terbaca sebagai angka kehilangan 0 di depan dan hanya dikenali dari nama kolomnya.",
+      text: "Pemeriksaan hanya mengenali NIK, NPWP, email, nomor seluler, dan nama kolom tertentu, jadi data pribadi lain masih mungkin ada.",
     };
   }
   return {
