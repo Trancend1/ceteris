@@ -13,7 +13,7 @@ Dokumen ini adalah sumber kebenaran desain UI. Wireframe di `exports/` hanya lam
 - **Revisi Phase 23 (25/12/2026, disetujui pemilik repo):** layar 10 Pengguna dan 11 Audit untuk admin, aksi yang mengikuti peran, dan halaman awal viewer (F-L09, BR-74–BR-76; [phase23-usulan.md](reviews/phase23-usulan.md)). Bagian yang berubah: 1 (K-21), 3, 4.8, 4.9, serta 4.13–4.15.
 - **Revisi Phase 24 (25/12/2026, disetujui pemilik repo):** kartu penjelasan dan tab "Kolom" di layar 03, katalog gabungan di `/katalog`, dan sesi web aktif di layar 06 (F-L20, F-L21, F-L22; BR-18, BR-66, BR-67; [phase24-usulan.md](reviews/phase24-usulan.md)). Bagian yang berubah: 1 (K-19, K-22), 3, 4.4, 4.6, 4.7, 4.9, 4.10, 4.15, 6.1, dan 8.
 - **Revisi Phase 25 (29/12/2026, disetujui pemilik repo):** bagian "Perubahan kolom" di layar 04 dan tanda PII di tab "Kolom" layar 03 (F-L24, F-L25; BR-68, BR-77; [phase25-usulan.md](reviews/phase25-usulan.md)). Bagian yang berubah: 4.4, 4.5, 4.6, 6.1, dan 8.
-- **Revisi Phase 26 (29/12/2026, disetujui pemilik repo):** layar 12 Tindak lanjut, panel tindak lanjut di layar 03 dan 08, dan jumlah tugas di sidebar (F-L26, F-L27; BR-57; [phase26-usulan.md](reviews/phase26-usulan.md)). Bagian yang berubah: 3, 4.4, 4.9, 4.11, 4.15, 4.16, 6.1, dan 8.
+- **Revisi Phase 26 (29/12/2026, disetujui pemilik repo):** layar 12 Tindak lanjut, panel tindak lanjut di layar 03 dan 08, dan jumlah tugas di sidebar (F-L26, F-L27; BR-57; [phase26-usulan.md](reviews/phase26-usulan.md)). Bagian yang berubah: 3, 4.4, 4.9, 4.11, 4.15, 4.16, 6.1, dan 8. PR kedua (31/12/2026): layar 13 Kebijakan gate (F-L06, US3.6; BR-50, BR-51, BR-54, BR-56), di bagian 3, 4.5, 4.15, 4.17, 6.1, dan 8.
 
 ## 1. Keputusan yang ditutup di Phase 9
 
@@ -88,6 +88,7 @@ Status tidak pernah dibedakan hanya dengan warna: ikon dan teks selalu tampil be
 | `/pengguna` | 10 Pengguna (admin, Phase 23) | `GET /v1/users`, `PATCH /v1/users/{id}` |
 | `/audit` | 11 Audit (admin, Phase 23) | `GET /v1/audit-events` |
 | `/tindak-lanjut` (Phase 26) | 12 Tindak lanjut temuan | `GET /v1/followups`, `GET`/`PATCH /v1/followups/{id}`, `GET /v1/followups/assignees` |
+| `/dataset/{dataset_id}/kebijakan-gate` (Phase 26) | 13 Kebijakan gate | `GET`/`PUT /v1/datasets/{id}/gate-policy`, `GET /v1/datasets/{id}` |
 
 Lebar minimum 390 px; di bawah 768 px sidebar menjadi `Sheet` (perilaku bawaan komponen `sidebar`) dan tabel berubah menjadi kartu bertumpuk.
 
@@ -375,6 +376,8 @@ Di rute `/dataset` tanpa ID, layar memakai dataset pertama dari `GET /v1/dataset
 - Kaki bagian ini menyebut batasnya: proporsi antarkategori tidak dibandingkan, dan tanda ini tidak menjelaskan mengapa ΔAUC berbeda. Kata yang dilarang K-16 tetap berlaku. UI tidak menghitung selisih atau tanda.
 - **Komponen:** `Select`, `Table` (menjadi kartu di bawah 768 px), `Badge`, `Button`, `Empty`, dan `Skeleton`. Semua sudah terpasang.
 
+**Revisi Phase 26 ([K] 29/12/2026):** `SiteHeader` mendapat tautan "Kebijakan gate" (`Button` outline, ikon `shield-check`) ke layar 13, untuk semua peran. Di bawah 768 px menjadi tombol ikon 44 px.
+
 ### 4.6 `05-ekspor-html` **[K]**
 
 Ekspor laporan dibuat oleh web UI, bukan oleh API (K-9, ADR 0026 K6). Hasilnya berkas yang diunduh, bukan layar di aplikasi.
@@ -625,6 +628,7 @@ Server selalu menegakkan izin (BR-74); UI hanya menyembunyikan aksi yang akan di
 | Sidebar "Scan baru" dan "Unggah data seri" | Tidak tampil | Tampil | Tampil |
 | Sidebar grup "Administrasi" ("Pengguna", "Audit") | Tidak tampil | Tidak tampil | Tampil |
 | Formulir perubahan di panel tindak lanjut (4.16) | Tidak tampil; rincian dan riwayat terbaca | Tampil | Tampil |
+| Formulir kebijakan gate (4.17) | Tidak tampil; nilainya terbaca | Tampil | Tampil |
 | "Scan baru untuk dataset ini", "Hapus scan", tombol unggah di keadaan kosong | Tidak tampil | Tampil | Tampil |
 | `/` | Diarahkan ke 07 (`/katalog`) | 01 Unggah | 01 Unggah |
 
@@ -651,6 +655,31 @@ Rute `/tindak-lanjut`, untuk semua akun (US3.4, US3.5). Sumber data `GET /v1/fol
 | `Textarea`, `Label` | Catatan | Teks bebas beberapa baris |
 | `Badge` | Status dan tanda | Label singkat dengan teks |
 | `Pagination`, `Empty`, `Alert`, `Skeleton` | Halaman dan keadaan | Pola layar 11 dan 3.2 |
+
+### 4.17 `13-kebijakan-gate` (Phase 26, [K])
+
+Rute `/dataset/{dataset_id}/kebijakan-gate` (US3.6, F-L06), dibuka dari tombol "Kebijakan gate" di `SiteHeader` layar 04. Sumber data `GET` dan `PUT /v1/datasets/{id}/gate-policy`; tidak ada penambahan `/v1`.
+
+- **Keterangan:** kapan kebijakan dipakai (`ceteris gate periksa`), bahwa perubahan hanya berlaku untuk pemeriksaan berikutnya, dan waktu perubahan terakhir atau "Belum pernah diatur". Akun pengubah tidak ditampilkan karena API hanya memberi ID; pelakunya ada di layar 11.
+- **`Alert` BR-51:** data `material` masih memberi `warn`, bukan `block`. Selalu tampil, sebelum isian.
+- **Ambang ΔAUC (opsional):** angka dengan koma atau titik desimal. Kosong berarti ambang `T` setiap scan. UI hanya memeriksa bahwa isinya angka; batas 0,01 sampai 1 diperiksa server (BR-50) dan pesannya tampil di bidang itu.
+- **Bila scan ditolak kontrak input:** `warn` atau `block` (BR-56).
+- **Alamat webhook (opsional):** `https`, ke alamat publik. Penolakan `422 webhook_blocked` tampil di bidang ini. Keterangannya menyebut bahwa alamat terbaca semua akun dan tercatat di audit.
+- **Keputusan yang dikirim:** `allow`, `warn`, `block`. `error` selalu dikirim bila alamat diisi.
+- **Nama keputusan** memakai kode yang sama dengan CLI dan webhook, diikuti artinya (menutup bagian K-1 yang ditunda ke R2).
+- **Rahasia webhook** tampil sekali di `Dialog` dengan tombol "Salin", hanya bila respons `PUT` memuatnya. Klik di luar tidak menutup `Dialog`. Teksnya dibuang dari memori saat ditutup dan tidak pernah masuk `localStorage`, URL, atau log. Keterangan bidang alamat menjelaskan cara mendapat rahasia baru: kosongkan alamat, simpan, lalu isi lagi.
+- **Selama menyimpan** isian tidak berubah dan tombol `aria-busy`; permintaan berhenti setelah 30 detik. Setelah berhasil, isian memuat nilai dari server dan `role="status"` mengumumkannya. Bila gagal, isian tetap ada.
+- **Viewer** melihat nilai yang sama sebagai daftar baca, tanpa formulir (4.15).
+- **Keterbatasan:** `PUT` mengganti seluruh kebijakan tanpa nomor versi, sehingga dua orang yang menyimpan bersamaan saling menimpa; keduanya tercatat di audit (BR-54).
+
+| Komponen shadcn/ui | Dipakai untuk | Alasan |
+| --- | --- | --- |
+| `Card` | Wadah formulir atau daftar baca | Pola layar 00 dan 01 |
+| `Field`, `FieldSet`, `FieldLegend`, `FieldDescription`, `FieldError`, `Input` | Ambang, alamat, dan galat 422 per bidang | Pola formulir yang sama dengan layar lain |
+| `RadioGroup` (**baru dipasang**) | Perlakuan scan ditolak | Dua pilihan beserta artinya terbaca sekaligus, tanpa membuka daftar |
+| `Checkbox` | Keputusan yang dikirim | Pilihan boleh lebih dari satu |
+| `Dialog`, `Input` (`readOnly`), `Button` | Rahasia sekali tampil | Pola token API (4.7) |
+| `Alert`, `Empty` | BR-51, galat, dataset tidak ditemukan | Pola 3.2 |
 
 ## 5. Spesifikasi grafik (ECharts lewat `<CeterisChart>`)
 
@@ -903,6 +932,15 @@ Semua teks yang berasal dari kode API ada di sini. Daftar kode diambil dari kode
 | `followup_changed` (409) | Tugas ini baru saja diubah orang lain |
 | `assignee_invalid` (422) | Penanggung jawab harus akun editor atau admin yang aktif |
 
+**Kebijakan gate** (`server/ceteris_server/gate.py`, layar 13)
+
+| Kode | Teks |
+| --- | --- |
+| `allow` | allow: pipeline lanjut |
+| `warn` | warn: pipeline lanjut dengan peringatan |
+| `block` | block: pipeline berhenti |
+| `webhook_blocked` (422) | Pesan server apa adanya, di bidang alamat webhook |
+
 ## 7. Aksesibilitas
 
 - Semua alur dapat dijalankan dengan papan ketik; urutan fokus mengikuti urutan baca; fokus terlihat.
@@ -950,6 +988,7 @@ Ketentuan tambahan dari tinjauan W5 ([reviews/w5-tinjauan.md](reviews/w5-tinjaua
 | Playwright Phase 25: drift bawaan dan pilihan pembanding, tanpa kolom bertanda, tanpa profil, coba lagi; tanda PII terdeteksi, dugaan, tidak ada, dan belum diperiksa; ekspor tanpa nama kolom PII di penjelasan; axe di 390 px dan 1280 px | Bagian 4.4, 4.5, 4.6; BR-68, BR-73, BR-77 |
 | Uji katalog Phase 25: setiap kode `drift.py` dan `pii.py` punya teks | Bagian 6.1 |
 | Playwright Phase 26: laporan → panel → selesai; filter dan halaman di URL; tugas saya di sidebar; viewer tanpa formulir; konflik 409 dengan catatan yang tetap ada; layar 08; axe di 390 px dan 1280 px | Bagian 4.4, 4.9, 4.11, 4.16; BR-57 |
+| Playwright Phase 26, layar 13: simpan dan muat ulang; rahasia tampil sekali; galat 422 per bidang dan `webhook_blocked`; gagal jaringan dengan isian yang tetap ada; viewer tanpa formulir; axe di 390 px dan 1280 px. Uji statik: rahasia tidak disimpan, setiap kode keputusan punya teks | Bagian 4.17; BR-50, BR-51, BR-56 |
 | Uji pembaca layar manual (NVDA) pada layar 00–06, catatan di `reviews/` | Bagian 7; U-5 |
 | Uji statik W-09 diperluas: tidak ada pengurangan antar-`delta` dan tidak ada perbandingan `delta` atau `interval_90` dengan angka di kode layar 04 | UI tidak menghitung status atau selisih |
 

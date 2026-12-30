@@ -15,7 +15,7 @@ import {
   useTable,
   createColumnHelper,
 } from "@tanstack/react-table";
-import { ChevronLeft, ChevronRight, CircleCheck, List, ScanSearch } from "lucide-react";
+import { ChevronLeft, ChevronRight, CircleCheck, List, ScanSearch, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -179,14 +179,22 @@ export function ScanList({
       <SiteHeader
         title={`Daftar scan · ${dataset.name}`}
         actions={
-          <CanWrite>
-            <Button asChild size="sm" className="max-md:size-11 max-md:px-0">
-              <Link href={`/?dataset=${encodeURIComponent(dataset.id)}`}>
-                <ScanSearch aria-hidden />
-                <span className="max-md:sr-only">Scan baru untuk dataset ini</span>
+          <>
+            <Button asChild size="sm" variant="outline" className="max-md:size-11 max-md:px-0">
+              <Link href={`/dataset/${encodeURIComponent(dataset.id)}/kebijakan-gate`}>
+                <ShieldCheck aria-hidden />
+                <span className="max-md:sr-only">Kebijakan gate</span>
               </Link>
             </Button>
-          </CanWrite>
+            <CanWrite>
+              <Button asChild size="sm" className="max-md:size-11 max-md:px-0">
+                <Link href={`/?dataset=${encodeURIComponent(dataset.id)}`}>
+                  <ScanSearch aria-hidden />
+                  <span className="max-md:sr-only">Scan baru untuk dataset ini</span>
+                </Link>
+              </Button>
+            </CanWrite>
+          </>
         }
       />
       <div className="flex flex-1 flex-col gap-6 p-4 lg:p-6">

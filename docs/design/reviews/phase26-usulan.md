@@ -190,3 +190,18 @@ Ukuran memakai status saat ini. Persentase ketepatan **tidak tampil di UI**, kar
 - Penguncian di Postgres belum pernah dijalankan; uji dua worker hanya membuktikan penguncian SQLite. Menunggu Sprint J.
 - Migrasi mengisi dari penilaian terbaru per dataset. Seri yang hanya ada di unggahan lebih lama baru mendapat tindak lanjut saat diunggah lagi.
 - Jumlah tugas pada dataset nyata dengan banyak seri belum diukur.
+
+## 13. Hasil implementasi layar kebijakan gate (31/12/2026)
+
+**Dibangun [F]:** layar 13 (`/dataset/{id}/kebijakan-gate`), tautannya di layar 04, US3.6, dan `ui-design.md` 4.17. Memakai `GET` dan `PUT /v1/datasets/{id}/gate-policy` dari Phase 22 tanpa perubahan server, kontrak, atau migrasi. Komponen baru: `RadioGroup` shadcn/ui, tanpa dependensi npm baru.
+
+**Perubahan dari bagian 10:** layar gate diserahkan lebih dulu; konsolidasi G12 (bagian 8) menyusul di PR tersendiri atas arahan pemilik repo 31/12/2026.
+
+**Diuji [F]:** seluruh e2e web lulus terhadap build produksi dan API tiruan (239 uji, termasuk 12 uji baru), lint, dan typecheck. Teks galat 422 dicocokkan dengan pesan validasi server asli.
+
+**Belum diuji atau dibatasi:**
+
+- Layar belum dijalankan bersama server asli dari awal sampai akhir; uji memakai API tiruan.
+- Dua orang yang menyimpan kebijakan bersamaan saling menimpa, karena kontrak Phase 22 tidak membawa nomor versi. Keduanya tercatat di audit.
+- Bila jawaban server hilang saat alamat webhook pertama kali disimpan, rahasianya tidak bisa ditampilkan lagi. Pengguna mengosongkan alamat, menyimpan, lalu mengisinya lagi.
+- Belum ditinjau agen terpisah; tinjauan alur dan Critic ikut konsolidasi G12.

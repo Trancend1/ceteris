@@ -67,7 +67,10 @@ export function fieldMessage(msg: string): string {
   const atMost = /^String should have at most (\d+) characters?$/.exec(msg);
   if (atMost) return `Maksimal ${atMost[1]} karakter.`;
   if (msg.startsWith("value is not a valid email address")) return "Alamat email tidak sah.";
-  return msg;
+  const bound = /^Input should be (greater|less) than or equal to (\d+(?:\.\d+)?)$/.exec(msg);
+  if (bound) return `${bound[1] === "greater" ? "Minimal" : "Maksimal"} ${bound[2].replace(".", ",")}.`;
+  // Pydantic puts this in front of messages the server wrote itself.
+  return msg.replace(/^Value error, /, "");
 }
 
 /** Wrap an `openapi-fetch` call. */
