@@ -103,6 +103,34 @@ function handleFollowups(req, res, json, path, url) {
   return send(res, 200, f);
 }
 
+/** Gate policy of a dataset (F-L06), with the server's refusals and its one-time secret. */
+function handleGatePolicy(req, res, json, datasetId) {
+  if (!state.datasets.has(datasetId)) return send(res, 404, err("not_found", `dataset ${datasetId} tidak ada`));
+  const current = state.gatePolicies[datasetId];
+  const base = { dataset_id: datasetId, threshold: null, on_rejected: "warn", webhook_url: null, notify_on: ["warn", "block"], updated_at: null, updated_by: null, webhook_secret: null };
+  if (req.method === "GET") {
+    if (state.failGateReads > 0) {
+      state.failGateReads -= 1;
+      return send(res, 500, err("internal", "galat tiruan"));
+    }
+    return send(res, 200, { ...base, ...current });
+  }
+  if (state.failGateSaves > 0) {
+    state.failGateSaves -= 1;
+    return req.socket.destroy();
+  }
+  const body = json();
+  state.lastGatePolicy = body;
+  const invalid = (field, msg) => send(res, 422, err("validation", "permintaan tidak sah", [{ loc: ["body", field], msg }]));
+  if (body.threshold !== null && body.threshold < 0.01) return invalid("threshold", "Input should be greater than or equal to 0.01");
+  if (body.threshold > 1) return invalid("threshold", "Input should be less than or equal to 1");
+  if (body.webhook_url && !body.webhook_url.startsWith("https://")) return invalid("webhook_url", "Value error, webhook harus https (http hanya untuk localhost)");
+  if (body.webhook_url?.includes("//10.")) return send(res, 422, err("webhook_blocked", "webhook tidak boleh mengarah ke alamat lokal atau privat"));
+  const issued = body.webhook_url && !current?.webhook_url ? `rahasia-uji-${++state.seq}` : null;
+  state.gatePolicies[datasetId] = { ...body, updated_at: iso(), updated_by: "usr_1" };
+  return send(res, 200, { ...base, ...state.gatePolicies[datasetId], webhook_secret: issued });
+}
+
 /** Writes a viewer may not make (BR-74); own tokens, feedback and simulations stay open. */
 function viewerRefused(method, path) {
   if (state.role !== "viewer" || method === "GET") return false;
@@ -187,6 +215,12 @@ function reset() {
     followups: [],
     failFollowups: 0,
     lastFollowupQuery: null,
+    // Phase 26, screen 13: stored gate policies by dataset, next N reads that answer 500, next N
+    // saves that get no answer, and the body of the last save.
+    gatePolicies: {},
+    failGateReads: 0,
+    failGateSaves: 0,
+    lastGatePolicy: null,
   };
 }
 reset();
@@ -695,6 +729,7 @@ function handle(req, res, raw) {
       lastRequestId: state.lastRequestId,
       lastForwardedFor: state.lastForwardedFor,
       lastFollowupQuery: state.lastFollowupQuery,
+      lastGatePolicy: state.lastGatePolicy,
     });
   }
 
@@ -793,6 +828,8 @@ function handle(req, res, raw) {
     const dataset = state.datasets.get(decodeURIComponent(m[1]));
     return dataset ? send(res, 200, summary(dataset)) : send(res, 404, err("not_found", "dataset tidak ada"));
   }
+  m = /^\/v1\/datasets\/([^/]+)\/gate-policy$/.exec(path);
+  if (m && (req.method === "GET" || req.method === "PUT")) return handleGatePolicy(req, res, json, decodeURIComponent(m[1]));
   m = /^\/v1\/datasets\/([^/]+)\/scans$/.exec(path);
   if (req.method === "GET" && m) {
     const datasetId = decodeURIComponent(m[1]);

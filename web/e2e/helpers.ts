@@ -24,6 +24,7 @@ export async function mockTrace(request: APIRequestContext): Promise<{
   lastRequestId: string | null;
   lastForwardedFor: string | null;
   lastFollowupQuery: string | null;
+  lastGatePolicy: Record<string, unknown> | null;
 }> {
   return (await request.get(`${MOCK_API}/__state`)).json();
 }

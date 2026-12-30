@@ -76,6 +76,20 @@ test("the API token text is never stored, put in a URL or logged (ui-design.md 4
   expect(screen?.text).not.toMatch(/localStorage|sessionStorage|document\.cookie|console\.|logEvent|searchParams|router\.(push|replace)|location\./);
 });
 
+test("the webhook secret is never stored, put in a URL or logged (ui-design.md 4.17)", () => {
+  const screen = sources.find(({ path }) => path.endsWith("/kebijakan-gate/gate-policy.tsx"));
+  expect(screen).toBeDefined();
+  expect(screen?.text).not.toMatch(/localStorage|sessionStorage|document\.cookie|console\.|logEvent|searchParams|router\.(push|replace)|location\./);
+});
+
+test("every gate decision a policy can name has a text (6.1, Phase 26)", () => {
+  const schema = readFileSync(join(process.cwd(), "../tests/contracts/openapi_v1.json"), "utf8");
+  const codes: string[] = JSON.parse(schema).components.schemas.GatePolicyOut.properties.notify_on.items.enum;
+  expect(codes.length).toBeGreaterThan(0);
+  const text = sources.find(({ path }) => path === "lib/gate-catalog.ts")?.text ?? "";
+  for (const code of codes) expect(text, code).toMatch(new RegExp(`^  ${code}: "`, "m"));
+});
+
 test('UI text never says "akurat" or "terbukti"', () => {
   const offenders = sources.filter(({ text }) => /\b(akurat|terbukti)\b/i.test(text)).map(({ path }) => path);
   expect(offenders).toEqual([]);

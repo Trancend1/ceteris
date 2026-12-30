@@ -36,6 +36,7 @@ Web UI F-L02, dibangun mulai Phase 10 setelah G6 disetujui (05/12/2026). Desainn
 | `Label` | Label pemilih dataset di layar 04 | Menggantikan `<label>` buatan sendiri (Phase 14) |
 | `Empty`, `Button`, `Skeleton` | Keadaan global: `not-found.tsx`, `error.tsx`, `(app)/error.tsx`, `global-error.tsx`, `(app)/loading.tsx` (`src/components/page-states.tsx`) | `ui-design.md` 3.2 (W-01); pola sama dengan keadaan kosong dan tidak ditemukan lain |
 | `Alert` | Pita eksperimental bersama (`src/components/experimental-band.tsx`), login 429, antrean scan 503 | Satu komponen untuk layar 03 dan 04 (W-08); teks dari katalog |
+| `RadioGroup` | Perlakuan scan ditolak di layar 13 | Dua pilihan beserta artinya terbaca sekaligus (`ui-design.md` 4.17). CLI shadcn ikut memasang paket npm `cn`; paket itu dibuang dan impornya diganti `@/lib/utils` (S-05) |
 
 Penyesuaian pada berkas bawaan shadcn:
 
@@ -69,6 +70,7 @@ Tambahkan baris setiap kali komponen baru dipasang lewat `pnpm dlx shadcn@latest
 | `/scan/{id}` | 02 Status scan, lalu 03 Laporan saat `done` | `src/app/(app)/scan/[scanId]/`, `src/components/report/` |
 | `/scan/{id}/ekspor` | 05 Ekspor HTML (unduhan berkas) | `src/app/(app)/scan/[scanId]/ekspor/route.ts`, `src/lib/export-html.ts` |
 | `/dataset`, `/dataset/{id}` | 04 Daftar scan | `src/app/(app)/dataset/` |
+| `/dataset/{id}/kebijakan-gate` | 13 Kebijakan gate | `src/app/(app)/dataset/[datasetId]/kebijakan-gate/`, `src/lib/gate-catalog.ts` |
 
 - `src/proxy.ts` mengarahkan layar aplikasi tanpa cookie sesi ke `/masuk?lanjut=<rute>`; respons 401 di layar mana pun melakukan hal yang sama dengan pemberitahuan sesi habis.
 - Teks laporan dibangun sekali di `src/lib/report-display.ts` dan dipakai layar 03 serta ekspor HTML, sehingga keduanya sama. Opsi grafik G1 di `src/lib/g1.ts`; ekspor merendernya dengan ECharts di server (`ssr`, SVG).

@@ -6,6 +6,7 @@ Semua perubahan yang terlihat oleh operator atau pengguna dicatat di sini. Forma
 
 ### Ditambahkan
 
+- Layar "Kebijakan gate" (F-L06, Phase 26), dibuka dari daftar scan sebuah dataset: ambang, perlakuan data yang ditolak, alamat webhook, dan keputusan yang dikirim. Rahasia webhook tampil sekali. Viewer hanya membaca. Kontrak `/v1` tidak berubah.
 - Tindak lanjut temuan (F-L26, F-L27, Phase 26): setiap temuan scan, temuan deret waktu terbaru, dan seri terlambat punya status, penanggung jawab, catatan, dan riwayat yang melekat ke dataset (BR-57). Layar baru "Tindak lanjut", kolom tindak lanjut di laporan scan dan penilaian dataset, dan jumlah tugas pengguna di sidebar. Pemberitahuan hanya di dalam aplikasi. **Catatan terbaca semua akun.**
 - `/v1`: `GET /v1/followups`, `GET` dan `PATCH /v1/followups/{id}`, `GET /v1/followups/assignees`; tindakan audit `followup.update`. `ScanReport` dan `AssessmentReport` tidak berubah.
 - Laporan KPI memuat bagian tindak lanjut yang ditangani dan ketepatan temuan, terpisah untuk deret waktu dan scan (BR-58).
